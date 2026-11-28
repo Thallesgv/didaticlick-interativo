@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A janela do óleo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A janela do óleo</h1></header>
+<main>
+<div class="card"><h2>Entre 60 e 120 °C</h2><p class="muted" style="margin-top:0">Mude o gradiente, a temperatura do fundo do mar, a lâmina d’água e a profundidade da geradora (arraste ou use − e +). A faixa verde é a janela do óleo; acima dela a rocha está fria demais, abaixo ela já faz gás.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sg"><b>Gradiente geotérmico</b><input type="range"><span></span></div><div class="sl" id="st"><b>Temperatura do fundo</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Lâmina d’água</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Profundidade da geradora</b><input type="range"><span></span></div><div class="kpi"><div>Janela do óleo<b id="k1"></b></div><div>Largura<b id="k2"></b></div><div class="o">Geradora<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SG=SL('sg',15,50,1,30,()=>draw(),v=>v+' °C/km'),ST=SL('st',0,10,1,4,()=>draw(),v=>v+' °C'),SLm=SL('sl',500,3000,50,1500,()=>draw(),v=>fmt(v)+' m'),SZ=SL('sz',3000,9000,50,5000,()=>draw(),v=>fmt(v)+' m');
+const zT=t=>SLm.get()+(t-ST.get())/SG.get()*1000,zt=()=>zT(60),zb=()=>zT(120),Tg=()=>SZ.get()<=SLm.get()?ST.get():ST.get()+SG.get()*(SZ.get()-SLm.get())/1000;
+const base=()=>ST.get()==4&&SLm.get()==2100,sit=t=>t<60?'fria':(t<=120?'na janela':'no gás');
+MIS.def(()=>[
+ ['Monte o <b>Arraia</b>: gradiente 25 °C/km, fundo a 4 °C, lâmina 2 100 m e geradora a 6 100 m. Ela está na janela?',()=>base()&&SG.get()==25&&SZ.get()==6100,'Sim: a janela vai de 4 340 a 6 740 m, e a geradora, a 104 °C, está no meio dela.',()=>'Gradiente 25, fundo 4 °C, lâmina 2 100 m, geradora 6 100 m.'],
+ ['Mantenha fundo e lâmina do Arraia e ponha uma <b>bacia quente</b>: gradiente de 40 °C/km. O que acontece com a janela?',()=>base()&&SG.get()==40,()=>'Ela sobe e estreita: de '+fmt(Math.round(zt()))+' a '+fmt(Math.round(zb()))+' m, só '+fmt(Math.round(zb()-zt()))+' m de largura (60 ÷ 40 = 1,5 km).',()=>base()?'Agora o gradiente é '+SG.get()+' °C/km.':'Fundo 4 °C e lâmina 2 100 m.'],
+ ['Com a geradora a 6 100 m (fundo 4 °C, lâmina 2 100 m), ache o gradiente que a deixa <b>no limite do gás</b>, a 120 °C.',()=>base()&&SZ.get()==6100&&SG.get()==29,'29 °C/km: 4 + 29 × 4 = 120 °C. Com só 4 °C/km a mais que o Arraia, a geradora já estaria fazendo gás.',()=>base()&&SZ.get()==6100?'Agora a geradora está a '+vg(r1(Tg()))+' °C.':'Fundo 4 °C, lâmina 2 100 m, geradora 6 100 m.']]);
+function draw(){const W=340,H=250,ox=40,oy=12,gw=190,gh=220,Y=z=>oy+z/10000*gh;let g=RC(0,0,W,H,'#fff','rx="10"');const L=SLm.get(),a=zt(),b=zb();
+ g+=RC(ox,Y(0),gw,Y(L)-Y(0),'#DCEBFA','')+RC(ox,Y(L),gw,Y(10000)-Y(L),'#EFE6D6','');
+ const ya=Y(Math.min(a,10000)),yb=Y(Math.min(b,10000));g+=RC(ox,ya,gw,yb-ya,'#2E8B57','opacity="0.35"')+RC(ox,yb,gw,Y(10000)-yb,'#C9A0A0','opacity="0.35"');
+ for(let z=0;z<=10000;z+=2000)g+=LN(ox,Y(z),ox+gw,Y(z),'#E5E7EB',1)+TX(ox-4,Y(z)+3,fmt(z),{fs:9,a:'end'});
+ if(a<10000)g+=TX(ox+6,ya+12,'óleo: '+fmt(Math.round(a))+' a '+fmt(Math.round(b))+' m',{fs:10,c:'#1E6B43',a:'start'});
+ if(b<9800)g+=TX(ox+6,yb+12,'gás',{fs:10,c:'#8B3A3A',a:'start'});
+ g+=TX(ox+6,Y(L)-4,'fundo do mar',{fs:9,c:'#2F5FA8',a:'start'});
+ const yz=Y(SZ.get());g+=RC(ox+gw*0.55,yz-4,gw*0.4,8,'#3B2A1A','')+TX(ox+gw*0.55-4,yz+3,'geradora',{fs:9,a:'end'});
+ const bx=ox+gw+22,bw=70;g+=TX(bx+bw/2,oy+10,'largura',{fs:9})+RC(bx+bw/2-12,oy+18,24,Math.min(160,(b-a)/4000*160),'#2E8B57','')+TX(bx+bw/2,oy+18+Math.min(160,(b-a)/4000*160)+14,fmt(Math.round(b-a))+' m',{fs:10,c:'#1E6B43'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(a))+' a '+fmt(Math.round(b))+' m';$('k2').textContent=fmt(Math.round(b-a))+' m';$('k3').textContent=vg(r1(Tg()))+' °C, '+sit(Tg());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
