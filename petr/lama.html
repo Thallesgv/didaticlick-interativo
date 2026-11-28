@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A janela da lama · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A janela da lama</h1></header>
+<main>
+<div class="card"><h2>Nem leve, nem pesada</h2><p class="muted" style="margin-top:0">Mude a densidade da lama, a profundidade vertical e as densidades equivalentes dos poros e da fratura (arraste ou use − e +). P = ρ × g × h, com g = 9,8.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sr"><b>Densidade da lama</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Profundidade vertical</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Poros (equivalente)</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Fratura (equivalente)</b><input type="range"><span></span></div><div class="kpi"><div>Pressão da lama<b id="k1"></b></div><div>Poros / fratura<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,DEG=180/Math.PI,m0=v=>fmt(Math.round(v));
+const SR=SL('sr',1000,1400,10,1300,()=>draw(),v=>fmt(v)+' kg/m³'),SZ=SL('sz',500,7000,100,3000,()=>draw(),v=>m0(v)+' m'),SP=SL('sp',1000,1200,10,1050,()=>draw(),v=>fmt(v)),SF=SL('sf',1050,1400,10,1200,()=>draw(),v=>fmt(v));
+const Pr=(r,z)=>r*9.8*z/1e6,arr=()=>SZ.get()==5300&&SP.get()==1050&&SF.get()==1200;
+const est=()=>SR.get()<SP.get()?'kick':SR.get()>SF.get()?'fratura':'ok';
+MIS.def(()=>[
+ ['No fundo do Arraia (5 300 m, poros 1 050, fratura 1 200), ponha a <b>lama de 1 100</b>.',()=>arr()&&SR.get()==1100,'57,1 MPa: acima dos 54,5 dos poros e abaixo dos 62,3 da fratura. Dentro da janela.',()=>arr()?'Lama agora: '+fmt(SR.get())+'.':'Arrume a profundidade, os poros e a fratura.'],
+ ['Ainda no Arraia, deixe a lama leve demais e provoque um <b>kick</b>.',()=>arr()&&est()=='kick','Abaixo da pressão dos poros, o fluido da rocha entra no poço. É o começo de um acidente.',()=>arr()?'Ainda não: a lama segura os poros.':'Volte para 5 300 m, 1 050 e 1 200.'],
+ ['Agora deixe a lama pesada demais e provoque uma <b>fratura</b> no Arraia.',()=>arr()&&est()=='fratura','Acima da pressão de fratura, a rocha racha e a lama vaza para dentro dela.',()=>arr()?'Ainda não: a lama está abaixo da fratura.':'Volte para 5 300 m, 1 050 e 1 200.']]);
+function draw(){const W=340,H=250,ox=46,oy=30,gw=270,gh=190,X=p=>ox+p/100*gw,Y=z=>oy+z/7000*gh,z=SZ.get();let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let p=0;p<=100;p+=20)g+=LN(X(p),oy,X(p),oy+gh,'#E2E8F0',1)+TX(X(p),oy-8,p,{fs:9});
+ for(let q=0;q<=7000;q+=1000)g+=TX(ox-5,Y(q)+3,fmt(q),{fs:8,a:'end',c:'#5B6B80'});
+ const lo=SP.get(),hi=Math.max(SF.get(),lo);g+=PG([[X(0),Y(0)],[X(Pr(hi,7000)),Y(7000)],[X(Pr(lo,7000)),Y(7000)]],'#CFE8D4');
+ g+=LN(X(0),Y(0),X(Pr(lo,7000)),Y(7000),'#2F5FA8',2)+LN(X(0),Y(0),X(Pr(hi,7000)),Y(7000),'#7A5230',2)+LN(X(0),Y(0),X(Pr(SR.get(),7000)),Y(7000),VERM,2.5);
+ g+=LN(ox,Y(z),ox+gw,Y(z),NAVY,1,'4 3');const s=est(),c=s=='ok'?GREEN:VERM;g+=CIR(X(Pr(SR.get(),z)),Y(z),6,c);
+ g+=TX(ox+gw/2,H-6,'pressão (MPa) × profundidade vertical (m)',{fs:9,c:'#5B6B80'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r1(Pr(SR.get(),z)))+' MPa';$('k2').textContent=vg(r1(Pr(lo,z)))+' / '+vg(r1(Pr(SF.get(),z)))+' MPa';
+ $('k3').textContent=s=='ok'?'na janela':s=='kick'?'kick!':'fratura!';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
