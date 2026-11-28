@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantos dias faltam · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Quantos dias faltam</h1></header>
+<main>
+<div class="card"><h2>O volume do açude é uma função do tempo</h2><p class="muted" style="margin-top:0">Mude o volume útil, o consumo por pessoa, a população e a evaporação (arraste ou use − e +). O gráfico mostra o volume caindo dia a dia e o desenho mostra o açude baixando.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume útil</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Consumo por pessoa</b><input type="range"><span></span></div><div class="sl" id="sn"><b>População</b><input type="range"><span></span></div><div class="sl" id="se"><b>Evaporação</b><input type="range"><span></span></div><div class="kpi"><div>Saída por dia<b id="k1"></b></div><div>Dias até secar<b id="k2"></b></div><div class="o">Função<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SV=SL('sv',20,300,5,100,()=>draw(),v=>fmt(v)+' mil m³'),SC=SL('sc',20,200,5,150,()=>draw(),v=>v+' L'),SN=SL('sn',1000,20000,500,9000,()=>draw(),v=>fmt(v)),SE=SL('se',0,1500,50,650,()=>draw(),v=>fmt(v)+' m³/dia');
+const sai=()=>SC.get()*SN.get()/1000+SE.get(),dias=()=>SV.get()*1000/sai();
+MIS.def(()=>[
+ ['Monte o açude de São José do Lajedo: <b>120 mil m³</b>, 9 000 pessoas a 150 L e 650 m³/dia de evaporação. Quantos dias faltam?',()=>SV.get()==120&&SN.get()==9000&&SC.get()==150&&SE.get()==650,'1 350 + 650 = 2 000 m³ por dia: 120 000 ÷ 2 000 = 60 dias. V(t) = 120 000 − 2 000·t.',()=>'Confira: volume '+SV.get()+' mil, '+fmt(SN.get())+' pessoas, '+SC.get()+' L, evaporação '+SE.get()+'.'],
+ ['Com 120 mil m³ e a mesma evaporação, ache o consumo por pessoa que faz a água durar <b>pelo menos 77 dias</b>.',()=>SV.get()==120&&SN.get()==9000&&SE.get()==650&&dias()>=77,()=>SC.get()+' L por pessoa: '+fmt(Math.round(dias()))+' dias. O rodízio da prefeitura (100 L) ganha 17 dias.',()=>'Agora: '+r1(dias())+' dias. Diminua o consumo.'],
+ ['Mesmo sem ninguém gastar (consumo 20 L, o mínimo do controle), quanto a <b>evaporação</b> sozinha leva? Ponha o consumo em 20 L e a evaporação em 650.',()=>SC.get()==20&&SE.get()==650&&SV.get()==120,()=>'Mesmo com 20 L, a evaporação ('+SE.get()+' m³) é maior que o consumo ('+fmt(SC.get()*SN.get()/1000)+' m³): o sol leva mais água do que a cidade.',()=>'Consumo em 20 L, evaporação em 650 e volume 120 mil.']]);
+function draw(){const W=340,H=250,ox=40,oy=200,gw=280,gh=150,T=Math.max(100,Math.ceil(dias()/20)*20),V0=SV.get()*1000;
+ let g=RC(0,0,W,H,'#fff','rx="10"');const X=t=>ox+t/T*gw,Y=v=>oy-v/300000*gh;
+ for(let t=0;t<=T;t+=T/5)g+=LN(X(t),oy,X(t),oy-gh,'#E5E7EB',1)+TX(X(t),oy+14,fmt(t),{fs:9});
+ for(let v=0;v<=300000;v+=100000)g+=LN(ox,Y(v),ox+gw,Y(v),'#E5E7EB',1)+TX(ox-4,Y(v)+3,(v/1000)+' mil',{fs:9,a:'end'});
+ g+=LN(ox,oy,ox+gw,oy,NAVY,1.5)+LN(ox,oy,ox,oy-gh,NAVY,1.5);
+ const d=dias();g+=LN(X(0),Y(V0),X(Math.min(d,T)),Y(Math.max(0,V0-sai()*Math.min(d,T))),AGUA_E,3)+CIR(X(Math.min(d,T)),Y(0),4,VERM);
+ g+=TX(X(Math.min(d,T)),oy-10,'dia '+Math.floor(d),{fs:10,c:VERM});
+ const f=Math.min(1,V0/300000),bx=250,by=30;g+=PG([[bx,by],[bx+70,by],[bx+55,by+40],[bx+15,by+40]],TERRA_L,'')+PG([[bx+15+(1-f)*12,by+40-40*f],[bx+55-(1-f)*12,by+40-40*f],[bx+55,by+40],[bx+15,by+40]],AGUA,'');
+ g+=TX(ox+gw/2,H-6,'dias',{fs:10});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(sai()))+' m³';$('k2').textContent=r1(d).replace('.',',');$('k3').textContent='V = '+fmt(V0)+' − '+fmt(Math.round(sai()))+'·t';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
