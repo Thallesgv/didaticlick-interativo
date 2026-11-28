@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O melhor plano · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O melhor plano</h1></header>
+<main>
+<div class="card"><h2>A reta de custo descendo</h2><p class="muted" style="margin-top:0">Mude o custo do m³ da areia, o do granito e o objetivo (arraste ou use − e +). A região é a do livro; a reta laranja é a de custo igual (ou de água igual) que passa pelo melhor vértice.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="oa"><b>Custo da areia (R$/m³)</b><input type="range"><span></span></div><div class="sl" id="og"><b>Custo do granito (R$/m³)</b><input type="range"><span></span></div><div class="sl" id="oo"><b>Objetivo</b><input type="range"><span></span></div><div class="kpi"><div>Melhor plano<b id="k1"></b></div><div>Custo por dia<b id="k2"></b></div><div class="o">Água por dia<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function CLIP(H){let pol=[[0,0],[1400,0],[1400,700],[0,700]];for(const [a,b,c] of H){const out=[];for(let i=0;i<pol.length;i++){const P1=pol[i],P2=pol[(i+1)%pol.length];const v1=a*P1[0]+b*P1[1]-c,v2=a*P2[0]+b*P2[1]-c;
+ if(v1<=1e-9)out.push(P1);if((v1<-1e-9&&v2>1e-9)||(v1>1e-9&&v2<-1e-9)){const t=v1/(v1-v2);out.push([P1[0]+t*(P2[0]-P1[0]),P1[1]+t*(P2[1]-P1[1])]);}}pol=out;if(!pol.length)break;}
+ const u=[];for(const p of pol)if(!u.some(q=>Math.abs(q[0]-p[0])<1e-6&&Math.abs(q[1]-p[1])<1e-6))u.push(p);return u;}
+const OA=SL('oa',0.1,2,0.05,1,()=>draw(),v=>'R$ '+vg(v)),OG=SL('og',0.1,2,0.05,1,()=>draw(),v=>'R$ '+vg(v)),OO=SL('oo',0,1,1,0,()=>draw(),v=>v==0?'menor custo':'mais água');
+const VT=[[750,150],[750,200],[675,225]],cst=p=>OA.get()*p[0]+OG.get()*p[1];
+const best=()=>{let b=VT[0];for(const p of VT){if(OO.get()==0?cst(p)<cst(b)-1e-9:(p[0]+p[1])>(b[0]+b[1])+1e-9)b=p;}return b;};
+MIS.def(()=>[
+ ['Areia a <b>R$ 0,40</b>, granito a <b>R$ 1,20</b>, objetivo: <b>menor custo</b>.',()=>nr(OA.get(),0.4)&&nr(OG.get(),1.2)&&OO.get()==0,'(750, 150): R$ 480 por dia. Tirar o máximo da areia, que é mais barata.',()=>'Melhor agora: ('+best()+').'],
+ ['Mude o objetivo para <b>mais água</b>.',()=>OO.get()==1,'(750, 200): 950 m³ por dia. Outro objetivo, outro vértice.',()=>'Objetivo: '+(OO.get()==0?'menor custo':'mais água')+'.'],
+ ['Volte ao menor custo com a areia a R$ 0,40 e baixe o granito até o melhor vértice <b>mudar</b>.',()=>nr(OA.get(),0.4)&&OG.get()<0.4-1e-9&&OO.get()==0,()=>'Com o granito a R$ '+vg(OG.get())+', o melhor passa a ser (675, 225): agora vale tirar mais do granito.',()=>'Granito a R$ '+vg(OG.get())+'; melhor: ('+best()+').']]);
+function draw(){const W=340,H2=220,ox=44,oy=190;let g=RC(0,0,W,H2,'#fff','rx="10"');const x0=600,x1=800,y0=100,y1=260,kx=280/(x1-x0),ky=170/(y1-y0),X=v=>ox+(v-x0)*kx,Y=v=>oy-(v-y0)*ky;
+ for(let v=x0;v<=x1;v+=50)g+=TX(X(v),oy+13,v,{fs:8});for(let v=y0;v<=y1;v+=40)g+=TX(ox-4,Y(v)+3,v,{fs:8,a:'end'});
+ g+=PG(VT.map(p=>[X(p[0]),Y(p[1])]),'#FDE3CC','stroke="'+ORANGE+'" stroke-width="2"');const b=best();
+ const a=OO.get()==0?OA.get():1,c=OO.get()==0?OG.get():1,val=a*b[0]+c*b[1],xs=Math.max(x0,(val-c*y1)/a),xe=Math.min(x1,(val-c*y0)/a);g+=LN(X(xs),Y((val-a*xs)/c),X(xe),Y((val-a*xe)/c),ORANGE,2);
+ for(const p of VT)g+=CIR(X(p[0]),Y(p[1]),p==b?7:4,p==b?ORANGE:NAVY);
+ $('fig').innerHTML=SVG(W,H2,g);$('k1').textContent='('+b[0]+', '+b[1]+')';$('k2').textContent='R$ '+fmt(Math.round(cst(b)*100)/100);$('k3').textContent=(b[0]+b[1])+' m³';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

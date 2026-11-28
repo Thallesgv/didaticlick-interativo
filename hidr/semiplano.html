@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os semiplanos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Os semiplanos</h1></header>
+<main>
+<div class="card"><h2>O plano serve?</h2><p class="muted" style="margin-top:0">Escolha um plano (x da areia, y do granito) e mude a demanda e os limites da areia, dos poços e da energia (arraste ou use − e +). A área laranja é onde todas as inequações valem; o ponto fica verde quando o plano serve.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="px"><b>x: água da areia</b><input type="range"><span></span></div><div class="sl" id="py"><b>y: água do granito</b><input type="range"><span></span></div><div class="sl" id="pd"><b>Demanda</b><input type="range"><span></span></div><div class="sl" id="pa"><b>Limite da areia</b><input type="range"><span></span></div><div class="sl" id="pp"><b>Limite dos poços</b><input type="range"><span></span></div><div class="sl" id="pe"><b>Limite de energia</b><input type="range"><span></span></div><div class="kpi"><div>Água total<b id="k1"></b></div><div>Energia<b id="k2"></b></div><div class="o">Falha em<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function CLIP(H){let pol=[[0,0],[1400,0],[1400,700],[0,700]];for(const [a,b,c] of H){const out=[];for(let i=0;i<pol.length;i++){const P1=pol[i],P2=pol[(i+1)%pol.length];const v1=a*P1[0]+b*P1[1]-c,v2=a*P2[0]+b*P2[1]-c;
+ if(v1<=1e-9)out.push(P1);if((v1<-1e-9&&v2>1e-9)||(v1>1e-9&&v2<-1e-9)){const t=v1/(v1-v2);out.push([P1[0]+t*(P2[0]-P1[0]),P1[1]+t*(P2[1]-P1[1])]);}}pol=out;if(!pol.length)break;}
+ const u=[];for(const p of pol)if(!u.some(q=>Math.abs(q[0]-p[0])<1e-6&&Math.abs(q[1]-p[1])<1e-6))u.push(p);return u;}
+const HS=(d,a,p,e)=>[[-1,-1,-d],[1,0,a],[0,1,p],[0.2,0.6,e]];
+const PX=SL('px',0,1000,10,400,()=>draw(),v=>v+' m³'),PY=SL('py',0,400,5,100,()=>draw(),v=>v+' m³'),PD=SL('pd',600,1100,10,800,()=>draw(),v=>v+' m³'),PA=SL('pa',300,1000,10,700,()=>draw(),v=>v+' m³'),PP=SL('pp',100,400,5,300,()=>draw(),v=>v+' m³'),PE=SL('pe',150,400,5,300,()=>draw(),v=>v+' kWh');
+const nomes=['demanda','areia','poços','energia'];const H=()=>HS(PD.get(),PA.get(),PP.get(),PE.get());
+const falhas=()=>H().map((h,i)=>h[0]*PX.get()+h[1]*PY.get()>h[2]+1e-9?nomes[i]:null).filter(x=>x);const liv=()=>PD.get()==900&&PA.get()==750&&PP.get()==230&&PE.get()==270;
+MIS.def(()=>[
+ ['Ponha os limites do livro (demanda <b>900</b>, areia <b>750</b>, poços <b>230</b>, energia <b>270</b>) e teste o plano <b>(700, 230)</b>.',()=>liv()&&PX.get()==700&&PY.get()==230,'Falha só na energia: 140 + 138 = 278 kWh, mais que 270.',()=>'Plano ('+PX.get()+', '+PY.get()+'); falha em: '+(falhas().join(', ')||'nada')+'.'],
+ ['Com os limites do livro, ache um plano que <b>sirva</b>: o ponto fica verde.',()=>liv()&&falhas().length==0,()=>'('+PX.get()+', '+PY.get()+') satisfaz as quatro. Ele está dentro do triângulo da região possível.',()=>'Falha em: '+(falhas().join(', ')||'nada')+'.'],
+ ['Suba a demanda para <b>960</b>, com os outros limites do livro. Ainda existe algum plano?',()=>PD.get()==960&&PA.get()==750&&PP.get()==230&&PE.get()==270,'Não: a área laranja sumiu. O plano com mais água possível dá 950.',()=>'Demanda 960, areia 750, poços 230, energia 270.']]);
+function draw(){const W=340,H2=240,ox=40,oy=210,kx=290/1000,ky=190/500;let g=RC(0,0,W,H2,'#fff','rx="10"');const X=v=>ox+v*kx,Y=v=>oy-v*ky;
+ for(let v=0;v<=1000;v+=200)g+=LN(X(v),oy,X(v),Y(500),'#EEE',1)+TX(X(v),oy+13,v,{fs:8});for(let v=0;v<=500;v+=100)g+=LN(ox,Y(v),X(1000),Y(v),'#EEE',1)+TX(ox-4,Y(v)+3,v,{fs:8,a:'end'});
+ const pol=CLIP([...H(),[-1,0,0],[0,-1,0]]);if(pol.length>2)g+=PG(pol.map(p=>[X(Math.min(1000,p[0])),Y(Math.min(500,p[1]))]),'#FDE3CC','stroke="'+ORANGE+'"');
+ g+=LN(X(0),Y(PD.get()),X(PD.get()),Y(0),NAVY,1,'4 3')+LN(X(PA.get()),oy,X(PA.get()),Y(500),VERM,1,'4 3')+LN(ox,Y(PP.get()),X(1000),Y(PP.get()),AGUA_E,1,'4 3');
+ g+=LN(X(0),Y(PE.get()/0.6),X(Math.min(1000,PE.get()/0.2)),Y(Math.max(0,(PE.get()-200)/0.6)),'#2E7D4F',1,'4 3');
+ const ok=falhas().length==0;g+=CIR(X(PX.get()),Y(PY.get()),6,ok?'#2E7D4F':VERM);g+=TX(X(1000),Y(500)-6,'x: areia → · y: granito ↑',{fs:8,a:'end',c:GRAY});
+ $('fig').innerHTML=SVG(W,H2,g);$('k1').textContent=(PX.get()+PY.get())+' m³';$('k2').textContent=r1(0.2*PX.get()+0.6*PY.get())+' kWh';$('k3').textContent=falhas().join(', ')||'serve!';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
