@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metro a metro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Metro a metro</h1></header>
+<main>
+<div class="card"><h2>A broca descendo</h2><p class="muted" style="margin-top:0">Mude a taxa de avanço em cada material e as horas de perfuração (arraste ou use − e +). A broca desce pelo perfil: areia até 5 m, rocha alterada até 12 m e granito até 60 m, com fraturas a 23 m e 41 m.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="pa"><b>Taxa na areia</b><input type="range"><span></span></div><div class="sl" id="pr"><b>Taxa na rocha alterada</b><input type="range"><span></span></div><div class="sl" id="pg"><b>Taxa no granito</b><input type="range"><span></span></div><div class="sl" id="pt"><b>Horas de perfuração</b><input type="range"><span></span></div><div class="kpi"><div>Profundidade<b id="k1"></b></div><div>Material<b id="k2"></b></div><div class="o">Tempo para 60 m<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const L10=Math.log10;const sT=(Q,T,S,r,tmin)=>0.183*Q/T*L10(2.25*T*(tmin/1440)/(r*r*S));
+const PA=SL('pa',2,20,0.5,8,()=>draw(),v=>vg(v)+' m/h'),PR=SL('pr',1,10,0.5,3,()=>draw(),v=>vg(v)+' m/h'),PGr=SL('pg',1,10,0.5,3,()=>draw(),v=>vg(v)+' m/h'),PT=SL('pt',0,24,0.25,5,()=>draw(),v=>vg(v)+' h');
+const t1=()=>5/PA.get(),t2=()=>t1()+7/PR.get(),tot=()=>t2()+48/PGr.get();
+const z=t=>t<=t1()?PA.get()*t:t<=t2()?5+PR.get()*(t-t1()):Math.min(60,12+PGr.get()*(t-t2()));
+const real=()=>PA.get()==10&&PR.get()==3.5&&PGr.get()==4;
+MIS.def(()=>[
+ ['Use as taxas do caderno da Tainá: areia <b>10</b>, rocha alterada <b>3,5</b>, granito <b>4 m por hora</b>. Onde estava a broca no fim do dia 18, com <b>10 horas</b>?',()=>real()&&PT.get()==10,'42 m: 5 de areia em 0,5 h, 7 de rocha alterada em 2 h e 30 de granito em 7,5 h.',()=>'Taxas 10, 3,5 e 4; tempo 10 h.'],
+ ['Ache o tempo em que a broca cortou a <b>fratura dos 41 m</b>.',()=>real()&&PT.get()==9.75,'9,75 h depois das 7h: 16h45. Foi quando o ar começou a jogar água para fora.',()=>'Agora a broca está a '+r1(z(PT.get()))+' m.'],
+ ['Ache o tempo para chegar ao <b>fundo, 60 m</b>, o mais cedo possível com essas taxas.',()=>real()&&PT.get()==14.5,'14,5 horas de broca: 0,5 + 2 + 12. Dividido em dois dias de trabalho.',()=>'Agora: '+r1(z(PT.get()))+' m em '+vg(PT.get())+' h.']]);
+function draw(){const W=340,H=240,y0=20,k=3.4;let g=RC(0,0,W,H,'#fff','rx="10"');const zz=z(PT.get());
+ g+=RC(20,y0,140,5*k,AREIA,'')+RC(20,y0+5*k,140,7*k,'#D8B48C','')+RC(20,y0+12*k,140,48*k+10,'#C9C3BA','');
+ g+=LN(20,y0+23*k+4,160,y0+23*k-4,ROCHA_E,1)+LN(20,y0+41*k+6,160,y0+41*k-6,ROCHA_E,2);
+ g+=RC(84,y0,12,zz*k,'#fff','stroke="'+NAVY+'" stroke-width="1"')+PG([[84,y0+zz*k],[96,y0+zz*k],[90,y0+zz*k+8]],ORANGE,'');
+ if(zz>=41)g+=GOTA(110,y0+41*k-2,7,AGUA_E);
+ for(const [d,l] of [[0,'0 m'],[5,'5 m: fim da areia'],[12,'12 m: granito'],[23,'23 m: fratura'],[41,'41 m: fratura principal'],[60,'60 m: fundo']])g+=LN(160,y0+d*k,168,y0+d*k,NAVY,1)+TX(172,y0+d*k+4,l,{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r1(zz)+' m';$('k2').textContent=zz<5?'areia':zz<12?'rocha alterada':'granito';$('k3').textContent=r1(tot())+' h';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
