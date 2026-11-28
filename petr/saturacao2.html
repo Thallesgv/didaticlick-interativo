@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A raiz que acha o óleo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A raiz que acha o óleo</h1></header>
+<main>
+<div class="card"><h2>Sw = (Ro ÷ Rt) elevado a 1/n</h2><p class="muted" style="margin-top:0">Mude a resistividade medida Rt, a da rocha só com água Ro e o expoente n (arraste ou use − e +). Os 100 quadradinhos são os poros: azul é água, marrom é óleo. À direita, a reta de Archie em escala de potências de dez.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Rt medido (ohm·m)</b><input type="range"><span></span></div><div class="sl" id="so"><b>Ro (ohm·m)</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Expoente n</b><input type="range"><span></span></div><div class="kpi"><div>Índice Rt ÷ Ro<b id="k1"></b></div><div>Água (Sw)<b id="k2"></b></div><div class="o">Óleo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const L10=Math.log10,sig=v=>{if(v>=100)return fmt(Math.round(v));if(v>=10)return vg(r1(v));if(v>=1)return vg(r2(v));return vg(Math.round(v*1000)/1000);};
+function regLog(g,x0,w,y,lo,hi,lab){g+=LN(x0,y,x0+w,y,NAVY,1.2);for(let k=lo;k<=hi;k++){const X=x0+(k-lo)/(hi-lo)*w;g+=LN(X,y-5,X,y+5,NAVY,1.2)+TX(X,y+17,lab?lab(k):fmt(10**k).replace('.',','),{fs:9});
+ if(k<hi)for(let j=2;j<10;j++){const Xj=x0+(k+L10(j)-lo)/(hi-lo)*w;g+=LN(Xj,y-3,Xj,y+3,'#9AA7B8',1);}}return g;}
+const ST=SL('st',1,400,0.5,20,()=>draw(),v=>vg(v)),SO=SL('so',0.5,10,0.01,2,()=>draw(),v=>vg(r2(v))),SN=SL('sn',1.5,3,0.1,2.5,()=>draw(),v=>vg(r1(v)));
+const Sw=()=>Math.min(1,(SO.get()/ST.get())**(1/SN.get())),ar=()=>Math.abs(SO.get()-3.47)<1e-9&&Math.abs(SN.get()-2)<1e-9;
+MIS.def(()=>[
+ ['Calcule a saturação do <b>Arraia</b>: Rt = 55, Ro = 3,47 e n = 2.',()=>ar()&&ST.get()==55,'Sw ≈ 25%: um quarto dos poros com água e três quartos com óleo, como a equipe usou no Livro 4.',()=>'Sw agora: '+vg(r1(Sw()*100))+'%.'],
+ ['Ainda com Ro = 3,47 e n = 2, ache o Rt da rocha <b>só com água</b> (Sw de pelo menos 99%).',()=>ar()&&Sw()>=0.99,()=>'Rt = '+vg(ST.get())+', praticamente igual a Ro: é a zona abaixo do contato.',()=>'Sw agora: '+vg(r1(Sw()*100))+'%.'],
+ ['Ache o Rt que deixaria só <b>10% de água</b> (Ro = 3,47, n = 2).',()=>ar()&&Math.abs(Sw()-0.1)<=0.002,'Rt ≈ 347: 3,47 ÷ 0,1². Com n = 2, cada vez que a água cai pela metade, Rt fica 4 vezes maior.',()=>'Sw agora: '+vg(r1(Sw()*100))+'%.']]);
+function draw(){const W=340,H=220;let g=RC(0,0,W,H,'#fff','rx="10"');const nw=Math.round(Sw()*100);
+ for(let i=0;i<100;i++){const x=14+(i%10)*14,y=24+Math.floor(i/10)*14;g+=RC(x,y,12,12,i>=100-nw?'#2F5FA8':'#7A5230','rx="2"');}
+ g+=TX(84,182,nw+' de 100 com água',{fs:10});
+ const ox=190,oy=190,gw=135,gh=165,X=s=>ox+(L10(s)+1)*gw,Y=r=>oy-L10(r)/3*gh;
+ g+=LN(ox,oy,ox+gw,oy,NAVY,1)+LN(ox,oy-gh,ox,oy,NAVY,1);for(let k=0;k<=3;k++)g+=TX(ox-4,Y(10**k)+3,fmt(10**k),{fs:8,a:'end'});
+ g+=TX(X(0.1),oy+13,'10%',{fs:8})+TX(X(1),oy+13,'100%',{fs:8})+TX(ox+gw/2,oy+26,'Sw',{fs:9,c:'#5B6B80'});
+ const lo=Math.max(0.1,(SO.get()/1000)**(1/SN.get()));g+=LN(X(lo),Y(SO.get()/lo**SN.get()),X(1),Y(SO.get()),VERM,2);
+ g+=CIR(X(Math.max(0.1,Sw())),Y(Math.min(1000,ST.get())),6,ORANGE);
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(ST.get()/SO.get()));$('k2').textContent=vg(r1(Sw()*100))+'%';$('k3').textContent=vg(r1(100-Sw()*100))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
