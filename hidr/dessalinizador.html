@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O dessalinizador · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O dessalinizador</h1></header>
+<main>
+<div class="card"><h2>Uma entrada, duas saídas</h2><p class="muted" style="margin-top:0">Mude a vazão de entrada, a recuperação, o sal da água bruta, a retenção da membrana e as horas por dia (arraste ou use − e +). As setas engrossam com a vazão e o rejeito escurece com o sal. Acima de 10 000 mg/L, o limite do gado, o rejeito ganha borda vermelha.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="da"><b>Vazão de entrada</b><input type="range"><span></span></div><div class="sl" id="dr"><b>Recuperação</b><input type="range"><span></span></div><div class="sl" id="dc"><b>Sal da água bruta</b><input type="range"><span></span></div><div class="sl" id="dm"><b>Retenção da membrana</b><input type="range"><span></span></div><div class="sl" id="dh"><b>Horas por dia</b><input type="range"><span></span></div><div class="kpi"><div>Permeado<b id="k1"></b></div><div>Rejeito<b id="k2"></b></div><div class="o">Água doce por dia<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=6+w;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function mixc(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));t=Math.max(0,Math.min(1,t));return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+const SALC=c=>mixc('CFE0F7','E9C58F',Math.log10(Math.max(10,c))/Math.log10(40000)*1.2-0.25);
+const DA=SL('da',0.5,5,0.5,1,()=>draw(),v=>vg(v)+' m³/h'),DR=SL('dr',0.1,0.9,0.01,0.3,()=>draw(),v=>Math.round(v*100)+'%'),DC=SL('dc',100,5000,10,1000,()=>draw(),v=>fmt(v)+' mg/L'),DM=SL('dm',95,99.9,0.1,98,()=>draw(),v=>vg(v)+'%'),DH=SL('dh',1,24,1,10,()=>draw(),v=>v+' h');
+const Cp=()=>(1-DM.get()/100)*DC.get(),Cr=()=>(DC.get()-DR.get()*Cp())/(1-DR.get()),Qp=()=>DA.get()*DR.get(),Qr=()=>DA.get()-Qp();
+const lj=()=>DC.get()==2080&&nr(DM.get(),99.5);
+MIS.def(()=>[
+ ['O dessalinizador do livro: <b>2 m³/h</b>, recuperação <b>50%</b>, água de <b>2 080 mg/L</b> e membrana que retém <b>99,5%</b>. Qual o sal do rejeito?',()=>lj()&&DA.get()==2&&nr(DR.get(),0.5),'4 150 mg/L: o sal de 2 m³ espremido em 1 m³. O permeado sai com uns 10 mg/L.',()=>'Rejeito agora: '+f0(Cr())+' mg/L.'],
+ ['Com a água do poço e a membrana de 99,5%, ache a <b>maior recuperação</b> com rejeito de até <b>10 000 mg/L</b>, o limite do gado.',()=>lj()&&nr(DR.get(),0.79),'79%: rejeito de '+'9 870 mg/L. Com 80% passaria de 10 000, e o gado não poderia beber.',()=>'Rejeito agora: '+f0(Cr())+' mg/L.'],
+ ['Com <b>50%</b> de recuperação e <b>20 horas</b> por dia, ache a vazão de entrada que dá <b>40 m³ de permeado por dia</b>.',()=>lj()&&nr(DR.get(),0.5)&&DH.get()==20&&DA.get()==4,'4 m³/h: dois módulos de 2. São 40 m³ de água doce e 40 de rejeito por dia.',()=>'Permeado por dia agora: '+r1(Qp()*DH.get())+' m³.']]);
+function draw(){const W=340,H=210;let g=RC(0,0,W,H,'#fff','rx="10"');const w=q=>1+q*2.2;
+ g+=RC(8,80,70,50,SALC(DC.get()),'stroke="'+NAVY+'"')+TX(43,100,vg(DA.get())+' m³/h',{fs:9})+TX(43,116,fmt(DC.get())+' mg/L',{fs:9});
+ g+=SETA(80,105,118,105,NAVY,w(DA.get()));
+ g+=RC(122,60,90,90,'#EEF3FA','stroke="'+NAVY+'" stroke-width="1.5"')+LN(122,105,212,105,AGUA_E,2,'5 3')+TX(167,54,'membrana',{fs:9});
+ for(let i=0;i<Math.min(14,Math.round(Cr()/600));i++)g+=CIR(130+(i*13%76),72+(i%3)*9,2.5,ORANGE);
+ g+=SETA(214,80,250,48,ORANGE,w(Qr()))+SETA(214,130,250,162,AGUA_E,w(Qp()));
+ g+=RC(254,22,80,48,SALC(Cr()),'stroke="'+(Cr()>10000?VERM:NAVY)+'" stroke-width="'+(Cr()>10000?2.5:1)+'"')+TX(294,40,'rejeito',{fs:9})+TX(294,56,f0(Cr())+' mg/L',{fs:9,c:Cr()>10000?VERM:NAVY});
+ g+=RC(254,140,80,48,SALC(Cp()),'stroke="'+NAVY+'"')+TX(294,158,'permeado',{fs:9})+TX(294,174,r1(Cp())+' mg/L',{fs:9});
+ if(Cr()>10000)g+=TX(294,84,'salgado demais para o gado',{fs:8,c:VERM});
+ g+=TX(60,180,'recuperação '+Math.round(DR.get()*100)+'%',{fs:10,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r2(Qp())+' m³/h';$('k2').textContent=r2(Qr())+' m³/h';$('k3').textContent=r1(Qp()*DH.get())+' m³';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

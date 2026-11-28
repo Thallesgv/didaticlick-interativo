@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A panela · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A panela</h1></header>
+<main>
+<div class="card"><h2>Ferver até secar</h2><p class="muted" style="margin-top:0">Mude o volume de água, a concentração de sal e a precisão da balança (arraste ou use − e +). O sal aparece no fundo da panela, e a conta mostra a concentração com a margem de erro da balança.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="pv"><b>Volume de água</b><input type="range"><span></span></div><div class="sl" id="pc"><b>Sal na água</b><input type="range"><span></span></div><div class="sl" id="pb"><b>Precisão da balança</b><input type="range"><span></span></div><div class="kpi"><div>Sal no fundo<b id="k1"></b></div><div>Concentração medida<b id="k2"></b></div><div class="o">Erro relativo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=6+w;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function mixc(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));t=Math.max(0,Math.min(1,t));return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+const SALC=c=>mixc('CFE0F7','E9C58F',Math.log10(Math.max(10,c))/Math.log10(40000)*1.2-0.25);
+const PV=SL('pv',50,1000,50,500,()=>draw(),v=>fmt(v)+' mL'),PC=SL('pc',0,5000,10,1000,()=>draw(),v=>fmt(v)+' mg/L'),PB=SL('pb',0.01,0.1,0.01,0.05,()=>draw(),v=>vg(v)+' g');
+const m=()=>PV.get()/1000*PC.get()/1000,er=()=>m()>0?PB.get()/m():1;
+MIS.def(()=>[
+ ['Refaça o teste da Tainá: <b>250 mL</b> de água do poço, com <b>2 080 mg/L</b>. Quanto sal sobra?',()=>PV.get()==250&&PC.get()==2080,'0,52 g: 0,25 L × 2,08 g/L. Foi o que a balança marcou.',()=>'Agora sobram '+vg(Math.round(m()*1000)/1000)+' g.'],
+ ['Quanto sal sobra de <b>1 litro</b> da mesma água?',()=>PV.get()==1000&&PC.get()==2080,'2,08 g: quatro vezes mais água, quatro vezes mais sal.',()=>'Volume 1 000 mL e 2 080 mg/L.'],
+ ['Com a balança de <b>0,01 g</b> e a água do poço, ache o <b>menor volume</b> que deixa o erro relativo <b>abaixo de 1%</b>.',()=>PC.get()==2080&&nr(PB.get(),0.01)&&PV.get()==500,'500 mL deixam 1,04 g, e 0,01 ÷ 1,04 ≈ 0,96%. Com 450 mL o erro passaria de 1%. Mais amostra, menos erro.',()=>'Erro agora: '+r1(er()*100)+'%. Balança 0,01 g.']]);
+function draw(){const W=340,H=210;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const h=PV.get()/1000*110;g+=RC(30,40,70,120,'#fff','stroke="'+NAVY+'" stroke-width="1.5"')+RC(31,160-h,68,h,SALC(PC.get()),'');
+ g+=TX(65,180,fmt(PV.get())+' mL',{fs:10})+SETA(110,100,150,100,ORANGE,2.5)+TX(130,92,'ferver',{fs:9,c:ORANGE});
+ g+=PG([[160,120],[290,120],[278,160],[172,160]],'#9AA3B0','stroke="'+NAVY+'"');
+ const n=Math.min(120,Math.round(m()*40));for(let i=0;i<n;i++)g+=CIR(180+(i*37%95),156-Math.floor(i/24)*5-(i%3),2.2,'#F4F1EA');
+ g+=TX(225,180,'sobram '+vg(Math.round(m()*1000)/1000)+' g',{fs:10});
+ const lo=Math.max(0,m()-PB.get())/(PV.get()/1000)*1000,hi=(m()+PB.get())/(PV.get()/1000)*1000;
+ g+=TX(170,30,'concentração entre '+f0(lo)+' e '+f0(hi)+' mg/L',{fs:10,c:GRAY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(Math.round(m()*1000)/1000)+' g';$('k2').textContent=fmt(PC.get())+' mg/L';$('k3').textContent=m()>0?r1(er()*100)+'%':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

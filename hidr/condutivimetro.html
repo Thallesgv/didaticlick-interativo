@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O condutivímetro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O condutivímetro</h1></header>
+<main>
+<div class="card"><h2>A caneta e a panela</h2><p class="muted" style="margin-top:0">Mude a condutividade, o fator k e o sal pesado na panela (arraste ou use − e +). A reta laranja é STD = k × CE; o ponto laranja é o que a caneta estima e o azul é o que a panela pesou. O copo fica mais turvo com mais sal.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="cc"><b>Condutividade (CE)</b><input type="range"><span></span></div><div class="sl" id="ck"><b>Fator k</b><input type="range"><span></span></div><div class="sl" id="cp"><b>Sal pesado na panela</b><input type="range"><span></span></div><div class="kpi"><div>Estimativa k × CE<b id="k1"></b></div><div>Diferença da panela<b id="k2"></b></div><div class="o">Limite de 500 mg/L<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=6+w;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function mixc(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));t=Math.max(0,Math.min(1,t));return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+const SALC=c=>mixc('CFE0F7','E9C58F',Math.log10(Math.max(10,c))/Math.log10(40000)*1.2-0.25);
+const CC=SL('cc',0,5000,10,1000,()=>draw(),v=>fmt(v)+' µS/cm'),CK=SL('ck',0.5,0.85,0.01,0.7,()=>draw(),v=>vg(v)),CP=SL('cp',0,3500,10,1500,()=>draw(),v=>fmt(v)+' mg/L');
+const est=()=>CK.get()*CC.get();
+MIS.def(()=>[
+ ['Calibre a caneta: o poço deu <b>3 200 µS/cm</b> e a panela pesou <b>2 080 mg/L</b>. Ache o k que faz a estimativa bater com a panela.',()=>CC.get()==3200&&CP.get()==2080&&nr(CK.get(),0.65),'k = 2 080 ÷ 3 200 = 0,65. Agora a caneta "pesa" o sal sem ferver.',()=>'Diferença agora: '+f0(est()-CP.get())+' mg/L.'],
+ ['Com k = 0,65, ache a condutividade que corresponde ao <b>limite de 500 mg/L</b>.',()=>nr(CK.get(),0.65)&&CC.get()==770,'770 µS/cm: 0,65 × 770 ≈ 500. Acima disso, a água do Lajedo passa do limite.',()=>'Estimativa agora: '+f0(est())+' mg/L.'],
+ ['Uma água mede <b>800 µS/cm</b>. Ache o <b>maior k</b> que ainda a faria parecer dentro do limite de 500 mg/L.',()=>CC.get()==800&&nr(CK.get(),0.62),'k = 0,62 dá 496 mg/L; com o k certo do Lajedo (0,65), são 520: passa. Um k errado engana, por isso se calibra com a panela.',()=>'Estimativa agora: '+f0(est())+' mg/L.']]);
+function draw(){const W=340,H=230,ox=46,oy=200,kx=200/5000,ky=170/3500;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let z=0;z<=3500;z+=500)g+=LN(ox,oy-z*ky,ox+200,oy-z*ky,'#E5E7EB',1)+TX(ox-4,oy-z*ky+3,fmt(z),{fs:8,a:'end'});
+ for(let c=0;c<=5000;c+=1000)g+=TX(ox+c*kx,oy+13,fmt(c),{fs:8});
+ g+=TX(ox+100,oy+26,'condutividade (µS/cm)',{fs:8,c:GRAY});
+ g+=LN(ox,oy-500*ky,ox+200,oy-500*ky,VERM,1,'4 3')+TX(ox+198,oy-500*ky-4,'limite 500',{fs:8,c:VERM,a:'end'});
+ const e=Math.min(3500,CK.get()*5000);g+=LN(ox,oy,ox+200*Math.min(1,3500/(CK.get()*5000)),oy-e*ky,ORANGE,2);
+ g+=CIR(ox+CC.get()*kx,oy-Math.min(3500,est())*ky,5,ORANGE)+CIR(ox+CC.get()*kx,oy-CP.get()*ky,4,AGUA_E);
+ const cx=290;g+=RC(cx-26,70,52,90,SALC(est()),'stroke="'+NAVY+'" stroke-width="1.5"')+LN(cx+8,40,cx+8,120,NAVY,4)+RC(cx+2,30,12,16,ORANGE,'rx="3"');
+ g+=TX(cx,180,f0(est())+' mg/L',{fs:10,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=f0(est())+' mg/L';$('k2').textContent=f0(est()-CP.get())+' mg/L';$('k3').textContent=est()<=500?'dentro':'passou';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
