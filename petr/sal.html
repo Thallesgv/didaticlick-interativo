@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O sal que se fecha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O sal que se fecha</h1></header>
+<main>
+<div class="card"><h2>A folga que acaba</h2><p class="muted" style="margin-top:0">Mude o diâmetro da broca, o do revestimento, a taxa de fechamento do sal, o tempo desde que a broca passou, o sal a atravessar e a velocidade de perfuração (arraste ou use − e +). O círculo bege é o buraco; o cinza, o revestimento.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Broca (polegadas)</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Revestimento (polegadas)</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Fechamento por hora</b><input type="range"><span></span></div><div class="sl" id="st"><b>Horas desde a broca</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Sal a atravessar</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Velocidade de perfuração</b><input type="range"><span></span></div><div class="kpi"><div>Folga agora<b id="k1"></b></div><div>Horas até zerar<b id="k2"></b></div><div class="o">Dias no sal<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,DEG=180/Math.PI,m0=v=>fmt(Math.round(v));
+const SB=SL('sb',8.5,17.5,0.25,17.5,()=>draw(),v=>vg(v)+'"'),SRv=SL('sr',7,16,0.25,13.25,()=>draw(),v=>vg(v)+'"'),SX=SL('sx',0.01,0.2,0.01,0.1,()=>draw(),v=>vg(r2(v))+'"/h'),
+ ST=SL('st',0,100,1,10,()=>draw(),v=>v+' h'),SS=SL('ss',500,3000,2,1000,()=>draw(),v=>m0(v)+' m'),SV=SL('sv',40,200,10,80,()=>draw(),v=>v+' m/dia');
+const f0=()=>SB.get()-SRv.get(),hz=()=>f0()>0?f0()/SX.get():0,ft=()=>Math.max(0,f0()-SX.get()*ST.get()),dias=()=>SS.get()/SV.get();
+MIS.def(()=>[
+ ['Monte o sal do Arraia: broca de <b>12¼"</b>, revestimento de <b>10¾"</b> e fechamento de <b>0,05" por hora</b>.',()=>SB.get()==12.25&&SRv.get()==10.75&&Math.abs(SX.get()-0.05)<1e-9,'Folga de 1,5" e 30 horas até zerar: 1,5 ÷ 0,05.',()=>'Folga agora de '+vg(r2(f0()))+'".'],
+ ['Calcule a travessia: <b>2 306 m</b> de sal a <b>120 m por dia</b>.',()=>SS.get()==2306&&SV.get()==120,'19,2 dias furando sal: 2 306 ÷ 120.',()=>vg(r1(dias()))+' dias agora.'],
+ ['Consiga pelo menos <b>48 horas</b> de folga (mude o que quiser).',()=>f0()>0&&hz()>=48-1e-9,()=>vg(r1(hz()))+' horas. Uma folga maior ou um sal que fecha mais devagar (lama mais pesada) dão mais tempo.',()=>'Agora: '+vg(r1(hz()))+' horas.']]);
+function draw(){const W=340,H=230;let g=RC(0,0,W,H,'#fff','rx="10"');const cx=90,cy=110,k=5.5,cab=f0()>0;
+ g+=RC(10,10,160,200,'#EEF2F6','rx="8"');
+ const hole=cab?SRv.get()+ft():SB.get();g+=CIR(cx,cy,hole/2*k,'#E3D3AE','stroke="#A9530F" stroke-width="1.5"');
+ g+=CIR(cx,cy,SRv.get()/2*k,'#B8C2CC','stroke="'+NAVY+'" stroke-width="1.5"')+CIR(cx,cy,SRv.get()/2*k-5,'#fff');
+ g+=TX(cx,200,cab?(ft()>0?'folga '+vg(r2(ft()))+'"':'preso!'):'não cabe!',{fs:11,c:cab&&ft()>0?NAVY:VERM});
+ const gx=196,gy=30,gw=130,gh=150,Xt=t=>gx+t/100*gw,Yf=f=>gy+gh-f/4*gh;
+ g+=LN(gx,gy+gh,gx+gw,gy+gh,NAVY,1)+LN(gx,gy,gx,gy+gh,NAVY,1);
+ for(const t of[0,50,100])g+=TX(Xt(t),gy+gh+13,t+' h',{fs:8});for(const f of[0,2,4])g+=TX(gx-4,Yf(f)+3,f,{fs:8,a:'end'});
+ if(cab){const te=Math.min(100,hz());g+=LN(Xt(0),Yf(Math.min(f0(),4)),Xt(te),Yf(Math.max(0,f0()-SX.get()*te)),VERM,2.5);g+=CIR(Xt(ST.get()),Yf(Math.min(ft(),4)),4,ORANGE);}
+ g+=TX(gx+gw/2,gy-10,'folga × tempo',{fs:9,c:'#5B6B80'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=cab?vg(r2(ft()))+'"':'—';$('k2').textContent=cab?vg(r1(hz()))+' h':'—';$('k3').textContent=vg(r1(dias()));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

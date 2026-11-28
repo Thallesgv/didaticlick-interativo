@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O poço em J · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O poço em J</h1></header>
+<main>
+<div class="card"><h2>Vertical, curva e tangente</h2><p class="muted" style="margin-top:0">Mude o ponto de desvio (KOP), o ganho a cada 30 m, o afastamento e a profundidade do alvo (arraste ou use − e +). O simulador acha a inclinação que faz a tangente cair no alvo. Fundo do mar a 2 100 m; desenho em escala.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sk"><b>Ponto de desvio (KOP)</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Ganho a cada 30 m</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Afastamento</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Alvo (vertical)</b><input type="range"><span></span></div><div class="kpi"><div>Inclinação final<b id="k1"></b></div><div>Tangente<b id="k2"></b></div><div class="o">Profundidade medida<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,DEG=180/Math.PI,m0=v=>fmt(Math.round(v));
+const SK=SL('sk',2100,4500,50,3000,()=>draw(),v=>m0(v)+' m'),SG=SL('sg',1,6,0.5,3,()=>draw(),v=>vg(v)+'°'),SH=SL('sh',500,4000,50,1500,()=>draw(),v=>m0(v)+' m'),SZ=SL('sz',3000,7000,50,5300,()=>draw(),v=>m0(v)+' m');
+const R=()=>360/SG.get()*30/(2*Math.PI);
+function plano(){const r=R(),V=SZ.get()-SK.get(),H=SH.get();if(V<=0)return null;
+ const f=a=>{const D=V-r*Math.sin(a);return D<0?null:r*(1-Math.cos(a))+D*Math.tan(a);};
+ let lo=1e-6,hi=89.9*RAD;if(f(hi)!==null&&f(hi)<H)return null;
+ for(let i=0;i<80;i++){const m=(lo+hi)/2,v=f(m);if(v===null||v>=H)hi=m;else lo=m;}
+ const a=(lo+hi)/2,D=V-r*Math.sin(a);if(D<0)return null;const L=D/Math.cos(a),s=r*a;
+ return{a,s,L,md:Math.round(SK.get())+Math.round(s)+Math.round(L)};}
+let PP=plano();const ok=()=>PP!==null,arr=()=>SG.get()==3&&SH.get()==2000&&SZ.get()==5300,th=()=>ok()?PP.a*DEG:0;
+MIS.def(()=>[
+ ['Monte o <b>Arraia</b>: KOP 2 600 m, ganho de 3°, afastamento 2 000 m, alvo a 5 300 m.',()=>arr()&&SK.get()==2600,'38,7° de inclinação, curva de 387 m e tangente de 3 000 m: 2 600 + 387 + 3 000 = 5 987 m medidos.',()=>'Confira os quatro controles.'],
+ ['No Arraia, leve o afastamento a <b>3 000 m</b>. Qual a inclinação agora?',()=>SG.get()==3&&SZ.get()==5300&&SK.get()==2600&&SH.get()==3000,()=>'Uns '+vg(r1(th()))+'°, e o poço medido cresce para '+fmt(PP.md)+' m: mais longe custa mais tubo e mais ângulo.',()=>'KOP 2 600, ganho 3°, alvo 5 300 e afastamento 3 000.'],
+ ['Volte ao Arraia (ganho 3°, afastamento 2 000 m, alvo 5 300 m) e ache um KOP que deixe a inclinação em <b>até 37°</b>.',()=>arr()&&ok()&&th()<=37,()=>'KOP '+m0(SK.get())+' m: '+vg(r1(th()))+'°. Começar mais cedo dá mais descida para afastar, mas a tangente fica mais longa ('+m0(PP.L)+' m).',()=>arr()?(ok()?'Inclinação agora: '+vg(r1(th()))+'°.':'Assim não chega.'):'Ganho 3°, afastamento 2 000, alvo 5 300.']]);
+function draw(){PP=plano();const W=340,H=270,k=240/7200,ox=40,oy=14,X=h=>ox+h*k,Y=z=>oy+z*k;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(X(-800),Y(0),X(4400)-X(-800),Y(2100)-Y(0),'#CFE0F7')+RC(X(-800),Y(2100),X(4400)-X(-800),Y(7200)-Y(2100),'#E3D3AE');
+ for(const z of[0,2000,4000,6000])g+=TX(ox-28,Y(z)+3,fmt(z),{fs:8,a:'start',c:'#5B6B80'});
+ g+=LN(X(0),Y(SZ.get()),X(SH.get()),Y(SZ.get()),NAVY,0.8,'3 3')+CIR(X(SH.get()),Y(SZ.get()),5,'#7A5230');
+ if(ok()){const r=R(),a=PP.a,kop=SK.get(),pts=[[X(0),Y(0)],[X(0),Y(kop)]];for(let i=1;i<=30;i++){const b=a*i/30;pts.push([X(r*(1-Math.cos(b))),Y(kop+r*Math.sin(b))]);}
+  pts.push([X(SH.get()),Y(SZ.get())]);g+=PL(pts,VERM,3)+CIR(X(0),Y(kop),3.5,NAVY)+TX(X(0)+6,Y(kop)+3,'KOP',{fs:9,a:'start'});
+  const e=pts[31];g+=CIR(e[0],e[1],3,NAVY)+TX(e[0]+6,e[1]+3,vg(r1(a*DEG))+'°',{fs:9,a:'start',c:ORANGE});
+  $('k1').textContent=vg(r1(a*DEG))+'°';$('k2').textContent=m0(PP.L)+' m';$('k3').textContent=fmt(PP.md)+' m';}
+ else{g+=PL([[X(0),Y(0)],[X(0),Y(Math.min(SK.get(),SZ.get()))]],VERM,3)+TX(W/2,H-12,'Assim não chega: comece a curva mais cedo ou mude o ganho.',{fs:10,c:VERM});
+  $('k1').textContent='—';$('k2').textContent='—';$('k3').textContent='—';}
+ $('fig').innerHTML=SVG(W,H,g);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
