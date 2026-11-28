@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O selo aguenta? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O selo aguenta?</h1></header>
+<main>
+<div class="card"><h2>Pressão a mais = (ρágua − ρóleo) · g · h</h2><p class="muted" style="margin-top:0">Mude a altura da coluna, a densidade do óleo, a da água da formação e a capacidade do selo (arraste ou use − e +). O gráfico mostra a reta da pressão a mais; se ela passar da capacidade, o selo vaza.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sh"><b>Altura da coluna</b><input type="range"><span></span></div><div class="sl" id="so"><b>Densidade do óleo</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Densidade da água</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Capacidade do selo</b><input type="range"><span></span></div><div class="kpi"><div>Pressão a mais<b id="k1"></b></div><div>Coluna máxima<b id="k2"></b></div><div class="o">O selo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SH=SL('sh',0,400,10,50,()=>draw(),v=>v+' m'),SO=SL('so',600,950,10,850,()=>draw(),v=>fmt(v)+' kg/m³'),SW=SL('sw',1000,1200,10,1050,()=>draw(),v=>fmt(v)+' kg/m³'),SC=SL('sc',0.5,20,0.5,2,()=>draw(),v=>vg(v)+' bar');
+const k=()=>(SW.get()-SO.get())*9.8/1e5,dp=()=>k()*SH.get(),hmax=()=>SC.get()/k(),seg=()=>dp()<=SC.get();
+const pad=()=>SO.get()==850&&SW.get()==1050;
+MIS.def(()=>[
+ ['Arraia: coluna de <b>200 m</b>, óleo de 850 kg/m³ e água de 1 050 kg/m³. Qual a pressão a mais no topo?',()=>pad()&&SH.get()==200,'200 × 9,8 × 200 = 392 000 Pa ≈ 3,9 bar. Com o sal por cima, é muito pouco.',()=>!pad()?'Óleo 850 e água 1 050 kg/m³.':'Ponha a coluna em 200 m.'],
+ ['Com um folhelho de <b>2 bar</b> (e as mesmas densidades), ache a <b>maior coluna</b> que ele segura (de 10 em 10 m).',()=>pad()&&SC.get()==2&&SH.get()==100,'100 m dão 1,96 bar: segura. 110 m dariam 2,16 bar: vaza. A coluna máxima é de uns 102 m, metade do fechamento do Arraia.',()=>!pad()||SC.get()!=2?'Óleo 850, água 1 050 e selo de 2 bar.':(seg()?'Segura. Tente uma coluna maior.':'Vazou. Diminua a coluna.')],
+ ['Troque por um óleo mais leve, de <b>750 kg/m³</b>, com 200 m de coluna e água de 1 050 kg/m³.',()=>SO.get()==750&&SW.get()==1050&&SH.get()==200,()=>'300 × 9,8 × 200 ≈ '+vg(r1(dp()))+' bar: 50% a mais que com o óleo de 850. Quanto mais leve o fluido, mais ele empurra o selo.',()=>'Óleo 750, água 1 050 e coluna 200 m.']]);
+function draw(){const W=340,H=240;let g=RC(0,0,W,H,'#fff','rx="10"');const ox=44,oy=200,gw=150,gh=170,X=p=>ox+p/20*gw,Y=h=>oy-h/400*gh;
+ for(let p=0;p<=20;p+=5)g+=LN(X(p),oy,X(p),oy-gh,'#E5E7EB',1)+TX(X(p),oy+13,p,{fs:9});
+ for(let h=0;h<=400;h+=100)g+=LN(ox,Y(h),ox+gw,Y(h),'#E5E7EB',1)+TX(ox-4,Y(h)+3,h+' m',{fs:9,a:'end'});
+ g+=LN(ox,oy,ox+gw,oy,NAVY,1.5)+LN(ox,oy,ox,oy-gh,NAVY,1.5)+TX(ox+gw/2,oy+28,'pressão a mais (bar)',{fs:10});
+ const hm=Math.min(400,20/k());g+=LN(X(0),Y(0),X(k()*hm),Y(hm),OLEO_C,3)+LN(X(SC.get()),oy,X(SC.get()),oy-gh,'#2F5FA8',1.5,'5 3');
+ g+=CIR(X(Math.min(20,dp())),Y(SH.get()),6,seg()?GREEN:VERM,'stroke="#fff" stroke-width="2"');
+ const bx=225,bw=100;const hc=Math.min(SH.get(),400)/400*110;
+ g+=RC(bx,30,bw,40,SAL,'stroke="'+NAVY+'"')+TX(bx+bw/2,54,'selo',{fs:11});
+ g+=RC(bx,70,bw,150,'#9EC1EE','')+RC(bx,70,bw,hc,OLEO_C,'')+TX(bx+bw/2,70+hc/2+4,SH.get()>0?'óleo':'',{fs:11,c:'#fff'});
+ if(!seg()){for(let i=0;i<5;i++)g+=CIR(bx+15+i*18,40+(i%2)*14,3.5,OLEO_C);g+=TX(bx+bw/2,22,'vazando!',{fs:11,c:VERM});}
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(dp()))+' bar';$('k2').textContent=fmt(Math.floor(hmax()))+' m';$('k3').textContent=seg()?'segura':'vaza';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
