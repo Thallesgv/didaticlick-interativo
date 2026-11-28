@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O mapa do domo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O mapa do domo</h1></header>
+<main>
+<div class="card"><h2>Curvas de mesma profundidade</h2><p class="muted" style="margin-top:0">Mude a posição do ponto, para leste e para norte a partir da crista, e o intervalo entre as curvas (arraste ou use − e +). O mapa mostra o topo do reservatório do Bloco Arraia até a curva de fechamento (laranja); o ponto vermelho diz a profundidade ali.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>Leste (km)</b><input type="range"><span></span></div><div class="sl" id="sy"><b>Norte (km)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Intervalo das curvas</b><input type="range"><span></span></div><div class="kpi"><div>Profundidade do topo<b id="k1"></b></div><div>Curvas dentro do fechamento<b id="k2"></b></div><div class="o">Distância à crista<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SX=SL('sx',-6,6,0.1,2,()=>draw(),v=>vg(r1(v))+' km'),SY=SL('sy',-4,4,0.1,1.5,()=>draw(),v=>vg(r1(v))+' km'),SI=SL('si',25,200,25,50,()=>draw(),v=>v+' m');
+const z=(x,y)=>5300+200*((x/4.5)**2+(y/2.5)**2),zp=()=>z(SX.get(),SY.get()),ncur=()=>Math.floor(200/SI.get()+1e-9);
+MIS.def(()=>[
+ ['Leve o ponto até a <b>crista</b> do domo.',()=>Math.abs(SX.get())<0.01&&Math.abs(SY.get())<0.01,'5 300 m: o ponto mais raso do topo do reservatório. É onde o poço vai furar.',()=>'Agora o topo está a '+fmt(Math.round(zp()))+' m. Procure o ponto mais raso.'],
+ ['No <b>eixo comprido</b> (norte = 0), ache um ponto em que o topo esteja a <b>5 400 m</b> (diferença menor que 3 m).',()=>Math.abs(SY.get())<0.01&&Math.abs(zp()-5400)<3,()=>'Leste '+vg(r1(SX.get()))+' km: '+fmt(Math.round(zp()))+' m. A curva de 5 400 m fica a 4,5 × √0,5 ≈ 3,2 km da crista, não na metade dos 4,5 km.',()=>Math.abs(SY.get())>0.01?'Ponha o norte em 0.':'Agora: '+fmt(Math.round(zp()))+' m.'],
+ ['Mude o intervalo para <b>100 m</b>. Quantas curvas ficam dentro do fechamento, contando a de 5 500 m?',()=>SI.get()==100,()=>ncur()+' curvas: 5 400 e 5 500 m. Com 50 m seriam 4. Intervalo menor, mapa mais detalhado.',()=>'Agora o intervalo é '+SI.get()+' m.']]);
+function draw(){const W=340,H=240,k=25,cx=170,cy=120,X=x=>cx+x*k,Y=y=>cy-y*k;let g=RC(0,0,W,H,'#FBF7EE','rx="10"');
+ for(let i=-6;i<=6;i++)g+=LN(X(i),Y(-4.6),X(i),Y(4.6),'#E5E7EB',1);for(let j=-4;j<=4;j++)g+=LN(X(-6.6),Y(j),X(6.6),Y(j),'#E5E7EB',1);
+ g+=ELI(cx,cy,4.5*k,2.5*k,'#F6E3CB','stroke="'+ORANGE+'" stroke-width="3"');
+ for(let c=SI.get();c<200-1e-9;c+=SI.get()){const f=Math.sqrt(c/200);g+=ELI(cx,cy,4.5*f*k,2.5*f*k,'none','stroke="'+NAVY+'" stroke-width="1.2"')+TX(cx,cy+2.5*f*k-3,fmt(5300+c),{fs:9});}
+ g+=TX(cx,cy+2.5*k-3,'5 500',{fs:9,c:ORANGE})+CIR(cx,cy,3,NAVY)+TX(cx,cy-6,'crista',{fs:9});
+ const px=X(SX.get()),py=Y(SY.get());g+=CIR(px,py,6,VERM,'stroke="#fff" stroke-width="2"')+TX(px+(SX.get()>3?-9:9),py-8,fmt(Math.round(zp()))+' m',{fs:11,c:VERM,a:SX.get()>3?'end':'start'});
+ g+=TX(8,H-8,'1 quadrado = 1 km',{fs:9,a:'start'})+TX(W-8,16,'N ↑',{fs:11,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(zp()))+' m';$('k2').textContent=ncur();$('k3').textContent=vg(r1(Math.hypot(SX.get(),SY.get())))+' km';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
