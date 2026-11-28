@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O cone de rebaixamento · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O cone de rebaixamento</h1></header>
+<main>
+<div class="card"><h2>O funil em volta do poço</h2><p class="muted" style="margin-top:0">Mude o tempo de bombeamento, a vazão, a transmissividade e o coeficiente de armazenamento (arraste ou use − e +) e veja o cone se abrir. A cacimba da Dona Socorro fica a 300 m, mas tira água da areia, separada da rocha pelo cano e pelo cimento.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="nt"><b>Tempo de bombeamento</b><input type="range"><span></span></div><div class="sl" id="nq"><b>Vazão</b><input type="range"><span></span></div><div class="sl" id="nT"><b>Transmissividade T</b><input type="range"><span></span></div><div class="sl" id="ns"><b>Armazenamento S (× 0,001)</b><input type="range"><span></span></div><div class="kpi"><div>Raio de influência<b id="k1"></b></div><div>Rebaixamento a 50 m<b id="k2"></b></div><div class="o">Na rocha sob a cacimba<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const L10=Math.log10;const sT=(Q,T,S,r,tmin)=>0.183*Q/T*L10(2.25*T*(tmin/1440)/(r*r*S));
+const NT=SL('nt',0.1,100,0.1,0.5,()=>draw(),v=>vg(v)+(v==1?' dia':' dias')),NQ=SL('nq',1,10,0.5,3,()=>draw(),v=>vg(v)+' m³/h'),NTT=SL('nT',1,50,1,20,()=>draw(),v=>v+' m²/dia'),NS=SL('ns',0.1,20,0.1,2,()=>draw(),v=>vg(v));
+const S=()=>NS.get()/1000,r0=()=>Math.sqrt(2.25*NTT.get()*NT.get()/S()),D=()=>0.183*NQ.get()*24/NTT.get(),sr=r=>r>=r0()?0:2*D()*L10(r0()/r);
+const lj=()=>NQ.get()==5&&NTT.get()==10&&Math.abs(NS.get()-1)<0.001;
+MIS.def(()=>[
+ ['Monte o poço do Lajedo: <b>5 m³ por hora</b>, <b>T = 10</b>, <b>S = 0,001</b> (1 na escala), com <b>1 dia</b> de bomba. Qual o raio do cone?',()=>lj()&&Math.abs(NT.get()-1)<0.001,'150 m: √(2,25 × 10 × 1 ÷ 0,001) = √22 500. A 50 m do poço, o nível baixou uns 2,1 m.',()=>'Vazão 5, T 10, S 1 e 1 dia.'],
+ ['Em quantos dias o cone chega à rocha embaixo da <b>cacimba, a 300 m</b>?',()=>lj()&&Math.abs(NT.get()-4)<0.001,'4 dias: o raio dobrou e o tempo quadruplicou. Mas a cacimba tira água da areia, e o cano com cimento separa as duas.',()=>'Agora o raio é '+fmt(Math.round(r0()))+' m.'],
+ ['Com 1 dia, ponha <b>S = 0,01</b> (10 na escala). O que acontece com o cone?',()=>NQ.get()==5&&NTT.get()==10&&Math.abs(NS.get()-10)<0.001&&Math.abs(NT.get()-1)<0.001,()=>'O raio cai para '+fmt(Math.round(r0()))+' m: uma rocha que solta mais água por metro de descida não precisa puxar de tão longe.',()=>'Vazão 5, T 10, 1 dia e S 10.']]);
+function draw(){const W=340,H=220,cx=170,y0=50,kx=150/1000,ky=6;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(10,y0,320,160,'#EEF3FA','')+LN(10,y0,330,y0,AGUA_E,1.2,'4 3')+TX(14,y0-6,'nível antes de ligar',{fs:8,c:AGUA_E,a:'start'});
+ let L=[],R=[];for(let r=2;r<=1000;r*=1.08){const yy=y0+Math.min(25,sr(r))*ky;L.unshift([cx-r*kx,yy]);R.push([cx+r*kx,yy]);}
+ g+=PL(L.concat(R),ORANGE,2.5)+RC(cx-3,y0-20,6,170,NAVY,'')+TX(cx,y0-24,'poço',{fs:9});
+ const xc=cx+300*kx;g+=LN(xc,y0-18,xc,y0+4,TERRA_E,2)+TX(xc+4,y0-20,'cacimba (300 m)',{fs:8,c:TERRA_E,a:'start'});
+ const xr=Math.min(330,cx+r0()*kx);g+=LN(xr,y0-6,xr,y0+6,VERM,2)+TX(Math.min(310,xr),y0+18,fmt(Math.round(r0()))+' m',{fs:9,c:VERM});
+ g+=TX(170,212,'a figura mostra 1 000 m para cada lado; a profundidade está exagerada',{fs:8,c:GRAY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(r0()))+' m';$('k2').textContent=r2(sr(50))+' m';$('k3').textContent=r2(sr(300))+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

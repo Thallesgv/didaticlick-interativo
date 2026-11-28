@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A recuperação · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A recuperação</h1></header>
+<main>
+<div class="card"><h2>A água voltando</h2><p class="muted" style="margin-top:0">Mude o tempo desde que a bomba desligou, quanto tempo ela ficou ligada e a inclinação D do teste (arraste ou use − e +). O poço mostra o nível subindo; a barra mostra quanto já foi recuperado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ut"><b>Tempo depois de desligar</b><input type="range"><span></span></div><div class="sl" id="ub"><b>Tempo de bomba ligada</b><input type="range"><span></span></div><div class="sl" id="ud"><b>Inclinação D</b><input type="range"><span></span></div><div class="kpi"><div>Falta voltar (s′)<b id="k1"></b></div><div>Nível na sonda<b id="k2"></b></div><div class="o">Recuperado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const L10=Math.log10;const sT=(Q,T,S,r,tmin)=>0.183*Q/T*L10(2.25*T*(tmin/1440)/(r*r*S));
+function POCO(g,x,y0,k,nivel,prof,cor){g+=RC(x-9,y0,18,prof*k,'#fff','stroke="'+NAVY+'" stroke-width="1.2"');if(nivel<prof)g+=RC(x-8,y0+nivel*k,16,(prof-nivel)*k,cor||AGUA,'');return g;}
+const UT=SL('ut',1,2880,1,5,()=>draw(),v=>v<60?v+' min':vg(Math.round(v/6)/10)+' h ('+fmt(v)+' min)'),UB=SL('ub',60,4320,60,720,()=>draw(),v=>vg(v/60)+' h'),UD=SL('ud',0.5,5,0.1,1.5,()=>draw(),v=>vg(v)+' m');
+const sd=()=>sT(UD.get()/0.183*10,10,0.001,0.076,UB.get()),sp=()=>UD.get()*L10((UB.get()+UT.get())/UT.get()),rec=()=>Math.max(0,(sd()-sp())/sd()*100);
+const lj=()=>UB.get()==1440&&Math.abs(UD.get()-2.2)<0.001;
+MIS.def(()=>[
+ ['O teste do Lajedo: bomba ligada <b>24 h</b>, <b>D = 2,2 m</b>. Quanto falta voltar <b>1 hora</b> depois de desligar?',()=>lj()&&UT.get()==60,()=>'s′ = 2,2 × log (1 500 ÷ 60) ≈ '+r2(sp())+' m. Em uma hora, o poço já recuperou uns '+Math.round(rec())+'%.',()=>'Bomba 24 h, D 2,2 e 60 min.'],
+ ['Ache quando o poço recupera <b>90%</b> (entre 89,5% e 90,5%).',()=>lj()&&rec()>=89.5&&rec()<=90.5,()=>fmt(UT.get())+' minutos, quase 7 horas: os últimos centímetros são os que demoram.',()=>'Agora: '+r1(rec())+'%.'],
+ ['Deixe a bomba ligada <b>48 h</b> e olhe o poço <b>24 h</b> depois de desligar. Falta mais ou menos que no teste de 24 h?',()=>UB.get()==2880&&Math.abs(UD.get()-2.2)<0.001&&UT.get()==1440,()=>'Faltam '+r2(sp())+' m, contra 0,66 m no teste de 24 h. Bombear mais tempo deixa a volta mais lenta.',()=>'Bomba 48 h, D 2,2 e 1 440 min.']]);
+function draw(){const W=340,H=220,y0=20,k=8;let g=RC(0,0,W,H,'#fff','rx="10"');const s0=sd(),s1=Math.max(0,sp());
+ g+=RC(40,y0,80,24*k,'#C9C3BA','')+LN(30,y0,130,y0,TERRA_E,2);g=POCO(g,80,y0,k,Math.min(23.9,s1),24,AGUA);
+ g+=LN(60,y0+Math.min(24,s0)*k,100,y0+Math.min(24,s0)*k,VERM,1.2,'4 3')+TX(104,y0+Math.min(24,s0)*k+4,'ao desligar',{fs:8,c:VERM,a:'start'});
+ g+=TX(80,y0-6,'NE',{fs:9,c:AGUA_E});
+ const bx=170,bw=150;g+=RC(bx,90,bw,26,'#E5E7EB','rx="6"')+RC(bx,90,bw*rec()/100,26,AGUA,'rx="6"')+TX(bx+bw/2,82,'recuperado: '+r1(rec())+'%',{fs:11,c:NAVY});
+ g+=TX(bx+bw/2,150,'faltam '+r2(s1)+' m para o nível',{fs:10,c:AGUA_E})+TX(bx+bw/2,166,'voltar ao estático',{fs:10,c:AGUA_E});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r2(s1)+' m';$('k2').textContent=r2(6+s1)+' m';$('k3').textContent=r1(rec())+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
