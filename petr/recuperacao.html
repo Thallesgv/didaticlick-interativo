@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Até onde enche · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Até onde enche</h1></header>
+<main>
+<div class="card"><h2>Coluna = 200 × √(fração)</h2><p class="muted" style="margin-top:0">Mude a capacidade da armadilha (cheia até o derrame, com 200 m de coluna), o óleo que chegou e o fator de recuperação (arraste ou use − e +). Veja a tigela encher, transbordar e quanto óleo sai pelo poço.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Capacidade da armadilha</b><input type="range"><span></span></div><div class="sl" id="sq"><b>Óleo que chegou</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Fator de recuperação</b><input type="range"><span></span></div><div class="kpi"><div>Coluna de óleo<b id="k1"></b></div><div>Vazou pelo derrame<b id="k2"></b></div><div class="o">Recuperável<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SC=SL('sc',0.5,2,0.01,1.5,()=>draw(),v=>vg(r2(v))+' bilhão'),SQ=SL('sq',0.2,2,0.01,0.6,()=>draw(),v=>vg(r2(v))+' bilhão'),SR=SL('sr',5,60,1,20,()=>draw(),v=>v+'%');
+const fr=()=>Math.min(1,SQ.get()/SC.get()),col=()=>200*Math.sqrt(fr()),guard=()=>Math.min(SQ.get(),SC.get()),vaza=()=>Math.max(0,SQ.get()-SC.get()),rec=()=>guard()*SR.get()/100;
+const bi=v=>v>=1?vg(r2(v))+' bilhão':fmt(Math.round(v*1000))+' milhões',arr=()=>Math.abs(SC.get()-1.14)<0.001&&Math.abs(SQ.get()-1)<0.001;
+MIS.def(()=>[
+ ['Monte o <b>Arraia</b>: capacidade de 1,14 bilhão de barris e 1,00 bilhão chegando. Qual a coluna?',()=>arr(),()=>fmt(Math.round(col()))+' m: a tigela está 88% cheia, mas a coluna é 94% da máxima.',()=>'Capacidade 1,14 e chegada 1,00.'],
+ ['No Arraia, use um fator de recuperação de <b>30%</b>. Quanto sai pelo poço?',()=>arr()&&SR.get()==30,'300 milhões de barris. O resto fica preso nos poros.',()=>arr()?'Fator agora: '+SR.get()+'%.':'Capacidade 1,14 e chegada 1,00.'],
+ ['Faça chegar <b>mais óleo do que cabe</b>. O que acontece com a coluna?',()=>SQ.get()>SC.get()+1e-9,()=>'A coluna para em 200 m e '+bi(vaza())+' de barris vazam pelo derrame para o vizinho, como no Livro 2.',()=>'Chegando '+bi(SQ.get())+' numa armadilha de '+bi(SC.get())+'.']]);
+function draw(){const W=340,H=220,cx=130,top=24,hh=170,hw=110,Y=z=>top+z/200*hh;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const pts=[];for(let i=0;i<=40;i++){const z=200*i/40;pts.push([cx-hw*Math.sqrt(z/200),Y(z)]);}const pr=[];for(let i=40;i>=0;i--){const z=200*i/40;pr.push([cx+hw*Math.sqrt(z/200),Y(z)]);}
+ g+=PG([...pts,...pr],'#F3EBDD','');const c=col();const po=[];for(let i=0;i<=30;i++){const z=c*i/30;po.push([cx-hw*Math.sqrt(z/200),Y(z)]);}for(let i=30;i>=0;i--){const z=c*i/30;po.push([cx+hw*Math.sqrt(z/200),Y(z)]);}
+ if(c>0)g+=PG(po,'#7A5230','');g+=PL([...pts,...pr],'#8F7440',2.5)+LN(cx-hw-10,Y(200),cx+hw+30,Y(200),VERM,1.2,'5 3')+TX(cx-hw-10,Y(200)+13,'derrame',{fs:9,c:VERM,a:'start'});
+ g+=LN(cx-hw*Math.sqrt(c/200)-6,Y(c),cx+hw*Math.sqrt(c/200)+6,Y(c),'#2F5FA8',1,'2 2')+TX(cx,top-6,'coluna de '+fmt(Math.round(c))+' m',{fs:10});
+ if(vaza()>0)g+=PG([[cx+hw,Y(200)],[cx+hw+30,Y(200)+6],[cx+hw+30,Y(200)+14]],'#7A5230','')+TX(cx+hw+4,Y(200)+26,'vaza',{fs:10,c:VERM,a:'start'});
+ const bx=268,bh=150,s=2;g+=TX(bx+25,top,'barris',{fs:9})+RC(bx+10,top+8,30,bh,'none','stroke="'+NAVY+'"')+RC(bx+10,top+8+bh-guard()/s*bh,30,guard()/s*bh,'#C4A57F','')+RC(bx+10,top+8+bh-rec()/s*bh,30,rec()/s*bh,ORANGE,'');
+ g+=TX(bx+25,top+bh+20,'laranja:',{fs:9,c:ORANGE})+TX(bx+25,top+bh+31,'sai',{fs:9,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(c))+' m';$('k2').textContent=vaza()>0?bi(vaza()):'nada';$('k3').textContent=bi(rec());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

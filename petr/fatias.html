@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fatiando o domo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Fatiando o domo</h1></header>
+<main>
+<div class="card"><h2>Soma das fatias</h2><p class="muted" style="margin-top:0">Mude a área dentro da curva de fechamento, a altura do fechamento, a coluna de óleo e a espessura de cada fatia (arraste ou use − e +). Cada fatia vira um prisma com a área de baixo (barras); a linha laranja é o domo de verdade, uma tigela.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Área do fechamento</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Altura do fechamento</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Coluna de óleo</b><input type="range"><span></span></div><div class="sl" id="st"><b>Espessura da fatia</b><input type="range"><span></span></div><div class="kpi"><div>Volume exato<b id="k1"></b></div><div>Soma dos prismas<b id="k2"></b></div><div class="o">Erro dos prismas<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SA=SL('sa',10,60,0.1,20,()=>draw(),v=>vg(r1(v))+' km²'),SF=SL('sf',100,300,10,200,()=>draw(),v=>v+' m'),SH=SL('sh',10,300,1,150,()=>draw(),v=>v+' m'),ST=SL('st',5,100,5,50,()=>draw(),v=>v+' m');
+const h=()=>Math.min(SH.get(),SF.get()),Ah=z=>SA.get()*z/SF.get(),Vex=()=>SA.get()*h()*h()/(2*SF.get());
+function Vpr(){let s=0;const t=ST.get();for(let z=0;z<h()-1e-9;z+=t){const zb=Math.min(z+t,h());s+=Ah(zb)*(zb-z);}return s;}
+const err=()=>Vex()>0?(Vpr()/Vex()-1)*100:0,arr=()=>Math.abs(SA.get()-35.3)<0.01&&SF.get()==200,km3=v=>vg(r2(v/1000))+' km³';
+MIS.def(()=>[
+ ['Monte o <b>Arraia</b>: área de 35,3 km², fechamento de 200 m e coluna de 200 m. Qual o volume de rocha?',()=>arr()&&SH.get()==200,'3 530 km²·m = 3,53 km³ = 3,53 bilhões de m³: metade do cilindro de 35,3 km² × 200 m.',()=>'Área 35,3, fechamento 200 e coluna 200.'],
+ ['Ainda no Arraia cheio, afine as fatias até o erro dos prismas ficar em <b>no máximo 5%</b>.',()=>arr()&&SH.get()==200&&err()<=5+1e-9,()=>'Fatias de '+ST.get()+' m: erro de '+vg(r1(err()))+'%. Com n fatias, o exagero é 1/n do volume.',()=>arr()&&SH.get()==200?'Erro de '+vg(r1(err()))+'% com fatias de '+ST.get()+' m.':'Volte ao Arraia cheio.'],
+ ['No Arraia, ponha a coluna em <b>100 m</b>, metade do fechamento. Que fração do volume cheio sobra?',()=>arr()&&SH.get()==100,()=>km3(Vex())+': um quarto de 3,53 km³. Na tigela, o volume cresce com o quadrado da coluna.',()=>'Arraia com coluna de 100 m.']]);
+function draw(){const W=340,H=230,ox=20,oy=16,gw=210,gh=180,Amax=60,F=SF.get(),X=a=>Math.sqrt(Math.max(0,a)/Amax)*gw/2,Y=z=>oy+z/300*gh,cx=ox+gw/2;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const t=ST.get();for(let z=0;z<h()-1e-9;z+=t){const zb=Math.min(z+t,h()),w=X(Ah(zb));g+=RC(cx-w,Y(z),2*w,Y(zb)-Y(z),'#7A5230','stroke="#fff" stroke-width="'+(t>=10?1:0.4)+'"');}
+ const pts=[];for(let i=0;i<=40;i++){const z=F*i/40,w=X(Ah(z));pts.push([cx-w,Y(z)]);}for(let i=40;i>=0;i--){const z=F*i/40,w=X(Ah(z));pts.push([cx+w,Y(z)]);}
+ g+=PL(pts,ORANGE,2)+LN(cx-X(SA.get())-6,Y(F),cx+X(SA.get())+6,Y(F),VERM,1.2,'5 3')+TX(cx+X(SA.get())+4,Y(F)+12,'derrame',{fs:9,c:VERM,a:'end'});
+ g+=LN(cx-X(Ah(h()))-4,Y(h()),cx+X(Ah(h()))+4,Y(h()),'#2F5FA8',1,'2 2');
+ g+=TX(cx,oy-4,'crista',{fs:9})+TX(ox+gw+8,oy+10,'corte do domo',{fs:9,a:'start'});
+ const n=Math.ceil(h()/t-1e-9);g+=TX(ox+gw+8,oy+60,n+' fatias',{fs:11,a:'start'})+TX(ox+gw+8,oy+78,'erro '+vg(r1(err()))+'%',{fs:11,c:ORANGE,a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=km3(Vex());$('k2').textContent=km3(Vpr());$('k3').textContent=vg(r1(err()))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
