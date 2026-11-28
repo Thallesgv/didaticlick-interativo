@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A função z(t) · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A função z(t)</h1></header>
+<main>
+<div class="card"><h2>Uma reta para cada camada</h2><p class="muted" style="margin-top:0">Mude o tempo duplo e as velocidades da água, do pós-sal e do sal (arraste ou use − e +). As emendas ficam nos tempos medidos na sísmica: 2,8 s, 3,8 s e 4,6 s. O ponto mostra z(t) e a fórmula do pedaço em uso.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Tempo duplo t</b><input type="range"><span></span></div><div class="sl" id="va"><b>Velocidade da água</b><input type="range"><span></span></div><div class="sl" id="vp"><b>Velocidade do pós-sal</b><input type="range"><span></span></div><div class="sl" id="vs"><b>Velocidade do sal</b><input type="range"><span></span></div><div class="kpi"><div>z(t)<b id="k1"></b></div><div>Camada<b id="k2"></b></div><div class="o">Fórmula<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ST=SL('st',0,5.5,0.05,1,()=>draw(),v=>vg(r2(v))+' s'),VA=SL('va',1400,1600,10,1500,()=>draw(),v=>fmt(v)+' m/s'),VP=SL('vp',2000,3500,50,2800,()=>draw(),v=>fmt(v)+' m/s'),VS=SL('vs',3500,6000,10,4500,()=>draw(),v=>fmt(v)+' m/s');
+const TB=[2.8,3.8,4.6],VC=5000;
+function seg(){const v=[VA.get(),VP.get(),VS.get(),VC],z0=[0],n=['água','pós-sal','sal','carbonato'];let t0=[0,...TB];for(let i=0;i<3;i++)z0.push(z0[i]+v[i]/2*(t0[i+1]-t0[i]));return {v,z0,t0,n};}
+function z(t){const s=seg();let i=t<=2.8?0:t<=3.8?1:t<=4.6?2:3;return [s.z0[i]+s.v[i]/2*(t-s.t0[i]),i,s];}
+const pad=()=>VA.get()==1500&&VP.get()==2800;
+MIS.def(()=>[
+ ['Com as velocidades do poço vizinho (1 500, 2 800 e 4 500), ponha o tempo no <b>topo do reservatório</b>, 4,6 s.',()=>pad()&&VS.get()==4500&&Math.abs(ST.get()-4.6)<0.001,'z(4,6) = 3 500 + 2 250 × 0,8 = 5 300 m. É a profundidade que a Larissa vai usar no projeto do poço.',()=>!pad()||VS.get()!=4500?'Volte as velocidades para 1 500, 2 800 e 4 500.':'Agora t = '+vg(r2(ST.get()))+' s.'],
+ ['Ainda com as velocidades do poço vizinho, ache <b>z(3,3)</b>.',()=>pad()&&VS.get()==4500&&Math.abs(ST.get()-3.3)<0.001,'3,3 s está no pós-sal: z = 2 100 + 1 400 × (3,3 − 2,8) = 2 800 m.',()=>!pad()||VS.get()!=4500?'Volte as velocidades para 1 500, 2 800 e 4 500.':'Agora t = '+vg(r2(ST.get()))+' s.'],
+ ['Troque o sal pela <b>halita da Bacia de Santos</b> (4 560 m/s) e veja o topo do reservatório (4,6 s).',()=>pad()&&VS.get()==4560&&Math.abs(ST.get()-4.6)<0.001,()=>'z(4,6) = 3 500 + 2 280 × 0,8 = '+fmt(Math.round(z(4.6)[0]))+' m: 24 m mais fundo. Só o pedaço do sal ficou mais íngreme.',()=>VS.get()!=4560?'Ponha a velocidade do sal em 4 560 m/s.':'Ponha o tempo em 4,6 s.']]);
+function draw(){const W=340,H=260,ox=48,oy=225,gw=270,gh=200,X=t=>ox+t/5.5*gw,Y=zz=>oy-zz/8000*gh;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let t=0;t<=5;t++)g+=LN(X(t),oy,X(t),oy-gh,'#E5E7EB',1)+TX(X(t),oy+14,t+' s',{fs:9});
+ for(let k=0;k<=8000;k+=2000)g+=LN(ox,Y(k),ox+gw,Y(k),'#E5E7EB',1)+TX(ox-4,Y(k)+3,fmt(k),{fs:9,a:'end'});
+ g+=LN(ox,oy,ox+gw,oy,NAVY,1.5)+LN(ox,oy,ox,oy-gh,NAVY,1.5);
+ const s=seg(),cs=[MAR_E,'#A88B55','#8C9BAA','#8F7440'];const tf=[2.8,3.8,4.6,5.5];
+ for(let i=0;i<4;i++)g+=LN(X(s.t0[i]),Y(s.z0[i]),X(tf[i]),Y(z(tf[i])[0]),cs[i],3);
+ const t=ST.get(),[zv,i]=z(t);g+=LN(X(t),oy,X(t),Y(zv),VERM,1,'3 3')+LN(ox,Y(zv),X(t),Y(zv),VERM,1,'3 3')+CIR(X(t),Y(zv),6,VERM);
+ g+=TX(X(t)+(t>4?-8:8),Y(zv)-8,fmt(Math.round(zv))+' m',{fs:11,c:VERM,a:t>4?'end':'start'});
+ const f=i==0?'z = '+fmt(s.v[0]/2)+'·t':'z = '+fmt(Math.round(s.z0[i]))+' + '+fmt(s.v[i]/2)+'·(t − '+vg(s.t0[i])+')';
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(zv))+' m';$('k2').textContent=s.n[i];$('k3').textContent=f;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
