@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A região possível · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A região possível</h1></header>
+<main>
+<div class="card"><h2>O polígono dos planos</h2><p class="muted" style="margin-top:0">Mude a demanda e os limites da areia, dos poços e da energia (arraste ou use − e +). A região possível se encolhe, cresce ou some; os vértices aparecem com as coordenadas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="rd"><b>Demanda</b><input type="range"><span></span></div><div class="sl" id="ra"><b>Limite da areia</b><input type="range"><span></span></div><div class="sl" id="rp"><b>Limite dos poços</b><input type="range"><span></span></div><div class="sl" id="re"><b>Limite de energia</b><input type="range"><span></span></div><div class="kpi"><div>Vértices<b id="k1"></b></div><div>Mais água possível<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function CLIP(H){let pol=[[0,0],[1400,0],[1400,700],[0,700]];for(const [a,b,c] of H){const out=[];for(let i=0;i<pol.length;i++){const P1=pol[i],P2=pol[(i+1)%pol.length];const v1=a*P1[0]+b*P1[1]-c,v2=a*P2[0]+b*P2[1]-c;
+ if(v1<=1e-9)out.push(P1);if((v1<-1e-9&&v2>1e-9)||(v1>1e-9&&v2<-1e-9)){const t=v1/(v1-v2);out.push([P1[0]+t*(P2[0]-P1[0]),P1[1]+t*(P2[1]-P1[1])]);}}pol=out;if(!pol.length)break;}
+ const u=[];for(const p of pol)if(!u.some(q=>Math.abs(q[0]-p[0])<1e-6&&Math.abs(q[1]-p[1])<1e-6))u.push(p);return u;}
+const HS=(d,a,p,e)=>[[-1,-1,-d],[1,0,a],[0,1,p],[0.2,0.6,e]];
+const RD=SL('rd',600,1100,10,800,()=>draw(),v=>v+' m³'),RA=SL('ra',300,1000,10,700,()=>draw(),v=>v+' m³'),RP=SL('rp',100,400,5,300,()=>draw(),v=>v+' m³'),RE=SL('re',150,400,5,300,()=>draw(),v=>v+' kWh');
+let pol=[];const liv3=()=>RD.get()==900&&RA.get()==750&&RP.get()==230;const vt=()=>pol.map(p=>'('+f0(p[0])+', '+f0(p[1])+')').join(' ');
+MIS.def(()=>[
+ ['Ponha os números do livro: demanda <b>900</b>, areia <b>750</b>, poços <b>230</b>, energia <b>270</b>. Quais são os vértices?',()=>liv3()&&RE.get()==270,()=>'Três vértices: '+vt()+'. O triângulo do livro.',()=>'Vértices agora: '+(vt()||'nenhum')+'.'],
+ ['Baixe a energia de 5 em 5. Qual o <b>maior limite</b> que deixa a região <b>vazia</b>?',()=>liv3()&&RE.get()==235,'235 kWh: o plano mais econômico, (750, 150), precisa de 240. Abaixo disso, não há plano possível.',()=>'Energia '+RE.get()+' kWh: '+(pol.length>2?'ainda há região.':'vazia.')],
+ ['Agora suba a energia para <b>300 kWh</b>. Que restrição passa a formar um lado da região?',()=>liv3()&&RE.get()==300,()=>'A dos poços, y ≤ 230: os vértices viram '+vt()+'. A energia sai de cena.',()=>'Energia '+RE.get()+' kWh.']]);
+function draw(){const W=340,H2=240,ox=44,oy=205;let g=RC(0,0,W,H2,'#fff','rx="10"');pol=CLIP([...HS(RD.get(),RA.get(),RP.get(),RE.get()),[-1,0,0],[0,-1,0]]);if(pol.length<3)pol=pol.length?pol:[];
+ const x0=500,x1=1000,y0=0,y1=400,kx=280/(x1-x0),ky=185/(y1-y0),X=v=>ox+(v-x0)*kx,Y=v=>oy-(v-y0)*ky;
+ for(let v=x0;v<=x1;v+=100)g+=LN(X(v),oy,X(v),Y(y1),'#EEE',1)+TX(X(v),oy+13,v,{fs:8});for(let v=y0;v<=y1;v+=100)g+=LN(ox,Y(v),X(x1),Y(v),'#EEE',1)+TX(ox-4,Y(v)+3,v,{fs:8,a:'end'});
+ if(pol.length>2){g+=PG(pol.map(p=>[X(Math.max(x0,p[0])),Y(p[1])]),'#FDE3CC','stroke="'+ORANGE+'" stroke-width="2"');for(const p of pol)if(p[0]>=x0)g+=CIR(X(p[0]),Y(p[1]),4,ORANGE);}
+ else g+=TX(170,110,'região vazia: nenhum plano serve',{fs:12,c:VERM});
+ const mx=pol.length>2?Math.max(...pol.map(p=>p[0]+p[1])):0;
+ $('fig').innerHTML=SVG(W,H2,g);$('k1').textContent=pol.length>2?vt():'—';$('k2').textContent=pol.length>2?f0(mx)+' m³':'—';$('k3').textContent=pol.length>2?'há planos':'vazia';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
