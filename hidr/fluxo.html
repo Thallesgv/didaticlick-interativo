@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para onde a água vai · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Para onde a água vai</h1></header>
+<main>
+<div class="card"><h2>Siga a gota</h2><p class="muted" style="margin-top:0">Mude quanto o lençol desce para leste e para norte e o lugar onde a gota de água começa (arraste ou use − e +). A gota anda sempre na direção em que o lençol mais desce, cortando as curvas em ângulo reto, até chegar ao riacho ou sair do mapa.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="fa"><b>Desce para leste</b><input type="range"><span></span></div><div class="sl" id="fb"><b>Desce para norte</b><input type="range"><span></span></div><div class="sl" id="fx"><b>Gota: leste do A</b><input type="range"><span></span></div><div class="sl" id="fy"><b>Gota: norte do A</b><input type="range"><span></span></div><div class="kpi"><div>Rumo<b id="k1"></b></div><div>Caminho até o fim<b id="k2"></b></div><div class="o">Chega a<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const MX=x=>20+(x+200)*0.1875,MY=y=>300-(y+200)*0.1875,RIO=[[250,1300],[700,1150],[1000,1000],[1250,700],[1400,520]];
+function MAPA(f){let g=RC(20,300-281,300,281,f===false?'none':'#FBF3E6','stroke="#D1D5DB"');g+=PL(RIO.map(p=>[MX(p[0]),MY(p[1])]),AREIA,9)+PL(RIO.map(p=>[MX(p[0]),MY(p[1])]),AGUA_C,1.5,'2 3');
+ g+=TX(MX(250),MY(1300)-6,'Riacho do Lajedo (seco)',{fs:9,c:TERRA_E,a:'start'});g+=LN(30,292,30+500*0.1875,292,NAVY,2)+TX(30+500*0.1875+4,295,'500 m',{fs:8,a:'start'});
+ g+=TX(306,40,'N',{fs:10})+LN(306,58,306,44,NAVY,1.5)+PG([[306,42],[302,49],[310,49]],NAVY);return g;}
+function POCO(x,y,nome,cor){return CIR(MX(x),MY(y),5,cor||NAVY,'stroke="#fff" stroke-width="1.5"')+RC(MX(x)+7,MY(y)-17,nome.length*6.2+4,14,'#FBF3E6','opacity="0.85"')+TX(MX(x)+9,MY(y)-6,nome,{fs:10,a:'start'});}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const FA=SL('fa',-10,10,1,3,()=>draw(),v=>v+' m/km'),FB=SL('fb',-10,10,1,4,()=>draw(),v=>v+' m/km'),FX=SL('fx',-200,1400,50,600,()=>draw(),v=>fmt(v)+' m'),FY=SL('fy',-200,1300,50,200,()=>draw(),v=>fmt(v)+' m');
+function cam(){const a=FA.get(),b=FB.get(),n=Math.hypot(a,b);if(n==0)return null;const ux=a/n,uy=b/n,x0=FX.get(),y0=FY.get();let best=null;
+ for(let i=0;i<RIO.length-1;i++){const [p,q]=[RIO[i],RIO[i+1]],ex=q[0]-p[0],ey=q[1]-p[1],den=ux*ey-uy*ex;if(Math.abs(den)<1e-12)continue;
+  const t=((p[0]-x0)*ey-(p[1]-y0)*ex)/den,s=((p[0]-x0)*uy-(p[1]-y0)*ux)/den;if(t>=0&&s>=0&&s<=1&&(!best||t<best.t))best={t,rio:true};}
+ let tb=Infinity;if(ux>0)tb=Math.min(tb,(1400-x0)/ux);if(ux<0)tb=Math.min(tb,(-200-x0)/ux);if(uy>0)tb=Math.min(tb,(1300-y0)/uy);if(uy<0)tb=Math.min(tb,(-200-y0)/uy);
+ if(!best||best.t>tb)best={t:tb,rio:false};return {ux,uy,t:best.t,rio:best.rio,x:x0+ux*best.t,y:y0+uy*best.t};}
+const dcac=()=>{const c=cam();if(!c)return 1e9;return Math.abs((1000-FX.get())*c.uy-(1000-FY.get())*c.ux);};
+const rumoG=()=>{const c=cam();if(!c)return null;return (Math.round(Math.atan2(c.ux,c.uy)*180/Math.PI)+360)%360;};
+MIS.def(()=>[
+ ['Com o lençol de São José do Lajedo (<b>3</b> e <b>4</b>), solte a gota no <b>Poço A</b> (0, 0). Onde ela chega?',()=>FA.get()==3&&FB.get()==4&&FX.get()==0&&FY.get()==0,()=>{const c=cam();return 'Rumo '+rumoG()+'° a partir do norte (nordeste). A gota anda '+fmt(Math.round(c.t))+' m e '+(c.rio?'chega ao leito do riacho':'sai do mapa')+'. O riacho recebe a água do lençol: é por isso que a cacimba nunca seca.';},()=>'Lençol 3 e 4; gota em 0 e 0.'],
+ ['Faça a água andar <b>exatamente para o norte</b>.',()=>FA.get()==0&&FB.get()>0,'Se o lençol só desce para norte, as curvas ficam na direção leste-oeste e a água sobe o mapa, reto.',()=>'Agora o rumo é '+(rumoG()===null?'nenhum (lençol plano)':rumoG()+'°')+'.'],
+ ['Com o lençol de São José do Lajedo (3 e 4), solte a gota num lugar de onde ela passe pela <b>cacimba da Dona Socorro</b> (1 000, 1 000).',()=>FA.get()==3&&FB.get()==4&&dcac()<40&&Math.hypot(1000-FX.get(),1000-FY.get())>100&&(1000-FX.get())*3+(1000-FY.get())*4>0,()=>'Gota em ('+fmt(FX.get())+', '+fmt(FY.get())+'): ela passa pela cacimba. A água que se infiltra ao longo dessa linha acaba chegando à cacimba: o lençol de um pedaço grande do município alimenta o leito do riacho.',()=>'Lençol 3 e 4. A gota passa a '+fmt(Math.round(dcac()))+' m da cacimba.']]);
+function draw(){const W=340,H=310;let g=RC(0,0,W,H,'#fff','rx="10"')+MAPA();const c=cam();
+ g+=POCO(0,0,'A')+POCO(1000,0,'B')+POCO(0,1000,'C')+CIR(MX(1000),MY(1000),6,AGUA,'stroke="'+AGUA_E+'" stroke-width="1.5"');
+ if(c){g+=SETA(MX(FX.get()),MY(FY.get()),MX(c.x),MY(c.y),VERM,2.5);if(c.rio)g+=CIR(MX(c.x),MY(c.y),6,'none','stroke="'+VERM+'" stroke-width="2"');}
+ else g+=TX(MX(600),MY(550),'lençol plano: a gota não anda',{fs:11,c:VERM});
+ g+=GOTA(MX(FX.get()),MY(FY.get()),9,AGUA_E);
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=c?rumoG()+'°':'—';$('k2').textContent=c?fmt(Math.round(c.t))+' m':'—';$('k3').textContent=c?(c.rio?'riacho':'borda do mapa'):'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entre dois poços · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Entre dois poços</h1></header>
+<main>
+<div class="card"><h2>Interpolar: o nível no meio do caminho</h2><p class="muted" style="margin-top:0">Mude o nível nos dois poços, a distância entre eles e o ponto onde você quer saber o nível (arraste ou use − e +). Entre os poços, a conta é uma regra de três; fora deles, é um chute arriscado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="h1"><b>Nível no A</b><input type="range"><span></span></div><div class="sl" id="h2"><b>Nível no B</b><input type="range"><span></span></div><div class="sl" id="dd"><b>Distância A–B</b><input type="range"><span></span></div><div class="sl" id="xx"><b>Ponto, a partir do A</b><input type="range"><span></span></div><div class="kpi"><div>Desce por metro<b id="k1"></b></div><div>Desceu até o ponto<b id="k2"></b></div><div class="o">Nível no ponto<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const H1=SL('h1',390,410,0.5,405,()=>draw(),v=>vg(v)+' m'),H2=SL('h2',390,410,0.5,403,()=>draw(),v=>vg(v)+' m'),DD=SL('dd',200,2000,100,1000,()=>draw(),v=>fmt(v)+' m'),XX=SL('xx',0,2000,50,300,()=>draw(),v=>fmt(v)+' m');
+const hx=()=>H1.get()+(H2.get()-H1.get())*XX.get()/DD.get();
+MIS.def(()=>[
+ ['Monte A (<b>400 m</b>) e B (<b>397 m</b>) a <b>1 000 m</b> e ache o nível no ponto a <b>600 m</b> do A.',()=>H1.get()==400&&H2.get()==397&&DD.get()==1000&&XX.get()==600,'Desce 3 m em 1 000 m: 0,003 m por metro. Em 600 m, desce 1,8 m: 400 − 1,8 = 398,2 m.',()=>'A 400, B 397, distância 1 000 e ponto 600.'],
+ ['Com A, B e a distância iguais, ache o ponto onde o lençol passa a <b>398 m</b> (até 0,1 m de diferença).',()=>H1.get()==400&&H2.get()==397&&DD.get()==1000&&Math.abs(hx()-398)<=0.1&&XX.get()<=1000,()=>'Em '+fmt(XX.get())+' m o nível é '+r2(hx())+' m. A conta exata: 2 m ÷ 0,003 ≈ 667 m. É assim que se desenham as curvas.',()=>'Agora: '+r2(hx())+' m no ponto.'],
+ ['Leve o ponto <b>além do B</b>. A conta ainda funciona?',()=>XX.get()>DD.get(),'Isso é extrapolar: a conta continua dando um número, mas ninguém mediu lá. O lençol pode subir de novo, ou acabar numa rocha sem água. Entre poços, interpolar; fora deles, desconfiar.',()=>'Passe o ponto da distância A–B.']]);
+function draw(){const W=340,H=220,X=x=>40+x/2000*280,lo=Math.min(H1.get(),H2.get(),hx())-2,hi=Math.max(H1.get(),H2.get(),hx())+2,Y=z=>180-(z-lo)/(hi-lo)*140;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let x=0;x<=2000;x+=500)g+=LN(X(x),40,X(x),180,'#EEF0F3',1)+TX(X(x),196,fmt(x)+' m',{fs:9});
+ const x2=X(DD.get()),fora=XX.get()>DD.get();g+=LN(40,Y(H1.get()),x2,Y(H2.get()),AGUA_E,3);
+ if(fora)g+=LN(x2,Y(H2.get()),X(XX.get()),Y(hx()),AGUA_E,2,'5 4');
+ g+=CIR(40,Y(H1.get()),6,NAVY)+TX(48,Y(H1.get())-10,'A '+vg(H1.get())+' m',{fs:10,a:'start'})+CIR(x2,Y(H2.get()),6,NAVY)+TX(x2,Y(H2.get())+20,'B '+vg(H2.get())+' m',{fs:10});
+ g+=LN(X(XX.get()),180,X(XX.get()),32,ORANGE,1.2,'3 3')+CIR(X(XX.get()),Y(hx()),6,fora?VERM:ORANGE)+TX(Math.max(80,Math.min(290,X(XX.get()))),26,'ponto: '+r2(hx())+' m'+(fora?' (extrapolado)':''),{fs:10,c:fora?VERM:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(Math.round((H1.get()-H2.get())/DD.get()*10000)/10000)+' m';$('k2').textContent=r2(H1.get()-hx())+' m';$('k3').textContent=r2(hx())+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
