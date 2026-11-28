@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curvas de mesmo nível · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Curvas de mesmo nível</h1></header>
+<main>
+<div class="card"><h2>O lençol visto de cima</h2><p class="muted" style="margin-top:0">Mude quanto o lençol desce para leste e para norte, em metros por quilômetro, e a equidistância, a diferença de nível entre duas curvas vizinhas (arraste ou use − e +). O nível no Poço A fica em 400 m.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ca"><b>Desce para leste</b><input type="range"><span></span></div><div class="sl" id="cb"><b>Desce para norte</b><input type="range"><span></span></div><div class="sl" id="ce"><b>Equidistância</b><input type="range"><span></span></div><div class="kpi"><div>Gradiente<b id="k1"></b></div><div>Curvas no mapa<b id="k2"></b></div><div class="o">Distância entre curvas<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const MX=x=>20+(x+200)*0.1875,MY=y=>300-(y+200)*0.1875,RIO=[[250,1300],[700,1150],[1000,1000],[1250,700],[1400,520]];
+function MAPA(f){let g=RC(20,300-281,300,281,f===false?'none':'#FBF3E6','stroke="#D1D5DB"');g+=PL(RIO.map(p=>[MX(p[0]),MY(p[1])]),AREIA,9)+PL(RIO.map(p=>[MX(p[0]),MY(p[1])]),AGUA_C,1.5,'2 3');
+ g+=TX(MX(250),MY(1300)-6,'Riacho do Lajedo (seco)',{fs:9,c:TERRA_E,a:'start'});g+=LN(30,292,30+500*0.1875,292,NAVY,2)+TX(30+500*0.1875+4,295,'500 m',{fs:8,a:'start'});
+ g+=TX(306,40,'N',{fs:10})+LN(306,58,306,44,NAVY,1.5)+PG([[306,42],[302,49],[310,49]],NAVY);return g;}
+function POCO(x,y,nome,cor){return CIR(MX(x),MY(y),5,cor||NAVY,'stroke="#fff" stroke-width="1.5"')+RC(MX(x)+7,MY(y)-17,nome.length*6.2+4,14,'#FBF3E6','opacity="0.85"')+TX(MX(x)+9,MY(y)-6,nome,{fs:10,a:'start'});}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const CA=SL('ca',-10,10,1,2,()=>draw(),v=>v+' m/km'),CB=SL('cb',-10,10,1,0,()=>draw(),v=>v+' m/km'),CE=SL('ce',0.5,5,0.5,2,()=>draw(),v=>vg(v)+' m');
+const gr=()=>Math.hypot(CA.get(),CB.get()),esp=()=>gr()>0?CE.get()/gr()*1000:Infinity;let ncur=0;
+MIS.def(()=>[
+ ['Monte o lençol de São José do Lajedo: desce <b>3</b> para leste, <b>4</b> para norte, curvas de <b>1 m</b>.',()=>CA.get()==3&&CB.get()==4&&CE.get()==1,()=>'Gradiente 5 m por km: uma curva a cada 200 m. As curvas descem do sudoeste (400 m, no Poço A) para o nordeste, onde fica o riacho.',()=>'Leste 3, norte 4 e equidistância 1 m.'],
+ ['Com curvas de 1 m, deixe as curvas a <b>100 m</b> umas das outras.',()=>CE.get()==1&&Math.abs(esp()-100)<1,()=>'Gradiente de 10 m por km. Curvas juntas = lençol inclinado; curvas espalhadas = lençol quase plano. É igual no mapa do relevo.',()=>'Agora: '+(isFinite(esp())?fmt(Math.round(esp()))+' m':'sem curvas')+' entre curvas.'],
+ ['Com o lençol de São José do Lajedo (3 e 4), escolha a equidistância que deixa as curvas a <b>1 km</b> umas das outras.',()=>CA.get()==3&&CB.get()==4&&Math.abs(esp()-1000)<1,'Equidistância de 5 m: o lençol desce 5 m em 1 km. Equidistância maior, mapa mais limpo, mas com menos detalhe.',()=>'Leste 3, norte 4. Agora: '+(isFinite(esp())?fmt(Math.round(esp()))+' m':'sem curvas')+' entre curvas.']]);
+function draw(){const W=340,H=310;let g=RC(0,0,W,H,'#fff','rx="10"')+MAPA();const a=CA.get()/1000,b=CB.get()/1000,e=CE.get();ncur=0;
+ if(gr()>0){const hs=[[-200,-200],[1400,-200],[-200,1300],[1400,1300]].map(p=>400-a*p[0]-b*p[1]),lo=Math.ceil(Math.min(...hs)/e)*e,hi=Math.max(...hs);
+  for(let v=lo;v<=hi+1e-9;v+=e){const c=400-v,pts=[];
+   if(Math.abs(b)>1e-12){for(const x of [-200,1400]){const y=(c-a*x)/b;if(y>=-200&&y<=1300)pts.push([x,y]);}}
+   if(Math.abs(a)>1e-12){for(const y of [-200,1300]){const x=(c-b*y)/a;if(x>=-200&&x<=1400)pts.push([x,y]);}}
+   if(pts.length>=2&&ncur<60){ncur++;const p=pts[0],q=pts[pts.length-1];g+=LN(MX(p[0]),MY(p[1]),MX(q[0]),MY(q[1]),AGUA_E,1.2,'4 3');
+    if(ncur%Math.max(1,Math.ceil((hi-lo)/e/8))==0){const m=[(p[0]+q[0])/2,(p[1]+q[1])/2];g+=RC(MX(m[0])-17,MY(m[1])-8,34,13,'#FBF3E6')+TX(MX(m[0]),MY(m[1])+2,vg(Math.round(v*10)/10),{fs:8,c:AGUA_E});}}}
+  const ux=a/Math.hypot(a,b),uy=b/Math.hypot(a,b);g+=SETA(MX(600-200*ux),MY(550-200*uy),MX(600+200*ux),MY(550+200*uy),VERM,3);}
+ else g+=TX(MX(600),MY(550),'lençol plano: nenhuma curva',{fs:11,c:VERM});
+ g+=POCO(0,0,'A 400');
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r1(gr())+' m/km';$('k2').textContent=ncur;$('k3').textContent=isFinite(esp())?fmt(Math.round(esp()))+' m':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
