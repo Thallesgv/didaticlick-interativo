@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do tempo à profundidade · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Do tempo à profundidade</h1></header>
+<main>
+<div class="card"><h2>Camada por camada</h2><p class="muted" style="margin-top:0">Mude a espessura e a velocidade da água, do pós-sal e do sal (arraste ou use − e +). A coluna da esquerda está em metros e a da direita em tempo duplo: as linhas ligam o mesmo contato nas duas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ha"><b>Água: espessura</b><input type="range"><span></span></div><div class="sl" id="va"><b>Água: velocidade</b><input type="range"><span></span></div><div class="sl" id="hp"><b>Pós-sal: espessura</b><input type="range"><span></span></div><div class="sl" id="vp"><b>Pós-sal: velocidade</b><input type="range"><span></span></div><div class="sl" id="hs"><b>Sal: espessura</b><input type="range"><span></span></div><div class="sl" id="vs"><b>Sal: velocidade</b><input type="range"><span></span></div><div class="kpi"><div>Topo do reservatório<b id="k1"></b></div><div>Tempo duplo<b id="k2"></b></div><div class="o">Velocidade média<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const HA=SL('ha',500,3000,10,2000,()=>draw(),v=>fmt(v)+' m'),VA=SL('va',1400,1600,10,1500,()=>draw(),v=>fmt(v)+' m/s'),
+HP=SL('hp',300,2500,5,1000,()=>draw(),v=>fmt(v)+' m'),VP=SL('vp',2000,3500,50,2500,()=>draw(),v=>fmt(v)+' m/s'),
+HS=SL('hs',500,3000,5,1500,()=>draw(),v=>fmt(v)+' m'),VS=SL('vs',3500,6500,10,4500,()=>draw(),v=>fmt(v)+' m/s');
+const L=()=>[[HA.get(),VA.get(),'água',MAR],[HP.get(),VP.get(),'pós-sal',POS],[HS.get(),VS.get(),'sal',SAL]];
+const zz=()=>HA.get()+HP.get()+HS.get(),tt=()=>L().reduce((s,c)=>s+2*c[0]/c[1],0);
+MIS.def(()=>[
+ ['Monte a <b>crista do km 8</b>: água 2 100 m a 1 500 m/s, pós-sal 1 400 m a 2 800 m/s, sal 1 800 m a 4 500 m/s.',()=>zz()==5300&&Math.abs(tt()-4.6)<0.005,'2,8 + 1,0 + 0,8 = 4,6 s, e 2 100 + 1 400 + 1 800 = 5 300 m. Velocidade média: 2 × 5 300 ÷ 4,6 ≈ 2 304 m/s.',()=>'Agora: '+fmt(zz())+' m em '+r2(tt())+' s. A meta é 5 300 m em 4,6 s.'],
+ ['Monte o <b>km 12</b>: mesma água, pós-sal fino (840 m a 2 800 m/s) e sal grosso (2 475 m a 4 500 m/s).',()=>HA.get()==2100&&VA.get()==1500&&HP.get()==840&&VP.get()==2800&&HS.get()==2475&&VS.get()==4500,'4,5 s: um décimo de segundo antes da crista. Mas 5 415 m: 115 m mais fundo! Menos tempo não quer dizer mais raso.',()=>'Água 2 100 m a 1 500, pós-sal 840 m a 2 800, sal 2 475 m a 4 500.'],
+ ['Ache um ponto com o <b>mesmo tempo da crista</b> (4,6 s) mas pelo menos <b>300 m mais fundo</b> (5 600 m ou mais).',()=>Math.abs(tt()-4.6)<0.005&&zz()>=5600,()=>fmt(zz())+' m em 4,6 s. Na seção em tempo, esse ponto e a crista estariam na mesma altura. Por exemplo: pós-sal de 840 m e sal de 2 700 m.',()=>'Agora: '+fmt(zz())+' m em '+r2(tt())+' s. Troque pós-sal (lento) por sal (rápido).']]);
+function draw(){const W=340,H=270;let g=RC(0,0,W,H,'#fff','rx="10"');const Zy=z=>30+z/7000*220,Ty=t=>30+t/6*220;let z=0,t=0;
+ g+=TX(65,20,'metros',{fs:11})+TX(275,20,'tempo duplo',{fs:11});
+ for(const [h,v,n,c] of L()){const z1=z+h,t1=t+2*h/v;
+  g+=RC(30,Zy(z),70,Zy(z1)-Zy(z),c,'stroke="'+NAVY+'" stroke-width="0.6"')+RC(240,Ty(t),70,Ty(t1)-Ty(t),c,'stroke="'+NAVY+'" stroke-width="0.6"');
+  g+=PG([[100,Zy(z)],[240,Ty(t)],[240,Ty(t1)],[100,Zy(z1)]],c,'opacity="0.35"')+TX(170,(Zy(z)+Zy(z1)+Ty(t)+Ty(t1))/4+4,n,{fs:10});
+  z=z1;t=t1;g+=TX(26,Zy(z)+4,fmt(z),{fs:9,a:'end'})+TX(314,Ty(t)+4,r2(t),{fs:9,a:'start'});}
+ g+=RC(30,Zy(z),70,250-Zy(z),CARB,'')+RC(240,Ty(t),70,250-Ty(t),CARB,'')+LN(30,Zy(z),100,Zy(z),VERM,3)+LN(240,Ty(t),310,Ty(t),VERM,3)+LN(100,Zy(z),240,Ty(t),VERM,1.2);
+ g+=TX(170,264,'topo do reservatório: '+fmt(z)+' m · '+r2(t)+' s',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(z)+' m';$('k2').textContent=r2(t)+' s';$('k3').textContent=fmt(Math.round(2*z/t))+' m/s';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

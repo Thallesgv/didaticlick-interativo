@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempo ou profundidade? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Tempo ou profundidade?</h1></header>
+<main>
+<div class="card"><h2>Onde está a crista?</h2><p class="muted" style="margin-top:0">Mude a mistura da seção (0 = só tempo, 1 = só profundidade) e as velocidades do sal e do pós-sal (arraste ou use − e +). A seção se deforma e o ponto vermelho marca o ponto mais alto do topo do reservatório.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Tempo → profundidade</b><input type="range"><span></span></div><div class="sl" id="vs"><b>Velocidade do sal</b><input type="range"><span></span></div><div class="sl" id="vp"><b>Velocidade do pós-sal</b><input type="range"><span></span></div><div class="kpi"><div>Mais alto em tempo<b id="k1"></b></div><div>Crista em profundidade<b id="k2"></b></div><div class="o">km 12 − km 8<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SM=SL('sm',0,1,0.1,0.5,()=>draw(),v=>vg(r1(v))),VS=SL('vs',3500,6000,50,4500,()=>draw(),v=>fmt(v)+' m/s'),VP=SL('vp',2000,3500,50,2800,()=>draw(),v=>fmt(v)+' m/s');
+const D=[[0,1.2,0.8],[4,1.15,0.8],[8,1.0,0.8],[12,0.6,1.1],[16,0.7,1.2]];
+const pts=()=>D.map(([k,a,b])=>({k,t:[2.8,2.8+a,2.8+a+b],z:[2100,2100+VP.get()*a/2,2100+VP.get()*a/2+VS.get()*b/2]}));
+const top=f=>pts().reduce((m,p)=>f(p)<f(m)?p:m);
+const dif=()=>{const p=pts();return p[3].z[2]-p[2].z[2];};
+MIS.def(()=>[
+ ['Deixe a seção <b>só em tempo</b> (0). Qual ponto parece o mais alto?',()=>SM.get()<0.01,()=>'Em tempo, o mais alto é o km '+top(p=>p.t[2]).k+', com '+vg(r2(top(p=>p.t[2]).t[2]))+' s. Foi aí que o Vinícius quis furar.',()=>'Arraste a mistura até 0.'],
+ ['Agora <b>só em profundidade</b> (1), com o sal a 4 500 m/s e o pós-sal a 2 800 m/s. Onde está a crista?',()=>SM.get()>0.99&&VS.get()==4500&&VP.get()==2800,()=>'Em profundidade, a crista é o km '+top(p=>p.z[2]).k+', a '+fmt(Math.round(top(p=>p.z[2]).z[2]))+' m. O km 12 está 115 m mais fundo: o sal grosso e rápido o puxava para cima.',()=>SM.get()<=0.99?'Arraste a mistura até 1.':'Volte as velocidades para 4 500 e 2 800 m/s.'],
+ ['Ainda em profundidade, com o pós-sal a 2 800 m/s, ache a <b>velocidade do sal</b> que deixa o km 8 e o km 12 empatados (diferença menor que 10 m).',()=>SM.get()>0.99&&VP.get()==2800&&Math.abs(dif())<10,()=>'Com o sal a '+fmt(VS.get())+' m/s, os dois ficam a menos de 10 m um do outro. Só um sal bem lento, como a taquidrita (3 480 m/s), faria o km 12 subir. Com 4 500 m/s, a crista é o km 8.',()=>SM.get()<=0.99?'Arraste a mistura até 1.':VP.get()!=2800?'Volte o pós-sal para 2 800 m/s.':'Agora o km 12 está '+fmt(Math.round(dif()))+' m abaixo do km 8.']]);
+function draw(){const W=340,H=260,m=SM.get(),X=k=>40+k/16*285,Yt=t=>20+(t-2.4)/2.8*215,Yz=z=>20+(z-1600)/5000*215,Y=(t,z)=>(1-m)*Yt(t)+m*Yz(z);let g=RC(0,0,W,H,'#fff','rx="10"');
+ const P=pts(),L=i=>P.map(p=>[X(p.k),Y(p.t[i],p.z[i])]);
+ g+=RC(40,15,285,225,CARB,'');const cam=[[0,MAR],[1,POS],[2,SAL]];
+ const pol=(i,c)=>PG([...L(i),[X(16),15],[X(0),15]],c,'');g+=pol(2,SAL)+pol(1,POS)+pol(0,'#CFE0F7');
+ g+=PL(L(0),MAR_E,1.5)+PL(L(1),'#A88B55',1.2)+PL(L(2),VERM,3);
+ const tp=top(p=>Y(p.t[2],p.z[2]));g+=CIR(X(tp.k),Y(tp.t[2],tp.z[2]),6,VERM,'stroke="#fff" stroke-width="2"');
+ for(const p of P)g+=TX(X(p.k),254,'km '+p.k,{fs:9});
+ g+=TX(44,30,m<0.01?'seção em tempo':m>0.99?'seção em profundidade':'mistura '+vg(r1(m)),{fs:11,a:'start',c:NAVY});
+ const tt=top(p=>p.t[2]),tz=top(p=>p.z[2]);
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent='km '+tt.k+' · '+vg(r2(tt.t[2]))+' s';$('k2').textContent='km '+tz.k+' · '+fmt(Math.round(tz.z[2]))+' m';$('k3').textContent=(dif()>=0?'+':'')+fmt(Math.round(dif()))+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
