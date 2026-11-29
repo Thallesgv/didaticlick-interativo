@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classifique o triângulo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Triângulos e Quadriláteros</div><h1 id="title">Classifique o triângulo</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste os vértices A, B e C. Os vértices encaixam na malha (cada quadradinho = 0,5 unidade).</p>
+<div class="fig" id="fig"></div><div class="big" id="nm"></div><div id="m"></div></div>
+<div class="card"><h2>Missões</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Monte cada triângulo. (O equilátero é difícil na malha: chegue perto!)</p><div class="chips" id="mis"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const RAD=180/Math.PI;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// ângulo interno no vértice b (entre ba e bc), em graus
+function angV(a,b,c){const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b.x,y:c.y-b.y};return Math.acos(G.lim((u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)),-1,1))*RAD;}
+// setor do ângulo em b, raio r
+function setor(s,a,b,c,r,cor,fill){const t1=Math.atan2(a.y-b.y,a.x-b.x),t2=Math.atan2(c.y-b.y,c.x-b.x);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ const p={x:b.x+r*Math.cos(t1),y:b.y+r*Math.sin(t1)},q={x:b.x+r*Math.cos(t1+d),y:b.y+r*Math.sin(t1+d)};
+ G.el('path',{d:`M${b.x},${b.y} L${p.x},${p.y} A${r},${r} 0 0 ${d>0?1:0} ${q.x},${q.y} Z`,fill:fill||'none',stroke:cor,'stroke-width':2},s);return t1+d/2;}
+function marcas(s,a,b,k,cor){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+ for(let i=0;i<k;i++){const o=(i-(k-1)/2)*6;G.el('line',{x1:mx+ux*o-uy*8,y1:my+uy*o+ux*8,x2:mx+ux*o+uy*8,y2:my+uy*o-ux*8,stroke:cor||G.C.or,'stroke-width':2.5},s);}}
+function pontoArr(s,p,cor,nome,mover){const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:10,fill:cor||G.C.or,stroke:'#fff','stroke-width':3},g);if(nome)tx(s,p.x,p.y-16,nome);G.arrasta(s,g,mover);}
+const U=40;const un=v=>G.f1(v/U);
+
+const W=520,H=400,GR=20;let V=[{x:100,y:320},{x:420,y:320},{x:200,y:100}];const feitas=new Set();
+const MIS=[['ri','retângulo isósceles'],['re','retângulo escaleno'],['oe','obtusângulo escaleno'],['oi','obtusângulo isósceles'],['ai','acutângulo isósceles'],['eq','equilátero']];
+const snap=p=>({x:G.lim(Math.round(p.x/GR)*GR,GR,W-GR),y:G.lim(Math.round(p.y/GR)*GR,GR,H-GR)});
+function classe(){const l=[G.dist(V[1],V[2]),G.dist(V[0],V[2]),G.dist(V[0],V[1])];const a=[angV(V[1],V[0],V[2]),angV(V[0],V[1],V[2]),angV(V[0],V[2],V[1])];
+ const ig=(x,y)=>Math.abs(x-y)<0.5;const eqq=(x,y)=>Math.abs(x-y)/Math.max(x,y)<0.04;
+ const iguais=[[1,2],[0,2],[0,1]].filter(([i,j])=>ig(l[i],l[j])).length;const quase=eqq(l[0],l[1])&&eqq(l[1],l[2]);
+ const lado=quase?'equilátero':iguais?'isósceles':'escaleno';const mx=Math.max(...a);const ang=Math.abs(mx-90)<0.5?'retângulo':mx>90?'obtusângulo':'acutângulo';return {l,a,lado,ang,iguais,quase};}
+function draw(){const s=G.svg($('fig'),W,H);for(let x=0;x<=W;x+=GR)G.el('line',{x1:x,y1:0,x2:x,y2:H,stroke:'#EEF1F7'},s);for(let y=0;y<=H;y+=GR)G.el('line',{x1:0,y1:y,x2:W,y2:y,stroke:'#EEF1F7'},s);
+ const c=classe();if(Math.abs(c.a.reduce((t,v)=>t+v,0)-180)>1){}
+ G.el('polygon',{points:pstr(V),fill:'rgba(36,87,214,.12)',stroke:G.C.navy,'stroke-width':3},s);
+ const cores=[G.C.or,G.C.bl,G.C.gr];
+ [[1,0,2],[0,1,2],[0,2,1]].forEach(([i,j,k],n)=>{const a=c.a[n];if(Math.abs(a-90)<0.5){const u=(p,q)=>{const L=G.dist(p,q);return {x:(q.x-p.x)/L,y:(q.y-p.y)/L};};const e1=u(V[j],V[i]),e2=u(V[j],V[k]),r=16;
+   G.el('path',{d:`M${V[j].x+e1.x*r},${V[j].y+e1.y*r} L${V[j].x+(e1.x+e2.x)*r},${V[j].y+(e1.y+e2.y)*r} L${V[j].x+e2.x*r},${V[j].y+e2.y*r}`,fill:'none',stroke:G.C.or,'stroke-width':2.5},s);}
+  else setor(s,V[i],V[j],V[k],26,a>90?G.C.rd:G.C.or,a>90?'rgba(185,28,28,.12)':'rgba(247,130,31,.15)');
+  const bx=(V[i].x+V[k].x)/2-V[j].x,by=(V[i].y+V[k].y)/2-V[j].y,L=Math.hypot(bx,by)||1;tx(s,V[j].x+bx/L*52,V[j].y+by/L*52+5,Math.round(a)+'°',{'font-size':12,fill:a>90.5?G.C.rd:G.C.or});});
+ // lados iguais
+ const l=c.l,ig=(x,y)=>Math.abs(x-y)<0.5||(c.quase);const pares=[[1,2],[2,0],[0,1]];
+ if(c.quase||c.iguais===3)pares.forEach(([i,j])=>marcas(s,V[i],V[j],1));else{[[0,1],[0,2],[1,2]].forEach(([p,q])=>{if(Math.abs(l[p]-l[q])<0.5){marcas(s,...pares[p],1);marcas(s,...pares[q],1);}});}
+ pares.forEach(([i,j],n)=>{const mx=(V[i].x+V[j].x)/2,my=(V[i].y+V[j].y)/2;const cx=(V[0].x+V[1].x+V[2].x)/3,cy=(V[0].y+V[1].y+V[2].y)/3;const dx=mx-cx,dy=my-cy,L=Math.hypot(dx,dy)||1;tx(s,mx+dx/L*20,my+dy/L*20+4,un(l[n]),{'font-size':12,fill:G.C.navy,'font-weight':600});});
+ V.forEach((v,i)=>pontoArr(s,v,G.C.navy,'ABC'[i],p=>{V[i]=snap(p);draw();}));
+ $('nm').innerHTML=`<span class="k">${c.ang}</span> e <span class="k">${c.lado}</span>`;
+ msg('m',`Lados: ${c.l.map(un).join(', ')}. Ângulos: ${c.a.map(a=>Math.round(a)+'°').join(' + ')} = 180°.`+(c.lado==='equilátero'&&c.iguais<3?' (Quase igual: na malha quadriculada não dá para fazer um equilátero perfeito!)':''),'info');
+ const k=(c.ang[0]==='r'?'r':c.ang[0]==='o'?'o':'a')+(c.lado==='equilátero'?'q':c.lado[0]);if(c.lado==='equilátero')feitas.add('eq');feitas.add(k);
+ $('mis').innerHTML=MIS.map(([k,t])=>`<span class="${feitas.has(k)?'g':''}">${t}${feitas.has(k)?' ✓':''}</span>`).join('');}
+draw();
+
+</script>
+</body>
+</html>
