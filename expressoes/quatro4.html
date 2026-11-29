@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os quatro quatros · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+.tecl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tecl button{min-width:44px;font-size:20px;padding:6px 10px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.grade .c{border:2px solid #D7DEEA;border-radius:10px;padding:6px;text-align:center;background:#fff}
+.grade .c b{display:block;font-size:24px;color:#B6BCC6}.grade .c small{font-size:11px;color:var(--gray);word-break:break-word}
+.grade .c.ok{border-color:var(--ok);background:#DCFCE7}.grade .c.ok b{color:var(--ok)}
+</style>
+<script src="ex.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Expressões Numéricas</div><h1 id="title">Os quatro quatros</h1></header>
+<main>
+
+<div class="card"><p style="margin:0">Use <b>exatamente quatro algarismos 4</b> e as operações + − × ÷ para chegar a cada número de 0 a 10.
+<span id="regra"></span></p>
+<label class="l">Sua expressão</label><input type="text" id="e" placeholder="exemplo: 4 + 4 − 4 − 4" autocomplete="off">
+<div class="tecl" id="tecl"></div>
+<div class="row" style="margin-top:8px"><button class="or" id="ok">Testar</button><button class="alt" id="apaga">Apagar</button></div><div id="m"></div></div>
+<div class="card"><h2>Números conquistados</h2><div class="grade" id="grade"></div><div id="fim"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const PAR=q.get('p')==='1';
+$('regra').innerHTML=PAR?' Agora vale usar <b>parênteses</b>.':' Nesta fase, <b>sem parênteses</b>: vale a ordem das operações. <a href="?p=1">Fase 2: com parênteses</a>';
+const TEC=PAR?['4','+','−','×','÷','(',')']:['4','+','−','×','÷'];
+$('tecl').innerHTML=TEC.map(t=>`<button class="alt">${t}</button>`).join('');
+[...$('tecl').children].forEach(b=>b.onclick=()=>{const e=$('e');e.value=(e.value+' '+b.textContent).replace(/^\s+/,'').replace(/4 4/g,'44');});
+let feitos={};try{feitos=JSON.parse(localStorage.getItem('q4'+(PAR?'p':''))||'{}');}catch(e){}
+function grade(){$('grade').innerHTML=Array.from({length:11},(_,n)=>`<div class="c ${feitos[n]?'ok':''}"><b>${n}</b><small>${feitos[n]||'?'}</small></div>`).join('');
+ const k=Object.keys(feitos).length;$('fim').innerHTML=k===11?'<div class="msg ok">Você conquistou todos os números de 0 a 10!</div>':`<p class="muted" style="margin:6px 0 0">${k} de 11 conquistados.</p>`;}
+$('ok').onclick=()=>{const src=$('e').value.trim();if(!src){msg('m','Escreva uma expressão.','info');return;}
+ if(!PAR&&/[\(\)\[\]\{\}]/.test(src)){msg('m','Nesta fase não vale parênteses. Tente sem eles!','bad');return;}
+ const dig=src.replace(/[^0-9]/g,'');if(/[0-35-9]/.test(dig)){msg('m','Só vale o algarismo 4.','bad');return;}
+ if(dig.length!==4){msg('m',`Você usou ${dig.length} algarismo${dig.length===1?'':'s'} 4. Precisa ser exatamente quatro.`,'bad');return;}
+ try{const n=EX.parse(src);const v=EX.val(n);const ps=EX.passos(src).map(p=>p.plano).join(' = ');
+  if(Number.isInteger(v)&&v>=0&&v<=10){const novo=!feitos[v];feitos[v]=EX.texto(n);try{localStorage.setItem('q4'+(PAR?'p':''),JSON.stringify(feitos));}catch(e){}
+   msg('m',`${ps}. ${novo?'Novo número conquistado!':'Esse você já tinha.'}`,'ok');grade();}
+  else msg('m',`${ps}. Dá ${EX.fmt(v)}, que não está entre 0 e 10.`,'info');}catch(err){msg('m',err.message,'bad');}};
+$('apaga').onclick=()=>{$('e').value='';};$('e').onkeyup=e=>{if(e.key==='Enter')$('ok').click();};
+grade();
+
+</script>
+</body>
+</html>

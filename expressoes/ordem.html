@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A ordem das operações, passo a passo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+.predio{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:12px}
+.and{border-radius:10px;padding:6px 12px;color:#fff;opacity:.28;transition:.2s;text-align:center;font-size:14px}
+.and small{display:block;font-size:11px;opacity:.9}
+.and.a0{background:#7A4BB5;width:62%}.and.a1{background:var(--orange);width:72%}.and.a2{background:var(--blue);width:84%}.and.a3{background:var(--navy);width:96%}
+.and.on{opacity:1;transform:scale(1.04);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.linhas{font-size:20px;color:var(--navy);font-weight:500}
+.ln{padding:5px 0;border-bottom:1px solid #EEF1F6;opacity:.55}.ln.cur{opacity:1;font-weight:700}
+</style>
+<script src="ex.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Expressões Numéricas</div><h1 id="title">A ordem das operações, passo a passo</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Passo a passo</button><button id="tab-treino">Treino</button></div>
+<div id="pn-livre">
+<div class="card"><label class="l">Digite uma expressão</label><input type="text" id="e" value="30 − 2 × 3² + 12 ÷ 4" autocomplete="off">
+<p class="muted" style="margin:6px 0 0;font-size:13px">Use + − × ÷ (ou * e /), ^ ou ² para potência, √ (ou "raiz") e ( ) [ ] { }.</p>
+<div class="ex" id="exs"></div></div>
+<div class="card"><div class="predio" id="predio"></div>
+<div id="linhas" class="linhas"></div>
+<div class="row" style="justify-content:center;margin-top:10px"><button class="or" id="passo">Próximo passo</button><button class="alt" id="volta">Voltar</button><button class="alt" id="tudo">Tudo</button></div>
+<div id="m"></div></div></div>
+<div id="pn-treino" class="hide"><div class="card"><div class="placar" id="placar">Acertos: 0 de 0</div>
+<p style="margin:0">Quanto vale?</p><div class="big" id="tq"></div><input type="number" id="tr" inputmode="numeric">
+<div class="row" style="margin-top:10px"><button class="or" id="tok">OK</button><button class="alt" id="tnovo">Outra</button></div><div id="tm"></div></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const EXS=['5 + 2 × 3','24 ÷ 4 × 2','10 − 3 + 2','5 + √16 × 3 − 10 ÷ 2','40 − {5 + [2 × (8 − 3) + 1]}','(4 + 2)² ÷ 3 − √(10 + 6) × 2'];
+$('exs').innerHTML=EXS.map(x=>`<button class="alt">${x}</button>`).join('');
+[...$('exs').children].forEach(b=>b.onclick=()=>{$('e').value=b.textContent;go();});
+const AND=[['Parênteses, colchetes e chaves','de dentro para fora'],['1º · Potências e raízes',''],['2º · Multiplicações e divisões','da esquerda para a direita'],['3º · Adições e subtrações','da esquerda para a direita']];
+let ps=[],k=0;
+function predio(n,par){$('predio').innerHTML=AND.map((a,i)=>{const on=(i===0&&par)||(!par&&n===4-i);return `<div class="and a${i} ${on?'on':''}"><b>${a[0]}</b><small>${a[1]}</small></div>`;}).join('');}
+function go(){try{ps=EX.passos($('e').value);k=0;msg('m','');draw();}catch(err){$('linhas').innerHTML='';msg('m',err.message,'bad');predio(-1,false);}}
+function draw(){$('linhas').innerHTML=ps.slice(0,k+1).map((p,i)=>`<div class="ln ${i===k?'cur':''}">${i?'= ':''}${i===k&&k<ps.length-1?p.txt:p.plano}</div>`).join('');
+ const p=ps[k];if(k<ps.length-1){predio(p.nivel,p.par);msg('m',p.par?'Primeiro o que está mais dentro dos sinais de agrupamento.':['','Agora a adição ou subtração que aparece primeiro.','Agora a multiplicação ou divisão que aparece primeiro.','Potências e raízes vêm antes de tudo.'][p.nivel],'info');}
+ else{predio(-1,false);msg('m',`Resultado: <b>${p.plano}</b>${ps.length>1?` em ${ps.length-1} passo${ps.length>2?'s':''}.`:'.'}`,'ok');}}
+$('passo').onclick=()=>{if(k<ps.length-1){k++;draw();}};$('volta').onclick=()=>{if(k>0){k--;draw();}};$('tudo').onclick=()=>{k=ps.length-1;draw();};
+$('e').onchange=go;$('e').onkeyup=e=>{if(e.key==='Enter')go();};
+const qe=q.get('e');if(qe)$('e').value=EX.bonito(qe);go();
+let cert,feito;
+function nova(){feito=false;msg('tm','');$('tr').value='';let e,v;
+ do{const a=rnd(2,9),b=rnd(2,9),c=rnd(2,6),d=rnd(1,9);const f=pick([()=>`${a*c} − ${b} × ${c}`,()=>`${a} + ${b} × ${c} − ${d}`,()=>`${a*b} ÷ ${b} × ${c}`,()=>`${a} × (${b} + ${c})`,()=>`${c}² + ${a} × ${d}`,()=>`(${a} + ${b}) × ${c} − ${d}`,()=>`${a*c} ÷ ${c} + ${b}²`,()=>`${a} + ${b} × ${c}²`]);e=f();v=EX.val(EX.parse(e));}while(v<0||!Number.isInteger(v));
+ cert=v;$('tq').textContent=e;}
+$('tok').onclick=()=>{if(feito)return;const v=parseFloat($('tr').value);if(isNaN(v)){msg('tm','Digite um número.','info');return;}feito=true;const ok=v===cert;placar(ok);
+ msg('tm',(ok?'Certo! ':'Ainda não. ')+EX.passos($('tq').textContent).map(p=>p.plano).join(' = '),ok?'ok':'bad');};
+$('tnovo').onclick=nova;$('tr').onkeyup=e=>{if(e.key==='Enter')$('tok').click();};
+tabs(['livre','treino'],t=>{if(t==='treino')nova();});
+
+</script>
+</body>
+</html>
