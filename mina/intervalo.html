@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ache o intervalo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Ache o intervalo</h1></header>
+<main>
+<div class="card"><h2>O intervalo mineralizado</h2><p class="muted" style="margin-top:0">Mude o teor de corte e o estéril interno máximo (arraste ou use − e +). As amostras com teor ≥ corte (verdes) são minério; as outras (cinza), estéril. Trechos de minério separados por estéril de até o máximo permitido se juntam num só intervalo, com o estéril de dentro entrando na média.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Teor de corte</b><input type="range"><span></span></div><div class="sl" id="se"><b>Estéril interno máximo</b><input type="range"><span></span></div><div class="kpi"><div>Intervalos<b id="k1"></b></div><div>O maior<b id="k2"></b></div><div class="o">Teor do maior<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SC=SL('sc',0.1,2,0.05,1.5,()=>draw(),v=>fmt(v)+'%'),SE=SL('se',0,6,1,2,()=>draw(),v=>v+' m');
+const eq=(a,b)=>Math.abs(a-b)<1e-6;
+function ints(){const c=SC.get(),mx=SE.get(),runs=[];let cur=null;for(const [a,b,t] of AM){if(t>=c-1e-9){if(cur&&a-cur[1]<=mx+1e-9)cur[1]=b;else{if(cur)runs.push(cur);cur=[a,b];}}}if(cur)runs.push(cur);
+ return runs.map(([a,b])=>{let w=0;for(const [p,q,t] of AM)w+=Math.max(0,Math.min(q,b)-Math.max(p,a))*t;return [a,b,w/(b-a)];});}
+const maior=()=>ints().reduce((m,x)=>!m||x[1]-x[0]>m[1]-m[0]+1e-9?x:m,null);
+MIS.def(()=>[
+ ['Use a regra da Dra. Sandra: corte de <b>0,5%</b> e até <b>4 m</b> de estéril interno.',()=>eq(SC.get(),0.5)&&SE.get()==4,'Um intervalo só: 96,6 a 131,4 m, 34,8 m @ 1,28% Li₂O. Os 4 m de quartzo e os 2 m pobres de dentro entram na média.',()=>!eq(SC.get(),0.5)?'Ponha o corte em 0,5%.':'Agora o estéril máximo é '+SE.get()+' m.'],
+ ['Com o mesmo corte de 0,5%, <b>proíba</b> o estéril interno (0 m). Em quantos pedaços o furo se parte?',()=>eq(SC.get(),0.5)&&SE.get()==0,'Três intervalos: 3,0 m @ 1,75%, 20,4 m @ 1,50% e 5,4 m @ 1,22%. Mais ricos, porém mais curtos.',()=>!eq(SC.get(),0.5)?'Corte em 0,5%.':'Ponha o estéril máximo em 0 m.'],
+ ['Suba o corte para <b>1,0%</b> mantendo <b>4 m</b> de estéril interno.',()=>eq(SC.get(),1)&&SE.get()==4,'96,6 a 130,0 m: 33,4 m @ 1,29%. O furo ainda fica inteiro, mas perde as amostras pobres da ponta de baixo.',()=>!eq(SC.get(),1)?'Ponha o corte em 1,0%.':'Ponha o estéril máximo em 4 m.']]);
+function draw(){const W=340,H=230,X=m=>20+(m-96)*8.2,oy=150,s=48,c=SC.get(),I=ints();let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(const [a,b,t] of AM){const ok=t>=c-1e-9;g+=RC(X(a)+0.4,oy-t*s,X(b)-X(a)-0.8,t*s,ok?ESPO:'#DADFE6','stroke="'+(ok?'#2F7A4B':'#6B7280')+'" stroke-width="0.6"');}
+ g+=LN(X(96),oy-c*s,X(132),oy-c*s,VERM,2,'5 4')+TX(X(132),oy-c*s-5,'corte',{fs:9,a:'end',c:VERM});
+ I.forEach(([a,b,t],i)=>{const y=oy+18+(i%2)*16;g+=LN(X(a),y,X(b),y,ORANGE,3)+LN(X(a),y-4,X(a),y+4,ORANGE,2)+LN(X(b),y-4,X(b),y+4,ORANGE,2);});
+ const M=maior();if(M)g+=TX(W/2,H-12,fmt(Math.round((M[1]-M[0])*10)/10)+' m @ '+r2(M[2])+'% (de '+fmt(M[0])+' a '+fmt(M[1])+' m)',{fs:12,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=I.length;$('k2').textContent=M?fmt(Math.round((M[1]-M[0])*10)/10)+' m':'–';$('k3').textContent=M?r2(M[2])+'%':'–';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

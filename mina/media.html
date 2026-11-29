@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pese as amostras · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Pese as amostras</h1></header>
+<main>
+<div class="card"><h2>Média simples e média ponderada</h2><p class="muted" style="margin-top:0">Mude o comprimento e o teor das amostras A e B (arraste ou use − e +). Cada amostra é uma barra: largura = comprimento, altura = teor. A linha tracejada vermelha é a média simples; a laranja é a média ponderada pelo comprimento, a altura do retângulo com a mesma área das duas barras.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ca"><b>Comprimento de A</b><input type="range"><span></span></div><div class="sl" id="ta"><b>Teor de A</b><input type="range"><span></span></div><div class="sl" id="cb"><b>Comprimento de B</b><input type="range"><span></span></div><div class="sl" id="tb"><b>Teor de B</b><input type="range"><span></span></div><div class="kpi"><div>Média simples<b id="k1"></b></div><div>Soma de c × t<b id="k2"></b></div><div class="o">Média ponderada<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CA=SL('ca',0.2,3,0.1,1,()=>draw(),v=>fmt(v)+' m'),TA=SL('ta',0,3,0.01,1.5,()=>draw(),v=>fmt(v)+'%'),CB=SL('cb',0.2,3,0.1,1.5,()=>draw(),v=>fmt(v)+' m'),TB=SL('tb',0,3,0.01,0.8,()=>draw(),v=>fmt(v)+'%');
+const eq=(a,b)=>Math.abs(a-b)<1e-6,sim_=()=>(TA.get()+TB.get())/2,soma=()=>CA.get()*TA.get()+CB.get()*TB.get(),pond=()=>soma()/(CA.get()+CB.get());
+MIS.def(()=>[
+ ['Monte uma amostra <b>curta e rica</b> (A: 0,6 m a 2,40%) ao lado de uma <b>longa e pobre</b> (B: 2,0 m a 0,40%).',()=>eq(CA.get(),0.6)&&eq(TA.get(),2.4)&&eq(CB.get(),2)&&eq(TB.get(),0.4),'Média simples: 1,40%. Ponderada: (1,44 + 0,80) ÷ 2,6 ≈ 0,86%. A simples quase dobra o teor, porque dá à amostra curta o mesmo peso da longa.',()=>'Ajuste A para 0,6 m e 2,40% e B para 2,0 m e 0,40%.'],
+ ['Com teores <b>diferentes</b>, faça a média simples e a ponderada darem o <b>mesmo valor</b>.',()=>!eq(TA.get(),TB.get())&&eq(CA.get(),CB.get()),()=>'Com A e B do mesmo comprimento ('+fmt(CA.get())+' m), os pesos são iguais e as duas médias coincidem: '+r2(pond())+'%.',()=>eq(TA.get(),TB.get())?'Os teores têm de ser diferentes.':'Agora a simples é '+r2(sim_())+'% e a ponderada é '+r2(pond())+'%.'],
+ ['A tem <b>1,0 m a 2,00%</b> e B tem <b>2,0 m</b>. Ache o teor de B que leva a média ponderada a <b>1,00%</b>.',()=>eq(CA.get(),1)&&eq(TA.get(),2)&&eq(CB.get(),2)&&eq(TB.get(),0.5),'B = 0,50%: (2,00 + 2 × 0,50) ÷ 3 = 3,00 ÷ 3 = 1,00%. A soma pedida é 3 × 1,00 = 3,00; A já dá 2,00; faltam 1,00 em 2 m.',()=>!eq(CA.get(),1)||!eq(TA.get(),2)||!eq(CB.get(),2)?'Ponha A em 1,0 m e 2,00% e B em 2,0 m.':'Agora a ponderada é '+r2(pond())+'%.']]);
+function draw(){const W=340,H=230,ox=40,oy=200,k=260/6,s=60;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let t=0.5;t<=3;t+=0.5)g+=LN(ox,oy-t*s,ox+260,oy-t*s,'#EEF1F6',1)+TX(ox-6,oy-t*s+4,fmt(t)+'%',{fs:9,a:'end',w:500,c:'#6B7280'});
+ const wa=CA.get()*k,wb=CB.get()*k;
+ g+=RC(ox,oy-TA.get()*s,wa,TA.get()*s,ESPO,'stroke="#2F7A4B"')+RC(ox+wa,oy-TB.get()*s,wb,TB.get()*s,'#DADFE6','stroke="#6B7280"');
+ g+=TX(ox+wa/2,oy+14,'A',{fs:11})+TX(ox+wa+wb/2,oy+14,'B',{fs:11});
+ g+=LN(ox,oy-sim_()*s,ox+wa+wb,oy-sim_()*s,VERM,2,'5 4')+LN(ox,oy-pond()*s,ox+wa+wb,oy-pond()*s,ORANGE,3);
+ g+=TX(ox+wa+wb+6,oy-sim_()*s+4,'simples',{fs:10,a:'start',c:VERM})+TX(ox+wa+wb+6,oy-pond()*s+12,'ponderada',{fs:10,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r2(sim_())+'%';$('k2').textContent=r2(soma());$('k3').textContent=r2(pond())+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
