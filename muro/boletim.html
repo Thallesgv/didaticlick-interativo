@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O boletim · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O boletim</h1></header>
+<main>
+<div class="card"><h2>O boletim metro a metro</h2><p class="muted" style="margin-top:0">Escolha o furo e a profundidade (arraste ou use − e +). A coluna mostra as camadas e o nível d’água; o gráfico mostra o N de cada metro, e o ponto escolhido brilha. Embaixo, a linha do boletim e o estado do solo pela tabela da NBR 6484:2020: no colúvio (argila arenosa) vale a linha das argilas; no residual (silte arenoso), a das areias e siltes arenosos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Furo</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Profundidade</b><input type="range"><span></span></div><div class="kpi"><div>Golpes (15 cm)<b id="k1"></b></div><div>N<b id="k2"></b></div><div class="o">Estado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SF=SL('sf',1,3,1,3,()=>draw(),v=>FNOME[v-1]),SP=SL('sp',1,11,1,5,()=>draw(),v=>v+' m');
+const F=()=>FUROS[FNOME[SF.get()-1]],imp=()=>SP.get()>F().imp,nv=()=>imp()?null:F().N[SP.get()-1];
+MIS.def(()=>[
+ ['No <b>SP-01</b>, ache a <b>primeira profundidade</b> em que o residual fica <b>compacto</b> (N de 19 a 40).',()=>SF.get()==1&&SP.get()==7,'A 7 m, N = 20: o primeiro valor do SP-01 na faixa de 19 a 40. A 6 m, N = 16 ainda é medianamente compacto.',()=>SF.get()!=1?'Escolha o SP-01.':'A '+SP.get()+' m, N = '+(nv()??'—')+'.'],
+ ['No <b>SP-02</b>, ache o metro do <b>pedregulho</b>.',()=>SF.get()==2&&SP.get()==3,'A 3 m, 14/15 – 9/15 – 10/15: N = 19 no meio do colúvio mole, com 14 golpes só no 1º trecho. Era a pedra no amostrador.',()=>SF.get()!=2?'Escolha o SP-02.':'A '+SP.get()+' m, N = '+(nv()??'—')+'. Procure um valor fora do padrão no colúvio.'],
+ ['Ache um metro com o <b>menor N</b> dos três furos.',()=>nv()===3,()=>FNOME[SF.get()-1]+' a 1 m: N = 3, argila mole. O SP-01 e o SP-02 empatam com 3.',()=>'Agora N = '+(nv()??'impenetrável')+'.']]);
+function draw(){const W=340,H=300,f=F(),p=SP.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const top=24,esc=22,Y=d=>top+d*esc,x0=34,cw=40;
+ for(let d=0;d<=11;d++)s+=TX(x0-6,Y(d)+4,d,{fs:9,a:'end',c:'#6B7280',w:400});
+ s+=RC(x0,Y(0),cw,f.contato*esc,COLU)+RC(x0,Y(f.contato),cw,(f.imp-f.contato)*esc,RESI)+RC(x0,Y(f.imp),cw,(11.2-f.imp)*esc,ROCHA_M)+RC(x0,Y(0),cw,11.2*esc,'none','stroke="'+NAVY+'"');
+ s+=LN(x0-4,Y(f.na),x0+cw+4,Y(f.na),AGUA,2.5)+TX(x0+cw+6,Y(f.na)+4,'NA',{fs:9,c:AGUA,a:'start'});
+ const gx=110,gw=210,X=n=>gx+gw*n/30;
+ for(let n=0;n<=30;n+=5)s+=LN(X(n),Y(0),X(n),Y(11),'#E5E8EE',1)+TX(X(n),Y(0)-6,n,{fs:9,c:'#6B7280',w:400});
+ s+=RC(X(19),Y(0),X(30)-X(19),Y(11)-Y(0),'rgba(36,87,214,.06)');
+ let pts=f.N.map((n,i)=>[X(n),Y(i+1)]);s+=PL(pts,ORANGE,2);
+ pts.forEach(([x,y],i)=>{s+=CIR(x,y,i+1==p?7:3.5,i+1==p?ORANGE:NAVY,i+1==p?'stroke="#fff" stroke-width="2"':'');});
+ s+=LN(x0,Y(p),gx+gw,Y(p),ORANGE,1,'3 3');
+ if(imp())s+=TX(gx+gw/2,Y(p)-4,'impenetrável a '+vg(f.imp)+' m',{fs:11,c:VERM});
+ s+=TX(gx+gw/2,H-4,'N (golpes)',{fs:10});
+ $('fig').innerHTML=SVG(W,H,s);
+ if(imp()){$('k1').textContent='—';$('k2').textContent='impenetrável';$('k3').textContent='—';}
+ else{const t=f.tr[p-1],arg=p<=f.contato;$('k1').textContent=t.join(' – ');$('k2').textContent=nv();$('k3').textContent=ESTADO(nv(),arg)+(arg?' (argila)':' (silte arenoso)');}
+ MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
