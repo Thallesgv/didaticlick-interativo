@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Figuras pelas coordenadas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Plano Cartesiano</div><h1 id="title">Figuras pelas coordenadas</h1></header>
+<main>
+
+<div class="card"><label class="l" for="ent">Vértices, separados por ponto e vírgula. Exemplo: 1,1; 6,1; 1,5</label><input type="text" id="ent">
+<div class="row" style="margin-top:8px"><button class="or" id="ok">Desenhar</button></div>
+<div class="ex"><button class="alt" data-e="1,1; 6,1; 1,5">triângulo</button><button class="alt" data-e="2,1; 8,1; 8,5; 2,5">retângulo</button><button class="alt" data-e="2,2; 6,2; 6,6; 2,6">quadrado</button><button class="alt" data-e="1,1; 5,1; 5,3; 3,3; 3,6; 1,6">L</button><button class="alt" data-e="5,1; 8,4; 5,7; 2,4">losango</button></div>
+<p class="muted" style="margin:8px 0 6px;font-size:13px">Depois de desenhar, você pode arrastar os vértices na malha.</p>
+<div class="fig" id="fig"></div><div class="big" id="pe"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+function plano(cont,o){// o: {xmin,xmax,ymin,ymax,u}
+ const u=o.u,W=(o.xmax-o.xmin)*u+60,H=(o.ymax-o.ymin)*u+50;const s=G.svg(cont,W,H);
+ const X=x=>40+(x-o.xmin)*u,Y=y=>20+(o.ymax-y)*u;s.X=X;s.Y=Y;s.o=o;
+ s.inv=p=>({x:o.xmin+(p.x-40)/u,y:o.ymax-(p.y-20)/u});
+ for(let x=o.xmin;x<=o.xmax;x++)G.el('line',{x1:X(x),y1:Y(o.ymin),x2:X(x),y2:Y(o.ymax),stroke:'#E3E8F2'},s);
+ for(let y=o.ymin;y<=o.ymax;y++)G.el('line',{x1:X(o.xmin),y1:Y(y),x2:X(o.xmax),y2:Y(y),stroke:'#E3E8F2'},s);
+ const x0=G.lim(0,o.xmin,o.xmax),y0=G.lim(0,o.ymin,o.ymax);
+ G.el('line',{x1:X(o.xmin),y1:Y(y0),x2:X(o.xmax)+12,y2:Y(y0),stroke:G.C.navy,'stroke-width':2.5},s);
+ G.el('line',{x1:X(x0),y1:Y(o.ymin),x2:X(x0),y2:Y(o.ymax)-12,stroke:G.C.navy,'stroke-width':2.5},s);
+ const t=(x,y,v,a)=>{const e=G.el('text',{x,y,'text-anchor':a||'middle','font-size':11,fill:G.C.gy},s);e.textContent=v;};
+ for(let x=o.xmin;x<=o.xmax;x++)if(x)t(X(x),Y(y0)+15,x);for(let y=o.ymin;y<=o.ymax;y++)if(y)t(X(x0)-7,Y(y)+4,y,'end');t(X(x0)-7,Y(y0)+15,0,'end');
+ const e1=G.el('text',{x:X(o.xmax)+14,y:Y(y0)+5,'font-size':14,'font-weight':700,fill:G.C.navy},s);e1.textContent='x';
+ const e2=G.el('text',{x:X(x0)+8,y:Y(o.ymax)-6,'font-size':14,'font-weight':700,fill:G.C.navy},s);e2.textContent='y';return s;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const par=(x,y)=>`(${String(x).replace('-','−')}, ${String(y).replace('-','−')})`;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+
+const O={xmin:0,xmax:10,ymin:0,ymax:8,u:46};let V=[];
+function le(t){return t.split(';').map(p=>p.split(',').map(v=>parseInt(v.trim(),10))).filter(a=>a.length===2&&a.every(Number.isFinite)).map(([x,y])=>({x:G.lim(x,0,10),y:G.lim(y,0,8)}));}
+function draw(){const s=plano($('fig'),O);if(V.length>=2)G.el(V.length>=3?'polygon':'polyline',{points:pstr(V.map(p=>({x:s.X(p.x),y:s.Y(p.y)}))),fill:V.length>=3?'rgba(247,130,31,.18)':'none',stroke:G.C.or,'stroke-width':3},s);
+ const n=V.length;let txt=[],P=0,tudo=true;
+ for(let i=0;i<n&&n>=2;i++){const a=V[i],b=V[(i+1)%n];if(n===2&&i===1)break;let L=null;if(a.y===b.y)L=Math.abs(b.x-a.x);else if(a.x===b.x)L=Math.abs(b.y-a.y);
+  const mx=(s.X(a.x)+s.X(b.x))/2,my=(s.Y(a.y)+s.Y(b.y))/2;tx(s,mx,my-6,L===null?'?':L,{fill:L===null?G.C.rd:G.C.navy,'font-size':13});
+  if(L===null){tudo=false;txt.push(`${String.fromCharCode(65+i)}${String.fromCharCode(65+(i+1)%n)} inclinado`);}else{P+=L;txt.push(`${String.fromCharCode(65+i)}${String.fromCharCode(65+(i+1)%n)} = ${L}`);}}
+ V.forEach((p,i)=>{const g=G.el('g',{},s);G.el('circle',{cx:s.X(p.x),cy:s.Y(p.y),r:8,fill:G.C.navy,stroke:'#fff','stroke-width':2},g);tx(s,s.X(p.x)+8,s.Y(p.y)+20,String.fromCharCode(65+i)+par(p.x,p.y),{'text-anchor':'start','font-size':12});
+  G.arrasta(s,g,q=>{const c=s.inv(q);p.x=G.lim(Math.round(c.x),0,10);p.y=G.lim(Math.round(c.y),0,8);$('ent').value=V.map(v=>v.x+','+v.y).join('; ');draw();});});
+ if(n>=3){$('pe').innerHTML=tudo?`Perímetro = <span class="k">${P}</span>`:'Perímetro: tem lado inclinado';msg('m',txt.join(' · ')+(tudo?'':'. Lados inclinados não se medem contando quadradinhos (você vai aprender a calcular com o Teorema de Pitágoras).'),'info');}
+ else{$('pe').innerHTML='';msg('m','Escreva pelo menos 3 vértices.','info');}}
+$('ok').onclick=()=>{V=le($('ent').value);draw();};$('ent').addEventListener('keydown',e=>{if(e.key==='Enter')$('ok').click();});
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{$('ent').value=b.dataset.e;$('ok').click();});
+$('ent').value=(q.get('p')||'1,1;6,1;1,5').split(';').join('; ');$('ok').click();
+
+</script>
+</body>
+</html>
