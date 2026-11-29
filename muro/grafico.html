@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O gráfico das tensões · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O gráfico das tensões</h1></header>
+<main>
+<div class="card"><h2>O gráfico das tensões</h2><p class="muted" style="margin-top:0">Mude o nível d’água, o peso específico do colúvio acima da água e o peso saturado abaixo dela (arraste ou use − e +). O gráfico mostra σ, u e σ' até 5 m, com a profundidade para baixo; as linhas dobram no nível d’água e no contato com o residual (4,5 m).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Nível d’água</b><input type="range"><span></span></div><div class="sl" id="sg"><b>γ acima da água</b><input type="range"><span></span></div><div class="sl" id="ss"><b>γ saturado</b><input type="range"><span></span></div><div class="kpi"><div>σ a 5 m<b id="k1"></b></div><div>u a 5 m<b id="k2"></b></div><div class="o">σ' a 5 m<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+// σ, u e σ' a z metros: acima do NA usa γn; abaixo, γsat da camada (colúvio até o contato, residual depois).
+function TENS(z,na,cont,gn,gs,gr){if(cont===undefined)cont=4.5;if(gn===undefined)gn=18;if(gs===undefined)gs=19.4;if(gr===undefined)gr=20;
+ const c=[0,z];[na,cont].forEach(v=>{if(v>0&&v<z)c.push(v);});c.sort((a,b)=>a-b);let s=0;
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1],m=(a+b)/2,g=m<na?gn:(m<cont?gs:gr);s+=g*(b-a);}
+ const u=10*Math.max(0,z-na);return [s,u,s-u];}
+const AG='#A9C9E0';
+const SN=SL('sn',0,5,0.1,1.5,()=>draw(),v=>vg(v)+' m'),SG=SL('sg',15,21,0.1,17,()=>draw(),v=>vg(v)+' kN/m³'),SS=SL('ss',17,22,0.1,20,()=>draw(),v=>vg(v)+' kN/m³');
+const T=z=>TENS(z,SN.get(),4.5,SG.get(),SS.get(),20),base=()=>perto(SG.get(),18)&&perto(SS.get(),19.4);
+MIS.def(()=>[
+ ['O perfil do SP-01: nível d’água a <b>3,2 m</b>, γ = 18 e γsat = 19,4.',()=>base()&&perto(SN.get(),3.2),'σ\'(5) ≈ 74,8 kPa. A linha de σ\' dobra a 3,2 m (de 18 para 9,4 por metro) e a 4,5 m (para 10).',()=>!base()?'Ponha γ = 18 e γsat = 19,4.':'Agora o NA está a '+vg(SN.get())+' m.'],
+ ['O terreno inundado: nível d’água na <b>superfície</b>.',()=>base()&&perto(SN.get(),0),'σ\' cresce só 9,4 por metro desde o topo: a 5 m, σ\' = 4,5 × 9,4 + 0,5 × 10 = 47,3 kPa.',()=>!base()?'Ponha γ = 18 e γsat = 19,4.':'Agora o NA está a '+vg(SN.get())+' m.'],
+ ['A dobra que some: baixe o nível d’água até <b>5 m</b>.',()=>base()&&perto(SN.get(),5),'Sem água, u = 0 e σ\' = σ = 18 × 5 = 90 kPa: uma reta só, de inclinação 18.',()=>!base()?'Ponha γ = 18 e γsat = 19,4.':'Agora o NA está a '+vg(SN.get())+' m.']]);
+function draw(){const W=340,H=270,na=SN.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=40,x1=300,y0=40,y1=250,X=v=>x0+v/110*(x1-x0),Y=z=>y0+z/5*(y1-y0);
+ for(let v=0;v<=100;v+=20)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0-6,v,{fs:8});
+ for(let z=0;z<=5;z++)s+=LN(x0,Y(z),x1,Y(z),'#E3E6EC',0.6)+TX(x0-4,Y(z)+3,z,{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2)+TX(x0-4,y0-14,'z (m)',{fs:8,a:'end'})+TX((x0+x1)/2,18,'tensão (kPa)',{fs:9});
+ s+=LN(x0,Y(na),x1,Y(na),AGUA,1.5,'6 3')+TX(x1+3,Y(na)+3,'NA',{fs:8,c:AGUA,a:'start'})+LN(x0,Y(4.5),x1,Y(4.5),'#C9A274',1,'2 3');
+ const zs=[];for(let z=0;z<=5.0001;z+=0.05)zs.push(z);
+ [[0,NAVY,'σ'],[1,AGUA,'u'],[2,ORANGE,'σ\'']].forEach(([i,c,l])=>{s+=PL(zs.map(z=>[X(T(z)[i]),Y(z)]),c,2.5);const v=T(5)[i];s+=TX(X(v)+(i==2?-4:4),Y(5)-6,l,{fs:10,c,a:i==2?'end':'start'});});
+ const t=T(5);$('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(t[0])+' kPa';$('k2').textContent=r1(t[1])+' kPa';$('k3').textContent=r1(t[2])+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

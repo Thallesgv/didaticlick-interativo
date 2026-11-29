@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Total, água e grãos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Total, água e grãos</h1></header>
+<main>
+<div class="card"><h2>A tensão efetiva</h2><p class="muted" style="margin-top:0">Mude a profundidade do ponto e a do nível d’água no perfil do SP-01 (arraste ou use − e +). Três barras mostram a tensão total σ, a pressão da água u e a tensão efetiva σ' = σ − u; no colúvio, a resistência sai da reta do Livro 4: τ = 10 + σ' × 0,577.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sz"><b>Profundidade do ponto</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Nível d’água</b><input type="range"><span></span></div><div class="kpi"><div>σ total<b id="k1"></b></div><div>u<b id="k2"></b></div><div class="o">σ' efetiva<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+// σ, u e σ' a z metros: acima do NA usa γn; abaixo, γsat da camada (colúvio até o contato, residual depois).
+function TENS(z,na,cont,gn,gs,gr){if(cont===undefined)cont=4.5;if(gn===undefined)gn=18;if(gs===undefined)gs=19.4;if(gr===undefined)gr=20;
+ const c=[0,z];[na,cont].forEach(v=>{if(v>0&&v<z)c.push(v);});c.sort((a,b)=>a-b);let s=0;
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1],m=(a+b)/2,g=m<na?gn:(m<cont?gs:gr);s+=g*(b-a);}
+ const u=10*Math.max(0,z-na);return [s,u,s-u];}
+const AG='#A9C9E0';
+const SZ=SL('sz',0,5,0.1,2,()=>draw(),v=>vg(v)+' m'),SN=SL('sn',0,5,0.1,1,()=>draw(),v=>vg(v)+' m');
+const T=()=>TENS(SZ.get(),SN.get()),TAU=()=>10+T()[2]*0.577;
+MIS.def(()=>[
+ ['O pé do muro (<b>4 m</b>) com o nível d’água do SP-01 (<b>3,2 m</b>).',()=>perto(SZ.get(),4)&&perto(SN.get(),3.2),'σ ≈ 73,1; u = 8; σ\' ≈ 65,1 kPa; τ ≈ 10 + 37,6 = 47,6 kPa.',()=>!perto(SN.get(),3.2)?'Ponha o nível d’água em 3,2 m.':'Agora z = '+vg(SZ.get())+' m.'],
+ ['A base do muro (<b>5 m</b>), já no residual.',()=>perto(SZ.get(),5)&&perto(SN.get(),3.2),'σ ≈ 92,8; u = 18; σ\' ≈ 74,8 kPa. No residual, a reta do colúvio não vale mais.',()=>!perto(SN.get(),3.2)?'Ponha o nível d’água em 3,2 m.':'Agora z = '+vg(SZ.get())+' m.'],
+ ['O pé do muro (4 m) <b>sem água</b> no ponto: baixe o nível d’água até 4 m ou mais.',()=>perto(SZ.get(),4)&&SN.get()>=4-1e-9,'σ = σ\' = 72 kPa e τ ≈ 51,5 kPa: a conta do Livro 4, que não tinha água.',()=>!perto(SZ.get(),4)?'Ponha o ponto em 4 m.':'Agora o nível d’água está a '+vg(SN.get())+' m.']]);
+function draw(){const W=340,H=260,z=SZ.get(),na=SN.get(),[sg,u,e]=T();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=40,x=20,w=90,top=24,Y=v=>top+v*k;
+ s+=RC(x,top,w,4.5*k,COLU_C,'stroke="'+NAVY+'"')+RC(x,Y(4.5),w,0.5*k,RESI_C,'stroke="'+NAVY+'"');if(na<5)s+=RC(x,Y(na),w,Y(5)-Y(na),AG,'opacity="0.6"');
+ s+=LN(x,Y(na),x+w,Y(na),AGUA,2,'6 3')+TX(x+w+3,Y(na)+4,'NA',{fs:8,c:AGUA,a:'start'})+LN(x,Y(z),x+w,Y(z),ORANGE,2.5)+TX(x+w/2,Y(z)-4,'z = '+vg(z),{fs:9,c:ORANGE});
+ const bx=150,bw=170,mx=100,b=(y,v,c,t)=>RC(bx,y,bw*v/mx,20,c)+TX(bx,y-4,t+' = '+r1(v)+' kPa',{fs:10,a:'start'});
+ s+=b(48,sg,NAVY,'σ')+b(100,u,AGUA,'u')+b(152,e,ORANGE,'σ\'');
+ s+=TX(bx,205,z<=4.5?'τ = 10 + '+r1(e)+' × 0,577 = '+r1(TAU())+' kPa':'residual: outra reta de resistência',{fs:10,a:'start',c:z<=4.5?ORANGE:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(sg)+' kPa';$('k2').textContent=r1(u)+' kPa';$('k3').textContent=r1(e)+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

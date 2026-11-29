@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A ficha dos três furos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A ficha dos três furos</h1></header>
+<main>
+<div class="card"><h2>A ficha de tensões do muro</h2><p class="muted" style="margin-top:0">Escolha o furo e a profundidade (arraste ou use − e +). O perfil do furo aparece com o seu nível d’água e o seu contato colúvio/residual, e a tela preenche a linha da ficha: σ, u e σ' naquele ponto.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Furo (SP-01 a SP-03)</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Profundidade</b><input type="range"><span></span></div><div class="kpi"><div>σ<b id="k1"></b></div><div>u<b id="k2"></b></div><div class="o">σ'<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+// σ, u e σ' a z metros: acima do NA usa γn; abaixo, γsat da camada (colúvio até o contato, residual depois).
+function TENS(z,na,cont,gn,gs,gr){if(cont===undefined)cont=4.5;if(gn===undefined)gn=18;if(gs===undefined)gs=19.4;if(gr===undefined)gr=20;
+ const c=[0,z];[na,cont].forEach(v=>{if(v>0&&v<z)c.push(v);});c.sort((a,b)=>a-b);let s=0;
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1],m=(a+b)/2,g=m<na?gn:(m<cont?gs:gr);s+=g*(b-a);}
+ const u=10*Math.max(0,z-na);return [s,u,s-u];}
+const AG='#A9C9E0';
+const FUROS=[[3.2,4.5],[3.0,4.8],[3.4,4.2]];
+const SP=SL('sp',1,3,1,1,()=>draw(),v=>'SP-0'+v),SZ=SL('sz',0,5,0.1,2,()=>draw(),v=>vg(v)+' m');
+const T=()=>{const f=FUROS[SP.get()-1];return TENS(SZ.get(),f[0],f[1]);};
+MIS.def(()=>[
+ ['A base do muro (<b>5 m</b>) no <b>SP-01</b>.',()=>SP.get()==1&&perto(SZ.get(),5),'σ ≈ 92,8; u = 18; σ\' ≈ 74,8 kPa.',()=>'Agora SP-0'+SP.get()+' a '+vg(SZ.get())+' m.'],
+ ['A base do muro (<b>5 m</b>) no <b>SP-02</b>, com água a 3,0 m e contato a 4,8 m.',()=>SP.get()==2&&perto(SZ.get(),5),'σ ≈ 92,9; u = 20; σ\' ≈ 72,9 kPa: o menor dos três, o caso que manda no projeto.',()=>'Agora SP-0'+SP.get()+' a '+vg(SZ.get())+' m.'],
+ ['O pé do muro (<b>4 m</b>) no <b>SP-03</b>, com água a 3,4 m.',()=>SP.get()==3&&perto(SZ.get(),4),'σ ≈ 72,8; u = 6; σ\' ≈ 66,8 kPa. A média dos três furos a 4 m é 65,1.',()=>'Agora SP-0'+SP.get()+' a '+vg(SZ.get())+' m.']]);
+function draw(){const W=340,H=260,f=FUROS[SP.get()-1],z=SZ.get(),[sg,u,e]=T();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=42,top=26,Y=v=>top+v*k;
+ for(let i=0;i<3;i++){const x=20+i*52,F=FUROS[i],on=i==SP.get()-1;
+  s+=RC(x,top,36,F[1]*k,COLU_C,'stroke="'+NAVY+'"'+(on?'':' opacity="0.45"'))+RC(x,Y(F[1]),36,Y(5)-Y(F[1]),RESI_C,'stroke="'+NAVY+'"'+(on?'':' opacity="0.45"'));
+  s+=RC(x,Y(F[0]),36,Y(5)-Y(F[0]),AG,'opacity="'+(on?0.7:0.3)+'"')+LN(x,Y(F[0]),x+36,Y(F[0]),AGUA,on?2:1,'4 2')+TX(x+18,top-8,'SP-0'+(i+1),{fs:9,c:on?ORANGE:NAVY});}
+ const xs=20+(SP.get()-1)*52;s+=LN(xs-4,Y(z),xs+40,Y(z),ORANGE,2.5)+CIR(xs+18,Y(z),4,ORANGE);
+ for(let m=1;m<=5;m++)s+=TX(14,Y(m)+3,m,{fs:8,a:'end'});
+ const tx=190;s+=TX(tx,50,'NA '+vg(f[0])+' m · contato '+vg(f[1])+' m',{fs:9,a:'start'});
+ s+=TX(tx,86,'σ = '+r1(sg)+' kPa',{fs:11,a:'start'})+TX(tx,112,'u = '+r1(u)+' kPa',{fs:11,a:'start',c:AGUA})+TX(tx,142,'σ\' = '+r1(e)+' kPa',{fs:14,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(sg)+' kPa';$('k2').textContent=r1(u)+' kPa';$('k3').textContent=r1(e)+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

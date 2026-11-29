@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As camadas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>As camadas</h1></header>
+<main>
+<div class="card"><h2>Camadas empilhadas</h2><p class="muted" style="margin-top:0">Mude a espessura e o peso específico de duas camadas (arraste ou use − e +). As camadas crescem na tela, e a conta soma γ × h de cada uma: σ = γ1 × h1 + γ2 × h2 no fundo da segunda.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="h1"><b>Espessura h1</b><input type="range"><span></span></div><div class="sl" id="g1"><b>Peso específico γ1</b><input type="range"><span></span></div><div class="sl" id="h2"><b>Espessura h2</b><input type="range"><span></span></div><div class="sl" id="g2"><b>Peso específico γ2</b><input type="range"><span></span></div><div class="kpi"><div>γ1 × h1<b id="k1"></b></div><div>γ2 × h2<b id="k2"></b></div><div class="o">σ no fundo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+// σ, u e σ' a z metros: acima do NA usa γn; abaixo, γsat da camada (colúvio até o contato, residual depois).
+function TENS(z,na,cont,gn,gs,gr){if(cont===undefined)cont=4.5;if(gn===undefined)gn=18;if(gs===undefined)gs=19.4;if(gr===undefined)gr=20;
+ const c=[0,z];[na,cont].forEach(v=>{if(v>0&&v<z)c.push(v);});c.sort((a,b)=>a-b);let s=0;
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1],m=(a+b)/2,g=m<na?gn:(m<cont?gs:gr);s+=g*(b-a);}
+ const u=10*Math.max(0,z-na);return [s,u,s-u];}
+const AG='#A9C9E0';
+const H1=SL('h1',0,4,0.1,2,()=>draw(),v=>vg(v)+' m'),G1=SL('g1',15,21,0.1,17,()=>draw(),v=>vg(v)+' kN/m³'),H2=SL('h2',0,3,0.1,0.5,()=>draw(),v=>vg(v)+' m'),G2=SL('g2',17,22,0.1,19,()=>draw(),v=>vg(v)+' kN/m³');
+const P1=()=>G1.get()*H1.get(),P2=()=>G2.get()*H2.get(),SIG=()=>P1()+P2(),base=()=>perto(G1.get(),18)&&perto(G2.get(),19.4);
+MIS.def(()=>[
+ ['O pé do muro no SP-01: <b>3,2 m</b> de colúvio (γ = 18) e <b>0,8 m</b> de colúvio saturado (γ = 19,4).',()=>base()&&perto(H1.get(),3.2)&&perto(H2.get(),0.8),'57,6 + 0,8 × 19,4 = 57,6 + 15,52 ≈ 73,1 kPa.',()=>!base()?'Ponha γ1 = 18 e γ2 = 19,4.':'Agora σ = '+r1(SIG())+' kPa.'],
+ ['O contato com o residual: 3,2 m de colúvio e <b>1,3 m</b> de colúvio saturado.',()=>base()&&perto(H1.get(),3.2)&&perto(H2.get(),1.3),'57,6 + 1,3 × 19,4 = 57,6 + 25,22 ≈ 82,8 kPa. A espessura da segunda camada é 4,5 − 3,2.',()=>!base()?'Ponha γ1 = 18 e γ2 = 19,4.':'Agora σ = '+r1(SIG())+' kPa.'],
+ ['Depois de uma chuva forte, o nível d’água sobe para 2,0 m. Monte o pé do muro (4 m): <b>2 m</b> acima da água e <b>2 m</b> saturados.',()=>base()&&perto(H1.get(),2)&&perto(H2.get(),2),'36 + 2 × 19,4 = 36 + 38,8 = 74,8 kPa: um pouco mais pesado que os 73,1 do tempo seco.',()=>!base()?'Ponha γ1 = 18 e γ2 = 19,4.':'Agora σ = '+r1(SIG())+' kPa.']]);
+function draw(){const W=340,H=260;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=36,x=40,w=110,top=30,h1=H1.get(),h2=H2.get(),y1=top+h1*k,y2=y1+h2*k;
+ s+=RC(x,top,w,h1*k,COLU_C,'stroke="'+NAVY+'"')+RC(x,y1,w,h2*k,'#B98F5F','stroke="'+NAVY+'"');
+ if(h1>0.4)s+=TX(x+w/2,(top+y1)/2+4,'γ1 = '+vg(G1.get()),{fs:10});if(h2>0.4)s+=TX(x+w/2,(y1+y2)/2+4,'γ2 = '+vg(G2.get()),{fs:10,c:'#fff'});
+ s+=LN(x-10,top,x-10,y1,NAVY,1.2)+TX(x-14,(top+y1)/2+3,vg(h1),{fs:9,a:'end'});if(h2>0)s+=LN(x-10,y1,x-10,y2,NAVY,1.2)+TX(x-14,(y1+y2)/2+3,vg(h2),{fs:9,a:'end'});
+ s+=LN(x,y2,x+w,y2,ORANGE,2.5)+TX(x+w+4,y2+4,'fundo',{fs:9,c:ORANGE,a:'start'});
+ const tx=205;s+=TX(tx,50,vg(G1.get())+' × '+vg(h1)+' = '+r2(P1()),{fs:10,a:'start'})+TX(tx,74,'+ '+vg(G2.get())+' × '+vg(h2)+' = '+r2(P2()),{fs:10,a:'start'});
+ s+=LN(tx,84,tx+120,84,NAVY,1)+TX(tx,104,'σ = '+r1(SIG())+' kPa',{fs:14,a:'start',c:ORANGE});
+ const bw=120,mx=Math.max(SIG(),1);s+=RC(tx,130,bw*P1()/mx,16,COLU_C)+RC(tx+bw*P1()/mx,130,bw*P2()/mx,16,'#B98F5F')+TX(tx,162,'as duas parcelas',{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(P1())+' kPa';$('k2').textContent=r2(P2())+' kPa';$('k3').textContent=r1(SIG())+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
