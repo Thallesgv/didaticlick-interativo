@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conte os passos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Conte os passos</h1></header>
+<main>
+<div class="card"><h2>Comprimento da árvore</h2><p class="muted" style="margin-top:0">Mude a árvore (uma das 15 possíveis, com E sempre do lado de fora) e a característica em destaque (arraste ou use − e +). Os quadradinhos marcam os ramos onde a característica muda; o quadro soma os passos de todas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Árvore</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Característica</b><input type="range"><span></span></div><div class="kpi"><div>Árvore<b id="k1"></b></div><div>Passos desta característica<b id="k2"></b></div><div class="o">Comprimento total<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const MAT={E:'000000',X:'111011',M:'100110',N:'100111',Q:'111010'},ORD=['E','X','M','N','Q'],NOME={E:'E (externo)',X:'X (fóssil)',M:'M (museu)',N:'N',Q:'Q'};
+const CAR=['sem dentes','crista alta','crânio ÷ úmero > 2,5','bico curvado','abertura grande','4ª falange curta'],nf=x=>Math.round(x).toLocaleString('pt-BR');
+const dist=(a,b)=>[...MAT[a]].filter((v,i)=>v!=MAT[b][i]).length;
+const ins=(t,x)=>{const o=[[t,x]];if(typeof t!='string'){ins(t[0],x).forEach(a=>o.push([a,t[1]]));ins(t[1],x).forEach(b=>o.push([t[0],b]));}return o;};
+let _r=['X'];for(const x of ['M','N','Q'])_r=_r.flatMap(t=>ins(t,x));const ARV=_r.map(t=>['E',t]);
+const txt=t=>typeof t=='string'?t:'('+txt(t[0])+', '+txt(t[1])+')';
+const conj=(t,c)=>{if(typeof t=='string')return{s:[MAT[t][c]],f:[],t};const a=conj(t[0],c),b=conj(t[1],c),i=a.s.filter(v=>b.s.includes(v));return{s:i.length?i:[...new Set([...a.s,...b.s])],f:[a,b],t,p:(i.length?0:1)+(a.p||0)+(b.p||0)};};
+const passos=(t,c)=>conj(t,c).p||0,comp=(t,w)=>[0,1,2,3,4,5].reduce((s,c)=>s+passos(t,c)*(c==5?w:1),0);
+const folhas=t=>typeof t=='string'?[t]:[...folhas(t[0]),...folhas(t[1])],prof=t=>typeof t=='string'?0:1+Math.max(prof(t[0]),prof(t[1]));
+function arvSVG(t,x0,y0,w,h,cor,c){const fl=folhas(t),H=prof(t),px={};fl.forEach((f,i)=>px[f]=x0+w*(i+0.5)/fl.length);
+ const pos=u=>{if(typeof u=='string')return[px[u],y0];const a=pos(u[0]),b=pos(u[1]);return[(a[0]+b[0])/2,y0-h*prof(u)/H];};let g='';
+ const rec=u=>{const[x,y]=pos(u);if(typeof u=='string'){g+=TX(x,y+16,u,{fs:12,c:u=='X'?VERM:NAVY});return;}for(const f of u){const[a,b]=pos(f);g+=LN(x,y,a,b,cor,2);rec(f);}};rec(t);
+ if(c!=null){const r=conj(t,c);const desce=(no,ep,pai)=>{const s=ep!=null&&no.s.includes(ep)?ep:no.s.slice().sort()[0];if(ep!=null&&s!=ep){const[x,y]=pos(no.t);const mx=(x+pai[0])/2,my=(y+pai[1])/2;g+=RC(mx-9,my-8,18,16,s=='1'?ORANGE:'#9CA3AF','rx="3"')+TX(mx,my+4,c+1,{fs:10,c:'#fff'});}
+   no.f.forEach(f=>desce(f,s,pos(no.t)));};desce(r,null,null);}
+ return g;}
+const ST=SL('st',1,15,1,3,()=>draw(),v=>'nº '+v),SC=SL('sc',1,6,1,1,()=>draw(),v=>v+' · '+CAR[v-1]);
+MIS.def(()=>[
+ ['Ache a árvore do palpite do Rafael: <b>(E, ((X, Q), (M, N)))</b>.',()=>ST.get()==12,'Árvore nº 12: comprimento 7.',()=>'Esta é '+txt(ARV[ST.get()-1])+'.'],
+ ['Ache a árvore <b>(E, ((X, N), (M, Q)))</b>.',()=>ST.get()==10,'Árvore nº 10: comprimento 9. As colunas 2, 3 e 4 precisam de 2 passos cada.',()=>'Esta é '+txt(ARV[ST.get()-1])+'.'],
+ ['Na árvore do Rafael, ache a característica que precisa de <b>2 passos</b>.',()=>ST.get()==12&&SC.get()==6,'A 6 (4ª falange curta) aparece em X e em N, que não são irmãos: surge duas vezes.',()=>ST.get()!=12?'Volte para a árvore nº 12.':'A característica '+SC.get()+' precisa de '+passos(ARV[11],SC.get()-1)+' passo.']]);
+function draw(){const t=ARV[ST.get()-1],c=SC.get()-1,W=340,H=230;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=arvSVG(t,20,190,300,160,NAVY,c)+TX(170,222,txt(t),{fs:11,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent='nº '+ST.get();$('k2').textContent=passos(t,c);$('k3').textContent=comp(t,1)+' passos';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
