@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A relação estéril/minério · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A relação estéril/minério</h1></header>
+<main>
+<div class="card"><h2>REM = estéril ÷ minério</h2><p class="muted" style="margin-top:0">Mude a cobertura de xisto e e o ângulo geral θ (arraste ou use − e +). A camada de pegmatito tem m = 41,6 m e o fundo da cava, w = 30 m. Tudo o que a cava tira acima do pegmatito é estéril (vermelho); o pegmatito é minério (laranja).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>e: cobertura de xisto</b><input type="range"><span></span></div><div class="sl" id="st"><b>θ: ângulo geral</b><input type="range"><span></span></div><div class="kpi"><div>Minério (m² por metro)<b id="k1"></b></div><div>Estéril (m² por metro)<b id="k2"></b></div><div class="o">REM<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',',').replace('-','−'),D1=v=>v.toFixed(1).replace('.',',').replace('-','−'),R2=v=>Math.round(v*100)/100;
+const MIL=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+(?!\d))/g,' '),CS=v=>String(R2(v)).replace('.',',');
+const PGN=(pts,f,extra)=>`<polygon points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${f}" ${extra||''}/>`;
+const XIS='#9AA0AA',PEG='#F4E3C3',AR='#EEF4FA',VM='#D9452F',VD2='#2F7A4B',AZC='#2E5FA8',LAR='#F28C28',GR='#6B7280';
+const EIX=(ox,oy,W,H,xr,yr,xt,yt,fx,fy)=>{let g='';const X=v=>ox+(v-xr[0])/(xr[1]-xr[0])*W,Y=v=>oy+H-(v-yr[0])/(yr[1]-yr[0])*H;
+ yt.forEach(v=>g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,fy(v),{fs:8,c:GR,a:'end'}));xt.forEach(v=>g+=TX(X(v),oy+H+12,fx(v),{fs:8,c:GR}));
+ g+=LN(ox,oy,ox,oy+H,GR,1)+LN(ox,oy+H,ox+W,oy+H,GR,1);return {g,X,Y};};
+const LINHA=(E,f,a,b,passo,cor)=>{let d='';for(let v=a;v<=b+1e-9;v+=passo){const y=f(v);if(y==null)continue;d+=(d?'L':'M')+E.X(v).toFixed(1)+' '+E.Y(y).toFixed(1);}return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const TG=a=>Math.tan(a*Math.PI/180),ATG=v=>Math.atan(v)*180/Math.PI;
+const SE=SL('se',0,150,5,20,()=>draw(),v=>v+' m'),ST=SL('st',35,60,1,40,()=>draw(),v=>v+'°');
+const m=41.6,w=30,e=()=>SE.get(),t=()=>ST.get();
+const CALC=()=>{const D=e()+m,tg=TG(t()),Wz=z=>w+2*(D-z)/tg,tot=(w+Wz(0))/2*D,mi=(w+Wz(e()))/2*m;return {D,tot,mi,es:tot-mi,r:(tot-mi)/mi,W0:Wz(0),Wz};};
+MIS.def(()=>[
+ ['Monte o caso do livro: <b>e = 50 m</b>, <b>θ = 45°</b>. Leia a REM.',()=>e()==50&&t()==45,'Cava 11 139 m², minério 2 979 m², estéril 8 160 m²: REM ≈ 2,74.',()=>'Agora: REM ≈ '+T2(CALC().r)+'.'],
+ ['Com θ = 45°, ache a <b>maior</b> cobertura e com <b>REM ≤ 10</b>.',()=>t()==45&&e()==125,'e = 125 m: REM ≈ 9,996. Com 130 m, REM ≈ 10,6.',()=>'Agora: REM ≈ '+T2(CALC().r)+'.'],
+ ['Suba o talude para <b>θ = 55°</b>. Qual a maior e com REM ≤ 10 agora?',()=>t()==55&&e()==130,'e = 130 m: REM ≈ 9,48. Talude mais íngreme tira menos estéril das laterais.',()=>'Agora: REM ≈ '+T2(CALC().r)+'.']]);
+function draw(){const W=340,H=230,c=CALC(),k=Math.min(300/Math.max(c.W0,150),180/(c.D+10)),ox=170,oy=24;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const yz=z=>oy+z*k,half=z=>c.Wz(z)/2*k;g+=RC(10,oy,320,e()*k,XIS)+RC(10,yz(e()),320,m*k,PEG)+RC(10,yz(c.D),320,8,XIS);
+ const pz=(z1,z2)=>[[ox-half(z1),yz(z1)],[ox+half(z1),yz(z1)],[ox+half(z2),yz(z2)],[ox-half(z2),yz(z2)]];
+ if(e()>0)g+=PGN(pz(0,e()),'rgba(217,69,47,0.35)','stroke="'+NAVY+'" stroke-width="1"');g+=PGN(pz(e(),c.D),'rgba(242,140,40,0.75)','stroke="'+NAVY+'" stroke-width="1"');
+ g+=TX(16,yz(e()/2)+4,'e',{fs:11,c:VM,a:'start'})+TX(16,yz(e()+m/2)+4,'m',{fs:11,c:LAR,a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=MIL(c.mi);$('k2').textContent=MIL(c.es);$('k3').textContent=T2(c.r);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
