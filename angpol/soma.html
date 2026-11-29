@@ -29,7 +29,7 @@ input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
 <main>
 
 <div class="card"><div class="fig" id="fig"></div><label class="l" id="rn"></label><input type="range" id="sn" min="3" max="12" value="5">
-<div class="ex"><button id="mx" class="alt">Outro formato</button><button id="tr" class="on">Mostrar triângulos</button></div>
+<div class="ex"><button id="mx" class="alt">Outro formato</button><button id="tr" class="on">Mostrar triângulos</button><button id="td" class="alt">Todas as diagonais</button></div>
 <div class="big" id="res"></div><div id="m"></div></div>
 
 </main>
@@ -55,11 +55,12 @@ function poli(n,cx,cy,r,mexe){const v=[];for(let i=0;i<n;i++){const a=90+i*360/n
 function interno(v,i){const n=v.length,A=v[(i-1+n)%n],B=v[i],C=v[(i+1)%n];const a1=dir(B,C),a2=dir(B,A);return {a1,a2,m:norm(a2-a1)};}
 const COR=['#F7821F','#2457D6','#15803D','#7A4BB5','#D9363E','#0E7490','#CA8A04','#BE185D','#4B5563','#65A30D'];
 
-let n=+(q.get('n')||5),v,mostra=true;$('sn').value=n;
+let n=+(q.get('n')||5),v,todas=!!q.get('d'),mostra=!todas;$('sn').value=n;
 function novo(){v=poli(n,280,190,150,true);draw();}
 function draw(){const s=G.svg($('fig'),560,370);$('rn').textContent=`Número de lados: ${n}`;
  if(mostra)for(let i=1;i<n-1;i++)G.el('polygon',{points:pts([v[0],v[i],v[i+1]]),fill:COR[(i-1)%COR.length],opacity:.28,stroke:'#fff','stroke-width':1},s);
  G.el('polygon',{points:pts(v),fill:mostra?'none':'#EEF3FF',stroke:G.C.navy,'stroke-width':3},s);
+ if(todas)for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;G.el('line',{x1:v[i][0],y1:v[i][1],x2:v[j][0],y2:v[j][1],stroke:G.C.or,'stroke-width':2},s);}
  if(mostra)for(let i=2;i<n-1;i++)G.el('line',{x1:v[0][0],y1:v[0][1],x2:v[i][0],y2:v[i][1],stroke:G.C.or,'stroke-width':2,'stroke-dasharray':'6 4'},s);
  let soma=0;const ms=[];
  v.forEach((P0,i)=>{const {a1,m}=interno(v,i);soma+=m;ms.push(m);setor(s,P0[0],P0[1],a1,a1+m,22,'rgba(36,87,214,.25)',G.C.bl);
@@ -67,9 +68,10 @@ function draw(){const s=G.svg($('fig'),560,370);$('rn').textContent=`Número de 
  v.forEach((P0,i)=>{const g=G.el('g',{},s);G.el('circle',{cx:P0[0],cy:P0[1],r:8,fill:i===0?G.C.or:G.C.navy,stroke:'#fff','stroke-width':2},g);
   G.arrasta(s,g,p=>{const old=v[i];v[i]=[G.lim(p.x,15,545),G.lim(p.y,15,355)];if(!convexo(v))v[i]=old;draw();});});
  $('res').innerHTML=`${ms.map(m=>br(m,0)).join(' + ')} = <span class="k">${br(soma,0)}°</span>`;
- msg('m',`${n} lados: do vértice laranja saem ${n-3} diagonais, que formam <b>${n-2} triângulos</b>. (${n} − 2) · 180° = ${(n-2)*180}°. Arraste os vértices: os ângulos mudam, a soma não.`,'ok');}
+ msg('m',todas?`${n} lados: de cada vértice saem ${n-3} diagonais. ${n} · ${n-3} = ${n*(n-3)}, mas cada diagonal foi contada duas vezes: <b>${n*(n-3)/2} diagonais</b>.`:`${n} lados: do vértice laranja saem ${n-3} diagonais, que formam <b>${n-2} triângulos</b>. (${n} − 2) · 180° = ${(n-2)*180}°. Arraste os vértices: os ângulos mudam, a soma não.`,'ok');}
 function convexo(v){const n=v.length;let sg=0;for(let i=0;i<n;i++){const A=v[i],B=v[(i+1)%n],C=v[(i+2)%n];const c=(B[0]-A[0])*(C[1]-B[1])-(B[1]-A[1])*(C[0]-B[0]);if(Math.abs(c)<1)return false;const t=Math.sign(c);if(sg===0)sg=t;else if(t!==sg)return false;}return true;}
-$('sn').oninput=()=>{n=+$('sn').value;novo();};$('mx').onclick=novo;$('tr').onclick=()=>{mostra=!mostra;$('tr').className=mostra?'on':'alt';draw();};novo();
+$('sn').oninput=()=>{n=+$('sn').value;novo();};$('mx').onclick=novo;$('tr').onclick=()=>{mostra=!mostra;if(mostra)todas=false;sync();draw();};$('td').onclick=()=>{todas=!todas;if(todas)mostra=false;sync();draw();};
+function sync(){$('tr').className=mostra?'on':'alt';$('td').className=todas?'on':'alt';}sync();novo();
 
 </script>
 </body>
