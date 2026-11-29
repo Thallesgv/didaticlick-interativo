@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Até encostar · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Até encostar</h1></header>
+<main>
+<div class="card"><h2>O círculo que encosta na reta</h2><p class="muted" style="margin-top:0">Mude a coesão, o ângulo de atrito e a tensão menor σ3 (arraste ou use − e +). A tela acha o σ1 em que o círculo encosta na reta τ = c + σ tg φ, pela condição R = (C + c ÷ tg φ) × sen φ, e marca o ponto de contato, girado 2θ = 90° + φ.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Coesão c</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito φ</b><input type="range"><span></span></div><div class="sl" id="s3"><b>Tensão menor σ3</b><input type="range"><span></span></div><div class="kpi"><div>σ1 de ruptura<b id="k1"></b></div><div>C e R<b id="k2"></b></div><div class="o">Plano θ = 45° + φ ÷ 2<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),sen=g=>Math.sin(g*RAD),cs=g=>Math.cos(g*RAD);
+const PTS=[[25,24.4],[50,38.9],[100,67.8],[200,125.6]];
+// Eixos σ (horizontal) e τ (vertical) com grade.
+function EIXOS(x0,x1,y0,y1,smax,tmax,ps,pt){const X=v=>x0+v/smax*(x1-x0),Y=v=>y0+v/tmax*(y1-y0);let s='';
+ for(let v=0;v<=smax+1e-9;v+=ps)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0+13,vg(v),{fs:8});
+ for(let v=0;v<=tmax+1e-9;v+=pt)s+=LN(x0,Y(v),x1,Y(v),'#E3E6EC',0.6)+TX(x0-4,Y(v)+3,vg(v),{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2);return {X,Y,s};}
+const SC=SL('sc',0,30,1,5,()=>draw(),v=>v+' kPa'),SF=SL('sf',20,40,1,25,()=>draw(),v=>v+'°'),S3=SL('s3',0,150,5,30,()=>draw(),v=>v+' kPa');
+const KP=()=>Math.pow(tg(45+SF.get()/2),2),S1=()=>S3.get()*KP()+2*SC.get()*Math.sqrt(KP()),C=()=>(S1()+S3.get())/2,R=()=>(S1()-S3.get())/2,col=()=>SC.get()==10&&SF.get()==30;
+MIS.def(()=>[
+ ['O <b>colúvio</b> (c = 10, φ = 30°) com <b>σ3 = 50 kPa</b>: quanto ele aguenta por cima?',()=>col()&&S3.get()==50,'σ1 ≈ 184,6 kPa. Conferência: C ≈ 117,3, R ≈ 67,3 e (117,3 + 17,3) × 0,5 ≈ 67,3.',()=>!col()?'Primeiro, c = 10 kPa e φ = 30°.':'Agora σ3 = '+S3.get()+' kPa.'],
+ ['Uma <b>areia sem coesão</b> (c = 0) com φ = 30° e σ3 = 50 kPa.',()=>SC.get()==0&&SF.get()==30&&S3.get()==50,'σ1 = 150 kPa: sen 30° = (150 − 50) ÷ (150 + 50) = 0,5. Sem coesão, o colúvio aguentaria 34,6 kPa a menos.',()=>'Agora c = '+SC.get()+', φ = '+SF.get()+'° e σ3 = '+S3.get()+'.'],
+ ['O colúvio com <b>σ3 = 100 kPa</b>.',()=>col()&&S3.get()==100,'σ1 ≈ 334,6 kPa. Dobrar σ3 (de 50 para 100) somou 150 kPa ao σ1: 3 × 50, porque tg²60° = 3.',()=>!col()?'Primeiro, c = 10 kPa e φ = 30°.':'Agora σ3 = '+S3.get()+' kPa.']]);
+function draw(){const W=340,H=240;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const sm=Math.max(200,Math.ceil(S1()/50)*50+10),E=EIXOS(30,325,205,25,sm,sm*0.55,sm>300?100:50,50);s+=E.s+TX(178,H-4,'σ (kPa)',{fs:9});
+ const yl=v=>SC.get()+v*tg(SF.get());s+=LN(E.X(0),E.Y(Math.min(sm*0.55,yl(0))),E.X(sm),E.Y(Math.min(sm*0.55,yl(sm))),NAVY,1.6);
+ const pts=[];for(let a=0;a<=180;a+=3)pts.push([E.X(C()+R()*cs(a)),E.Y(R()*sen(a))]);s+=PL(pts,'#3F6FB0',2);
+ const a2=90+SF.get(),px=E.X(C()+R()*cs(a2)),py=E.Y(R()*sen(a2));s+=LN(E.X(C()),E.Y(0),px,py,ORANGE,1.6)+CIR(px,py,5,ORANGE)+TX(px-6,py-8,'contato',{fs:9,c:ORANGE,a:'end'});
+ s+=CIR(E.X(S3.get()),E.Y(0),4,NAVY)+CIR(E.X(S1()),E.Y(0),4,NAVY)+TX(E.X(S1()),E.Y(0)-8,'σ1',{fs:10});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(S1())+' kPa';$('k2').textContent=r1(C())+' e '+r1(R());$('k3').textContent=vg(45+SF.get()/2)+'°';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

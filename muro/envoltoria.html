@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A reta e os pontos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A reta e os pontos</h1></header>
+<main>
+<div class="card"><h2>A reta de ruptura</h2><p class="muted" style="margin-top:0">Mude a coesão c e o ângulo de atrito φ (arraste ou use − e +). A reta τ = c + σ × tg φ se move sobre os quatro picos medidos no colúvio. Os tracinhos laranja mostram quanto a reta erra em cada ponto; a tela mostra o maior erro.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Coesão c</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito φ</b><input type="range"><span></span></div><div class="kpi"><div>tg φ<b id="k1"></b></div><div>Maior erro<b id="k2"></b></div><div class="o">τ em σ = 100<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),sen=g=>Math.sin(g*RAD),cs=g=>Math.cos(g*RAD);
+const PTS=[[25,24.4],[50,38.9],[100,67.8],[200,125.6]];
+// Eixos σ (horizontal) e τ (vertical) com grade.
+function EIXOS(x0,x1,y0,y1,smax,tmax,ps,pt){const X=v=>x0+v/smax*(x1-x0),Y=v=>y0+v/tmax*(y1-y0);let s='';
+ for(let v=0;v<=smax+1e-9;v+=ps)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0+13,vg(v),{fs:8});
+ for(let v=0;v<=tmax+1e-9;v+=pt)s+=LN(x0,Y(v),x1,Y(v),'#E3E6EC',0.6)+TX(x0-4,Y(v)+3,vg(v),{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2);return {X,Y,s};}
+const SC=SL('sc',0,30,0.1,20,()=>draw(),v=>vg(v)+' kPa'),SF=SL('sf',15,45,0.5,25,()=>draw(),v=>vg(v)+'°');
+const tau=s=>SC.get()+s*tg(SF.get()),ER=()=>Math.max(...PTS.map(([s,t])=>Math.abs(t-tau(s))));
+MIS.def(()=>[
+ ['Ache a reta do <b>colúvio</b>: erre menos de 0,5 kPa em todos os picos.',()=>ER()<0.5,()=>'c = '+vg(SC.get())+' kPa e φ = '+vg(SF.get())+'°: tg φ ≈ '+r2(tg(SF.get()))+'. A reta passa colada nos quatro picos.',()=>'Agora o maior erro é '+r1(ER())+' kPa.'],
+ ['Monte a <b>média dos solos do Rio</b> levantada pela UnB: c = 10,9 kPa e φ = 29°.',()=>perto(SC.get(),10.9)&&perto(SF.get(),29),()=>'O maior erro fica em '+r1(ER())+' kPa: a média do Rio passa perto dos picos do colúvio.',()=>'Agora c = '+vg(SC.get())+' e φ = '+vg(SF.get())+'°.'],
+ ['Sem coesão (<b>c = 0</b>), ache o φ da reta que passa a menos de 1 kPa do pico de <b>200 kPa</b>.',()=>SC.get()==0&&Math.abs(tau(200)-125.6)<1,()=>'φ = '+vg(SF.get())+'°: tg φ ≈ '+r2(tg(SF.get()))+'. Mas veja o ponto de 25 kPa: sem coesão, a reta passa '+r1(24.4-tau(25))+' kPa abaixo dele.',()=>SC.get()!=0?'Ponha a coesão em 0.':'Em 200 kPa, a reta dá '+r1(tau(200))+' kPa; o pico é 125,6.']]);
+function draw(){const W=340,H=260;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const E=EIXOS(40,325,225,25,220,140,50,20);s+=E.s+TX(182,H-6,'σ (kPa)',{fs:9})+TX(44,20,'τ (kPa)',{fs:9,a:'start'});
+ s+=LN(E.X(0),E.Y(Math.min(140,tau(0))),E.X(220),E.Y(Math.min(140,tau(220))),'#3F6FB0',2);
+ PTS.forEach(([x,t])=>{s+=LN(E.X(x),E.Y(t),E.X(x),E.Y(Math.max(0,Math.min(140,tau(x)))),ORANGE,2)+CIR(E.X(x),E.Y(t),4.5,NAVY);});
+ s+=CIR(E.X(0),E.Y(SC.get()),4,ORANGE)+TX(E.X(0)+6,E.Y(SC.get())-6,'c',{fs:11,c:ORANGE,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(tg(SF.get()))+'';$('k2').textContent=r1(ER())+' kPa';$('k3').textContent=r1(tau(100))+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

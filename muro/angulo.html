@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O triângulo da reta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O triângulo da reta</h1></header>
+<main>
+<div class="card"><h2>O ângulo de atrito</h2><p class="muted" style="margin-top:0">Mude o ângulo de atrito φ e o trecho de tensão normal Δσ (arraste ou use − e +). Sob a reta forma-se um triângulo retângulo: o cateto adjacente é Δσ e o oposto é a subida da resistência, Δτ = Δσ × tg φ.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Ângulo φ</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Trecho Δσ</b><input type="range"><span></span></div><div class="kpi"><div>tg φ<b id="k1"></b></div><div>Δτ = Δσ × tg φ<b id="k2"></b></div><div class="o">sen φ<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),sen=g=>Math.sin(g*RAD),cs=g=>Math.cos(g*RAD);
+const PTS=[[25,24.4],[50,38.9],[100,67.8],[200,125.6]];
+// Eixos σ (horizontal) e τ (vertical) com grade.
+function EIXOS(x0,x1,y0,y1,smax,tmax,ps,pt){const X=v=>x0+v/smax*(x1-x0),Y=v=>y0+v/tmax*(y1-y0);let s='';
+ for(let v=0;v<=smax+1e-9;v+=ps)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0+13,vg(v),{fs:8});
+ for(let v=0;v<=tmax+1e-9;v+=pt)s+=LN(x0,Y(v),x1,Y(v),'#E3E6EC',0.6)+TX(x0-4,Y(v)+3,vg(v),{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2);return {X,Y,s};}
+const SF=SL('sf',0,60,0.5,20,()=>draw(),v=>vg(v)+'°'),SD=SL('sd',25,200,5,100,()=>draw(),v=>v+' kPa');
+const DT=()=>SD.get()*tg(SF.get());
+MIS.def(()=>[
+ ['Monte o <b>colúvio</b>: φ = 30° num trecho de 100 kPa.',()=>perto(SF.get(),30)&&SD.get()==100,'tg 30° ≈ 0,577: a cada 100 kPa de aperto, a resistência sobe 57,7 kPa.',()=>'Agora φ = '+vg(SF.get())+'° e Δσ = '+SD.get()+'.'],
+ ['Ache o ângulo em que a subida é <b>igual</b> ao trecho (tg φ = 1).',()=>perto(SF.get(),45),()=>'φ = 45°: os dois catetos são iguais, Δτ = Δσ = '+SD.get()+' kPa.',()=>'Agora tg φ = '+r2(tg(SF.get()))+'.'],
+ ['Com φ = 30°, ache a subida entre os picos de <b>25 e 200 kPa</b>.',()=>perto(SF.get(),30)&&SD.get()==175,'Δσ = 175: Δτ = 175 × 0,577 ≈ 101,0 kPa. Medido: 125,6 − 24,4 = 101,2 kPa.',()=>!perto(SF.get(),30)?'Ponha φ em 30°.':'Agora Δσ = '+SD.get()+' kPa.']]);
+function draw(){const W=340,H=250,f=SF.get(),d=SD.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=1.2,ax=30,ay=220,dx=d*k,dy=Math.min(190,DT()*k);s+=PG([[ax,ay],[ax+dx,ay],[ax+dx,ay-dy]],'#FBE7C8','stroke="'+NAVY+'" stroke-width="1.5"');
+ s+=RC(ax+dx-10,ay-10,10,10,'none','stroke="'+NAVY+'"');const r=36;s+=`<path d="M${ax+r},${ay} A${r},${r} 0 0 0 ${ax+r*cs(f)},${ay-r*sen(f)}" fill="none" stroke="${ORANGE}" stroke-width="2"/>`;
+ s+=TX(ax+r+6,ay-8,'φ = '+vg(f)+'°',{fs:10,c:ORANGE,a:'start'})+TX(ax+dx/2,ay+16,'Δσ = '+d,{fs:10})+TX(ax+dx+6,ay-dy/2,'Δτ = '+r1(DT()),{fs:10,a:'start',c:ORANGE});
+ if(DT()*k>190)s+=TX(ax+dx/2,30,'(o triângulo não cabe: subida grande)',{fs:9,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(tg(f))+'';$('k2').textContent=r1(DT())+' kPa';$('k3').textContent=r2(sen(f))+'';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
