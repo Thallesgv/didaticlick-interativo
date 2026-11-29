@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto de cada um? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Quanto de cada um?</h1></header>
+<main>
+<div class="card"><h2>gramas = massa × porcentagem ÷ 100</h2><p class="muted" style="margin-top:0">Mude a massa da amostra de elbaíta e o elemento (arraste ou use − e +). A fatia do elemento acende na barra de 100%; os gramas saem da porcentagem, que não depende do tamanho da amostra.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Massa da amostra</b><input type="range"><span></span></div><div class="sl" id="se"><b>Elemento</b><input type="range"><span></span></div><div class="kpi"><div>Elemento<b id="k1"></b></div><div>Porcentagem em massa<b id="k2"></b></div><div class="o">Gramas na amostra<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c=='-'?'⁻':c)).join('');
+const CIENT=(v,d)=>{if(v==0)return '0';const e=Math.floor(Math.log10(Math.abs(v))+1e-9);let m=v/Math.pow(10,e);if(Math.round(m*Math.pow(10,d))>=10*Math.pow(10,d)){m/=10;return F(m,d)+' × 10'+SUP(e+1);}return F(m,d)+' × 10'+SUP(e);};
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const MASSA=g=>g>=1?F(g,3).replace(/0+$/,'').replace(/,$/,'')+' g':g>=1e-3?F(g*1e3,2)+' mg':g>=1e-6?F(g*1e6,2)+' μg':F(g*1e9,2)+' ng';
+const MIX=(c1,c2,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=h(c1),b=h(c2);return '#'+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,'0')).join('');};
+const EL=[['O','oxigênio',54.11,'#D9452F'],['Al','alumínio',19.13,'#8A94A6'],['Si','silício',18.38,'#2F5FA8'],['B','boro',3.54,'#B45309'],['Na','sódio',2.51,'#7C3AED'],['Li','lítio',1.89,GEMA_E],['H','hidrogênio',0.44,'#94A3B8']];
+const SM=SL('sm',0.1,100,0.01,10,()=>draw(),v=>MIL(F(v,2))+' g'),SE=SL('se',0,6,1,3,()=>draw(),v=>EL[v][1]);
+const e=()=>EL[SE.get()],gr=()=>SM.get()*e()[2]/100,pd=()=>q(SM.get(),45.74);
+MIS.def(()=>[
+ ['Quantos gramas de <b>silício</b> há na pedra de <b>45,74 g</b>?',()=>pd()&&SE.get()==2,()=>'≈ '+F(gr(),2)+' g: 45,74 × 18,38 ÷ 100.',()=>!pd()?'Massa em 45,74 g.':'Escolha o silício.'],
+ ['Ache o elemento de <b>maior porcentagem</b> na elbaíta.',()=>SE.get()==0,'O oxigênio, com 54,11%: são 31 átomos de oxigênio numa fórmula de 54 átomos.',()=>'Agora: '+e()[1]+', '+F(e()[2],2)+'%. Procure uma fatia maior.'],
+ ['Quantos gramas de <b>lítio</b> há na pedra de 45,74 g, pela fórmula?',()=>pd()&&SE.get()==5,()=>'≈ '+F(gr(),2)+' g: o lítio, o mais leve dos metais, é só 1,89% da massa.',()=>!pd()?'Massa em 45,74 g.':'Escolha o lítio.']]);
+function draw(){const W=340,H=220,x0=20,w=300;let g=RC(0,0,W,H,'#fff','rx="10"');let x=x0;
+ g+=TX(x0,30,'elbaíta: cada fatia é a porcentagem de um elemento',{fs:10,a:'start',c:'#6B7280'});
+ EL.forEach((t,i)=>{const ww=t[2]/100*w,on=i==SE.get();g+=RC(x,40+(on?-6:0),ww,on?46:34,on?t[3]:MIX(t[3],'#ffffff',0.65),'stroke="#fff"');if(ww>20)g+=TX(x+ww/2,62,t[0],{fs:10,c:on?'#fff':NAVY});x+=ww;});
+ const t=e();g+=TX(170,110,t[1]+': '+F(t[2],2)+'% da massa',{fs:14,c:NAVY});
+ const L=Math.sqrt(SM.get()/100)*90,Lp=L*Math.sqrt(t[2]/100);g+=RC(120-L/2,200-L,L,L,MIX(GEMA,'#ffffff',0.5),'stroke="'+GEMA_E+'"')+RC(120-L/2,200-Lp,Lp,Lp,t[3],'');
+ g+=TX(190,160,'amostra: '+MIL(F(SM.get(),2))+' g',{fs:11,a:'start',c:'#6B7280'})+TX(190,180,t[0]+': '+MIL(F(gr(),3))+' g',{fs:13,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=t[1];$('k2').textContent=F(t[2],2)+'%';$('k3').textContent=MIL(F(gr(),3))+' g';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

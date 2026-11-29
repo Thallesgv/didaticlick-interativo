@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dois minerais num bloco · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Dois minerais num bloco</h1></header>
+<main>
+<div class="card"><h2>d = x · d<sub>1</sub> + (1 − x) · d<sub>2</sub></h2><p class="muted" style="margin-top:0">Mude a fração do volume que é turmalina (3,06), a densidade do outro mineral e o volume do bloco (arraste ou use − e +). O bloco mostra as duas partes; as contas mostram a densidade e a massa de cada uma.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>Turmalina no volume</b><input type="range"><span></span></div><div class="sl" id="so"><b>Densidade do outro mineral</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Volume do bloco</b><input type="range"><span></span></div><div class="kpi"><div>Densidade do bloco<b id="k1"></b></div><div>Massa do bloco<b id="k2"></b></div><div class="o">Turmalina na massa<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SX=SL('sx',0,100,1,10,()=>draw(),v=>v+'%'),SO=SL('so',2.5,3.3,0.01,2.65,()=>draw(),v=>vg(r2(v))+' g/cm³'),SV=SL('sv',10,60,1,20,()=>draw(),v=>v+' cm³');
+const x=()=>SX.get()/100,d=()=>x()*3.06+(1-x())*SO.get(),mt=()=>x()*SV.get()*3.06,mb=()=>d()*SV.get(),q=(a,b)=>Math.abs(a-b)<1e-6;
+const nome=v=>Math.abs(v-2.65)<0.005?'quartzo':Math.abs(v-3.19)<0.005?'apatita':v>=2.55&&v<=2.63?'feldspato':'outro mineral';
+MIS.def(()=>[
+ ['Monte o <b>bloco do Seu Jorge</b>: 40 cm³, com 40% de turmalina e o resto de quartzo (2,65).',()=>SX.get()==40&&q(SO.get(),2.65)&&SV.get()==40,'d = 0,4 × 3,06 + 0,6 × 2,65 ≈ 2,814 e massa de 112,56 g, como na balança. A turmalina é 40% do volume, mas 43,5% da massa.',()=>'40% de turmalina, outro mineral a 2,65 e bloco de 40 cm³.'],
+ ['Com quartzo (2,65), ache a fração de turmalina que dá um bloco de <b>2,90</b>.',()=>q(SO.get(),2.65)&&Math.abs(d()-2.9)<0.005,()=>SX.get()+'% de turmalina: x = (2,90 − 2,65) ÷ 0,41 ≈ 0,61.',()=>!q(SO.get(),2.65)?'Ponha o outro mineral em 2,65.':'Agora d = '+fmt(Math.round(d()*1000)/1000)+'.'],
+ ['Troque o quartzo por <b>apatita</b> (3,19) e ache a mistura que dá <b>3,12</b>, a densidade de uma imitação de cristal de chumbo.',()=>q(SO.get(),3.19)&&Math.abs(d()-3.12)<0.003,()=>SX.get()+'% de turmalina e o resto de apatita dão 3,12. Uma pedra montada assim teria a densidade de outra coisa: a densidade sozinha não decide.',()=>!q(SO.get(),3.19)?'Ponha o outro mineral em 3,19.':'Agora d = '+fmt(Math.round(d()*1000)/1000)+'.']]);
+function draw(){const W=340,H=240,w=260,h=110,x0=40,y0=30,xt=x()*w;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(x0,y0,xt,h,GEMA,'')+RC(x0+xt,y0,w-xt,h,SO.get()>3.1?APA:'#EEEEEE','')+RC(x0,y0,w,h,'none','stroke="'+NAVY+'" stroke-width="1.5"');
+ if(x()>0.08)g+=TX(x0+xt/2,y0+h/2+5,SX.get()+'%',{fs:14,c:'#fff'});if(x()<0.92)g+=TX(x0+xt+(w-xt)/2,y0+h/2+5,(100-SX.get())+'%',{fs:14,c:NAVY});
+ g+=TX(x0,y0+h+18,'turmalina: '+vg(r1(x()*SV.get()))+' cm³ · '+vg(r2(mt()))+' g',{fs:11,a:'start',c:GEMA_E});
+ g+=TX(x0+w,y0+h+36,nome(SO.get())+': '+vg(r1((1-x())*SV.get()))+' cm³ · '+vg(r2(mb()-mt()))+' g',{fs:11,a:'end',c:NAVY});
+ g+=TX(170,215,'d = '+vg(r2(x()))+' × 3,06 + '+vg(r2(1-x()))+' × '+vg(r2(SO.get()))+' = '+fmt(Math.round(d()*1000)/1000),{fs:12,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(d()*1000)/1000);$('k2').textContent=vg(r2(mb()))+' g';$('k3').textContent=vg(r1(mb()>0?mt()/mb()*100:0))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

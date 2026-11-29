@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enchendo a armadilha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Enchendo a armadilha</h1></header>
+<main>
+<div class="card"><h2>Até a borda da tigela</h2><p class="muted" style="margin-top:0">Mude a profundidade da crista, a do ponto de derrame (a sela entre o domo e o vizinho) e a do contato óleo-água que o óleo tentaria alcançar (arraste ou use − e +). O óleo enche o domo de cima para baixo; o que passar da sela vaza para a direita.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Crista</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Ponto de derrame (sela)</b><input type="range"><span></span></div><div class="sl" id="so"><b>Contato óleo-água</b><input type="range"><span></span></div><div class="kpi"><div>Fechamento<b id="k1"></b></div><div>Coluna de óleo<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SC=SL('sc',5200,5400,10,5300,()=>draw(),v=>fmt(v)+' m'),SS=SL('ss',5350,5700,10,5600,()=>draw(),v=>fmt(v)+' m'),SO=SL('so',5250,5800,10,5400,()=>draw(),v=>fmt(v)+' m');
+const fe=()=>SS.get()-SC.get(),ce=()=>Math.min(SO.get(),SS.get()),col=()=>Math.max(0,ce()-SC.get()),vaza=()=>SO.get()>SS.get();
+MIS.def(()=>[
+ ['Monte o <b>domo Arraia</b>: crista a 5 300 m, derrame a 5 500 m, e encha até a borda (contato a 5 500 m).',()=>SC.get()==5300&&SS.get()==5500&&SO.get()==5500,'Fechamento e coluna de 200 m: a armadilha está cheia. Mais uma gota e ela vaza.',()=>'Crista 5 300, sela 5 500, contato 5 500.'],
+ ['Com crista a 5 300 m e sela a 5 500 m, ponha o contato <b>abaixo da sela</b> (5 560 m ou mais). O que acontece com a coluna?',()=>SC.get()==5300&&SS.get()==5500&&SO.get()>=5560,'A coluna continua 200 m. O óleo a mais passa pela sela e vai para o vizinho: o contato nunca fica abaixo do derrame.',()=>SC.get()!=5300||SS.get()!=5500?'Crista 5 300 e sela 5 500.':'Desça o contato até 5 560 m ou mais.'],
+ ['Com a crista a 5 300 m, ache a sela que dá <b>250 m</b> de fechamento.',()=>SC.get()==5300&&SS.get()==5550,'5 550 − 5 300 = 250 m. Se a sísmica tiver errado a sela em 50 m, a armadilha guarda uma coluna 25% maior.',()=>SC.get()!=5300?'Ponha a crista em 5 300 m.':'Agora o fechamento é '+fe()+' m.']]);
+function draw(){const W=340,H=230,X=km=>14+km*22,Y=zz=>20+(zz-5150)/700*190;let g=RC(0,0,W,H,'#fff','rx="10"');const c=SC.get(),s=SS.get();
+ const zt=km=>km<=6?c+(s-c)*(km/6)**2:s-120*Math.sin(Math.PI*(km-6)/8);
+ const kms=[];for(let i=0;i<=140;i++)kms.push(i/10);const top=kms.map(k=>[X(k),Y(zt(k))]),bot=kms.map(k=>[X(k),Y(zt(k)+220)]);
+ g+=PG([...top,[X(14),10],[X(0),10]],SAL,'')+PG([...top,...bot.slice().reverse()],'#9EC1EE','stroke="#8F7440"');
+ const e=ce();if(e>c){const o=kms.filter(k=>k<=6&&zt(k)<e).map(k=>[X(k),Y(zt(k))]);if(o.length>1)g+=PG([...o,[o[o.length-1][0],Y(e)],[o[0][0],Y(e)]],OLEO_C,'');}
+ if(vaza()){const nb=Math.min(SO.get(),s+40),o2=kms.filter(k=>k>6.2&&zt(k)<nb-1&&zt(k)<s-10).map(k=>[X(k),Y(zt(k))]);if(o2.length>1)g+=PG([...o2,[o2[o2.length-1][0],Y(Math.min(nb,s-10))],[o2[0][0],Y(Math.min(nb,s-10))]],OLEO_C,'opacity="0.7"');
+  g+=TX(X(9),Y(s)-40,'vazando para o vizinho',{fs:11,c:VERM});}
+ g+=PL(top,'#8F7440',2)+LN(X(0),Y(s),X(14),Y(s),ORANGE,1.5,'6 4')+TX(X(14)-2,Y(s)+14,'derrame '+fmt(s),{fs:10,c:ORANGE,a:'end'});
+ g+=LN(X(0),Y(SO.get()),X(6),Y(SO.get()),'#2F5FA8',1,'2 3')+TX(X(0)+2,Y(SO.get())+12,'contato '+fmt(SO.get()),{fs:9,a:'start'});
+ g+=TX(X(0)+2,Y(c)-5,'crista '+fmt(c),{fs:10,c:VERM,a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(fe())+' m';$('k2').textContent=fmt(col())+' m';$('k3').textContent=vaza()?'vazando':(SO.get()==s?'cheia':(col()>0?'parcial':'sem óleo'));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

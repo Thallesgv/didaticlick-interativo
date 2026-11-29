@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte espaços amostrais · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Probabilidade</div><h1 id="title">Monte espaços amostrais</h1></header>
+<main>
+
+<div class="card"><label class="l">Experimento</label><div class="ex" id="exps"></div>
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="faz">Fazer o experimento</button><button class="alt" id="limpa">Limpar o evento</button></div>
+<div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const fr=(a,b)=>{const g=mdc(a,b)||1;return b===0?'—':(a===0?'0':(g>1?`${a}/${b} = ${a/g}/${b/g}`:`${a}/${b}`));};
+const pc=(a,b)=>(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function dado(s,x,y,w,n,cor,borda,pip){const g=G.el('g',{},s);G.el('rect',{x,y,width:w,height:w,rx:w*0.18,fill:cor||'#fff',stroke:borda||G.C.navy,'stroke-width':2},g);
+ PIPS[n].forEach(([a,b])=>G.el('circle',{cx:x+w/2+a*w*0.27,cy:y+w/2+b*w*0.27,r:w*0.085,fill:pip||G.C.navy},g));return g;}
+const C3=n=>n*(n-1)*(n-2)/6;
+function comb(n,k){let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+
+const EXP={moeda:['cara','coroa'],dado:['1','2','3','4','5','6'],duas:['CC','CR','RC','RR'],roleta:['1','2','3','4','5','6','7','8'],dm:['C1','C2','C3','C4','C5','C6','R1','R2','R3','R4','R5','R6']};
+const NOME={moeda:'Uma moeda',dado:'Um dado',duas:'Duas moedas',roleta:'Roleta de 8',dm:'Moeda e dado'};
+let e='dado',ev=new Set(['2','4','6']),saiu=null;
+$('exps').innerHTML=Object.keys(EXP).map(k=>`<button data-k="${k}">${NOME[k]}</button>`).join('');
+[...$('exps').children].forEach(b=>b.onclick=()=>{e=b.dataset.k;ev=new Set();saiu=null;draw();});
+function draw(){[...$('exps').children].forEach(b=>b.className=b.dataset.k===e?'on':'alt');const R=EXP[e],n=R.length,cols=Math.min(n,6),w=Math.min(84,560/cols),rows=Math.ceil(n/cols);
+ const s=G.svg($('fig'),600,rows*(w+14)+60);
+ G.el('rect',{x:300-cols*(w+10)/2-14,y:8,width:cols*(w+10)+18,height:rows*(w+10)+18,rx:16,fill:'none',stroke:G.C.navy,'stroke-width':2,'stroke-dasharray':'6 4'},s);tx(s,300-cols*(w+10)/2-4,30,'S',{'font-size':16,'text-anchor':'start',fill:G.C.gy});
+ R.forEach((r,i)=>{const x=300-cols*(w+10)/2+(i%cols)*(w+10),y=18+Math.floor(i/cols)*(w+10),on=ev.has(r),hit=saiu===r;
+  const g=G.el('g',{style:'cursor:pointer'},s);
+  if(e==='dado')dado(g,x+4,y+4,w-8,+r,on?'#F7821F':'#fff',hit?'#15803D':G.C.navy,on?'#fff':G.C.navy);
+  else{G.el('rect',{x:x+4,y:y+4,width:w-8,height:w-8,rx:e==='moeda'||e==='duas'?w/2:10,fill:on?'#F7821F':'#fff',stroke:hit?'#15803D':G.C.navy,'stroke-width':hit?4:2},g);tx(g,x+w/2,y+w/2+6,r,{'font-size':r.length>3?13:18,fill:on?'#fff':G.C.navy});}
+  if(hit)G.el('rect',{x:x+1,y:y+1,width:w-2,height:w-2,rx:12,fill:'none',stroke:'#15803D','stroke-width':4},g);
+  g.onclick=()=>{if(on)ev.delete(r);else ev.add(r);saiu=null;draw();};});
+ tx(s,300,rows*(w+10)+50,'toque nos resultados para montar um evento (laranja)',{'font-size':12,fill:G.C.gy,'font-weight':400});
+ const A=R.filter(r=>ev.has(r));
+ $('pas').innerHTML=`<div>S = {${R.join(', ')}}<small>espaço amostral: ${n} resultados</small></div><div>A = {${A.join(', ')}}<small>evento escolhido: ${A.length} resultado${A.length===1?'':'s'}${A.length===0?' (evento impossível)':A.length===n?' (evento certo)':''}</small></div>`;
+ msg('m',saiu?(ev.has(saiu)?`Saiu ${saiu}: o evento A aconteceu!`:`Saiu ${saiu}: o evento A não aconteceu.`):'Faça o experimento várias vezes. O evento acontece quando o resultado está dentro dele.',saiu?(ev.has(saiu)?'ok':'bad'):'info');}
+$('faz').onclick=()=>{saiu=pick(EXP[e]);draw();};$('limpa').onclick=()=>{ev=new Set();saiu=null;draw();};draw();
+
+</script>
+</body>
+</html>

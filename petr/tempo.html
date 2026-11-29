@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A história da geradora · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A história da geradora</h1></header>
+<main>
+<div class="card"><h2>Profundidade × tempo</h2><p class="muted" style="margin-top:0">Mude o momento da história (em milhões de anos atrás), quanto a geradora afundou nos primeiros 20 milhões de anos, a profundidade dela hoje abaixo do fundo do mar e o gradiente (arraste ou use − e +). O ponto vermelho mostra onde ela estava; a faixa verde é a janela do óleo.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sq"><b>Há quanto tempo</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Afundou nos primeiros 20 Ma</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Profundidade hoje</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Gradiente geotérmico</b><input type="range"><span></span></div><div class="kpi"><div>Abaixo do fundo<b id="k1"></b></div><div>Temperatura<b id="k2"></b></div><div class="o">A geradora<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SQ=SL('sq',0,120,1,60,()=>draw(),v=>v+' Ma'),SA=SL('sa',500,4000,100,2000,()=>draw(),v=>fmt(v)+' m'),SH=SL('sh',3000,6000,100,4000,()=>draw(),v=>fmt(v)+' m'),SG=SL('sg',15,45,1,30,()=>draw(),v=>v+' °C/km');
+const zs=ma=>ma>=100?SA.get()*(120-ma)/20:SA.get()+(SH.get()-SA.get())*(100-ma)/100,Ta=ma=>4+SG.get()*zs(ma)/1000,base=()=>SA.get()==2600&&SH.get()==4000;
+const sit=t=>t<60?'ainda fria':(t<=120?'cozinhando óleo':'fazendo gás');
+MIS.def(()=>[
+ ['Monte a história do <b>Arraia</b> (afundou 2 600 m nos primeiros 20 Ma, está a 4 000 m hoje, gradiente 25 °C/km) e volte <b>100 milhões de anos</b>.',()=>base()&&SG.get()==25&&SQ.get()==100,'2 600 m abaixo do fundo e 69 °C: há 100 milhões de anos ela já cozinhava óleo.',()=>'Afundou 2 600 m, hoje 4 000 m, gradiente 25, há 100 Ma.'],
+ ['Na mesma história, ache o momento <b>mais antigo</b> em que a geradora já estava na janela (60 °C ou mais).',()=>base()&&SG.get()==25&&SQ.get()==102&&Ta(102)>=60,'Há 102 milhões de anos já estava a 62 °C; há 103, ainda a 59 °C. Ela entrou na janela entre os dois, perto de 103 milhões de anos atrás.',()=>base()&&SG.get()==25?'Há '+SQ.get()+' Ma: '+vg(r1(Ta(SQ.get())))+' °C.':'Afundou 2 600 m, hoje 4 000 m, gradiente 25.'],
+ ['Com a profundidade de hoje em 4 000 m, ponha um gradiente de <b>35 °C/km</b> e veja a geradora <b>hoje</b>.',()=>SH.get()==4000&&SG.get()==35&&SQ.get()==0,'4 + 35 × 4 = 144 °C: passou da janela e estaria fazendo gás. Com os 25 °C/km do Arraia, ela fica nos 104 °C, dentro da janela.',()=>'Hoje 4 000 m, gradiente 35, momento 0 Ma.']]);
+function draw(){const W=340,H=240,ox=46,oy=16,gw=270,gh=190,X=ma=>ox+(120-ma)/120*gw,zmax=6500,Y=z=>oy+z/zmax*gh;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const za=(60-4)/SG.get()*1000,zb=(120-4)/SG.get()*1000;g+=RC(ox,Y(za),gw,Y(Math.min(zb,zmax))-Y(za),'#2E8B57','opacity="0.15"');
+ if(zb<zmax)g+=RC(ox,Y(zb),gw,Y(zmax)-Y(zb),'#C9A0A0','opacity="0.25"')+TX(ox+4,Y(zb)+12,'gás',{fs:9,c:'#8B3A3A',a:'start'});
+ g+=TX(X(60),Y(za)+12,'janela do óleo',{fs:9,c:'#1E6B43'});
+ for(let m=0;m<=120;m+=20)g+=LN(X(m),oy,X(m),oy+gh,'#E5E7EB',1)+TX(X(m),oy+gh+12,m,{fs:9});
+ for(let z=0;z<=6000;z+=2000)g+=TX(ox-4,Y(z)+3,fmt(z),{fs:9,a:'end'});
+ g+=LN(ox,oy,ox+gw,oy,'#2F5FA8',1.5)+TX(ox+4,oy-4,'fundo do mar',{fs:9,c:'#2F5FA8',a:'start'})+TX(ox+gw/2,H-4,'milhões de anos atrás',{fs:9});
+ g+=PL([[X(120),Y(0)],[X(100),Y(SA.get())],[X(0),Y(SH.get())]],'#3B2A1A',2.4);
+ const q=SQ.get(),t=Ta(q);g+=LN(X(q),oy,X(q),oy+gh,NAVY,1,'3 3')+CIR(X(q),Y(zs(q)),6,VERM,'stroke="#fff" stroke-width="2"');
+ g+=TX(X(q)+(q<30?-9:9),Y(zs(q))-8,vg(r1(t))+' °C',{fs:11,c:VERM,a:q<30?'end':'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(zs(q)))+' m';$('k2').textContent=vg(r1(t))+' °C';$('k3').textContent=sit(t);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

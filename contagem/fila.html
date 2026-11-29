@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embaralhe a fila · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lin input[type=text]{width:160px;font-size:18px;padding:4px;text-transform:uppercase}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem: o Princípio Multiplicativo</div><h1 id="title">Embaralhe a fila</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ln"></label><input type="range" id="sn" min="2" max="6" value="3">
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="prox">Próxima ordem</button><button class="alt" id="emb">Embaralhar</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+function bola(s,x,y,r,t,cor,fs){G.el('circle',{cx:x,cy:y,r,fill:cor,stroke:G.C.navy,'stroke-width':1.5},s);return tx(s,x,y+(fs||13)*0.36,t,{'font-size':fs||13});}
+const fat=n=>n<=1?1:n*fat(n-1);
+const PAL=['#FDE3CC','#DCE6FB','#DCFCE7','#EBDDF7','#FEF3C7','#E0F2FE','#FCE7F3','#F3F4F6'];
+function slider(id,v){$(id).value=v;}
+
+const NOMES=['Ana','Bia','Caio','Davi','Eva','Fred'];let n=3,ord=[0,1,2],vistas=new Set();
+function prox(a){a=a.slice();let i=a.length-2;while(i>=0&&a[i]>=a[i+1])i--;if(i<0)return a.sort((x,y)=>x-y);let j=a.length-1;while(a[j]<=a[i])j--;[a[i],a[j]]=[a[j],a[i]];
+ const r=a.splice(i+1).reverse();return a.concat(r);}
+function draw(){slider('sn',n);$('ln').textContent=`Pessoas na fila: ${n}`;vistas.add(ord.join(''));const tot=fat(n);const s=G.svg($('fig'),600,250),w=560/n;
+ ord.forEach((p,i)=>{const x=20+i*w+w/2;G.el('circle',{cx:x,cy:60,r:Math.min(30,w/2-6),fill:PAL[p],stroke:G.C.navy,'stroke-width':2},s);tx(s,x,66,NOMES[p],{'font-size':Math.min(16,w/4)});
+  tx(s,x,110,(i+1)+'º',{'font-size':13,fill:G.C.gy});tx(s,x,135,n-i+' opç'+(n-i>1?'ões':'ão'),{'font-size':12,fill:G.C.or,'font-weight':400});});
+ // barra de progresso das ordens vistas
+ G.el('rect',{x:20,y:170,width:560,height:22,rx:6,fill:'#F3F4F6',stroke:'#D7DEEA'},s);G.el('rect',{x:20,y:170,width:560*Math.min(1,vistas.size/tot),height:22,rx:6,fill:'#F2A766'},s);
+ tx(s,300,186,`ordens diferentes vistas: ${vistas.size} de ${fmt(tot)}`,{'font-size':12});
+ tx(s,300,230,Array.from({length:n},(_,i)=>n-i).join(' · ')+' = '+fmt(tot),{'font-size':18,fill:G.C.or});
+ $('res').innerHTML=`${n}! = <span class="k">${fmt(tot)}</span> filas`;
+ msg('m',vistas.size>=tot?'Você viu todas as ordens! Nenhuma ficou de fora e nenhuma se repetiu.':`O 1º lugar tem ${n} opções, o 2º tem ${n-1}, … e o último fica com quem sobrou. Toque em “Próxima ordem” para percorrer todas em ordem alfabética.`,vistas.size>=tot?'ok':'info');}
+$('sn').oninput=()=>{n=+$('sn').value;ord=[...Array(n).keys()];vistas=new Set();draw();};
+$('prox').onclick=()=>{ord=prox(ord);draw();};$('emb').onclick=()=>{for(let i=n-1;i>0;i--){const j=rnd(0,i);[ord[i],ord[j]]=[ord[j],ord[i]];}draw();};draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gire os sólidos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sólidos Geométricos</div><h1 id="title">Gire os sólidos</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Explorar</button><button id="tab-desafio">Desafio: conte</button></div>
+<div class="card" id="pn-livre">
+<div class="row" style="gap:8px;flex-wrap:wrap"><select id="tipo" style="font-size:16px;padding:6px;border-radius:8px;border:2px solid #D7DEEA;font-family:inherit">
+<option value="cubo">Cubo</option><option value="pri">Prisma</option><option value="pir">Pirâmide</option><option value="tet">Tetraedro</option>
+<option value="oct">Octaedro</option><option value="dod">Dodecaedro</option><option value="ico">Icosaedro</option>
+<option value="cil">Cilindro</option><option value="cone">Cone</option><option value="esf">Esfera</option></select>
+<label id="ln" style="font-weight:600;color:var(--navy)">Lados da base: <span id="nv" class="k">5</span> <input type="range" id="n" min="3" max="10" value="5" style="vertical-align:middle"></label></div>
+<div class="big" id="nome"></div>
+<p class="muted" style="margin:0 0 6px;font-size:13px;text-align:center">Arraste o sólido com o dedo para girar. As linhas tracejadas são as arestas escondidas.</p>
+<div class="fig" id="fig"></div>
+<div class="row" style="justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="alt" data-h="">Normal</button><button class="alt" data-h="F">Pintar faces</button>
+<button class="alt" data-h="A">Mostrar arestas</button><button class="alt" data-h="V">Mostrar vértices</button><button class="alt" id="gira">Girar sozinho</button></div>
+<div id="info" style="margin-top:8px"></div></div>
+<div class="card hide" id="pn-desafio"><div class="placar" id="placar">Acertos: 0 de 0</div><div class="big" id="dn"></div>
+<p class="muted" style="margin:0 0 6px;font-size:13px;text-align:center">Gire o sólido, conte e responda. Use as linhas tracejadas para achar o que está atrás.</p>
+<div class="fig" id="fig2"></div>
+<div class="row" style="gap:8px;margin-top:8px"><div style="flex:1"><label class="l">Faces (F)</label><input type="number" id="rF"></div>
+<div style="flex:1"><label class="l">Vértices (V)</label><input type="number" id="rV"></div><div style="flex:1"><label class="l">Arestas (A)</label><input type="number" id="rA"></div></div>
+<div class="row" style="margin-top:8px;gap:8px"><button id="conf">Conferir</button><button class="alt" id="prox">Outro sólido</button></div><div id="dm"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const S3={
+ rot(p,a,b){let[x,y,z]=p;let c=Math.cos(a),s=Math.sin(a);[x,z]=[c*x+s*z,-s*x+c*z];c=Math.cos(b);s=Math.sin(b);[y,z]=[c*y-s*z,s*y+c*z];return[x,y,z];},
+ sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+ cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ nrm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return a.map(v=>v/l);},
+ cen(P){const c=[0,0,0];P.forEach(p=>{c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];});return c.map(v=>v/P.length);},
+ newell(P){const n=[0,0,0];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);}return S3.nrm(n);},
+ tom(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.round(255-(255-v)*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;},
+};
+const LUZ=S3.nrm([-0.45,0.65,0.62]);
+function Vista(cont,W,H,draw,o){
+ const V=Object.assign({a:-0.62,b:0.42,u:80,W,H,cx:W/2,cy:H/2},o||{});
+ V.R=p=>S3.rot(p,V.a,V.b);V.P=p=>{const r=V.R(p);return [V.cx+r[0]*V.u,V.cy-r[1]*V.u,r[2]];};
+ V.desenha=()=>{const s=G.svg(cont,W,H);draw(s,V);return s;};
+ let d=null;cont.style.touchAction='none';
+ cont.addEventListener('pointerdown',e=>{if(V.trava)return;d={x:e.clientX,y:e.clientY};cont.setPointerCapture(e.pointerId);V.girando=true;});
+ cont.addEventListener('pointermove',e=>{if(!d)return;V.a+=(e.clientX-d.x)*0.012;V.b=G.lim(V.b+(e.clientY-d.y)*0.012,-1.5,1.5);d={x:e.clientX,y:e.clientY};V.desenha();});
+ const up=()=>{d=null;V.girando=false;};cont.addEventListener('pointerup',up);cont.addEventListener('pointercancel',up);
+ return V;}
+const pts2=Q=>Q.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+// desenha faces: L=[{p:[[x,y,z]..],cor,borda,opa}] ; o.cent = centro do sólido convexo (normais para fora, arestas ocultas tracejadas)
+function faces(s,V,Lf,o){o=o||{};
+ const R=Lf.map(f=>{const r=f.p.map(V.R);let n=S3.newell(r);
+  if(o.cent){const c=V.R(o.cent);if(S3.dot(n,S3.sub(S3.cen(r),c))<0)n=n.map(v=>-v);}
+  return {f,q:f.p.map(V.P),n,z:S3.cen(r)[2],vis:o.cent?n[2]>1e-6:true};});
+ R.sort((a,b)=>a.z-b.z);
+ if(o.cent&&o.ocultas!==false)R.filter(r=>!r.vis&&r.f.borda!==false).forEach(r=>G.el('polygon',{points:pts2(r.q),fill:'none',stroke:r.f.traco||G.C.navy,'stroke-width':1.3,'stroke-dasharray':'5 4',opacity:.55},s));
+ R.filter(r=>r.vis).forEach(r=>{const k=0.18+0.5*Math.abs(S3.dot(r.n,LUZ));const c=S3.tom(r.f.cor,k);
+  G.el('polygon',{points:pts2(r.q),fill:c,'fill-opacity':r.f.opa||0.9,stroke:r.f.borda===false?c:(r.f.traco||G.C.navy),'stroke-width':r.f.borda===false?0.8:2,'stroke-linejoin':'round'},s);});
+ return R;}
+
+function anel(n,r,y,rot){const P=[];for(let k=0;k<n;k++){const t=rot+2*Math.PI*k/n;P.push([r*Math.cos(t),y,r*Math.sin(t)]);}return P;}
+const ROT=n=>Math.PI/2+(n%2?0:Math.PI/n);
+function prisma(n,r,h){const V=anel(n,r,-h/2,ROT(n)).concat(anel(n,r,h/2,ROT(n)));const F=[[...Array(n).keys()],[...Array(n).keys()].map(k=>k+n)];
+ for(let k=0;k<n;k++)F.push([k,(k+1)%n,n+(k+1)%n,n+k]);return {V,F,base:[0,1]};}
+function piramide(n,r,h){const V=anel(n,r,-h/2,ROT(n)).concat([[0,h/2,0]]);const F=[[...Array(n).keys()]];for(let k=0;k<n;k++)F.push([k,(k+1)%n,n]);return {V,F,base:[0]};}
+function triangulos(V){let m=1e9;for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)m=Math.min(m,Math.hypot(...S3.sub(V[i],V[j])));
+ const ad=(i,j)=>Math.abs(Math.hypot(...S3.sub(V[i],V[j]))-m)<1e-6,F=[];
+ for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(ad(i,j))for(let k=j+1;k<V.length;k++)if(ad(i,k)&&ad(j,k))F.push([i,j,k]);return F;}
+function escala(V,r){const m=Math.max(...V.map(v=>Math.hypot(...v)));return V.map(v=>v.map(c=>c*r/m));}
+function ico(){const f=(1+Math.sqrt(5))/2,V=[];for(const a of[-1,1])for(const b of[-1,1]){V.push([0,a,b*f]);V.push([a,b*f,0]);V.push([b*f,0,a]);}
+ const W=escala(V,1.15);return {V:W,F:triangulos(W)};}
+function octa(){const V=escala([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],1.15);return {V,F:triangulos(V)};}
+function dode(){const I=ico();const C=I.F.map(f=>S3.cen(f.map(i=>I.V[i])));const F=[];
+ I.V.forEach((v,i)=>{const fs=[];I.F.forEach((f,k)=>{if(f.includes(i))fs.push(k);});const ax=S3.nrm(v);let e1=S3.nrm(S3.cr(ax,[0.3,0.9,0.1]));const e2=S3.cr(ax,e1);
+  fs.sort((p,q)=>Math.atan2(S3.dot(C[p],e2),S3.dot(C[p],e1))-Math.atan2(S3.dot(C[q],e2),S3.dot(C[q],e1)));F.push(fs);});
+ return {V:escala(C,1.2),F};}
+function esfera(r){const V=[],F=[],m=10,n=20;V.push([0,r,0]);for(let i=1;i<m;i++){const t=Math.PI*i/m;for(let k=0;k<n;k++){const p=2*Math.PI*k/n;V.push([r*Math.sin(t)*Math.cos(p),r*Math.cos(t),r*Math.sin(t)*Math.sin(p)]);}}V.push([0,-r,0]);
+ const id=(i,k)=>1+(i-1)*n+((k%n)+n)%n;for(let k=0;k<n;k++){F.push([0,id(1,k+1),id(1,k)]);F.push([V.length-1,id(m-1,k),id(m-1,k+1)]);}
+ for(let i=1;i<m-1;i++)for(let k=0;k<n;k++)F.push([id(i,k),id(i,k+1),id(i+1,k+1),id(i+1,k)]);return {V,F};}
+const NB={3:'triangular',4:'quadrada',5:'pentagonal',6:'hexagonal',7:'heptagonal',8:'octogonal',9:'eneagonal',10:'decagonal'};
+function solido(t,n){let o;
+ if(t==='cubo'){o=prisma(4,1.3/Math.SQRT2*1.0,1.3);o.nome='Cubo';}
+ else if(t==='pri'){o=prisma(n,0.95,1.7);o.nome='Prisma de base '+NB[n];}
+ else if(t==='pir'){o=piramide(n,1.0,1.8);o.nome='Pirâmide de base '+NB[n];}
+ else if(t==='tet'){o=piramide(3,1.05,1.05*Math.SQRT2);o.nome='Tetraedro (4 faces)';}
+ else if(t==='oct'){o=octa();o.nome='Octaedro (8 faces)';}
+ else if(t==='dod'){o=dode();o.nome='Dodecaedro (12 faces)';}
+ else if(t==='ico'){o=ico();o.nome='Icosaedro (20 faces)';}
+ else if(t==='cil'){o=prisma(40,0.85,1.7);o.nome='Cilindro';o.red=true;}
+ else if(t==='cone'){o=piramide(40,0.95,1.8);o.nome='Cone';o.red=true;}
+ else {o=esfera(1.1);o.nome='Esfera';o.red=true;o.esf=true;}
+ const E=new Set();o.F.forEach(f=>f.forEach((v,i)=>{const a=v,b=f[(i+1)%f.length];E.add(Math.min(a,b)+'-'+Math.max(a,b));}));
+ o.A=[...E].map(s=>s.split('-').map(Number));o.t=t;o.n=n;o.cent=S3.cen(o.V);return o;}
+function desenhaSolido(s,V,o,hl){
+ const L=o.F.map((f,k)=>{const base=(o.base||[]).includes(k);const lat=o.red&&!base;
+  let cor=o.red?G.C.or:G.C.bl;if(hl==='F')cor=['#2457D6','#F7821F','#15803D','#7A4BB5','#B91C1C','#0E7490','#A16207','#DB2777'][k%8];
+  return {p:f.map(i=>o.V[i]),cor,borda:o.esf?false:!lat,opa:hl==='F'?0.95:0.88};});
+ const R=faces(s,V,L,{cent:o.cent,ocultas:!o.red||hl!=null});
+ if(o.esf){const c=V.P([0,0,0]);G.el('circle',{cx:c[0],cy:c[1],r:1.1*V.u,fill:'none',stroke:G.C.navy,'stroke-width':2},s);}
+ if(o.red&&!o.esf){// contorno lateral: as duas geratrizes de contorno
+  const q=o.V.map(V.P);const n=o.t==='cil'?40:40;const xs=[...Array(n).keys()].map(k=>q[k][0]);const il=xs.indexOf(Math.min(...xs)),ir=xs.indexOf(Math.max(...xs));
+  [il,ir].forEach(k=>{const top=o.t==='cil'?q[k+n]:q[n];G.el('line',{x1:q[k][0],y1:q[k][1],x2:top[0],y2:top[1],stroke:G.C.navy,'stroke-width':2},s);});}
+ const visV=new Set(),visA=new Set();
+ L.forEach((f,k)=>{const r=R.find(x=>x.f===f);if(r.vis)o.F[k].forEach((v,i)=>{visV.add(v);const b=o.F[k][(i+1)%o.F[k].length];visA.add(Math.min(v,b)+'-'+Math.max(v,b));});});
+ if(hl==='A')o.A.forEach(([a,b])=>{const p=V.P(o.V[a]),q=V.P(o.V[b]);const v=visA.has(a+'-'+b);G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:G.C.or,'stroke-width':v?5:3,'stroke-dasharray':v?'':'6 5','stroke-linecap':'round'},s);});
+ if(hl==='V')o.V.forEach((v,i)=>{const p=V.P(v);const vi=visV.has(i);G.el('circle',{cx:p[0],cy:p[1],r:6.5,fill:vi?G.C.rd:'#fff',stroke:G.C.rd,'stroke-width':2.5},s);});
+}
+
+let tipo=q.get('t')||'cubo',n=+(q.get('n')||5),hl=q.get('euler')?'V':null,auto=null;
+if(q.get('euler'))hl='A';
+$('tipo').value=tipo;$('n').value=n;
+const V1=Vista($('fig'),420,360,(s,V)=>desenhaSolido(s,V,sol,hl||null));let sol;
+function novo(){tipo=$('tipo').value;n=+$('n').value;$('nv').textContent=n;$('ln').style.display=(tipo==='pri'||tipo==='pir')?'':'none';
+ sol=solido(tipo,n);$('nome').innerHTML=sol.nome;V1.desenha();info();}
+function info(){if(sol.red){$('info').innerHTML=`<div class="msg info"><b>Corpo redondo</b>: tem superfície curva${sol.esf?' (a esfera é toda curva)':', e por isso pode rolar'}. Não é poliedro: não tem faces planas formando toda a superfície, então não contamos V, A e F como nos poliedros.</div>`;return;}
+ const F=sol.F.length,Vv=sol.V.length,A=sol.A.length;
+ $('info').innerHTML=`<div class="chips" style="text-align:center"><span class="${hl==='F'?'o':''}">F = ${F}</span><span class="${hl==='V'?'o':''}">V = ${Vv}</span><span class="${hl==='A'?'o':''}">A = ${A}</span>
+ <span class="g">V − A + F = ${Vv} − ${A} + ${F} = ${Vv-A+F}</span></div>`+
+ (tipo==='pri'?`<p class="muted" style="text-align:center;font-size:13px">Prisma com base de ${n} lados: F = ${n} + 2, V = 2 × ${n}, A = 3 × ${n}.</p>`:'')+
+ (tipo==='pir'?`<p class="muted" style="text-align:center;font-size:13px">Pirâmide com base de ${n} lados: F = ${n} + 1, V = ${n} + 1, A = 2 × ${n}.</p>`:'');}
+$('tipo').onchange=novo;$('n').oninput=novo;
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hl=b.dataset.h||null;V1.desenha();info();});
+$('gira').onclick=()=>{if(auto){clearInterval(auto);auto=null;$('gira').textContent='Girar sozinho';return;}$('gira').textContent='Parar';auto=setInterval(()=>{if(!V1.girando){V1.a+=0.02;V1.desenha();}},30);};
+novo();
+// desafio
+const LIS=[['cubo',4],['pri',3],['pri',5],['pri',6],['pri',8],['pir',3],['pir',4],['pir',5],['pir',6],['pir',7],['tet',3],['oct',3],['ico',3],['dod',3]];
+let ds;const V2=Vista($('fig2'),420,330,(s,V)=>desenhaSolido(s,V,ds,null));
+function proximo(){const [t,k]=pick(LIS);ds=solido(t,k);$('dn').textContent=ds.nome;['rF','rV','rA'].forEach(i=>$(i).value='');msg('dm','');V2.desenha();}
+$('prox').onclick=proximo;
+$('conf').onclick=()=>{const F=ds.F.length,Vv=ds.V.length,A=ds.A.length;const r=[+$('rF').value,+$('rV').value,+$('rA').value];
+ const ok=r[0]===F&&r[1]===Vv&&r[2]===A;placar(ok);
+ msg('dm',ok?`Isso! F = ${F}, V = ${Vv}, A = ${A}. E V − A + F = ${Vv-A+F}.`:
+  `Ainda não. Dica: confira com Euler, V − A + F tem que dar 2. ${r[0]!==F?'Recontem as faces. ':''}${r[1]!==Vv?'Recontem os vértices. ':''}${r[2]!==A?'Recontem as arestas.':''}`,ok?'ok':'err');};
+tabs(['livre','desafio'],t=>{if(t==='desafio'&&!ds)proximo();});
+
+</script>
+</body>
+</html>

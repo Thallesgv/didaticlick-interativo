@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classifique o sistema pelas retas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.tres label{font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sistemas de Equações do 1º grau</div><h1 id="title">Classifique o sistema pelas retas</h1></header>
+<main>
+
+<div class="card"><label class="l" style="color:#2457D6" id="le1"></label><div class="tres"><div><label class="l">x</label><input type="range" id="a1" min="-5" max="5" value="1"></div><div><label class="l">y</label><input type="range" id="b1" min="-5" max="5" value="1"></div><div><label class="l">=</label><input type="range" id="c1" min="-15" max="15" value="3"></div></div><label class="l" style="color:#F7821F" id="le2"></label><div class="tres"><div><label class="l">x</label><input type="range" id="a2" min="-5" max="5" value="1"></div><div><label class="l">y</label><input type="range" id="b2" min="-5" max="5" value="-1"></div><div><label class="l">=</label><input type="range" id="c2" min="-15" max="15" value="1"></div></div>
+<div class="ex"><button class="alt" id="par">Fazer a 2ª paralela à 1ª</button><button class="alt" id="coi">Fazer a 2ª igual à 1ª (vezes 2)</button></div>
+<div class="big" id="cls"></div><div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const ng=v=>String(v).replace('-','−');
+const nf=v=>ng(+(+v).toFixed(2)).replace('.',',');
+// frações exatas
+const F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=mdc(n,d)||1;return {n:n/g,d:d/g};};
+const Fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),Fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),Fm=(a,b)=>F(a.n*b.n,a.d*b.d),Fd=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Fv=a=>a.n/a.d,Ft=a=>a.d===1?ng(a.n):ng(a.n)+'/'+a.d;
+// termo ax + by = c em texto
+function eq(a,b,c){let t='';const T=(k,l)=>{if(!k)return;const ab=Math.abs(k),m=(ab===1?'':ab)+l;t+=t?(k<0?' − ':' + ')+m:(k<0?'−':'')+m;};T(a,'x');T(b,'y');return (t||'0')+' = '+ng(c);}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+function plano(s,X0,Y0,W,H,xr,yr,passo){const sx=v=>X0+(v-xr[0])/(xr[1]-xr[0])*W,sy=v=>Y0+H-(v-yr[0])/(yr[1]-yr[0])*H;passo=passo||1;
+ for(let v=Math.ceil(xr[0]/passo)*passo;v<=xr[1];v+=passo)G.el('line',{x1:sx(v),y1:Y0,x2:sx(v),y2:Y0+H,stroke:'#EEF1F6'},s);
+ for(let v=Math.ceil(yr[0]/passo)*passo;v<=yr[1];v+=passo)G.el('line',{x1:X0,y1:sy(v),x2:X0+W,y2:sy(v),stroke:'#EEF1F6'},s);
+ if(yr[0]<=0&&yr[1]>=0)G.el('line',{x1:X0,y1:sy(0),x2:X0+W,y2:sy(0),stroke:'#9CA3AF','stroke-width':1.3},s);
+ if(xr[0]<=0&&xr[1]>=0)G.el('line',{x1:sx(0),y1:Y0,x2:sx(0),y2:Y0+H,stroke:'#9CA3AF','stroke-width':1.3},s);return {sx,sy};}
+// reta ax + by = c recortada na janela
+function retaEq(s,g,a,b,c,xr,yr,cor,o){let P=[];if(b!==0){[xr[0],xr[1]].forEach(x=>P.push([x,(c-a*x)/b]));}else if(a!==0){P=[[c/a,yr[0]],[c/a,yr[1]]];}else return;
+ G.el('line',Object.assign({x1:g.sx(P[0][0]),y1:g.sy(P[0][1]),x2:g.sx(P[1][0]),y2:g.sy(P[1][1]),stroke:cor,'stroke-width':3},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#E4F4E8',VM='#B91C1C',VMC='#FDE2E2',RX='#7A4BB5';
+function lb(id,t){$(id).textContent=t;}
+function clipW(s,X0,Y0,W,H){const id='c'+Math.random().toString(36).slice(2,7);const d=G.el('defs',{},s);const c=G.el('clipPath',{id},d);G.el('rect',{x:X0,y:Y0,width:W,height:H},c);return `url(#${id})`;}
+
+const SV=()=>{const v=i=>+$(i).value;return [v('a1'),v('b1'),v('c1'),v('a2'),v('b2'),v('c2')];};
+function rotSist(){const [a1,b1,c1,a2,b2,c2]=SV();lb('le1','1ª equação: '+eq(a1,b1,c1));lb('le2','2ª equação: '+eq(a2,b2,c2));}
+
+function draw(){rotSist();const [a1,b1,c1,a2,b2,c2]=SV();const s=G.svg($('fig'),600,380),xr=[-8,8],yr=[-6,6],g=plano(s,20,10,560,360,xr,yr,1);const clip=clipW(s,20,10,560,360);
+ retaEq(s,g,a1,b1,c1,[-20,20],[-20,20],AZ,{'clip-path':clip,'stroke-width':6,opacity:0.6});retaEq(s,g,a2,b2,c2,[-20,20],[-20,20],LA,{'clip-path':clip,'stroke-dasharray':'10 6'});
+ const det=a1*b2-a2*b1;let C,cor,pas='',M;
+ if((a1===0&&b1===0)||(a2===0&&b2===0)){$('cls').innerHTML='Uma das equações não tem x nem y';$('pas').innerHTML='';msg('m','Coloque pelo menos uma letra em cada equação.','bad');return;}
+ if(det!==0){const X=F(c1*b2-c2*b1,det),Y=F(a1*c2-a2*c1,det);C='Possível e determinado';cor=VE;
+  if(Math.abs(Fv(X))<=8&&Math.abs(Fv(Y))<=6)G.el('circle',{cx:g.sx(Fv(X)),cy:g.sy(Fv(Y)),r:8,fill:VE},s);
+  pas=`<div>Retas concorrentes<small>inclinações diferentes: ${a1}·${b2} − ${a2}·${b1} = ${det} ≠ 0</small></div><div><b>Uma solução: (${Ft(X)}, ${Ft(Y)})</b></div>`;M='As retas se cruzam num ponto só.';}
+ else{const prop=a1*c2===a2*c1&&b1*c2===b2*c1;C=prop?'Possível e indeterminado':'Impossível';cor=prop?RX:VM;
+  pas=`<div>${prop?'Retas coincidentes':'Retas paralelas'}<small>os coeficientes de x e de y são proporcionais</small></div><div><b>${prop?'Infinitas soluções':'Nenhuma solução'}</b><small>${prop?'na adição sobraria 0 = 0':'na adição sobraria 0 = número diferente de zero'}</small></div>`;
+  M=prop?'As duas equações são a mesma reta: todo ponto dela é solução.':'As retas nunca se encontram.';}
+ $('cls').innerHTML=`<span style="color:${cor}">${C}</span>`;$('pas').innerHTML=pas;msg('m',M,det!==0?'ok':'bad');}
+$('par').onclick=()=>{const [a1,b1,c1]=SV();$('a2').value=a1;$('b2').value=b1;$('c2').value=c1+(c1<10?3:-3);draw();};
+$('coi').onclick=()=>{const [a1,b1,c1]=SV();if(Math.abs(a1)>2||Math.abs(b1)>2||Math.abs(c1)>7){$('a1').value=1;$('b1').value=1;$('c1').value=3;}const [x,y,z]=SV();$('a2').value=2*x;$('b2').value=2*y;$('c2').value=2*z;draw();};
+['a1','b1','c1','a2','b2','c2'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O contato óleo-água · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O contato óleo-água</h1></header>
+<main>
+<div class="card"><h2>Óleo em cima, água embaixo</h2><p class="muted" style="margin-top:0">Mude a profundidade da crista, do contato óleo-água, do ponto de derrame e a espessura do reservatório (arraste ou use − e +). O corte mostra onde a rocha tem óleo; a área com óleo segue a forma do domo Arraia.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Crista</b><input type="range"><span></span></div><div class="sl" id="so"><b>Contato óleo-água</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Ponto de derrame</b><input type="range"><span></span></div><div class="sl" id="se"><b>Espessura do reservatório</b><input type="range"><span></span></div><div class="kpi"><div>Coluna de óleo<b id="k1"></b></div><div>Área com óleo<b id="k2"></b></div><div class="o">Na crista<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SC=SL('sc',5200,5400,10,5300,()=>draw(),v=>fmt(v)+' m'),SO=SL('so',5250,5650,10,5350,()=>draw(),v=>fmt(v)+' m'),SD=SL('sd',5400,5650,10,5550,()=>draw(),v=>fmt(v)+' m'),SE=SL('se',50,400,10,300,()=>draw(),v=>fmt(v)+' m');
+const ce=()=>Math.min(SO.get(),SD.get()),col=()=>Math.max(0,ce()-SC.get()),ar=()=>35.3*col()/200;
+MIS.def(()=>[
+ ['Arraia cheio: crista a 5 300 m, derrame a 5 500 m e contato no derrame.',()=>SC.get()==5300&&SD.get()==5500&&SO.get()>=5500,'Coluna de 200 m e área com óleo de 35,3 km²: toda a área do fechamento.',()=>'Crista 5 300, derrame 5 500 e contato em 5 500 m.'],
+ ['Com a crista a 5 300 m e o derrame a 5 500 m, faça <b>meia coluna</b> (100 m).',()=>SC.get()==5300&&SD.get()==5500&&col()==100,()=>'Coluna de 100 m e área de '+vg(r1(ar()))+' km²: metade da coluna, metade da área.',()=>'Agora a coluna é de '+col()+' m.'],
+ ['Faça um reservatório <b>mais fino que a coluna</b>, com pelo menos 150 m de coluna.',()=>col()>=150&&SE.get()<col(),()=>'Na crista, a rocha tem óleo do topo à base ('+SE.get()+' m), e ainda sobra coluna para os flancos: lá embaixo não há água na crista.',()=>'Coluna '+col()+' m e espessura '+SE.get()+' m.']]);
+function draw(){const W=340,H=230,X=km=>170+km*26,Y=zz=>20+(zz-5150)/650*200;let g=RC(0,0,W,H,'#fff','rx="10"');const c=SC.get(),e=ce(),t=SE.get();
+ const zt=km=>c+200*(km/4.5)**2,kms=[];for(let i=-60;i<=60;i++)kms.push(i/10);
+ g+=PG([...kms.map(k=>[X(k),Y(zt(k))]),[X(6),10],[X(-6),10]],SAL,'')+PG([...kms.map(k=>[X(k),Y(zt(k))]),...kms.slice().reverse().map(k=>[X(k),Y(zt(k)+t)])],'#9EC1EE','stroke="#8F7440"');
+ if(e>c){const pts=kms.filter(k=>zt(k)<e);const up=pts.map(k=>[X(k),Y(zt(k))]),dn=pts.slice().reverse().map(k=>[X(k),Y(Math.min(zt(k)+t,e))]);if(up.length>1)g+=PG([...up,...dn],OLEO_C,'');}
+ g+=LN(X(-6),Y(e),X(6),Y(e),'#2F5FA8',1.5,'5 3')+TX(X(6)-2,Y(e)-4,'contato '+fmt(e),{fs:10,c:'#2F5FA8',a:'end'});
+ g+=LN(X(-6),Y(SD.get()),X(6),Y(SD.get()),ORANGE,1,'2 3')+TX(X(-6)+2,Y(SD.get())+12,'derrame '+fmt(SD.get()),{fs:9,c:ORANGE,a:'start'});
+ g+=TX(X(0),Y(c)-5,'crista '+fmt(c),{fs:10,c:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=col()+' m';$('k2').textContent=vg(r1(ar()))+' km²';$('k3').textContent=col()>=t?'só óleo':(col()>0?fmt(col())+' m de óleo e '+fmt(t-col())+' de água':'só água');MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

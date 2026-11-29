@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoom no metro quadrado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}select{font-family:inherit;font-size:16px;padding:8px;border:2px solid #D7DEEA;border-radius:10px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Perímetro e Área</div><h1 id="title">Zoom no metro quadrado</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div><div class="big" id="t"></div>
+<label class="l">Zoom</label><input type="range" id="z" min="0" max="300" value="0"><div id="m"></div></div>
+<div class="card"><h2>Conversor</h2><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="v" value="3" style="width:110px" step="any">
+<select id="u1"></select><span>=</span><b id="out" style="font-size:20px;color:var(--navy)"></b><select id="u2"></select></div>
+<p class="muted" id="exp" style="font-size:13px"></p></div>
+<div class="card"><h2>Treino</h2><p id="per" style="font-weight:600"></p><input type="number" id="rp" step="any">
+<div class="row" style="margin-top:8px"><button id="conf">Conferir</button><button class="alt" id="outra">Outra</button><span class="placar" id="placar" style="margin-left:auto"></span></div><div id="pm"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+const pstr=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+
+const UN=['km²','hm²','dam²','m²','dm²','cm²','mm²'],UN2=['km²','ha (hm²)','dam²','m²','dm²','cm²','mm²'];
+function draw(){const z=+$('z').value/100,s=G.svg($('fig'),400,400);// nível 0: 1 m² com grade de dm; nível 1: 1 dm² com grade de cm...
+ const nivel=Math.min(2,Math.floor(z)),f=z-nivel,esc=Math.pow(10,f),nomes=[['1 m²','dm²'],['1 dm²','cm²'],['1 cm²','mm²']];
+ const S=360*esc,x0=20,y0=20;G.el('rect',{x:0,y:0,width:400,height:400,fill:'#fff'},s);const u=S/10;
+ for(let i=0;i<=10;i++){if(x0+i*u<=400)G.el('line',{x1:x0+i*u,y1:y0,x2:x0+i*u,y2:Math.min(400,y0+S),stroke:'#B8C4DD','stroke-width':1},s);if(y0+i*u<=400)G.el('line',{x1:x0,y1:y0+i*u,x2:Math.min(400,x0+S),y2:y0+i*u,stroke:'#B8C4DD','stroke-width':1},s);}
+ G.el('rect',{x:x0,y:y0,width:u,height:u,fill:G.C.or,opacity:.85},s);if(f>0.3){const v=u/10;for(let i=1;i<10;i++){G.el('line',{x1:x0+i*v,y1:y0,x2:x0+i*v,y2:y0+u,stroke:'#fff',opacity:Math.min(1,(f-0.3)*2)},s);G.el('line',{x1:x0,y1:y0+i*v,x2:x0+u,y2:y0+i*v,stroke:'#fff',opacity:Math.min(1,(f-0.3)*2)},s);}}
+ G.el('rect',{x:x0,y:y0,width:S,height:S,fill:'none',stroke:G.C.navy,'stroke-width':3},s);
+ const [tot,peq]=nomes[nivel];$('t').innerHTML=`${tot} = 10 × 10 = <span class="k">100 ${peq}</span>`;
+ msg('m',`O quadrado laranja é 1 ${peq}. O lado do grande é 10 vezes o lado do pequeno; por isso cabem 10 fileiras de 10, ou seja, 100. Continue o zoom para entrar no quadrado laranja.`,'info');}
+$('u1').innerHTML=UN2.map((u,i)=>`<option value="${i}" ${i===3?'selected':''}>${u}</option>`).join('');$('u2').innerHTML=UN2.map((u,i)=>`<option value="${i}" ${i===5?'selected':''}>${u}</option>`).join('');
+function conv(){const v=num('v'),a=+$('u1').value,b=+$('u2').value,r=v*Math.pow(100,b-a);$('out').textContent=isNaN(r)?'':r.toLocaleString('pt-BR',{maximumFractionDigits:8});
+ $('exp').textContent=a===b?'Mesma unidade.':`São ${Math.abs(b-a)} degrau(s) para a ${b>a?'direita':'esquerda'}: ${b>a?'multiplica':'divide'} por ${Math.pow(100,Math.abs(b-a)).toLocaleString('pt-BR')}.`;}
+['v','u1','u2'].forEach(i=>$(i).oninput=conv);conv();
+let pq;function nova(){const a=rnd(0,5),b=Math.min(6,a+rnd(1,2));const inv=Math.random()<.5;const [x,y]=inv?[b,a]:[a,b];const v=pick([2,3,5,0.5,1.2,7,25,450]);pq=v*Math.pow(100,y-x);
+ $('per').textContent=`${v.toLocaleString('pt-BR')} ${UN[x]} = quantos ${UN[y]}?`;$('rp').value='';msg('pm','');}
+$('conf').onclick=()=>{const v=num('rp'),ok=Math.abs(v-pq)<=Math.abs(pq)*1e-6;placar(ok);msg('pm',ok?'Isso!':`Ainda não: ${pq.toLocaleString('pt-BR',{maximumFractionDigits:8})}. Cada degrau vale 100.`,ok?'ok':'bad');};
+$('outra').onclick=nova;$('z').oninput=draw;draw();nova();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O que sobra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O que sobra</h1></header>
+<main>
+<div class="card"><h2>g(f(M)) = c × (M − comissão − custos)</h2><p class="muted" style="margin-top:0">Mude o martelo, a comissão do vendedor, os custos em dólares e a cotação (arraste ou use − e +). As barras vão do martelo ao que fica em dólares; o número laranja é o resultado em reais.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Martelo</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Comissão do vendedor</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Custos (US$)</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Cotação (R$ por US$)</b><input type="range"><span></span></div><div class="kpi"><div>Fica em dólares<b id="k1"></b></div><div>Em reais<b id="k2"></b></div><div class="o">Vezes a oferta de R$ 2 000<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const K=v=>MIL(F(v,0)),US=v=>'US$ '+K(v),RS=v=>'R$ '+K(v);
+// Eixos simples: devolve o SVG da grade.
+function GRADE(x0,x1,y0,y1,X,Y,xs,ys,fx,fy){let g='';ys.forEach(v=>{g+=LN(x0,Y(v),x1,Y(v),'#E5E7EB',1)+TX(x0-4,Y(v)+3,fy(v),{fs:8,a:'end',c:'#6B7280'});});
+ xs.forEach(v=>{g+=TX(X(v),y0+13,fx(v),{fs:8,c:'#6B7280'});});return g+LN(x0,y0,x1,y0,NAVY,1)+LN(x0,y0,x0,y1,NAVY,1);}
+const SM=SL('sm',100000,3000000,10000,1000000,()=>draw(),US),SC=SL('sc',0,30,0.5,15,()=>draw(),v=>F(v,1)+'%'),SK=SL('sk',0,100000,1000,30000,()=>draw(),US),SX=SL('sx',3,8,0.01,5,()=>draw(),v=>'R$ '+F(v,2));
+const fD=()=>SM.get()*(1-SC.get()/100)-SK.get(),R=()=>fD()*SX.get(),R2=()=>SM.get()*SX.get()*(1-SC.get()/100)-SK.get(),cfg=()=>q(SC.get(),10)&&q(SK.get(),15000);
+MIS.def(()=>[
+ ['Refaça a conta do Seu Jorge: martelo <b>1 350 000</b>, comissão <b>10%</b>, custos <b>US$ 15 000</b>, cotação <b>R$ 5,40</b>.',()=>cfg()&&q(SM.get(),1350000)&&q(SX.get(),5.4),()=>US(fD())+' viram '+RS(R())+'.',()=>'1 350 000; 10%; 15 000; 5,40.'],
+ ['Com 10%, US$ 15 000 e R$ 5,40, ache o <b>menor martelo</b> (de 10 000 em 10 000) que dá pelo menos <b>R$ 5 000 000</b>.',()=>cfg()&&q(SX.get(),5.4)&&R()>=5000000&&(SM.get()-10000)*0.9*5.4-81000<5000000,()=>US(SM.get())+': '+RS(R())+'. A conta exata é (5 000 000 + 81 000) ÷ 4,86 ≈ 1 045 473.',()=>!cfg()||!q(SX.get(),5.4)?'10%, 15 000 e 5,40.':'Agora: '+RS(R())+'.'],
+ ['Com o martelo do lote 41, 10% e US$ 15 000, ache a cotação que daria <b>R$ 7 000 000</b> (até R$ 10 000).',()=>cfg()&&q(SM.get(),1350000)&&Math.abs(R()-7000000)<=10000,()=>'R$ '+F(SX.get(),2)+' por dólar: 7 000 000 ÷ 1 200 000 ≈ 5,833.',()=>!cfg()||!q(SM.get(),1350000)?'1 350 000; 10%; 15 000.':'Agora: '+RS(R())+'.']]);
+function draw(){const W=340,H=230,y0=170,M=SM.get(),k=120/3000000*1,sc=v=>v*120/Math.max(M,1);let g=RC(0,0,W,H,'#fff','rx="10"');
+ const com=M*SC.get()/100,cu=SK.get(),fica=fD(),bs=[['martelo',0,M,'#2F5FA8'],['comissão',M-com,M,VERM],['custos',M-com-cu,M-com,VERM],['fica',0,Math.max(fica,0),GEMA_E]];
+ bs.forEach(([n,a,b,c],i)=>{const x=16+i*52;g+=RC(x,y0-sc(b),38,Math.max(sc(b-a),1),c,'')+TX(x+19,y0-sc(b)-5,(i==1||i==2?'− ':'')+K((i==1||i==2?b-a:b)/1000)+' mil',{fs:9,c:NAVY})+TX(x+19,y0+14,n,{fs:9,c:'#6B7280'});});
+ g+=TX(278,60,'× '+F(SX.get(),2),{fs:12,c:ORANGE})+TX(278,92,RS(R()),{fs:13,c:ORANGE})+TX(278,110,'em reais',{fs:9,c:'#6B7280'});
+ g+=TX(170,212,'outra ordem (custos em reais): '+RS(R2()),{fs:10,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=US(fica);$('k2').textContent=RS(R());$('k3').textContent=K(R()/2000)+' vezes';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

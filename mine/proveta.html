@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A proveta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A proveta</h1></header>
+<main>
+<div class="card"><h2>Volume pela água deslocada</h2><p class="muted" style="margin-top:0">Mude o volume da pedra, o nível inicial da água e a divisão da escala (arraste ou use − e +). A pedra afunda, o nível sobe e a leitura é arredondada para a divisão mais próxima. Cada leitura erra até meia divisão.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume da pedra</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Nível inicial</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Divisão da escala</b><input type="range"><span></span></div><div class="kpi"><div>Nível final lido<b id="k1"></b></div><div>Volume medido<b id="k2"></b></div><div class="o">Erro relativo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SV=SL('sv',1,40,0.5,8,()=>draw(),v=>vg(v)+' cm³'),SN=SL('sn',20,60,1,40,()=>draw(),v=>v+' mL'),SD=SL('sd',0.2,5,0.2,1,()=>draw(),v=>vg(r1(v))+' mL');
+const rd=(x,d)=>Math.round(x/d)*d,err=()=>SD.get()/SV.get(),q=(a,b)=>Math.abs(a-b)<1e-6;
+MIS.def(()=>[
+ ['Meça a <b>pedra do Seu Jorge</b> (15 cm³) com a água em <b>50 mL</b> e a proveta de divisão <b>1 mL</b>.',()=>q(SV.get(),15)&&SN.get()==50&&q(SD.get(),1),'O nível vai a 65 mL: 15 cm³, com erro de até 1 mL (0,5 em cada leitura), uns 6,7%.',()=>'Pedra de 15 cm³, nível inicial 50 mL e divisão 1 mL.'],
+ ['Troque por uma proveta grosseira, de divisão <b>2 mL</b>. Qual o erro relativo para a pedra de 15 cm³?',()=>q(SV.get(),15)&&q(SD.get(),2),'Erro de até 2 mL em 15: uns 13%. A densidade poderia ir de 45,90 ÷ 17 ≈ 2,7 a 45,90 ÷ 13 ≈ 3,5. Não serve.',()=>!q(SV.get(),15)?'Volte a pedra para 15 cm³.':'Ponha a divisão em 2 mL.'],
+ ['Com a divisão de <b>0,2 mL</b>, ache a <b>menor pedra</b> que se mede com erro de no máximo <b>2%</b>.',()=>q(SD.get(),0.2)&&q(SV.get(),10),'10 cm³: 0,2 ÷ 10 = 2%. Pedras menores têm erro relativo maior. Por isso gemas pequenas precisam de outro método.',()=>!q(SD.get(),0.2)?'Ponha a divisão em 0,2 mL.':'Agora o erro é '+vg(r1(err()*100))+'%. '+(err()<=0.02?'Tente uma pedra menor.':'Precisa de uma pedra maior.')]]);
+function draw(){const W=340,H=270,v=SV.get(),n=SN.get(),dv=SD.get(),nf=n+v,x=130,y0=240,h=210,Y=ml=>y0-ml/100*h;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(x,Y(Math.min(nf,100)),60,y0-Y(Math.min(nf,100)),'#CFE0F7','')+PL([[x,15],[x,y0],[x+60,y0],[x+60,15]],NAVY,2)+RC(x-12,y0,84,6,NAVY,'');
+ const st=dv<0.5?1:dv;for(let ml=0;ml<=100;ml+=st){const big=Math.abs(ml%10)<1e-6;g+=LN(x,Y(ml),x+(big?16:7),Y(ml),NAVY,big?1.2:0.6);if(big&&ml%20==0)g+=TX(x-6,Y(ml)+3,ml,{fs:9,a:'end'});}
+ const s=Math.min(28,Math.cbrt(v)*11);g+=PG([[x+30-s/2,y0-2],[x+30+s/2,y0-2],[x+30+s/2,y0-2-s*1.1],[x+30,y0-2-s*1.5],[x+30-s/2,y0-2-s*1.1]],GEMA,'stroke="'+GEMA_E+'"');
+ g+=LN(x-4,Y(n),x+64,Y(n),'#9CA3AF',1,'4 3')+TX(x+70,Y(n)+3,'antes '+vg(n),{fs:10,a:'start',c:'#6B7280'});
+ g+=LN(x-4,Y(nf),x+64,Y(nf),ORANGE,2)+TX(x+70,Y(nf)+3,'depois '+vg(r1(rd(nf,dv))),{fs:11,a:'start',c:ORANGE});
+ if(nf>100)g+=TX(170,12,'transbordou! diminua o nível',{fs:11,c:VERM});
+ const vm=rd(nf,dv)-rd(n,dv);
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r1(rd(nf,dv)))+' mL';$('k2').textContent=vg(r1(vm))+' ± '+vg(r1(dv))+' cm³';$('k3').textContent=vg(r1(err()*100))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

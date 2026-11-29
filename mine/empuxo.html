@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pendure e mergulhe · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Pendure e mergulhe</h1></header>
+<main>
+<div class="card"><h2>Empuxo = peso do líquido deslocado</h2><p class="muted" style="margin-top:0">Mude o volume da pedra, a densidade dela e a densidade do líquido (arraste ou use − e +). A seta vermelha é o peso; a azul, o empuxo. Se o empuxo da pedra toda mergulhada passa do peso, ela boia.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume da pedra</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Densidade da pedra</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Densidade do líquido</b><input type="range"><span></span></div><div class="kpi"><div>Massa no ar<b id="k1"></b></div><div>Empuxo<b id="k2"></b></div><div class="o">Leitura da balança<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SV=SL('sv',5,30,0.5,10,()=>draw(),v=>vg(v)+' cm³'),SD=SL('sd',1.5,4,0.01,2.65,()=>draw(),v=>vg(r2(v))+' g/cm³'),SLq=SL('sl',0.8,3.4,0.01,1,()=>draw(),v=>vg(r2(v))+' g/cm³');
+const para=()=>Math.abs(SD.get()-SLq.get())<1e-6,m=()=>SV.get()*SD.get(),boia=()=>SD.get()<SLq.get()-1e-9,emp=()=>boia()?m():SV.get()*SLq.get(),lei=()=>boia()?0:m()-emp(),q=(a,b)=>Math.abs(a-b)<1e-6;
+const pedra=()=>q(SV.get(),15)&&q(SD.get(),3.06);
+MIS.def(()=>[
+ ['Monte a <b>pedra</b> (15 cm³, 3,06) e mergulhe na <b>água</b> (1,00).',()=>pedra()&&q(SLq.get(),1),'Empuxo de 15,00 g: a balança vai de 45,90 g para 30,90 g. Os 15 g "perdidos" são a massa da água deslocada.',()=>!pedra()?'Volume 15 cm³ e densidade 3,06.':'Líquido com densidade 1,00.'],
+ ['Ache um líquido em que a pedra <b>boia</b>.',()=>pedra()&&boia(),()=>'Com o líquido a '+vg(r2(SLq.get()))+', a pedra boia com '+vg(r1(306/SLq.get()))+'% do volume mergulhado.',()=>!pedra()?'Volume 15 cm³ e densidade 3,06.':'Suba a densidade do líquido.'],
+ ['Ache o líquido em que a pedra <b>"não pesa nada"</b>: fica parada, sem subir nem descer.',()=>pedra()&&q(SLq.get(),3.06),'3,06: o empuxo é igual ao peso e a balança marca zero. Um líquido em que a pedra fica parada tem a densidade dela.',()=>!pedra()?'Volume 15 cm³ e densidade 3,06.':'Agora o líquido tem '+vg(r2(SLq.get()))+'.']]);
+function draw(){const W=340,H=270,cx=150;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const tone=Math.max(0,Math.min(1,(SLq.get()-0.8)/2.6)),cor=`rgb(${Math.round(207+40*tone)},${Math.round(224-10*tone)},${Math.round(247-70*tone)})`;
+ g+=RC(cx-45,12,90,26,NAVY,'rx="5"')+TX(cx,30,vg(r2(lei()))+' g',{fs:13,c:'#fff'});
+ g+=RC(cx-85,120,170,135,cor,'')+PL([[cx-85,100],[cx-85,255],[cx+85,255],[cx+85,100]],NAVY,2);
+ const s=Math.cbrt(SV.get())*13,f=boia()?SD.get()/SLq.get():1,yt=boia()?120-s*1.3*(1-f):para()?160:185;
+ g+=LN(cx,38,cx,yt,NAVY,boia()?0.4:1,boia()?'3 3':'');
+ g+=PG([[cx-s/2,yt+s*1.3],[cx+s/2,yt+s*1.3],[cx+s/2,yt+s*0.35],[cx,yt],[cx-s/2,yt+s*0.35]],GEMA,'stroke="'+GEMA_E+'"');
+ const lp=Math.min(70,m()*0.9),le=Math.min(70,emp()*0.9);
+ g+=LN(cx+s/2+14,yt+s*0.7,cx+s/2+14,yt+s*0.7+lp,VERM,3)+PG([[cx+s/2+8,yt+s*0.7+lp],[cx+s/2+20,yt+s*0.7+lp],[cx+s/2+14,yt+s*0.7+lp+8]],VERM,'')+TX(cx+s/2+14,yt+s*0.7+lp+20,'peso '+vg(r2(m())),{fs:10,c:VERM});
+ g+=LN(cx-s/2-14,yt+s,cx-s/2-14,yt+s-le,'#2F5FA8',3)+PG([[cx-s/2-20,yt+s-le],[cx-s/2-8,yt+s-le],[cx-s/2-14,yt+s-le-8]],'#2F5FA8','')+TX(cx-s/2-14,yt+s-le-12,'empuxo '+vg(r2(emp())),{fs:10,c:'#2F5FA8'});
+ g+=TX(cx,268,para()?'parada: a balança não segura nada':boia()?'boia: '+vg(r1(f*100))+'% mergulhada':'afunda (presa pelo fio)',{fs:11,c:boia()?VERDE_E:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(m()))+' g';$('k2').textContent=vg(r2(emp()))+' g';$('k3').textContent=vg(r2(lei()))+' g';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

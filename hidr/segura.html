@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A reserva da areia · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A reserva da areia</h1></header>
+<main>
+<div class="card"><h2>Quanto tirar até a chuva</h2><p class="muted" style="margin-top:0">Mude a vazão bombeada da areia, os dias até a chuva voltar, a água que precisa ficar para as cacimbas e a recarga de um ano (arraste ou use − e +). A coluna mostra a água da areia no dia em que a chuva chega.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>Vazão bombeada</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Dias até a chuva</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Água para as cacimbas</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Recarga de um ano</b><input type="range"><span></span></div><div class="kpi"><div>Vazão máxima até a chuva<b id="k1"></b></div><div>Água no fim<b id="k2"></b></div><div class="o">Vazão de longo prazo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function CLIP(H){let pol=[[0,0],[1400,0],[1400,700],[0,700]];for(const [a,b,c] of H){const out=[];for(let i=0;i<pol.length;i++){const P1=pol[i],P2=pol[(i+1)%pol.length];const v1=a*P1[0]+b*P1[1]-c,v2=a*P2[0]+b*P2[1]-c;
+ if(v1<=1e-9)out.push(P1);if((v1<-1e-9&&v2>1e-9)||(v1>1e-9&&v2<-1e-9)){const t=v1/(v1-v2);out.push([P1[0]+t*(P2[0]-P1[0]),P1[1]+t*(P2[1]-P1[1])]);}}pol=out;if(!pol.length)break;}
+ const u=[];for(const p of pol)if(!u.some(q=>Math.abs(q[0]-p[0])<1e-6&&Math.abs(q[1]-p[1])<1e-6))u.push(p);return u;}
+const SX=SL('sx',0,1500,50,300,()=>draw(),v=>fmt(v)+' m³/dia'),SD=SL('sd',60,240,10,120,()=>draw(),v=>v+' dias'),SR=SL('sr',0.5,2.4,0.1,0.5,()=>draw(),v=>vg(v)+' m'),SA=SL('sa',50000,400000,10000,200000,()=>draw(),v=>fmt(v)+' m³');
+const xmax=()=>(2.5-SR.get())*75000/SD.get(),fim=()=>2.5-SX.get()*SD.get()/75000,lp=()=>SA.get()/365;
+MIS.def(()=>[
+ ['Com <b>150 dias</b> até a chuva e <b>1 m</b> para as cacimbas, ache a <b>maior vazão</b> que não passa da reserva.',()=>SD.get()==150&&nr(SR.get(),1)&&SX.get()==750,'750 m³ por dia: no dia da chuva, a areia chega exatamente a 1 m. É o x ≤ 750 do livro.',()=>'Vazão máxima agora: '+f0(xmax())+' m³/dia.'],
+ ['E se a chuva atrasar para <b>200 dias</b>? Ache a maior vazão (de 50 em 50) que ainda respeita o 1 m.',()=>SD.get()==200&&nr(SR.get(),1)&&SX.get()==550,'550 m³ por dia (o limite exato é 562,5). Atraso de chuva, bomba mais devagar.',()=>'Vazão máxima agora: '+r1(xmax())+' m³/dia.'],
+ ['Num ano como 2026, a recarga foi <b>150 000 m³</b>. Ache a maior vazão (de 50 em 50) que não passa da recarga média por dia.',()=>SA.get()==150000&&SX.get()==400,'400 m³ por dia: a recarga dá 411 por dia. Ano após ano, só se tira o que a chuva repõe.',()=>'Recarga por dia agora: '+f0(lp())+' m³.']]);
+function draw(){const W=340,H=220;let g=RC(0,0,W,H,'#fff','rx="10"');const k=36,x0=40,y0=200;
+ g+=RC(x0,y0-5*k,120,5*k,AREIA,'')+RC(x0,y0,120,8,'#C9C3BA','');const f=Math.max(0,fim());
+ g+=RC(x0,y0-Math.min(2.5,f)*k,120,Math.min(2.5,f)*k,f<SR.get()?ORANGE:AGUA,'opacity="0.85"');
+ g+=LN(x0-6,y0-SR.get()*k,x0+126,y0-SR.get()*k,VERM,2,'4 3')+TX(x0+130,y0-SR.get()*k+4,'reserva das cacimbas',{fs:9,a:'start',c:VERM});
+ g+=LN(x0-6,y0-2.5*k,x0+126,y0-2.5*k,AGUA_E,1,'2 3')+TX(x0+130,y0-2.5*k+4,'hoje: 2,5 m',{fs:9,a:'start',c:AGUA_E});
+ g+=TX(x0+60,y0-5*k-8,'água no dia da chuva: '+r2(fim())+' m',{fs:10,c:f<SR.get()?VERM:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=f0(xmax())+' m³/dia';$('k2').textContent=r2(fim())+' m';$('k3').textContent=f0(lp())+' m³/dia';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

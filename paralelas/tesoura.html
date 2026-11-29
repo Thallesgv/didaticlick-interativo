@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A tesoura: opostos pelo vértice · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Retas Paralelas e Transversais</div><h1 id="title">A tesoura: opostos pelo vértice</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste a bolinha laranja para abrir e fechar a tesoura.</p>
+<div class="fig" id="fig"></div><label class="l" id="lg"></label><input type="range" id="sg" min="0" max="180" value="0">
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// setor de ângulo em SVG (y para baixo): ângulos matemáticos em graus, anti-horário
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+
+const W=520,H=360,cx=260,cy=180,Rr=150;let a=50;
+function draw(){const s=G.svg($('fig'),W,H),g=+$('sg').value;$('lg').textContent=`Girar a figura em volta do vértice: ${g}°`;
+ const S=[[0,a,'rgba(247,130,31,.6)','1'],[a,180,'rgba(36,87,214,.45)','2'],[180,180+a,'rgba(247,130,31,.6)','3'],[180+a,360,'rgba(36,87,214,.45)','4']];
+ S.forEach(([p,q2,c,n])=>{setor(s,cx,cy,p,q2,70,c,'#fff');const m=(p+q2)/2*R;tx(s,cx+92*Math.cos(m),cy-92*Math.sin(m)+5,`${n}: ${Math.round(q2-p)}°`,{'font-size':13});});
+ [[0,0],[a,1]].forEach(([d,k])=>G.el('line',{x1:cx-Rr*Math.cos(d*R),y1:cy+Rr*Math.sin(d*R),x2:cx+Rr*Math.cos(d*R),y2:cy-Rr*Math.sin(d*R),stroke:k?G.C.bl:G.C.navy,'stroke-width':4,'stroke-linecap':'round'},s));
+ if(g>0){setor(s,cx,cy,g,g+a,70,'none','#C2560C').setAttribute('stroke-dasharray','6 4');const m=(g+a/2)*R;tx(s,cx+40*Math.cos(m),cy-40*Math.sin(m)+5,'1',{fill:'#C2560C','font-size':12});}
+ const h=[cx+Rr*Math.cos(a*R),cy-Rr*Math.sin(a*R)];const gh=G.el('g',{},s);G.el('circle',{cx:h[0],cy:h[1],r:12,fill:G.C.or,stroke:'#fff','stroke-width':3},gh);
+ G.arrasta(s,gh,p=>{let v=Math.atan2(cy-p.y,p.x-cx)/R;if(v<0)v+=180;a=Math.round(G.lim(v,10,170));draw();});
+ $('res').innerHTML=`1 = 3 = <span class="k">${a}°</span> · 2 = 4 = <span class="k" style="color:#2457D6">${180-a}°</span>`;
+ msg('m',g>=179?`Meia volta! A cópia tracejada do ângulo 1 caiu exatamente sobre o ângulo 3: opostos pelo vértice são congruentes.`:
+  `1 + 2 = 180° (estão sobre uma reta) e 2 + 3 = 180° também. Então 1 = 3 = ${a}°. Gire a figura meia volta (180°) para ver o 1 cair sobre o 3.`,g>=179?'ok':'info');}
+$('sg').oninput=draw;draw();
+
+</script>
+</body>
+</html>

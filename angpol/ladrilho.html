@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encaixe polígonos em volta de um vértice · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos Internos e Externos dos Polígonos</div><h1 id="title">Encaixe polígonos em volta de um vértice</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Escolha polígonos regulares para encaixar em volta do ponto. Para ladrilhar, os ângulos precisam fechar exatamente 360°.</p>
+<div class="fig" id="fig"></div><div class="ex" id="bt"></div><div class="ex"><button id="vz" class="alt">Tirar o último</button><button id="lp" class="alt">Limpar</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const dir=(A,B)=>Math.atan2(A[1]-B[1],B[0]-A[0])/R; // direção de A para B em graus (y para cima)
+const norm=a=>((a%360)+360)%360;
+// polígono convexo de n vértices (anti-horário na tela, ou seja, horário em y para cima)
+function poli(n,cx,cy,r,mexe){const v=[];for(let i=0;i<n;i++){const a=90+i*360/n+(mexe?(Math.random()-.5)*(200/n):0);const rr=r*(mexe?0.85+Math.random()*.15:1);v.push([cx+rr*Math.cos(a*R),cy-rr*Math.sin(a*R)]);}return v;}
+// ângulo interno no vértice i (polígono convexo): de i para o seguinte e de i para o anterior
+function interno(v,i){const n=v.length,A=v[(i-1+n)%n],B=v[i],C=v[(i+1)%n];const a1=dir(B,C),a2=dir(B,A);return {a1,a2,m:norm(a2-a1)};}
+const COR=['#F7821F','#2457D6','#15803D','#7A4BB5','#D9363E','#0E7490','#CA8A04','#BE185D','#4B5563','#65A30D'];
+
+const TIPOS=[[3,'triângulo'],[4,'quadrado'],[5,'pentágono'],[6,'hexágono'],[8,'octógono'],[10,'decágono'],[12,'dodecágono']];
+let pilha=(q.get('p')||'').split(',').filter(Boolean).map(Number);
+$('bt').innerHTML=TIPOS.map(([n,nm])=>`<button data-n="${n}">+ ${nm} (${180-360/n}°)</button>`).join('');
+[...$('bt').children].forEach(b=>b.onclick=()=>{let s=pilha.reduce((a,n)=>a+180-360/n,0);if(s<360)pilha.push(+b.dataset.n);draw();});
+function draw(){const s=G.svg($('fig'),560,400),cx=280,cy=200,L=90;let ang=0,soma=0;
+ pilha.forEach((n,i)=>{const ie=180-360/n;// polígono com um vértice no centro e lados nas direções ang e ang+ie
+  const v=[[cx,cy]];let x=cx,y=cy,d=ang;for(let j=0;j<n-1;j++){x+=L*Math.cos(d*R);y-=L*Math.sin(d*R);v.push([x,y]);d+=180-ie;}
+  // percorre no sentido anti-horário: começa na direção ang, gira 'externo' para a esquerda
+  const fora=soma+ie>360.01;G.el('polygon',{points:pts(v),fill:fora?'rgba(217,54,62,.45)':COR[i%COR.length],opacity:fora?1:.55,stroke:'#fff','stroke-width':2},s);
+  setor(s,cx,cy,ang,ang+ie,26,'rgba(255,255,255,.6)');const md=(ang+ie/2)*R;tx(s,cx+46*Math.cos(md),cy-46*Math.sin(md)+4,br(ie,0)+'°',{'font-size':13,stroke:'#fff','stroke-width':3,'paint-order':'stroke'});
+  ang+=ie;soma+=ie;});
+ G.el('circle',{cx,cy,r:6,fill:G.C.navy},s);
+ const falta=360-soma;$('res').innerHTML=pilha.length?`${pilha.map(n=>br(180-360/n,0)).join(' + ')} = <span class="k">${br(soma,0)}°</span>`:'Escolha um polígono';
+ msg('m',!pilha.length?'Comece com hexágonos: quantos cabem?':Math.abs(falta)<0.01?'Fechou 360°: essa combinação ladrilha em volta deste vértice!':falta>0?`Faltam ${br(falta,0)}° para fechar. ${pequeno(falta)}`:`Passou de 360° em ${br(-falta,0)}°: as peças se sobrepõem.`,Math.abs(falta)<0.01?'ok':falta>0?'info':'bad');}
+function pequeno(f){const t=TIPOS.filter(([n])=>Math.abs(180-360/n-f)<0.01);return t.length?`Um ${t[0][1]} fecharia!`:f<60?'Nenhum polígono regular é tão estreito: esta combinação deixa um buraco.':'';}
+$('vz').onclick=()=>{pilha.pop();draw();};$('lp').onclick=()=>{pilha=[];draw();};draw();
+
+</script>
+</body>
+</html>

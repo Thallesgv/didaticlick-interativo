@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A vírgula que anda · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A vírgula que anda</h1></header>
+<main>
+<div class="card"><h2>m × 10 elevado a n</h2><p class="muted" style="margin-top:0">Mude o número m (de 1 a 9,99) e o expoente n (arraste ou use − e +). O expoente diz quantas casas a vírgula anda: para a direita se n é positivo, para a esquerda se é negativo.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Número m</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Expoente n</b><input type="range"><span></span></div><div class="kpi"><div>Notação científica<b id="k1"></b></div><div>Casas que a vírgula anda<b id="k2"></b></div><div class="o">Algarismos por extenso<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c=='-'?'⁻':c)).join('');
+const CIENT=(v,d)=>{if(v==0)return '0';const e=Math.floor(Math.log10(Math.abs(v))+1e-9);let m=v/Math.pow(10,e);if(Math.round(m*Math.pow(10,d))>=10*Math.pow(10,d)){m/=10;return F(m,d)+' × 10'+SUP(e+1);}return F(m,d)+' × 10'+SUP(e);};
+const MIL=s=>{const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const SM=SL('sm',1,9.99,0.01,1,()=>draw(),v=>F(v,2)),SN=SL('sn',-12,25,1,0,()=>draw(),v=>v);
+const ext=()=>{const n=SN.get(),dig=String(Math.round(SM.get()*100)).padStart(3,'0'),p=n-2;let I,Fr='';
+ if(p>=0){I=dig+'0'.repeat(p);}else{const k=-p;if(k<3){I=dig.slice(0,3-k);Fr=dig.slice(3-k);}else{I='0';Fr='0'.repeat(k-3)+dig;}}
+ Fr=Fr.replace(/0+$/,'');return Fr?I+','+Fr:I;};
+const ok=(m,n)=>q(SM.get(),m)&&SN.get()==n;
+MIS.def(()=>[
+ ['Escreva o lado da célula da elbaíta, <b>15,838 Å</b>, em <b>metros</b> (duas casas: 1,58 × 10<sup>?</sup>).',()=>ok(1.58,-9),'1,58 × 10⁻⁹ m: 15,838 Å = 1,5838 nm = 0,0000000015838 m.',()=>SN.get()>=0?'Número pequeno: o expoente é negativo.':'Agora: '+F(SM.get(),2)+' × 10'+SUP(SN.get())+'.'],
+ ['Escreva o volume da pedra em Å³: <b>15 × 10<sup>24</sup></b> em notação científica.',()=>ok(1.5,25),'1,5 × 10²⁵ Å³: o 15 virou 1,5 e o expoente ganhou 1.',()=>'O m precisa ficar entre 1 e 10.'],
+ ['Escreva o <b>número de Avogadro</b> com duas casas.',()=>ok(6.02,23),'6,02 × 10²³: 602 seguido de 21 zeros. Por extenso, ninguém escreve.',()=>'Começa com 6,02.']]);
+function draw(){const W=340,H=200;let g=RC(0,0,W,H,'#fff','rx="10"');const s=ext(),n=SN.get();
+ g+=TX(170,50,F(SM.get(),2)+' × 10'+SUP(n),{fs:24,c:NAVY});
+ const show=s.length>34?s.slice(0,16)+' … '+s.slice(-12):s;g+=TX(170,105,MIL(show),{fs:s.length>20?12:16,c:ORANGE});
+ g+=TX(170,140,n>0?'a vírgula anda '+n+' casa'+(n>1?'s':'')+' para a direita':n<0?'a vírgula anda '+(-n)+' casa'+(n<-1?'s':'')+' para a esquerda':'a vírgula fica onde está',{fs:12,c:NAVY});
+ g+=TX(170,170,n>0?'número grande':n<0?'número pequeno (positivo!)':'entre 1 e 10',{fs:11,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(SM.get(),2)+' × 10'+SUP(n);$('k2').textContent=Math.abs(n)+(n<0?' (esquerda)':n>0?' (direita)':'');$('k3').textContent=s.replace(/[^0-9]/g,'').length;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

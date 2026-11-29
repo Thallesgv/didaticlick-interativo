@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O VPL · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O VPL</h1></header>
+<main>
+<div class="card"><h2>Valor presente líquido</h2><p class="muted" style="margin-top:0">Mude a taxa de desconto, o investimento e o número de anos de produção (arraste ou use − e +). O plano é o do Arraia: US$ 43 por barril, 36 milhões no ano 1, queda de 12%. As barras são os caixas trazidos para hoje.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="si"><b>Taxa de desconto</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Investimento (US$ milhões)</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Anos de produção</b><input type="range"><span></span></div><div class="kpi"><div>Soma dos valores de hoje<b id="k1"></b></div><div>Investimento<b id="k2"></b></div><div class="o">VPL<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const m0=v=>fmt(Math.round(v)),din=v=>(v<0?'−':'')+'US$ '+fmt(Math.round(Math.abs(v))),qA=n=>36*0.88**(n-1);
+function vplA(i,inv,N,p,c,roy){let s=0;for(let n=1;n<=N;n++)s+=qA(n)*(p*(1-roy)-c)/(1+i)**n;return s-inv;}
+const SI=SL('si',0,40,0.5,20,()=>draw(),v=>vg(v)+'%'),SV=SL('sv',1000,10000,100,6000,()=>draw(),v=>fmt(v)),SN=SL('sn',5,30,1,10,()=>draw(),v=>v);
+const V=(i)=>vplA(i/100,SV.get(),SN.get(),70,20,0.1),vp=()=>V(SI.get())+SV.get();
+MIS.def(()=>[
+ ['Calcule o VPL do <b>Arraia</b>: taxa de 10%, investimento de 4 000, 20 anos.',()=>SI.get()==10&&SV.get()==4000&&SN.get()==20,'Valor de hoje dos caixas ≈ 6 955; VPL ≈ US$ 2 955 milhões. Positivo: o projeto rende mais que 10% ao ano.',()=>'VPL agora: '+din(V(SI.get()))+' milhões.'],
+ ['Com investimento de 4 000 e 20 anos, ache a <b>TIR</b>: a maior taxa (de meio em meio ponto) com VPL ainda positivo.',()=>SV.get()==4000&&SN.get()==20&&V(SI.get())>=0&&V(SI.get()+0.5)<0,'26,5%: o VPL ainda é positivo; a 27%, já fica negativo. A TIR do Arraia é uns 26,7%.',()=>'VPL a '+vg(SI.get())+'%: '+din(V(SI.get()))+' milhões.'],
+ ['A 10% e 20 anos, ache o <b>maior investimento</b> (de 100 em 100) que ainda dá VPL positivo.',()=>SI.get()==10&&SN.get()==20&&SV.get()==6900,'US$ 6 900 milhões: VPL de uns 55 milhões. Com 7 000, ficaria negativo.',()=>'VPL agora: '+din(V(SI.get()))+' milhões.']]);
+function draw(){const W=340,H=220,ox=44,oy=180,gw=285,gh=150,N=SN.get(),bw=gw/(N+1),k=gh/8000,Y=v=>oy-v*k;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(const v of[0,2000,4000,6000,8000])g+=LN(ox,Y(v),ox+gw,Y(v),'#E2E8F0',1)+TX(ox-4,Y(v)+3,fmt(v),{fs:8,a:'end'});
+ const wf=gw*0.68,b2=wf/N;let acc=0;for(let n=1;n<=N;n++){const c=qA(n)*43/(1+SI.get()/100)**n;g+=RC(ox+(n-1)*b2+1,Y(Math.min(acc+c,8000)),Math.max(1.5,b2-2),Math.max(0,Math.min(c,8000-acc))*k,GREEN,'rx="1"');acc+=c;}
+ const x1=ox+gw*0.74,x2=ox+gw*0.88,bb=gw*0.1;g+=RC(x1,Y(Math.min(vp(),8000)),bb,Math.min(vp(),8000)*k,'#BFE0CB','rx="3"')+RC(x2,Y(Math.min(SV.get(),8000)),bb,Math.min(SV.get(),8000)*k,VERM,'rx="3"');
+ g+=TX(x1+bb/2,oy+14,'hoje',{fs:8})+TX(x2+bb/2,oy+14,'invest.',{fs:8})+TX(ox+wf/2,oy+14,'caixas somados ano a ano',{fs:8,c:'#5B6B80'});
+ const v=V(SI.get());g+=TX(ox+8,24,'VPL: '+din(v)+' milhões',{fs:12,a:'start',c:v>=0?GREEN:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=m0(vp());$('k2').textContent=fmt(SV.get());$('k3').textContent=din(v);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

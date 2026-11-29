@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os quatro quadrantes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Plano Cartesiano</div><h1 id="title">Os quatro quadrantes</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Explorar</button><button id="tab-desafio">Desafio</button></div>
+<div class="card" id="pn-livre"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste o ponto laranja para qualquer lugar da malha.</p>
+<div class="fig" id="fig"></div><div class="big" id="co"></div><div id="m"></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="alt" id="ry">Refletir no eixo y</button><button class="alt" id="rx">Refletir no eixo x</button></div></div>
+<div class="card hide" id="pn-desafio"><div class="placar" id="placar">Acertos: 0 de 0</div><div class="big" id="pq"></div><div class="fig" id="fig2"></div>
+<div class="row" style="justify-content:center;gap:6px;margin-top:8px" id="bq"><button data-q="1">1º</button><button data-q="2">2º</button><button data-q="3">3º</button><button data-q="4">4º</button><button data-q="0">em um eixo</button></div><div id="dm"></div>
+<div class="row" style="margin-top:8px"><button class="alt" id="prox">Próximo</button></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+function plano(cont,o){// o: {xmin,xmax,ymin,ymax,u}
+ const u=o.u,W=(o.xmax-o.xmin)*u+60,H=(o.ymax-o.ymin)*u+50;const s=G.svg(cont,W,H);
+ const X=x=>40+(x-o.xmin)*u,Y=y=>20+(o.ymax-y)*u;s.X=X;s.Y=Y;s.o=o;
+ s.inv=p=>({x:o.xmin+(p.x-40)/u,y:o.ymax-(p.y-20)/u});
+ for(let x=o.xmin;x<=o.xmax;x++)G.el('line',{x1:X(x),y1:Y(o.ymin),x2:X(x),y2:Y(o.ymax),stroke:'#E3E8F2'},s);
+ for(let y=o.ymin;y<=o.ymax;y++)G.el('line',{x1:X(o.xmin),y1:Y(y),x2:X(o.xmax),y2:Y(y),stroke:'#E3E8F2'},s);
+ const x0=G.lim(0,o.xmin,o.xmax),y0=G.lim(0,o.ymin,o.ymax);
+ G.el('line',{x1:X(o.xmin),y1:Y(y0),x2:X(o.xmax)+12,y2:Y(y0),stroke:G.C.navy,'stroke-width':2.5},s);
+ G.el('line',{x1:X(x0),y1:Y(o.ymin),x2:X(x0),y2:Y(o.ymax)-12,stroke:G.C.navy,'stroke-width':2.5},s);
+ const t=(x,y,v,a)=>{const e=G.el('text',{x,y,'text-anchor':a||'middle','font-size':11,fill:G.C.gy},s);e.textContent=v;};
+ for(let x=o.xmin;x<=o.xmax;x++)if(x)t(X(x),Y(y0)+15,x);for(let y=o.ymin;y<=o.ymax;y++)if(y)t(X(x0)-7,Y(y)+4,y,'end');t(X(x0)-7,Y(y0)+15,0,'end');
+ const e1=G.el('text',{x:X(o.xmax)+14,y:Y(y0)+5,'font-size':14,'font-weight':700,fill:G.C.navy},s);e1.textContent='x';
+ const e2=G.el('text',{x:X(x0)+8,y:Y(o.ymax)-6,'font-size':14,'font-weight':700,fill:G.C.navy},s);e2.textContent='y';return s;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const par=(x,y)=>`(${String(x).replace('-','−')}, ${String(y).replace('-','−')})`;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+
+const O={xmin:-6,xmax:6,ymin:-5,ymax:5,u:38};let p={x:+(q.get('x')||3),y:+(q.get('y')||2)};
+const quad=p=>!p.x||!p.y?0:p.x>0?(p.y>0?1:4):(p.y>0?2:3);
+function fundo(s){const C=['','rgba(247,130,31,.10)','rgba(36,87,214,.10)','rgba(21,128,61,.10)','rgba(185,28,28,.08)'];
+ [[1,0,6,0,5],[2,-6,0,0,5],[3,-6,0,-5,0],[4,0,6,-5,0]].forEach(([n,x0,x1,y0,y1])=>{const r=G.el('rect',{x:s.X(x0),y:s.Y(y1),width:s.X(x1)-s.X(x0),height:s.Y(y0)-s.Y(y1),fill:C[n]},s);s.insertBefore(r,s.firstChild);
+  const e=G.el('text',{x:s.X((x0+x1)/2),y:s.Y((y0+y1)/2)+8,'text-anchor':'middle','font-size':26,'font-weight':800,fill:'rgba(14,35,84,.12)'},s);e.textContent=n+'º';});}
+function draw(){const s=plano($('fig'),O);fundo(s);
+ G.el('line',{x1:s.X(p.x),y1:s.Y(0),x2:s.X(p.x),y2:s.Y(p.y),stroke:G.C.or,'stroke-dasharray':'5 4','stroke-width':2},s);G.el('line',{x1:s.X(0),y1:s.Y(p.y),x2:s.X(p.x),y2:s.Y(p.y),stroke:G.C.or,'stroke-dasharray':'5 4','stroke-width':2},s);
+ const g=G.el('g',{},s);G.el('circle',{cx:s.X(p.x),cy:s.Y(p.y),r:10,fill:G.C.or,stroke:'#fff','stroke-width':3},g);
+ G.arrasta(s,g,c0=>{const c=s.inv(c0);p={x:G.lim(Math.round(c.x),-6,6),y:G.lim(Math.round(c.y),-5,5)};draw();});
+ const Q=quad(p);$('co').innerHTML=`P = <span class="k">${par(p.x,p.y)}</span> · `+(Q?`${Q}º quadrante`:(p.x||p.y?`sobre o eixo ${p.x?'x':'y'}`:'origem'));
+ msg('m',`x = ${String(p.x).replace('-','−')}: ${p.x>0?'anda para a direita':p.x<0?'anda para a <b>esquerda</b>':'não anda'}. y = ${String(p.y).replace('-','−')}: ${p.y>0?'sobe':p.y<0?'<b>desce</b>':'não sobe nem desce'}.`,'info');}
+$('ry').onclick=()=>{p={x:-p.x,y:p.y};draw();};$('rx').onclick=()=>{p={x:p.x,y:-p.y};draw();};
+let d,feito;
+function novo(){feito=false;msg('dm','');d={x:rnd(-6,6),y:rnd(-5,5)};if(Math.random()<.15)d[pick(['x','y'])]=0;$('pq').innerHTML=`Em que quadrante está <span class="k">${par(d.x,d.y)}</span>?`;draw2();}
+function draw2(){const s=plano($('fig2'),O);if(feito){fundo(s);G.el('circle',{cx:s.X(d.x),cy:s.Y(d.y),r:10,fill:G.C.or,stroke:'#fff','stroke-width':3},s);}}
+document.querySelectorAll('#bq button').forEach(b=>b.onclick=()=>{if(feito)return;feito=true;const ok=+b.dataset.q===quad(d);placar(ok);draw2();
+ msg('dm',(ok?'Certo! ':'Não. ')+(quad(d)?`x ${d.x>0?'positivo':'negativo'} e y ${d.y>0?'positivo':'negativo'}: ${quad(d)}º quadrante.`:'Um dos números é zero: o ponto está sobre um eixo e não pertence a nenhum quadrante.'),ok?'ok':'bad');});
+$('prox').onclick=novo;tabs(['livre','desafio'],t=>{if(t==='desafio')novo();});draw();
+
+</script>
+</body>
+</html>

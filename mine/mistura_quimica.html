@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turmalina ou apatita? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Turmalina ou apatita?</h1></header>
+<main>
+<div class="card"><h2>fósforo = 18,43% × fração de apatita</h2><p class="muted" style="margin-top:0">Mude a fração de apatita numa mistura com elbaíta (em potências de 10) e o limite de detecção do aparelho (arraste ou use − e +). As barras mostram o fósforo, o boro e o cálcio da mistura em ppm; abaixo do limite, o aparelho escreve "&lt; limite".</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>Apatita na mistura</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Limite de detecção</b><input type="range"><span></span></div><div class="kpi"><div>Fósforo<b id="k1"></b></div><div>Boro<b id="k2"></b></div><div class="o">O laudo diz<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c=='-'?'⁻':c)).join('');
+const CIENT=(v,d)=>{if(v==0)return '0';const e=Math.floor(Math.log10(Math.abs(v))+1e-9);let m=v/Math.pow(10,e);if(Math.round(m*Math.pow(10,d))>=10*Math.pow(10,d)){m/=10;return F(m,d)+' × 10'+SUP(e+1);}return F(m,d)+' × 10'+SUP(e);};
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const MASSA=g=>g>=1?F(g,3).replace(/0+$/,'').replace(/,$/,'')+' g':g>=1e-3?F(g*1e3,2)+' mg':g>=1e-6?F(g*1e6,2)+' μg':F(g*1e9,2)+' ng';
+const MIX=(c1,c2,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=h(c1),b=h(c2);return '#'+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,'0')).join('');};
+const XP=k=>k<=0?0:Math.pow(10,k/100),PCT=v=>v>=1000?F(v/1e4,3).replace(/0+$/,'').replace(/,$/,'')+'%':MIL(F(v,v<10?2:0))+' ppm';
+const SX=SL('sx',0,600,1,300,()=>draw(),k=>k<=0?'nenhuma':PCT(XP(k))),SLD_=SL('sl',1,100,1,50,()=>draw(),v=>v+' ppm');
+const P_=k=>0.1843*XP(k),Bm=k=>35400*(1-XP(k)/1e6),Ca=k=>0.3974*XP(k),vis=()=>P_(SX.get())>=SLD_.get();
+MIS.def(()=>[
+ ['Mostre a <b>pedra pura</b>: nenhuma apatita.',()=>SX.get()==0,'Fósforo zero, boro 3,54%. Foi o que o laudo achou: fósforo abaixo do limite, boro 3,5%.',()=>'Arraste a apatita até "nenhuma".'],
+ ['Ache a mistura com cerca de <b>1% de fósforo</b> (até 2% de erro).',()=>Math.abs(P_(SX.get())-1e4)<=200,()=>'Com '+PCT(XP(SX.get()))+' de apatita: 1% ÷ 18,43% ≈ 5,4% de apatita.',()=>'Agora o fósforo é '+PCT(P_(SX.get()))+'.'],
+ ['Com limite de <b>10 ppm</b>, ache a <b>maior</b> fração de apatita que o aparelho ainda <b>não vê</b>.',()=>SLD_.get()==10&&SX.get()>0&&!vis()&&P_(SX.get()+1)>=10,()=>PCT(XP(SX.get()))+' de apatita, ou cerca de 0,0054%: dá '+F(P_(SX.get()),2)+' ppm de fósforo. Um passo a mais e o fósforo aparece.',()=>SLD_.get()!=10?'Limite em 10 ppm.':vis()?'O aparelho já vê o fósforo: diminua a apatita.':'Ainda invisível: aumente a apatita.']]);
+function draw(){const W=340,H=230,x0=60,x1=325,X=v=>x0+Math.log10(Math.max(v,1))/6*(x1-x0);let g=RC(0,0,W,H,'#fff','rx="10"');const k=SX.get();
+ for(let e=0;e<=6;e++)g+=LN(X(Math.pow(10,e)),40,X(Math.pow(10,e)),170,'#E5E7EB',1)+TX(X(Math.pow(10,e)),184,e==6?'10⁶':'10'+SUP(e),{fs:9});
+ g+=TX(x0,30,'ppm na mistura (escala de potências de 10)',{fs:9,a:'start',c:'#6B7280'});
+ const L=SLD_.get();g+=RC(x0,40,X(L)-x0,130,'rgba(217,69,47,0.10)','')+LN(X(L),40,X(L),170,VERM,1.5,'4 3')+TX(X(L)+3,200,'limite: '+L+' ppm',{fs:10,a:X(L)>250?'end':'start',c:VERM});
+ [['P',P_(k),APA_E],['B',Bm(k),'#B45309'],['Ca',Ca(k),'#E9A23B']].forEach(([el,v,c],i)=>{const y=55+i*38,vv=v>=L;g+=RC(x0,y,v>=1?X(v)-x0:0,22,vv?c:MIX(c,'#ffffff',0.6),'')+TX(x0-6,y+15,el,{fs:12,a:'end',c:NAVY})+TX(x1,y+15,vv?PCT(v):'< '+L+' ppm',{fs:10,a:'end',c:NAVY});});
+ g+=TX(170,220,k==0?'só elbaíta':'apatita: '+PCT(XP(k))+' da mistura',{fs:12,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=PCT(P_(k));$('k2').textContent=PCT(Bm(k));$('k3').textContent=vis()?'tem fósforo':'fósforo < '+L+' ppm';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

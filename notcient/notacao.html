@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ande com a vírgula · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+.cf{background:#FDE3CC;border-radius:6px;padding:0 5px}.xp{background:#DCE6FB;border-radius:6px;padding:0 5px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">Ande com a vírgula</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre">Ande com a vírgula</button><button id="tab-desafio">Desafio</button></div>
+<div class="card"><label class="l">Número</label><input type="text" id="num" value="150000000" inputmode="decimal">
+<div class="ex" id="exs"></div>
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="esq">◀ vírgula para a esquerda</button><button id="dir">vírgula para a direita ▶</button><button class="alt" id="volta">Voltar</button></div>
+<div class="big" id="res"></div><div id="dz" class="hide"><div class="row" style="gap:8px;display:flex"><div style="flex:1"><label class="l">Coeficiente</label><input type="text" id="ra" inputmode="decimal"></div>
+<div style="flex:1"><label class="l">Expoente</label><input type="number" id="re"></div></div><div class="ex"><button id="ok">Conferir</button><button class="alt" id="nov">Outro número</button></div><div class="placar" id="placar">Acertos: 0 de 0</div></div>
+<div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const MENOS='−';
+const br=(v,d)=>(+(+v).toFixed(d===undefined?3:d)).toLocaleString('pt-BR',{maximumFractionDigits:d===undefined?3:d});
+const ex=e=>String(e).replace('-',MENOS);
+const sup=t=>String(t).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^(−?-?[0-9a-z]+)/g,(m,a)=>'<sup>'+ex(a)+'</sup>');
+const pw=(b,e)=>`${b}<sup>${ex(e)}</sup>`;
+// texto SVG com expoentes: 'a × 10^{-3}'
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);
+ String(t).split(/(\^\{[^}]*\}|\^−?-?[0-9a-z]+)/).forEach((pt,i,arr)=>{if(!pt)return;const sp=pt.startsWith('^');const ts=G.el('tspan',sp?{'font-size':'0.66em',dy:'-0.55em'}:(i>0&&arr[i-1]&&arr[i-1].startsWith('^')?{dy:'0.55em'}:{}),e);
+  ts.textContent=sp?ex(pt.replace(/[\^{}]/g,'')):pt;});return e;}
+function sci(v){if(v===0)return {a:0,e:0};let e=Math.floor(Math.log10(Math.abs(v)));let a=+(v/Math.pow(10,e)).toPrecision(4);if(Math.abs(a)>=10){a=+(a/10).toPrecision(4);e++;}return {a,e};}
+const fsci=(a,e)=>`${br(a)} × 10<sup>${ex(e)}</sup>`;
+function seta(s,x1,y1,x2,y2,cor){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':2.5},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function abas(ids,ini,cb){const go=t=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};ids.forEach(t=>$('tab-'+t).onclick=()=>go(t));go(ini);}
+
+let dig='15',ip=9,p=9;// valor = 0,dig × 10^ip ; vírgula atual depois de p algarismos
+function ler(t){t=String(t).replace(/\s/g,'').replace('.',',');if(!/^\d*(,\d*)?$/.test(t)||!/[1-9]/.test(t))return false;let [a,b]=t.split(',');b=b||'';let d=(a+b).replace(/^0+/,'');let i=a.replace(/^0+/,'').length;
+ if(!a.replace(/^0+/,'')){const z=b.match(/^0*/)[0].length;i=-z;}d=d.replace(/0+$/,'');dig=d;ip=i;p=i;return true;}
+const cel=i=>i>=0&&i<dig.length?dig[i]:'0';
+function escrito(pp){let int=pp<=0?'0':Array.from({length:pp},(_,i)=>cel(i)).join('').replace(/^0+(?=\d)/,'');let fr='';for(let i=Math.max(pp,0);i<dig.length;i++)fr+=cel(i);if(pp<0)fr='0'.repeat(-pp)+dig;fr=fr.replace(/0+$/,'');
+ int=int.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return fr?int+','+fr:int;}
+let modo='livre';
+function draw(){const k=ip-p;const lo=Math.min(0,p-1,ip-1),hi=Math.max(dig.length,p,ip),N=hi-lo;const cw=Math.min(44,560/N),s=G.svg($('fig'),600,170),ox=(600-N*cw)/2,y=80;
+ for(let i=lo;i<hi;i++){const x=ox+(i-lo)*cw;G.el('rect',{x:x+2,y,width:cw-4,height:46,rx:6,fill:i>=0&&i<dig.length?'#fff':'#F3F4F6',stroke:'#8FA9E8','stroke-width':1.5},s);tx(s,x+cw/2,y+32,cel(i),{'font-size':Math.min(24,cw*0.6)});}
+ const X=j=>ox+(j-lo)*cw;
+ if(p!==ip){const d=p<ip?-1:1;for(let j=ip;j!==p;j+=d){const a=X(j),b=X(j+d);G.el('path',{d:`M${a},${y-4} Q${(a+b)/2},${y-40} ${b},${y-6}`,fill:'none',stroke:'#F7821F','stroke-width':2.5},s);
+   G.el('polygon',{points:`${b},${y-2} ${b-5},${y-11} ${b+5},${y-11}`,fill:'#F7821F'},s);}
+  tx(s,X(ip),y+50,',',{'font-size':34,fill:'#9CA3AF'});}
+ tx(s,X(p),y+52,',',{'font-size':40,fill:'#F7821F'});
+ const nc=p===1&&dig[0]!=='0';
+ if(modo==='desafio'){$('res').innerHTML=`${escrito(ip)} = ? × 10<sup>?</sup>`;}
+ else $('res').innerHTML=`${escrito(ip)} = <span class="${nc?'k':''}">${escrito(p)} × 10<sup>${ex(k)}</sup></span>`+(k?`<div style="font-size:15px;font-weight:600;color:#6B7280">ou: ${escrito(ip)} × 10<sup>${ex(-k)}</sup> = ${escrito(p)}</div>`:'');
+ if(modo==='livre')msg('m',p===ip?'Use os botões para andar com a vírgula. Cada casa para a esquerda deixa o número 10 vezes menor, e o expoente sobe 1 para compensar.':
+  nc?`Notação científica! O coeficiente ${escrito(p)} está entre 1 e 10, e a vírgula andou ${Math.abs(k)} casa${Math.abs(k)>1?'s':''} para a ${k>0?'esquerda':'direita'}: expoente ${ex(k)}.`:
+  `A vírgula andou ${Math.abs(k)} casa${Math.abs(k)>1?'s':''} para a ${k>0?'esquerda (o expoente sobe)':'direita (o expoente desce)'}. A conta está certa, mas ${escrito(p)} ${(p<1||dig[0]==='0'&&p===1)?'é menor que 1':'é 10 ou mais'}: ainda não é notação científica.`,nc?'ok':'info');}
+$('esq').onclick=()=>{if(p>-12){p--;draw();}};$('dir').onclick=()=>{if(p<16){p++;draw();}};$('volta').onclick=()=>{p=ip;draw();};
+$('num').oninput=()=>{if(ler($('num').value))draw();};
+const EX=['150000000','384400','0,000007','8200000000','0,00012','299792'];$('exs').innerHTML=EX.map(e=>`<button class="alt">${e.replace(/\B(?=(\d{3})+(?!\d))/g,' ')}</button>`).join('');
+[...$('exs').children].forEach((b,i)=>b.onclick=()=>{$('num').value=EX[i];ler(EX[i]);draw();});
+function sorteia(){const d=String(rnd(11,99)).replace(/0$/,'');const e=rnd(-7,9);const v=(d.length>1?d[0]+','+d.slice(1):d);ler(v);ip+=e;p=ip;$('num').value=escrito(ip);
+ $('ra').value='';$('re').value='';msg('m','Ande com a vírgula até o coeficiente ficar entre 1 e 10 e escreva a resposta.','info');draw();}
+$('ok').onclick=()=>{const a=$('ra').value.replace('.',',').replace(/\s/g,'');const e=+$('re').value;const certoA=dig.length>1?dig[0]+','+dig.slice(1):dig;const ok=a===certoA&&e===ip-1;placar(ok);
+ msg('m',ok?`Certo! ${escrito(ip)} = ${certoA} × 10<sup>${ex(ip-1)}</sup>.`:`Ainda não. O coeficiente é ${certoA} e o expoente é ${ex(ip-1)}: a vírgula anda ${Math.abs(ip-1)} casa${Math.abs(ip-1)===1?'':'s'}.`,ok?'ok':'bad');};
+$('nov').onclick=sorteia;
+abas(['livre','desafio'],q.get('d')?'desafio':'livre',t=>{modo=t;$('dz').classList.toggle('hide',t!=='desafio');$('num').disabled=t==='desafio';if(t==='desafio')sorteia();else{ler($('num').value)||ler('150000000');draw();}});
+if(q.get('m')==='livre'){ler('3,47');$('num').value='3,47';draw();}
+
+</script>
+</body>
+</html>

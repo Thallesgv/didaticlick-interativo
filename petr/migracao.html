@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A rampa do óleo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A rampa do óleo</h1></header>
+<main>
+<div class="card"><h2>Pitágoras e 0,95<sup>d</sup></h2><p class="muted" style="margin-top:0">Mude a distância horizontal até a armadilha, quanto o óleo sobe, a perda a cada km e a velocidade do óleo (arraste ou use − e +). As barras mostram quanto do óleo ainda está andando a cada km.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sh"><b>Distância horizontal</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Subida</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Perda por km</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Velocidade do óleo</b><input type="range"><span></span></div><div class="kpi"><div>Caminho<b id="k1"></b></div><div>Chega<b id="k2"></b></div><div class="o">Tempo de viagem<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SH=SL('sh',5,40,1,10,()=>draw(),v=>v+' km'),SV=SL('sv',200,3000,100,500,()=>draw(),v=>fmt(v)+' m'),SP=SL('sp',0,20,1,2,()=>draw(),v=>v+'% por km'),SC=SL('sc',1,50,1,10,()=>draw(),v=>v+' cm/ano');
+const cam=()=>Math.hypot(SH.get()*1000,SV.get()),fr=()=>(1-SP.get()/100)**(cam()/1000),anos=()=>cam()*100/SC.get(),arr=()=>SH.get()==15&&SV.get()==800;
+MIS.def(()=>[
+ ['Monte o caminho do <b>Arraia</b>: 15 km na horizontal e 800 m de subida.',()=>arr(),()=>'Caminho de '+fmt(Math.round(cam()))+' m: só 21 m a mais que a horizontal. Numa rampa suave, a hipotenusa quase não cresce.',()=>'15 km e 800 m.'],
+ ['No caminho do Arraia, ponha uma perda de <b>5% por km</b>. Quanto chega?',()=>arr()&&SP.get()==5,()=>vg(Math.round(fr()*100))+'% chegam. Na conta linear (5 por km), chegariam só 25%. Da metade expulsa dos 4,4 bilhões, cerca de '+vg(r1(4.4*0.5*fr()))+' bilhão chega ao Arraia.',()=>arr()?'Agora a perda é de '+SP.get()+'% por km.':'15 km e 800 m.'],
+ ['Com perda de 5% e subida de 800 m, ache a <b>maior distância horizontal</b> (em km inteiros) que ainda entrega pelo menos metade do óleo.',()=>SP.get()==5&&SV.get()==800&&SH.get()==13,()=>'13 km: chegam '+vg(Math.round(fr()*1000)/10)+'%. Com 14 km, já cai para uns 48,7%. A metade se perde a cada 13,5 km de caminho, mais ou menos.',()=>SP.get()==5&&SV.get()==800?'Com '+SH.get()+' km chegam '+vg(Math.round(fr()*1000)/10)+'%.':'Perda 5% e subida 800 m.']]);
+function draw(){const W=340,H=230;let g=RC(0,0,W,H,'#fff','rx="10"');const h=SH.get(),v=SV.get(),x0=20,x1=x0+Math.min(170,40+h*3.3),yb=110,yt=yb-Math.min(80,10+v/3000*70);
+ g+=PG([[x0,yb],[x1,yt],[x1,yb]],'#F3EBDD','')+LN(x0,yb,x1,yb,NAVY,1,'3 3')+LN(x1,yb,x1,yt,NAVY,1,'3 3')+LN(x0,yb,x1,yt,'#8F7440',3);
+ g+=RC(x0-12,yb-4,22,10,'#3B2A1A','')+TX(x0-1,yb+20,'cozinha',{fs:9})+PG([[x1-14,yt],[x1,yt-12],[x1+14,yt]],OLEO_C,'')+TX(x1,yt-16,'armadilha',{fs:9});
+ g+=TX((x0+x1)/2,yb+14,h+' km',{fs:10})+TX(x1+4,(yb+yt)/2+3,fmt(v)+' m',{fs:10,a:'start'});
+ const bx=212,bw=118,n=Math.min(40,Math.ceil(cam()/1000)),bh=Math.max(2,Math.min(6,140/n));g+=TX(bx,22,'óleo ainda andando',{fs:9,a:'start'});
+ for(let i=0;i<=n;i++){const f=(1-SP.get()/100)**Math.min(i,cam()/1000);g+=RC(bx,30+i*bh*1.25,bw*f,bh,i==n?ORANGE:OLEO_C,'');}
+ g+=TX(bx,30+(n+1)*bh*1.25+12,'chega: '+vg(Math.round(fr()*100))+'%',{fs:10,c:ORANGE,a:'start'});
+ const a=anos();$('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(cam()))+' m';$('k2').textContent=vg(Math.round(fr()*1000)/10)+'%';$('k3').textContent=a>=1e6?vg(r1(a/1e6))+' milhões de anos':fmt(Math.round(a/1000)*1000)+' anos';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

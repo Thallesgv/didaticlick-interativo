@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duas reflexões ou uma? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Duas reflexões ou uma?</h1></header>
+<main>
+<div class="card"><h2>λ = v ÷ f e o limite λ ÷ 4</h2><p class="muted" style="margin-top:0">Mude a frequência da onda, a velocidade da rocha e a espessura da camada (arraste ou use − e +). As ondinhas claras são as reflexões do topo e da base; a linha escura é o que a sísmica grava, a soma das duas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Frequência</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Velocidade da rocha</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Espessura da camada</b><input type="range"><span></span></div><div class="kpi"><div>Comprimento de onda<b id="k1"></b></div><div>Limite (λ ÷ 4)<b id="k2"></b></div><div class="o">A camada<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SF=SL('sf',5,80,1,40,()=>draw(),v=>v+' Hz'),SV=SL('sv',1500,6000,100,3000,()=>draw(),v=>fmt(v)+' m/s'),SH=SL('sh',5,150,5,100,()=>draw(),v=>v+' m');
+const lam=()=>SV.get()/SF.get(),lim=()=>lam()/4,ve=()=>SH.get()>=lim();
+const rk=(t,f)=>{const a=(Math.PI*f*t)**2;return (1-2*a)*Math.exp(-a);};
+MIS.def(()=>[
+ ['Monte o <b>reservatório do Bloco Arraia</b>: rocha a 5 000 m/s e onda de 25 Hz. Qual o limite?',()=>SV.get()==5000&&SF.get()==25,'λ = 5 000 ÷ 25 = 200 m; limite 200 ÷ 4 = 50 m. Os 300 m do carbonato aparecem bem; uma camada de 20 m, não.',()=>'Velocidade 5 000 m/s e frequência 25 Hz.'],
+ ['Com 5 000 m/s e uma camada de <b>20 m</b>, ache a <b>menor frequência</b> que ainda separa o topo e a base.',()=>SV.get()==5000&&SH.get()==20&&SF.get()==63,'63 Hz: λ ≈ 79 m e limite ≈ 19,8 m. Com 62 Hz o limite passa de 20 m. A onda que chega a 5 km de profundidade não tem tanto agudo: essa camada só o poço vai ver.',()=>SV.get()!=5000||SH.get()!=20?'Velocidade 5 000 m/s e espessura 20 m.':'Agora o limite é '+r1(lim())+' m. '+(ve()?'Ainda separa: tente baixar.':'Não separa: suba a frequência.')],
+ ['Perto do fundo do mar, a onda ainda é aguda: <b>água a 1 500 m/s e 50 Hz</b>. Qual o limite?',()=>SV.get()==1500&&SF.get()==50,'λ = 30 m; limite 7,5 m. Por isso a sísmica é tão nítida no raso e tão borrada lá embaixo.',()=>'Velocidade 1 500 m/s e frequência 50 Hz.']]);
+function draw(){const W=340,H=260,f=SF.get(),v=SV.get(),h=SH.get(),dt=2*h/v,t0=-1.5/f,t1=dt+1.5/f,Y=t=>25+(t-t0)/(t1-t0)*205;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(20,Y(0),90,Y(dt)-Y(0),CARB,'stroke="'+NAVY+'"')+RC(20,25,90,Y(0)-25,SAL,'')+RC(20,Y(dt),90,230-Y(dt),POS,'');
+ g+=TX(65,(Y(0)+Y(dt))/2+4,h+' m',{fs:12});
+ const cx=230,A=45,mk=fn=>{const p=[];for(let k=0;k<=240;k++){const t=t0+k/240*(t1-t0);p.push([cx+A*fn(t),Y(t)]);}return p;};
+ g+=LN(cx,25,cx,230,'#E5E7EB',1)+PL(mk(t=>rk(t,f)),'#F7B37A',1.5,'4 3')+PL(mk(t=>-rk(t-dt,f)),'#9EC1EE',1.5,'4 3')+PL(mk(t=>rk(t,f)-rk(t-dt,f)),NAVY,2.5);
+ g+=LN(110,Y(0),cx-50,Y(0),ORANGE,1,'3 3')+LN(110,Y(dt),cx-50,Y(dt),ORANGE,1,'3 3');
+ g+=TX(cx,250,ve()?'dois picos: a camada aparece':'um pico só: a camada some',{fs:12,c:ve()?GREEN:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r1(lam())+' m';$('k2').textContent=r1(lim())+' m';$('k3').textContent=ve()?'aparece':'some';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

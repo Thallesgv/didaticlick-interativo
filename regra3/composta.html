@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O muro da regra de três composta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th{background:var(--navy);color:#fff;padding:6px}table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+table.t tr.on td{background:#FDE9D8;font-weight:700}input[type=range]{width:100%}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Grandezas Proporcionais e Regra de Três</div><h1 id="title">O muro da regra de três composta</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Explorar</button><button id="tab-desafio">Desafio</button></div>
+<div class="card"><div class="fig" id="fig"></div>
+<div class="row" style="align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span><b>Pedreiros:</b> <span class="step3" id="sp"></span></span><span><b>Dias:</b> <span class="step3" id="sd"></span></span></div>
+<div class="big" id="res"></div><div id="m"></div>
+<div id="pn-livre"><p class="muted" style="font-size:13px">Produtividade = trabalho ÷ (recurso × tempo) = 30 m ÷ (6 pedreiros × 5 dias) = 1 m por pedreiro por dia.</p></div><div id="pn-desafio" class="hide"><p id="des" style="font-weight:600"></p><div class="row"><button id="conf">Conferir</button><button class="alt" id="outro">Outro desafio</button><span class="placar" id="placar" style="margin-left:auto"></span></div><div id="dm"></div></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+v.toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+function seta(s,x,y1,y2,cor){G.el('line',{x1:x,y1:y1,x2:x,y2:y2,stroke:cor,'stroke-width':5,'stroke-linecap':'round'},s);
+ const d=y2>y1?1:-1;G.el('polygon',{points:`${x-11},${y2-14*d} ${x+11},${y2-14*d} ${x},${y2+4*d}`,fill:cor},s);}
+
+// produtividade: 30 m ÷ (6 pedreiros × 5 dias) = 1 m por pedreiro por dia
+let pe=6,di=5,alvo=null;
+function draw(){const s=G.svg($('fig'),560,260),m=pe*di;G.el('rect',{x:0,y:0,width:560,height:260,fill:'#fff'},s);
+ G.el('line',{x1:20,y1:200,x2:540,y2:200,stroke:'#8B6B4A','stroke-width':3},s);
+ const U=520/60;for(let i=0;i<m&&i<60;i++){const x=20+i*U;for(let r=0;r<4;r++)G.el('rect',{x:x+(r%2?U/2:0),y:200-(r+1)*14,width:U-1,height:13,fill:'#C2410C',stroke:'#fff','stroke-width':.8},s);}
+ if(alvo){const x=20+alvo*U;G.el('line',{x1:x,y1:120,x2:x,y2:205,stroke:G.C.gr,'stroke-width':3,'stroke-dasharray':'6 4'},s);tx(s,x,114,'meta '+alvo+' m',{fill:G.C.gr,'font-size':12});}
+ for(let i=0;i<=60;i+=10){tx(s,20+i*U,222,i+' m',{'font-size':11,'font-weight':400,fill:G.C.gy});}
+ for(let i=0;i<pe;i++){const x=34+i*40,y=40;G.el('circle',{cx:x,cy:y,r:8,fill:'#F4C28F'},s);G.el('rect',{x:x-8,y:y-12,width:16,height:6,rx:2,fill:'#FACC15'},s);G.el('rect',{x:x-8,y:y+9,width:16,height:22,rx:4,fill:G.C.bl},s);}
+ for(let i=0;i<di;i++)G.el('rect',{x:540-(i+1)*24,y:70,width:20,height:20,rx:3,fill:'#fff',stroke:G.C.navy,'stroke-width':1.5},s),tx(s,550-(i+1)*24,85,i+1,{'font-size':10});
+ tx(s,540-di*12,62,'dias',{'font-size':11,fill:G.C.gy});
+ $('res').innerHTML=`trabalho = produtividade × recurso × tempo<br>1 m × ${pe} pedreiros × ${di} dias = <span class="k">${m} m de muro</span>`;
+ msg('m',m>60?'O muro passou de 60 m: só 60 m aparecem no desenho.':`Dobre os pedreiros mantendo os dias: o muro dobra. Dobre os pedreiros e corte os dias pela metade: o muro fica igual.`,'info');}
+const sp=stepper('sp',pe,1,12,v=>{pe=v;draw();}),sd=stepper('sd',di,1,10,v=>{di=v;draw();});
+let des;function novoD(){const opts=[[10,40],[5,30],[4,20],[8,48],[3,24],[12,60],[2,14]];const [p,mm]=pick(opts);des={p,m:mm};alvo=mm;pe=p;sp(p);sd(1);
+ $('des').textContent=`No mesmo ritmo (6 pedreiros fazem 30 m em 5 dias), em quantos dias ${p} pedreiros constroem ${mm} m? Ajuste os dias e confira.`;msg('dm','');draw();}
+$('conf').onclick=()=>{const ok=pe===des.p&&pe*di===des.m;placar(ok);msg('dm',ok?`Isso! ${des.m} ÷ ${des.p} = ${di} dias. Pela produtividade: ${des.m} ÷ (${des.p} × x) = 1, então x = ${di}.`:(pe!==des.p?`Mantenha ${des.p} pedreiros.`:(pe*di<des.m?'O muro ainda não chegou na meta.':'Passou da meta.')),ok?'ok':'bad');};
+$('outro').onclick=novoD;tabs(['livre','desafio'],t=>{if(t==='desafio')novoD();else{alvo=null;draw();}});draw();
+
+</script>
+</body>
+</html>

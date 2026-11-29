@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O rebaixamento no tempo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O rebaixamento no tempo</h1></header>
+<main>
+<div class="card"><h2>O relógio do teste</h2><p class="muted" style="margin-top:0">Avance o relógio do teste e mude a vazão (arraste ou use − e +). O ponto laranja anda sobre a curva; os pontos azuis são as medidas do teste de 5 m³ por hora. O poço ao lado mostra a água baixando.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="rt"><b>Tempo desde que ligou</b><input type="range"><span></span></div><div class="sl" id="rq"><b>Vazão</b><input type="range"><span></span></div><div class="kpi"><div>Rebaixamento<b id="k1"></b></div><div>Nível dinâmico<b id="k2"></b></div><div class="o">Desceu desde a metade do tempo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const L10=Math.log10;const sT=(Q,T,S,r,tmin)=>0.183*Q/T*L10(2.25*T*(tmin/1440)/(r*r*S));
+function POCO(g,x,y0,k,nivel,prof,cor){g+=RC(x-9,y0,18,prof*k,'#fff','stroke="'+NAVY+'" stroke-width="1.2"');if(nivel<prof)g+=RC(x-8,y0+nivel*k,16,(prof-nivel)*k,cor||AGUA,'');return g;}
+const MED=[[1,7.54],[2,8.21],[3,8.58],[5,9.07],[7,9.37],[10,9.73],[15,10.12],[20,10.39],[30,10.78],[45,11.18],[60,11.44],[100,11.93],[120,12.1],[180,12.47],[240,12.76],[360,13.15],[480,13.44],[720,13.81],[1000,14.13],[1440,14.47]];
+const RT=SL('rt',1,1440,1,5,()=>draw(),v=>v<60?v+' min':vg(Math.round(v/6)/10)+' h ('+fmt(v)+' min)'),RQ=SL('rq',1,10,0.5,3,()=>draw(),v=>vg(v)+' m³/h');
+const s=t=>sT(RQ.get()*24,10,0.001,0.076,t);const dob=()=>RT.get()>=2?s(RT.get())-s(RT.get()/2):0;
+MIS.def(()=>[
+ ['Com a vazão do teste, <b>5 m³ por hora</b>, ache o rebaixamento de <b>1 hora</b>.',()=>RQ.get()==5&&RT.get()==60,'11,44 m. No primeiro minuto já tinham sido 7,54 m: mais da metade.',()=>'Vazão 5 e tempo 60 min.'],
+ ['Agora veja <b>100 minutos</b>: quanto desceu desde o minuto 10?',()=>RQ.get()==5&&RT.get()==100,()=>'s(100) = '+r2(s(100))+' m; s(10) = '+r2(s(10))+' m: 2,2 m a mais. De 1 para 10 minutos também foram 2,2 m.',()=>'Vazão 5 e tempo 100 min.'],
+ ['Vá até <b>1 440 min</b> (24 h). Quanto o nível desceu desde a metade do tempo (720 min)?',()=>RQ.get()==5&&RT.get()==1440,'Só 0,66 m, o mesmo que de 1 para 2 minutos. Dobrar o tempo faz descer sempre o mesmo tanto.',()=>'Vazão 5 e tempo 1 440.']]);
+function draw(){const W=340,H=220,ox=40,oy=190,kx=210/1440,ky=170/24;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let z=0;z<=24;z+=6)g+=LN(ox,oy-z*ky,ox+210,oy-z*ky,'#E5E7EB',1)+TX(ox-4,oy-z*ky+3,z+' m',{fs:8,a:'end'});
+ for(let t=0;t<=1440;t+=480)g+=TX(ox+t*kx,oy+13,t,{fs:8});
+ let pts=[];for(let t=1;t<=1440;t+=(t<20?1:10))pts.push([ox+t*kx,oy-Math.min(24,s(t))*ky]);g+=PL(pts,AGUA_E,2);
+ if(RQ.get()==5)for(const [t,v] of MED)g+=CIR(ox+t*kx,oy-v*ky,2.5,NAVY);
+ const t=RT.get(),sv=Math.min(24,s(t));g+=CIR(ox+t*kx,oy-sv*ky,6,ORANGE);
+ const y0=20,k=4.5;g+=RC(275,y0,40,42*k,'#C9C3BA','');g=POCO(g,295,y0,k,6+sv,42,AGUA);g+=TX(295,y0-6,'poço',{fs:9});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r2(s(t))+' m';$('k2').textContent=r2(6+s(t))+' m';$('k3').textContent=r2(dob())+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

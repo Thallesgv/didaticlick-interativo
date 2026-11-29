@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agrupe os pedaços do retângulo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Fatoração Algébrica</div><h1 id="title">Agrupe os pedaços do retângulo</h1></header>
+<main>
+
+<div class="card"><label class="l" id="lw"></label><input type="range" id="sw" min="2" max="12" value="7">
+<label class="l" id="lt"></label><input type="range" id="st" min="2" max="9" value="5">
+<div class="ex"><button id="lin">Agrupar por linhas</button><button class="alt" id="col">Agrupar por colunas</button><button class="alt" id="emb">Embaralhar os termos</button></div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const pw=(e,l)=>e===0?'':e===1?(l||'x'):(l||'x')+SUP[e];
+const nf=v=>String(+v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const lin=(a,b)=>{let t=a===0?'':(a===1?'x':a+'x');if(b){t+=t?(b>0?' + '+b:' − '+(-b)):String(b);}return t||'0';};
+const fat=r=>r===0?'x':r>0?`(x − ${r})`:`(x + ${-r})`;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VM='#B91C1C';
+function lb(id,t){$(id).textContent=t;}
+
+let x=4,a=3,modo='lin',ordem=['ax','ay','bx','by'];
+const COR={ax:['#DCE6FB',AZ],ay:['#FDE3CC',LA],bx:['#E4F4E8',VE],by:['#EDE4F7','#7A4BB5']};
+function draw(){const W=+$('sw').value,H=+$('st').value;x=G.lim(x,1,W-1);a=G.lim(a,1,H-1);const y=W-x,b=H-a;
+ lb('lw',`Largura total x + y: ${W}`);lb('lt',`Altura total a + b: ${H}`);
+ $('lin').className=modo==='lin'?'on':'alt';$('col').className=modo==='col'?'on':'alt';
+ const u=Math.min(40,420/W,300/H),X0=90,Y0=50,s=G.svg($('fig'),600,Y0+H*u+40);
+ const V={x,y,a,b},peca=(k,px,py,w,h)=>{re(s,px,py,w,h,COR[k][0],COR[k][1]);tx(s,px+w/2,py+h/2-2,k,{'font-size':15,fill:COR[k][1]});tx(s,px+w/2,py+h/2+16,'= '+V[k[0]]*V[k[1]],{'font-size':12,fill:COR[k][1],'font-weight':400});};
+ peca('ax',X0,Y0,x*u,a*u);peca('ay',X0+x*u,Y0,y*u,a*u);peca('bx',X0,Y0+a*u,x*u,b*u);peca('by',X0+x*u,Y0+a*u,y*u,b*u);
+ tx(s,X0+x*u/2,Y0-24,`x = ${x}`,{'font-size':13});tx(s,X0+x*u+y*u/2,Y0-24,`y = ${y}`,{'font-size':13});
+ tx(s,X0-30,Y0+a*u/2+5,`a = ${a}`,{'font-size':13});tx(s,X0-30,Y0+a*u+b*u/2+5,`b = ${b}`,{'font-size':13});
+ const hv=G.el('g',{},s);G.el('circle',{cx:X0+x*u,cy:Y0-8,r:9,fill:LA},hv);G.arrasta(s,hv,p=>{x=Math.round((p.x-X0)/u);draw();});
+ const hh=G.el('g',{},s);G.el('circle',{cx:X0-8,cy:Y0+a*u,r:9,fill:LA},hh);G.arrasta(s,hh,p=>{a=Math.round((p.y-Y0)/u);draw();});
+ tx(s,X0+W*u/2,Y0+H*u+26,'arraste as bolinhas laranja para mudar as divisões',{'font-size':12,fill:G.C.gy,'font-weight':400});
+ const exp=ordem.join(' + ');const val=k=>V[k[0]]*V[k[1]];
+ let p1,p2;if(modo==='lin'){p1=`a(x + y) + b(x + y)`;p2=`(a + b)(x + y)`;}else{p1=`x(a + b) + y(a + b)`;p2=`(x + y)(a + b)`;}
+ const par=[[ordem[0],ordem[1]],[ordem[2],ordem[3]]],bom=par.every(([p,q])=>modo==='lin'?p[0]===q[0]:p[1]===q[1]);
+ $('pas').innerHTML=`<div>${exp}<small>os quatro pedaços: ${ordem.map(val).join(' + ')} = ${W*H}</small></div>`+
+  (bom?`<div>${p1}<small>${modo==='lin'?'cada linha tem um fator comum':'cada coluna tem um fator comum'}</small></div><div><b>${p2}</b><small>${modo==='lin'?`${H} · ${W}`:`${W} · ${H}`} = ${W*H}, a área do retângulo todo</small></div>`
+  :`<div>(${par[0].join(' + ')}) + (${par[1].join(' + ')})<small>agrupando o 1º com o 2º e o 3º com o 4º</small></div>`);
+ msg('m',bom?'Os dois grupos deixaram o mesmo parêntese: ele sai em evidência e a soma vira produto.':`Com essa ordem, os pares não têm o fator comum que o agrupamento ${modo==='lin'?'por linhas':'por colunas'} precisa. Troque a ordem dos termos ou o tipo de agrupamento.`,bom?'ok':'bad');}
+$('lin').onclick=()=>{modo='lin';draw();};$('col').onclick=()=>{modo='col';draw();};
+$('emb').onclick=()=>{const o=[['ax','ay','bx','by'],['ax','bx','ay','by'],['ax','by','ay','bx'],['ay','ax','by','bx'],['bx','ax','by','ay']];let n;do{n=pick(o);}while(n.join()===ordem.join());ordem=n;draw();};
+['sw','st'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ache a casa decimal · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+.cf{background:#FDE3CC;border-radius:6px;padding:0 5px}.xp{background:#DCE6FB;border-radius:6px;padding:0 5px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">Ache a casa decimal</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div><label class="l" id="ln"></label><input type="range" id="sn" min="1" max="9" value="3">
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const MENOS='−';
+const br=(v,d)=>(+(+v).toFixed(d===undefined?3:d)).toLocaleString('pt-BR',{maximumFractionDigits:d===undefined?3:d});
+const ex=e=>String(e).replace('-',MENOS);
+const sup=t=>String(t).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^(−?-?[0-9a-z]+)/g,(m,a)=>'<sup>'+ex(a)+'</sup>');
+const pw=(b,e)=>`${b}<sup>${ex(e)}</sup>`;
+// texto SVG com expoentes: 'a × 10^{-3}'
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);
+ String(t).split(/(\^\{[^}]*\}|\^−?-?[0-9a-z]+)/).forEach((pt,i,arr)=>{if(!pt)return;const sp=pt.startsWith('^');const ts=G.el('tspan',sp?{'font-size':'0.66em',dy:'-0.55em'}:(i>0&&arr[i-1]&&arr[i-1].startsWith('^')?{dy:'0.55em'}:{}),e);
+  ts.textContent=sp?ex(pt.replace(/[\^{}]/g,'')):pt;});return e;}
+function sci(v){if(v===0)return {a:0,e:0};let e=Math.floor(Math.log10(Math.abs(v)));let a=+(v/Math.pow(10,e)).toPrecision(4);if(Math.abs(a)>=10){a=+(a/10).toPrecision(4);e++;}return {a,e};}
+const fsci=(a,e)=>`${br(a)} × 10<sup>${ex(e)}</sup>`;
+function seta(s,x1,y1,x2,y2,cor){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':2.5},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function abas(ids,ini,cb){const go=t=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};ids.forEach(t=>$('tab-'+t).onclick=()=>go(t));go(ini);}
+
+const CASA=['unidade','décimo','centésimo','milésimo','décimo de milésimo','centésimo de milésimo','milionésimo','décimo milionésimo','centésimo milionésimo','bilionésimo'];
+const MED={1:'1 dm (decímetro)',2:'1 cm (centímetro)',3:'1 mm (milímetro)',6:'1 µm (micrômetro): uma bactéria',9:'1 nm (nanômetro): a espessura de algumas moléculas'};
+function draw(){const n=+$('sn').value;$('ln').textContent=`Expoente: −${n}`;const s=G.svg($('fig'),600,300),w=56;
+ for(let i=0;i<=9;i++){const x=12+i*w+(i>0?10:0);G.el('rect',{x,y:40,width:w-4,height:60,rx:6,fill:i===n?'#F7821F':i<n?'#FDE3CC':'#fff',stroke:'#0E2354'},s);
+  tx(s,x+w/2-2,82,i<n?'0':i===n?'1':'',{'font-size':24,fill:i===n?'#fff':G.C.navy});tx(s,x+w/2-2,120,i?`10^{−${i}}`:'10^{0}',{'font-size':10,'font-weight':400});}
+ tx(s,12+w+3,90,',',{'font-size':34});
+ tx(s,300,170,`${pw(10,-n).replace('<sup>','^{').replace('</sup>','}')} = 1 ${CASA[n]}`,{'font-size':18});
+ // régua: 1 m e a fração
+ G.el('rect',{x:30,y:220,width:540,height:24,fill:'#DCE6FB',stroke:'#0E2354'},s);const w2=Math.max(540*Math.pow(10,-n),2);G.el('rect',{x:30,y:220,width:w2,height:24,fill:'#F7821F'},s);
+ tx(s,300,270,`em 1 metro: ${MED[n]||'1 parte de '+Math.pow(10,n).toLocaleString('pt-BR')}`,{'font-size':13,'font-weight':400});
+ $('res').innerHTML=`${pw(10,-n)} = <span class="k">0,${'0'.repeat(n-1)}1</span>`;
+ msg('m',`O expoente −${n} diz que o 1 fica na ${n}ª casa depois da vírgula: ${n-1} zero${n-1===1?'':'s'} entre a vírgula e o 1.`,'info');}
+$('sn').oninput=draw;draw();
+
+</script>
+</body>
+</html>

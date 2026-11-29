@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Procure o par que serve às duas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.tres label{font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sistemas de Equações do 1º grau</div><h1 id="title">Procure o par que serve às duas</h1></header>
+<main>
+
+<div class="card"><div class="duas"><div><label class="l" id="lS"></label><input type="range" id="sS" min="2" max="20" value="10"></div>
+<div><label class="l" id="lD"></label><input type="range" id="sD" min="0" max="10" value="4"></div></div>
+<div class="ex"><button class="alt" id="ver">Mostrar todos os pares</button><button class="alt" id="limpa">Limpar testes</button></div>
+<div class="fig" id="fig"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const ng=v=>String(v).replace('-','−');
+const nf=v=>ng(+(+v).toFixed(2)).replace('.',',');
+// frações exatas
+const F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=mdc(n,d)||1;return {n:n/g,d:d/g};};
+const Fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),Fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),Fm=(a,b)=>F(a.n*b.n,a.d*b.d),Fd=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Fv=a=>a.n/a.d,Ft=a=>a.d===1?ng(a.n):ng(a.n)+'/'+a.d;
+// termo ax + by = c em texto
+function eq(a,b,c){let t='';const T=(k,l)=>{if(!k)return;const ab=Math.abs(k),m=(ab===1?'':ab)+l;t+=t?(k<0?' − ':' + ')+m:(k<0?'−':'')+m;};T(a,'x');T(b,'y');return (t||'0')+' = '+ng(c);}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+function plano(s,X0,Y0,W,H,xr,yr,passo){const sx=v=>X0+(v-xr[0])/(xr[1]-xr[0])*W,sy=v=>Y0+H-(v-yr[0])/(yr[1]-yr[0])*H;passo=passo||1;
+ for(let v=Math.ceil(xr[0]/passo)*passo;v<=xr[1];v+=passo)G.el('line',{x1:sx(v),y1:Y0,x2:sx(v),y2:Y0+H,stroke:'#EEF1F6'},s);
+ for(let v=Math.ceil(yr[0]/passo)*passo;v<=yr[1];v+=passo)G.el('line',{x1:X0,y1:sy(v),x2:X0+W,y2:sy(v),stroke:'#EEF1F6'},s);
+ if(yr[0]<=0&&yr[1]>=0)G.el('line',{x1:X0,y1:sy(0),x2:X0+W,y2:sy(0),stroke:'#9CA3AF','stroke-width':1.3},s);
+ if(xr[0]<=0&&xr[1]>=0)G.el('line',{x1:sx(0),y1:Y0,x2:sx(0),y2:Y0+H,stroke:'#9CA3AF','stroke-width':1.3},s);return {sx,sy};}
+// reta ax + by = c recortada na janela
+function retaEq(s,g,a,b,c,xr,yr,cor,o){let P=[];if(b!==0){[xr[0],xr[1]].forEach(x=>P.push([x,(c-a*x)/b]));}else if(a!==0){P=[[c/a,yr[0]],[c/a,yr[1]]];}else return;
+ G.el('line',Object.assign({x1:g.sx(P[0][0]),y1:g.sy(P[0][1]),x2:g.sx(P[1][0]),y2:g.sy(P[1][1]),stroke:cor,'stroke-width':3},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#E4F4E8',VM='#B91C1C',VMC='#FDE2E2',RX='#7A4BB5';
+function lb(id,t){$(id).textContent=t;}
+function clipW(s,X0,Y0,W,H){const id='c'+Math.random().toString(36).slice(2,7);const d=G.el('defs',{},s);const c=G.el('clipPath',{id},d);G.el('rect',{x:X0,y:Y0,width:W,height:H},c);return `url(#${id})`;}
+
+let tes=[],tudo=false;
+function draw(){const S0=+$('sS').value,D0=+$('sD').value;lb('lS',`x + y = ${S0}`);lb('lD',`x − y = ${D0}`);$('ver').className=tudo?'on':'alt';
+ const s=G.svg($('fig'),600,470),g=plano(s,50,10,420,420,[0,20],[0,20],1);
+ for(let v=0;v<=20;v+=5){tx(s,g.sx(v),448,String(v),{'font-size':11,'font-weight':400,fill:G.C.gy});tx(s,38,g.sy(v)+4,String(v),{'font-size':11,'font-weight':400,fill:G.C.gy});}
+ tx(s,480,448,'x',{'font-size':13});tx(s,50,8+4,'',{});
+ for(let x=0;x<=20;x++)for(let y=0;y<=20;y++){const e1=x+y===S0,e2=x-y===D0,t=tes.find(p=>p[0]===x&&p[1]===y);
+  const c=G.el('circle',{cx:g.sx(x),cy:g.sy(y),r:t?7:(tudo&&(e1||e2)?5:3),fill:t?(e1&&e2?VE:e1?AZ:e2?LA:VM):(tudo&&e1&&e2?VE:tudo&&e1?AZ:tudo&&e2?LA:'#D7DEEA'),style:'cursor:pointer'},s);
+  c.onclick=()=>{if(!tes.find(p=>p[0]===x&&p[1]===y))tes.push([x,y]);draw();};}
+ // legenda
+ [[AZ,'só na 1ª'],[LA,'só na 2ª'],[VE,'nas duas'],[VM,'em nenhuma']].forEach(([c,t],i)=>{G.el('circle',{cx:495,cy:40+i*26,r:7,fill:c},s);tx(s,508,45+i*26,t,{'font-size':12,'text-anchor':'start','font-weight':400});});
+ const ult=tes[tes.length-1],xs=(S0+D0)/2,ys=(S0-D0)/2;
+ if(ult){const [x,y]=ult;$('res').innerHTML=`(${x}, ${y}): ${x} + ${y} = ${x+y} ${x+y===S0?'✓':'✗'} · ${x} − ${y} = ${x-y} ${x-y===D0?'✓':'✗'}`;}else $('res').innerHTML='Toque num ponto da malha para testar o par.';
+ const ok=tes.some(([x,y])=>x+y===S0&&x-y===D0);
+ msg('m',ok?`Achou! (${xs}, ${ys}) é a solução: o único par que serve às duas equações.`:
+  (S0+D0)%2?`Com soma ${S0} e diferença ${D0}, a solução não é inteira: (${nf(xs)}; ${nf(ys)}). Nenhum ponto da malha serve às duas.`:
+  'Cada equação sozinha tem muitos pares (ligue “Mostrar todos os pares”). Procure o ponto que está nas duas.',ok?'ok':'info');}
+$('ver').onclick=()=>{tudo=!tudo;draw();};$('limpa').onclick=()=>{tes=[];draw();};['sS','sD'].forEach(i=>$(i).oninput=()=>{tes=[];draw();});draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A reta de Cooper-Jacob · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A reta de Cooper-Jacob</h1></header>
+<main>
+<div class="card"><h2>A reta no papel monolog</h2><p class="muted" style="margin-top:0">Mude a vazão, a transmissividade da rocha e o tempo da previsão (arraste ou use − e +). A reta laranja é o que a fórmula de Cooper-Jacob prevê; os pontos azuis são as medidas do teste. A previsão aparece no fim da reta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="cq"><b>Vazão</b><input type="range"><span></span></div><div class="sl" id="ct"><b>Transmissividade T</b><input type="range"><span></span></div><div class="sl" id="cd"><b>Previsão para</b><input type="range"><span></span></div><div class="kpi"><div>D (por ciclo)<b id="k1"></b></div><div>Rebaixamento previsto<b id="k2"></b></div><div class="o">Nível dinâmico<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const L10=Math.log10;const sT=(Q,T,S,r,tmin)=>0.183*Q/T*L10(2.25*T*(tmin/1440)/(r*r*S));
+const MED=[[1,7.54],[2,8.21],[3,8.58],[5,9.07],[7,9.37],[10,9.73],[15,10.12],[20,10.39],[30,10.78],[45,11.18],[60,11.44],[100,11.93],[120,12.1],[180,12.47],[240,12.76],[360,13.15],[480,13.44],[720,13.81],[1000,14.13],[1440,14.47]];
+const CQ=SL('cq',1,10,0.5,3,()=>draw(),v=>vg(v)+' m³/h'),CT=SL('ct',1,50,1,30,()=>draw(),v=>v+' m²/dia'),CD=SL('cd',1,365,1,7,()=>draw(),v=>v+(v==1?' dia':' dias'));
+const D=()=>0.183*CQ.get()*24/CT.get(),s=t=>sT(CQ.get()*24,CT.get(),0.001,0.076,t),prev=()=>s(CD.get()*1440);
+const erro=()=>{let e=0;for(const [t,v] of MED)if(t>=20)e=Math.max(e,Math.abs(s(t)-v));return e;};
+MIS.def(()=>[
+ ['Ajuste a reta aos pontos do teste: vazão de <b>5 m³ por hora</b> e a transmissividade que encosta a reta nos pontos.',()=>CQ.get()==5&&CT.get()==10,'T = 10 m² por dia: D = 0,183 × 120 ÷ 10 ≈ 2,2 m por ciclo. A reta passa pelos pontos.',()=>CQ.get()!=5?'Ponha a vazão em 5.':'Agora a maior distância dos pontos à reta é '+r2(erro())+' m.'],
+ ['Com a reta ajustada, preveja o rebaixamento de <b>30 dias</b>.',()=>CQ.get()==5&&CT.get()==10&&CD.get()==30,()=>r1(prev())+' m: o nível dinâmico ficaria a '+r1(6+prev())+' m, longe da fratura dos 41 m.',()=>'Mantenha 5 e 10 e ponha 30 dias.'],
+ ['E se a rocha conduzisse metade: <b>T = 5</b>? Preveja <b>1 ano</b> (365 dias) com 5 m³ por hora.',()=>CQ.get()==5&&CT.get()==5&&CD.get()==365,()=>'D dobra para 4,4 m por ciclo e o rebaixamento de 1 ano vai a '+r1(prev())+' m: o nível chegaria a '+r1(6+prev())+' m, abaixo da fratura. O poço secaria.',()=>'Vazão 5, T 5 e 365 dias.']]);
+function draw(){const W=340,H=230,ox=40,oy=200,kx=280/6,ky=180/40;let g=RC(0,0,W,H,'#fff','rx="10"');const X=t=>ox+L10(t)*kx,Yv=v=>oy-Math.min(40,v)*ky;
+ for(let z=0;z<=40;z+=10)g+=LN(ox,Yv(z),ox+280,Yv(z),'#E5E7EB',1)+TX(ox-4,Yv(z)+3,z+' m',{fs:8,a:'end'});
+ for(let d=0;d<=6;d++){g+=LN(X(Math.pow(10,d)),oy,X(Math.pow(10,d)),oy-180,'#D1D5DB',1);g+=TX(X(Math.pow(10,d)),oy+13,['1','10','100','1 mil','10 mil','100 mil','1 mi'][d],{fs:8});}
+ g+=TX(ox+140,oy+26,'minutos (escala logarítmica)',{fs:8,c:GRAY});
+ g+=LN(ox,Yv(35),ox+280,Yv(35),VERM,1,'4 3')+TX(ox+278,Yv(35)-4,'nível a 41 m: a fratura',{fs:8,c:VERM,a:'end'});
+ const tp=CD.get()*1440;g+=LN(X(1),Yv(s(1)),X(tp),Yv(prev()),ORANGE,2.5);for(const [t,v] of MED)g+=CIR(X(t),Yv(v),2.8,AGUA_E);
+ g+=CIR(X(tp),Yv(prev()),6,ORANGE)+TX(Math.min(300,X(tp)),Yv(prev())-10,r1(prev())+' m',{fs:10,c:ORANGE,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r2(D())+' m';$('k2').textContent=r1(prev())+' m';$('k3').textContent=r1(6+prev())+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

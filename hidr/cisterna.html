@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O telhado e a cisterna · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O telhado e a cisterna</h1></header>
+<main>
+<div class="card"><h2>Chuva que vira água de beber</h2><p class="muted" style="margin-top:0">Mude a área do telhado, a chuva do ano, o coeficiente C e o consumo da família (arraste ou use − e +). A cisterna de 16 000 L enche com o que o telhado capta; o número de dias mostra quanto ela dura.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ca"><b>Área do telhado</b><input type="range"><span></span></div><div class="sl" id="cp"><b>Chuva do ano</b><input type="range"><span></span></div><div class="sl" id="cc"><b>Coeficiente C</b><input type="range"><span></span></div><div class="sl" id="cu"><b>Consumo da família</b><input type="range"><span></span></div><div class="kpi"><div>Captado no ano<b id="k1"></b></div><div>Cisterna<b id="k2"></b></div><div class="o">Dura<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const f0=v=>fmt(Math.round(v));
+function CLIP(H){let pol=[[0,0],[1400,0],[1400,700],[0,700]];for(const [a,b,c] of H){const out=[];for(let i=0;i<pol.length;i++){const P1=pol[i],P2=pol[(i+1)%pol.length];const v1=a*P1[0]+b*P1[1]-c,v2=a*P2[0]+b*P2[1]-c;
+ if(v1<=1e-9)out.push(P1);if((v1<-1e-9&&v2>1e-9)||(v1>1e-9&&v2<-1e-9)){const t=v1/(v1-v2);out.push([P1[0]+t*(P2[0]-P1[0]),P1[1]+t*(P2[1]-P1[1])]);}}pol=out;if(!pol.length)break;}
+ const u=[];for(const p of pol)if(!u.some(q=>Math.abs(q[0]-p[0])<1e-6&&Math.abs(q[1]-p[1])<1e-6))u.push(p);return u;}
+const CA=SL('ca',20,150,1,40,()=>draw(),v=>v+' m²'),CP=SL('cp',200,1200,1,500,()=>draw(),v=>v+' mm'),CC=SL('cc',0.5,0.95,0.05,0.8,()=>draw(),v=>vg(v)),CU=SL('cu',10,150,5,30,()=>draw(),v=>v+' L/dia');
+const V=()=>CA.get()*CP.get()*CC.get(),cheia=()=>Math.min(16000,V()),dura=()=>cheia()/CU.get();
+MIS.def(()=>[
+ ['A casa da Dona Socorro em 2026: telhado de <b>60 m²</b>, <b>357 mm</b> de chuva, C = <b>0,8</b>. A cisterna enche?',()=>CA.get()==60&&CP.get()==357&&nr(CC.get(),0.8),()=>'Capta '+f0(V())+' L: enche, por pouco. Num ano normal, quase o dobro.',()=>'Captado agora: '+f0(V())+' L.'],
+ ['Com 357 mm e C = 0,8, ache o <b>menor telhado</b> (em m² inteiros) que enche a cisterna.',()=>CP.get()==357&&nr(CC.get(),0.8)&&CA.get()==57,'57 m²: capta 16 279 L. Com 56, faltariam 6 litros.',()=>'Captado agora: '+f0(V())+' L.'],
+ ['Com a cisterna cheia, a família de 5 pessoas usa <b>50 L por dia</b> para beber e cozinhar. Quanto dura?',()=>CU.get()==50&&V()>=16000,'320 dias: quase um ano de seca.',()=>'Encha a cisterna e ponha 50 L/dia.']]);
+function draw(){const W=340,H=210;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const tw=Math.min(170,40+CA.get()*1.1);g+=PG([[20,90],[20+tw,90],[20+tw/2,40]],'#C0603A','')+RC(30,90,tw-20,70,'#F3E7D3','stroke="'+NAVY+'"');
+ for(let i=0;i<Math.round(CP.get()/100);i++)g+=LN(25+i*15,10,20+i*15,28,AGUA,1.5);
+ g+=TX(20+tw/2,180,CA.get()+' m²',{fs:9});const cx=240,f=cheia()/16000;
+ g+=RC(cx-45,80,90,80,'#E9EDF2','stroke="'+NAVY+'" stroke-width="1.5"')+RC(cx-44,80+80*(1-f),88,80*f,AGUA,'');
+ g+=TX(cx,180,f0(cheia())+' de 16 000 L',{fs:9})+(V()>16000?TX(cx,70,'sobram '+f0(V()-16000)+' L',{fs:9,c:AGUA_E}):'');
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=f0(V())+' L';$('k2').textContent=V()>=16000?'enche':Math.round(f*100)+'%';$('k3').textContent=f0(dura())+' dias';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

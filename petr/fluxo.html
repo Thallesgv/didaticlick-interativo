@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do barril ao dinheiro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Do barril ao dinheiro</h1></header>
+<main>
+<div class="card"><h2>O fluxo de caixa do Arraia</h2><p class="muted" style="margin-top:0">Mude o preço do barril, os royalties, o custo de produção e o investimento (arraste ou use − e +). A produção é a do plano do Arraia (36 milhões no ano 1, queda de 12%).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Preço do barril (US$)</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Royalties</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Custo por barril (US$)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Investimento (US$ milhões)</b><input type="range"><span></span></div><div class="kpi"><div>Sobra por barril<b id="k1"></b></div><div>Caixa do ano 1<b id="k2"></b></div><div class="o">Soma sem desconto − investimento<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const m0=v=>fmt(Math.round(v)),din=v=>(v<0?'−':'')+'US$ '+fmt(Math.round(Math.abs(v))),qA=n=>36*0.88**(n-1);
+function vplA(i,inv,N,p,c,roy){let s=0;for(let n=1;n<=N;n++)s+=qA(n)*(p*(1-roy)-c)/(1+i)**n;return s-inv;}
+const SP=SL('sp',20,120,1,50,()=>draw(),v=>v),SR=SL('sr',5,15,1,15,()=>draw(),v=>v+'%'),SC=SL('sc',5,50,1,30,()=>draw(),v=>v),SI=SL('si',1000,8000,100,3000,()=>draw(),v=>fmt(v));
+const cpb=()=>SP.get()*(1-SR.get()/100)-SC.get(),tot=()=>{let s=0;for(let n=1;n<=20;n++)s+=qA(n);return s*cpb()-SI.get();};
+MIS.def(()=>[
+ ['Monte o caso do <b>Arraia</b>: barril a 70, royalties de 10%, custo de 20 e investimento de 4 000.',()=>SP.get()==70&&SR.get()==10&&SC.get()==20&&SI.get()==4000,'US$ 43 por barril e US$ 1 548 milhões no ano 1. Sem descontar o tempo, sobrariam uns US$ 7 900 milhões.',()=>'Sobra por barril agora: US$ '+vg(r2(cpb()))+'.'],
+ ['Com royalties de 10% e custo de 20, ache o preço (inteiro) em que a sobra por barril fica <b>entre 0 e 1 dólar</b>.',()=>SR.get()==10&&SC.get()==20&&cpb()>=0&&cpb()<1,'US$ 23: 23 × 0,9 − 20 = 0,70. O ponto exato é 20 ÷ 0,9 ≈ 22,22.',()=>'Sobra agora: US$ '+vg(r2(cpb()))+'.'],
+ ['Volte ao barril de 70 e custo de 20 e reduza os royalties para <b>5%</b>, o mínimo em casos especiais.',()=>SP.get()==70&&SC.get()==20&&SR.get()==5,'US$ 46,50 por barril: 3,50 a mais em cada um dos 277 milhões de barris.',()=>'Royalties agora: '+SR.get()+'%.']]);
+function draw(){const W=340,H=230,ox=46,y0=120,gw=285,bw=gw/21,k=95/4000;let g=RC(0,0,W,H,'#fff','rx="10"');const Y=v=>y0-v*k;
+ for(const v of[-4000,-2000,0,2000,4000])g+=LN(ox,Y(v),ox+gw,Y(v),'#E2E8F0',1)+TX(ox-4,Y(v)+3,(v<0?'−':'')+fmt(Math.abs(v)),{fs:8,a:'end'});
+ const inv=Math.min(SI.get(),4800);g+=RC(ox+1,y0,bw-2,inv*k,VERM,'rx="2"');
+ for(let n=1;n<=20;n++){const v=qA(n)*cpb(),h=Math.min(Math.abs(v),4800)*k;g+=RC(ox+n*bw+1,v>=0?y0-h:y0,bw-2,h,v>=0?GREEN:VERM,'rx="2"');}
+ g+=LN(ox,y0,ox+gw,y0,NAVY,1)+TX(ox+bw/2,y0-6,'0',{fs:8})+TX(ox+gw/2,H-6,'ano 0 (investimento) e anos 1 a 20',{fs:9,c:'#5B6B80'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent='US$ '+vg(r2(cpb()));$('k2').textContent=din(36*cpb())+' mi';$('k3').textContent=din(tot())+' mi';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto faltou? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Quanto faltou?</h1></header>
+<main>
+<div class="card"><h2>A régua dos desvios</h2><p class="muted" style="margin-top:0">Mude a chuva do ano, a média e o desvio padrão do lugar (arraste ou use − e +). A barra mostra quanto sobrou ou faltou, e o ponteiro mostra quantos desvios padrão o ano ficou longe da média.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ap"><b>Chuva do ano</b><input type="range"><span></span></div><div class="sl" id="am"><b>Média</b><input type="range"><span></span></div><div class="sl" id="as"><b>Desvio padrão</b><input type="range"><span></span></div><div class="kpi"><div>Anomalia<b id="k1"></b></div><div>Em %<b id="k2"></b></div><div class="o">z (desvios)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const pc=v=>(v>0?'+':'')+r1(v)+'%';const mil=v=>fmt(Math.round(v));
+const AP=SL('ap',0,2000,1,600,()=>draw(),v=>fmt(v)+' mm'),AM=SL('am',200,2000,10,800,()=>draw(),v=>fmt(v)+' mm'),AS=SL('as',20,600,1,150,()=>draw(),v=>fmt(v)+' mm');
+const an=()=>AP.get()-AM.get(),anp=()=>an()/AM.get()*100,z=()=>an()/AS.get();const laj=()=>AM.get()==650&&AS.get()==204;
+MIS.def(()=>[
+ ['Meça <b>2026</b> no Lajedo: chuva <b>357 mm</b>, média <b>650 mm</b>, desvio padrão <b>204 mm</b>.',()=>AP.get()==357&&laj(),'Faltaram 293 mm, 45% da média; z ≈ −1,44. Um ano assim vem, em média, a cada 15 anos.',()=>'Chuva 357, média 650, desvio 204.'],
+ ['Ainda no Lajedo, ache a chuva de um ano <b>20% abaixo</b> da média.',()=>laj()&&AP.get()==520,'520 mm: anomalia de −130 mm e z ≈ −0,64. Seco, mas dentro do "normal" do sertão.',()=>laj()?'Agora: '+pc(anp())+'.':'Volte a média para 650 e o desvio para 204.'],
+ ['Um lugar chuvoso: média <b>1 500 mm</b> e desvio <b>300 mm</b>. Ache a chuva com o <b>mesmo z de 2026</b> (entre −1,5 e −1,4).',()=>AM.get()==1500&&AS.get()==300&&z()>=-1.5&&z()<=-1.4,()=>fmt(AP.get())+' mm: faltaram '+fmt(-an())+' mm, muito mais que no Lajedo, mas o z é parecido. O z compara lugares diferentes.',()=>'Agora z = '+r2(z())+'.']]);
+function draw(){const W=340,H=200;let g=RC(0,0,W,H,'#fff','rx="10"');const ox=170,k=120/Math.max(AM.get(),AP.get()),y0=80;
+ const hm=AM.get()*k,hp=AP.get()*k;g+=RC(60,y0-hm*0.5,60,hm*0.5,AGUA_C,'stroke="'+AGUA_E+'"')+TX(90,y0+14,'média',{fs:9});
+ g+=RC(140,y0-hp*0.5,60,hp*0.5,an()<0?ORANGE:AGUA,'')+TX(170,y0+14,'este ano',{fs:9});
+ g+=LN(50,y0-hm*0.5,210,y0-hm*0.5,VERM,1.5,'4 3')+TX(230,y0-hm*0.25,(an()>=0?'+':'')+fmt(an())+' mm',{fs:12,c:an()<0?ORANGE:AGUA_E,a:'start'});
+ const X=v=>40+(Math.max(-3,Math.min(3,v))+3)*260/6,yr=160;
+ g+=RC(X(-3),yr-8,X(-1)-X(-3),16,'#FBD9C0','')+RC(X(-1),yr-8,X(1)-X(-1),16,'#E5EEF9','')+RC(X(1),yr-8,X(3)-X(1),16,'#C9DCF5','');
+ for(let v=-3;v<=3;v++)g+=LN(X(v),yr-10,X(v),yr+10,NAVY,1)+TX(X(v),yr+24,(v>0?'+':'')+v,{fs:9});
+ g+=TX(X(-2),yr-12,'seco',{fs:9,c:ORANGE})+TX(X(0),yr-12,'normal',{fs:9,c:AGUA_E})+TX(X(2),yr-12,'chuvoso',{fs:9,c:AGUA_E});
+ g+=PG([[X(z()),yr+2],[X(z())-7,yr-14],[X(z())+7,yr-14]],NAVY,'')+CIR(X(z()),yr,4,VERM);
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=(an()>=0?'+':'')+fmt(an())+' mm';$('k2').textContent=pc(anp());$('k3').textContent=r2(z());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

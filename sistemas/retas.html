@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mova as retas e ache o cruzamento · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.tres label{font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sistemas de Equações do 1º grau</div><h1 id="title">Mova as retas e ache o cruzamento</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const ng=v=>String(v).replace('-','−');
+const nf=v=>ng(+(+v).toFixed(2)).replace('.',',');
+// frações exatas
+const F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=mdc(n,d)||1;return {n:n/g,d:d/g};};
+const Fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),Fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),Fm=(a,b)=>F(a.n*b.n,a.d*b.d),Fd=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Fv=a=>a.n/a.d,Ft=a=>a.d===1?ng(a.n):ng(a.n)+'/'+a.d;
+// termo ax + by = c em texto
+function eq(a,b,c){let t='';const T=(k,l)=>{if(!k)return;const ab=Math.abs(k),m=(ab===1?'':ab)+l;t+=t?(k<0?' − ':' + ')+m:(k<0?'−':'')+m;};T(a,'x');T(b,'y');return (t||'0')+' = '+ng(c);}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+function plano(s,X0,Y0,W,H,xr,yr,passo){const sx=v=>X0+(v-xr[0])/(xr[1]-xr[0])*W,sy=v=>Y0+H-(v-yr[0])/(yr[1]-yr[0])*H;passo=passo||1;
+ for(let v=Math.ceil(xr[0]/passo)*passo;v<=xr[1];v+=passo)G.el('line',{x1:sx(v),y1:Y0,x2:sx(v),y2:Y0+H,stroke:'#EEF1F6'},s);
+ for(let v=Math.ceil(yr[0]/passo)*passo;v<=yr[1];v+=passo)G.el('line',{x1:X0,y1:sy(v),x2:X0+W,y2:sy(v),stroke:'#EEF1F6'},s);
+ if(yr[0]<=0&&yr[1]>=0)G.el('line',{x1:X0,y1:sy(0),x2:X0+W,y2:sy(0),stroke:'#9CA3AF','stroke-width':1.3},s);
+ if(xr[0]<=0&&xr[1]>=0)G.el('line',{x1:sx(0),y1:Y0,x2:sx(0),y2:Y0+H,stroke:'#9CA3AF','stroke-width':1.3},s);return {sx,sy};}
+// reta ax + by = c recortada na janela
+function retaEq(s,g,a,b,c,xr,yr,cor,o){let P=[];if(b!==0){[xr[0],xr[1]].forEach(x=>P.push([x,(c-a*x)/b]));}else if(a!==0){P=[[c/a,yr[0]],[c/a,yr[1]]];}else return;
+ G.el('line',Object.assign({x1:g.sx(P[0][0]),y1:g.sy(P[0][1]),x2:g.sx(P[1][0]),y2:g.sy(P[1][1]),stroke:cor,'stroke-width':3},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#E4F4E8',VM='#B91C1C',VMC='#FDE2E2',RX='#7A4BB5';
+function lb(id,t){$(id).textContent=t;}
+function clipW(s,X0,Y0,W,H){const id='c'+Math.random().toString(36).slice(2,7);const d=G.el('defs',{},s);const c=G.el('clipPath',{id},d);G.el('rect',{x:X0,y:Y0,width:W,height:H},c);return `url(#${id})`;}
+
+let Pt=[[0,5],[5,0],[1,0],[5,4]];
+function linha(p,q){const a=q[1]-p[1],b=-(q[0]-p[0]);let c=a*p[0]+b*p[1];const g=mdc(mdc(a,b),c)||1;let A=a/g,B=b/g,C=c/g;if(A<0||(A===0&&B<0)){A=-A;B=-B;C=-C;}return [A,B,C];}
+function draw(){const s=G.svg($('fig'),600,520),xr=[-6,8],yr=[-5,8],g=plano(s,40,10,520,480,xr,yr,1);
+ for(let v=-6;v<=8;v+=2)if(v)tx(s,g.sx(v),g.sy(0)+15,ng(v),{'font-size':10,'font-weight':400,fill:G.C.gy});
+ for(let v=-4;v<=8;v+=2)if(v)tx(s,g.sx(0)-10,g.sy(v)+4,ng(v),{'font-size':10,'font-weight':400,fill:G.C.gy});
+ const clip=clipW(s,40,10,520,480);
+ const E=[linha(Pt[0],Pt[1]),linha(Pt[2],Pt[3])];
+ [[E[0],AZ],[E[1],LA]].forEach(([e,c])=>retaEq(s,g,e[0],e[1],e[2],[-20,20],[-20,20],c,{'clip-path':clip}));
+ const det=E[0][0]*E[1][1]-E[1][0]*E[0][1];let M,cl='info',pas=`<div style="color:${AZ}">${eq(...E[0])}<small>reta azul (pelos pontos (${Pt[0]}) e (${Pt[1]}))</small></div><div style="color:${LA}">${eq(...E[1])}<small>reta laranja (pelos pontos (${Pt[2]}) e (${Pt[3]}))</small></div>`;
+ if(det!==0){const X=F(E[0][2]*E[1][1]-E[1][2]*E[0][1],det),Y=F(E[0][0]*E[1][2]-E[1][0]*E[0][2],det);
+  if(Fv(X)>=xr[0]&&Fv(X)<=xr[1]&&Fv(Y)>=yr[0]&&Fv(Y)<=yr[1]){G.el('circle',{cx:g.sx(Fv(X)),cy:g.sy(Fv(Y)),r:9,fill:VE},s);tx(s,g.sx(Fv(X))+12,g.sy(Fv(Y))-12,`(${Ft(X)}, ${Ft(Y)})`,{'font-size':14,fill:VE,'text-anchor':'start'});}
+  pas+=`<div><b>Encontro: (${Ft(X)}, ${Ft(Y)})</b><small>a solução do sistema formado pelas duas equações</small></div>`;M='As retas se cruzam num único ponto: o sistema tem uma solução.';cl='ok';}
+ else{const coinc=E[0][0]*E[1][2]===E[1][0]*E[0][2]&&E[0][1]*E[1][2]===E[1][1]*E[0][2];M=coinc?'As retas coincidem: infinitas soluções.':'As retas são paralelas: o sistema não tem solução.';cl='bad';}
+ Pt.forEach((p,i)=>{const h=G.el('g',{},s);G.el('circle',{cx:g.sx(p[0]),cy:g.sy(p[1]),r:9,fill:i<2?AZ:LA,stroke:'#fff','stroke-width':2},h);
+  G.arrasta(s,h,q=>{const x=Math.round(G.lim((q.x-40)/520*14-6,-6,8)),y=Math.round(G.lim(8-(q.y-10)/480*13,-5,8));const o=i%2?Pt[i-1]:Pt[i+1];if(x===o[0]&&y===o[1])return;Pt[i]=[x,y];draw();});});
+ $('pas').innerHTML=pas;msg('m',M+' Arraste as bolinhas para mover as retas.',cl);}
+draw();
+
+</script>
+</body>
+</html>

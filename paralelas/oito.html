@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os oito ângulos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Retas Paralelas e Transversais</div><h1 id="title">Os oito ângulos</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste a bolinha laranja para girar a transversal e a bolinha azul para girar a reta s.</p>
+<div class="fig" id="fig"></div><div class="big" id="res"></div>
+<label class="l">Acender pares</label><div class="ex" id="pares"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// setor de ângulo em SVG (y para baixo): ângulos matemáticos em graus, anti-horário
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+
+const W=560,H=360,ya=120,yb=250;let ang=60,incl=0,par=q.get('par')||'cor';
+const PARES={cor:['Correspondentes',[[1,5],[2,6],[3,7],[4,8]],'iguais'],alt:['Alternos internos',[[3,5],[4,6]],'iguais'],ext:['Alternos externos',[[1,7],[2,8]],'iguais'],
+ col:['Colaterais internos',[[4,5],[3,6]],'somam 180°'],colx:['Colaterais externos',[[1,8],[2,7]],'somam 180°'],opv:['Opostos pelo vértice',[[1,3],[2,4],[5,7],[6,8]],'iguais']};
+const CORES=['rgba(247,130,31,.55)','rgba(36,87,214,.45)','rgba(21,128,61,.45)','rgba(122,75,181,.45)'];
+function draw(){const s=G.svg($('fig'),W,H);const Pb=[230,yb];const t=ang*R;const Pa=[Pb[0]+(yb-ya)/Math.tan(t),ya];
+ // reta r horizontal em ya; reta s passa por Pb com inclinação incl
+ G.el('line',{x1:10,y1:ya,x2:W-10,y2:ya,stroke:G.C.navy,'stroke-width':3},s);
+ const si=incl*R;G.el('line',{x1:Pb[0]-400*Math.cos(si),y1:yb+400*Math.sin(si),x2:Pb[0]+400*Math.cos(si),y2:yb-400*Math.sin(si),stroke:G.C.navy,'stroke-width':3},s);
+ tx(s,W-14,ya-8,'r');tx(s,W-14,yb-400*Math.sin(si)*(W-14-Pb[0])/400-8,'s');
+ // interseção da transversal com s
+ const dir=[Math.cos(t),Math.sin(t)];// a transversal passa por Pa com direção ang; acha interseção com s
+ const den=Math.cos(t)*Math.sin(si)-Math.sin(t)*Math.cos(si);let Ps=Pb;if(Math.abs(den)>1e-6){const dx=Pb[0]-Pa[0],dy=-(Pb[1]-Pa[1]);const u=(dx*Math.sin(si)-dy*Math.cos(si))/den;Ps=[Pa[0]+u*Math.cos(t),Pa[1]-u*Math.sin(t)];}
+ G.el('line',{x1:Pa[0]-300*Math.cos(t),y1:Pa[1]+300*Math.sin(t),x2:Pa[0]+300*Math.cos(t),y2:Pa[1]-300*Math.sin(t),stroke:G.C.bl,'stroke-width':3},s);
+ // ângulos em cada cruzamento (graus, anti-horário a partir de +x)
+ const setA=[[0,ang],[ang,180],[180,180+ang],[180+ang,360]];
+ const nb=incl;const setB=[[nb,ang],[ang,nb+180],[nb+180,ang+180],[ang+180,nb+360]];
+ const med=k=>{const [a,b]=k<=4?setA[k-1]:setB[k-5];return ((b-a)%360+360)%360;};
+ const pr=PARES[par][1];const corDe={};
+ // a cor indica a medida: ângulos congruentes têm a mesma cor (com r // s os de baixo repetem as cores de cima; inclinando s, trocam)
+ const acesos=[...new Set(pr.flat())].sort((x,y)=>x-y),corMed={};acesos.forEach(k=>{const m=Math.round(med(k));if(!(m in corMed))corMed[m]=CORES[Object.keys(corMed).length%CORES.length];corDe[k]=corMed[m];});
+ for(let k=1;k<=8;k++){const [a,b]=k<=4?setA[k-1]:setB[k-5],P0=k<=4?Pa:Ps;if(corDe[k])setor(s,P0[0],P0[1],a,b,38,corDe[k],'#fff');
+  const m=(a+b)/2*R;tx(s,P0[0]+58*Math.cos(m),P0[1]-58*Math.sin(m)+5,k,{'font-size':13});tx(s,P0[0]+58*Math.cos(m),P0[1]-58*Math.sin(m)+21,br(med(k),0)+'°',{'font-size':11,'font-weight':400,fill:G.C.gy});}
+ const g1=G.el('g',{},s);const h1=[Pa[0]+120*Math.cos(t),Pa[1]-120*Math.sin(t)];G.el('circle',{cx:h1[0],cy:h1[1],r:11,fill:G.C.or,stroke:'#fff','stroke-width':3},g1);
+ G.arrasta(s,g1,p=>{let a=Math.atan2(Pa[1]-p.y,p.x-Pa[0])/R;if(a<0)a+=180;ang=Math.round(G.lim(a,25,155));draw();});
+ const g2=G.el('g',{},s);const h2=[Pb[0]+250*Math.cos(si),yb-250*Math.sin(si)];G.el('circle',{cx:h2[0],cy:h2[1],r:11,fill:G.C.bl,stroke:'#fff','stroke-width':3},g2);
+ G.arrasta(s,g2,p=>{let a=Math.atan2(yb-p.y,p.x-Pb[0])/R;incl=Math.round(G.lim(a,-20,20));if(Math.abs(incl)<=1)incl=0;draw();});
+ const ok=incl===0;$('res').innerHTML=ok?'r // s':'r e s <span class="k">não</span> são paralelas';
+ const [nm,,rel]=PARES[par];const conf=pr.map(([a,b])=>{const ma=med(a),mb=med(b);return rel==='iguais'?Math.abs(ma-mb)<0.5:Math.abs(ma+mb-180)<0.5;}).every(Boolean);
+ msg('m',`<b>${nm}</b>: ${pr.map(p=>p.join(' e ')).join(', ')}. Mesma cor, mesma medida. ${par==='opv'?(ok?`Cada par é sempre igual. E como r // s, os dois cruzamentos têm as mesmas medidas: 1, 3, 5 e 7 são congruentes (${br(med(1),0)}°), assim como 2, 4, 6 e 8 (${br(med(2),0)}°). Por isso têm a mesma cor.`:`Cada par continua igual (1 = 3, 2 = 4, 5 = 7, 6 = 8). Mas r e s não são paralelas: os ângulos de baixo (${br(med(5),0)}° e ${br(med(6),0)}°) já não são iguais aos de cima (${br(med(1),0)}° e ${br(med(2),0)}°). Por isso as cores trocam.`):ok?`Com r // s eles ${rel}. Confira nos números.`:(conf?'':'Com as retas inclinadas, a relação quebra: ')+`os pares ${conf?'ainda ':'não '}${rel==='iguais'?'são iguais':'somam 180°'}.`}`,ok||par==='opv'?'ok':'bad');}
+$('pares').innerHTML=Object.entries(PARES).map(([k,v])=>`<button class="${k===par?'on':'alt'}" data-k="${k}">${v[0]}</button>`).join('');
+[...$('pares').children].forEach(b=>b.onclick=()=>{par=b.dataset.k;[...$('pares').children].forEach(c=>c.className=c===b?'on':'alt');draw();});draw();
+
+</script>
+</body>
+</html>

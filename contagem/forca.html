@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meça a força de uma senha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lin input[type=text]{width:160px;font-size:18px;padding:4px;text-transform:uppercase}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem: o Princípio Multiplicativo</div><h1 id="title">Meça a força de uma senha</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ln"></label><input type="range" id="sn" min="1" max="16" value="8">
+<div class="ex"><button id="c0">algarismos (10)</button><button id="c1">minúsculas (26)</button><button id="c2">maiúsculas (26)</button><button id="c3">símbolos (32)</button></div>
+<label class="l" id="lv"></label><input type="range" id="sv" min="3" max="12" value="9">
+<div class="fig" id="fig"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+function bola(s,x,y,r,t,cor,fs){G.el('circle',{cx:x,cy:y,r,fill:cor,stroke:G.C.navy,'stroke-width':1.5},s);return tx(s,x,y+(fs||13)*0.36,t,{'font-size':fs||13});}
+const fat=n=>n<=1?1:n*fat(n-1);
+const PAL=['#FDE3CC','#DCE6FB','#DCFCE7','#EBDDF7','#FEF3C7','#E0F2FE','#FCE7F3','#F3F4F6'];
+function slider(id,v){$(id).value=v;}
+
+const SUP=e=>String(e).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');let n=8,tipos=[false,true,false,false],vel=9;const QT=[10,26,26,32];
+function tempo(sg){const u=[[31557600,'anos'],[86400,'dias'],[3600,'horas'],[60,'minutos'],[1,'segundos']];if(sg<1)return 'menos de 1 segundo';
+ for(const [v,t] of u)if(sg>=v){const q=sg/v;return (q>=1e6?q.toExponential(1).replace('.',',').replace('e+',' × 10^'):fmt(q))+' '+t;}}
+function draw(){slider('sn',n);slider('sv',vel);$('ln').textContent=`Tamanho da senha: ${n} caracteres`;['c0','c1','c2','c3'].forEach((b,i)=>$(b).className=tipos[i]?'on':'alt');
+ $('lv').textContent=`Robô testa ${vel<=6?fmt(Math.pow(10,vel)):'10'+SUP(vel)} senhas por segundo`;
+ const k=tipos.reduce((a,t,i)=>a+(t?QT[i]:0),0)||10,lg=n*Math.log10(k),s=G.svg($('fig'),600,210);
+ // barra em escala de algarismos
+ const mx=40;G.el('rect',{x:20,y:30,width:560,height:34,rx:8,fill:'#F3F4F6',stroke:'#D7DEEA'},s);
+ const w=560*Math.min(1,lg/mx),cor=lg<8?'#B91C1C':lg<12?'#F7821F':lg<16?'#EAB308':'#15803D';G.el('rect',{x:20,y:30,width:Math.max(6,w),height:34,rx:8,fill:cor},s);
+ for(let e=0;e<=mx;e+=5){const x=20+560*e/mx;G.el('line',{x1:x,y1:66,x2:x,y2:74,stroke:G.C.gy},s);tx(s,x,90,e?'10'+SUP(e):'1',{'font-size':11,fill:G.C.gy,'font-weight':400});}
+ const sg=Math.pow(10,lg-vel)/2;tx(s,300,130,`${k} tipos de caractere, ${n} posições: ${k}${SUP(n)} senhas`,{'font-size':15});
+ tx(s,300,165,`tempo médio para o robô acertar: ${tempo(sg)}`,{'font-size':15,fill:cor});
+ tx(s,300,195,lg<8?'fraca':lg<12?'média':lg<16?'boa':'forte',{'font-size':18,fill:cor});
+ $('res').innerHTML=`${k}${n>1?` · ${k}`.repeat(Math.min(n-1,3))+(n>4?' · …':''):''} = <span class="k">${lg<15?fmt(Math.pow(10,lg)):'≈ '+Math.pow(10,lg%1).toFixed(1).replace('.',',')+' × 10<sup>'+Math.floor(lg)+'</sup>'}</span>`;
+ msg('m','Cada caractere a mais multiplica o total pelo número de tipos. Misturar tipos aumenta a base; aumentar o tamanho aumenta o expoente.');}
+$('sn').oninput=()=>{n=+$('sn').value;draw();};$('sv').oninput=()=>{vel=+$('sv').value;draw();};
+['c0','c1','c2','c3'].forEach((b,i)=>$(b).onclick=()=>{tipos[i]=!tipos[i];if(!tipos.some(t=>t))tipos[i]=true;draw();});draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A distância de um ponto a uma reta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ponto, Reta e Plano</div><h1 id="title">A distância de um ponto a uma reta</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste o ponto P e o ponto Q, que anda sobre a reta r. Procure o menor caminho de P até a reta.</p>
+<div class="fig" id="fig"></div><div class="big" id="med"></div><div id="m"></div></div>
+<div class="card"><h2>Recorde</h2><div id="rec" class="muted">Mova Q para encontrar o menor segmento PQ.</div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const W=560,H=340,Y=270,U=40;let P={x:260,y:90},Q={x:400,y:Y},rec=Infinity;
+function draw(){const s=G.svg($('fig'),W,H);for(let x=0;x<=W;x+=U)G.el('line',{x1:x,y1:0,x2:x,y2:H,stroke:'#F1F4F9'},s);for(let y=10;y<=H;y+=U)G.el('line',{x1:0,y1:y,x2:W,y2:y,stroke:'#F1F4F9'},s);
+ G.el('line',{x1:0,y1:Y,x2:W,y2:Y,stroke:G.C.navy,'stroke-width':3},s);const tr=G.el('text',{x:W-20,y:Y-8,'font-size':18,'font-weight':700,fill:G.C.navy},s);tr.textContent='r';
+ G.el('line',{x1:P.x,y1:P.y,x2:P.x,y2:Y,stroke:G.C.lg,'stroke-width':2,'stroke-dasharray':'5 4'},s);
+ const d=G.dist(P,Q),dm=Y-P.y,perp=Math.abs(Q.x-P.x)<3;
+ G.el('line',{x1:P.x,y1:P.y,x2:Q.x,y2:Q.y,stroke:perp?G.C.gr:G.C.or,'stroke-width':4},s);
+ if(perp)G.el('path',{d:`M${P.x} ${Y-14} L${P.x+14} ${Y-14} L${P.x+14} ${Y}`,fill:'none',stroke:G.C.gr,'stroke-width':2},s);
+ [['P',P,G.C.navy,q=>{P.x=G.lim(q.x,20,W-20);P.y=G.lim(q.y,20,Y-30);rec=Infinity;draw();}],['Q',Q,G.C.or,q=>{Q.x=G.lim(q.x,10,W-10);if(Math.abs(Q.x-P.x)<8)Q.x=P.x;draw();}]].forEach(([n,p,c,f])=>{
+  const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:20,fill:'transparent'},g);G.el('circle',{cx:p.x,cy:p.y,r:9,fill:c,stroke:'#fff','stroke-width':2},g);
+  const t=G.el('text',{x:p.x+12,y:p.y-12,'font-size':16,'font-weight':700,fill:c},g);t.textContent=n;G.arrasta(s,g,f);});
+ rec=Math.min(rec,d);$('med').innerHTML=`PQ = <span class="k">${G.f1(d/U)}</span> quadradinhos`;
+ msg('m',perp?`Esse é o menor caminho: PQ é perpendicular a r. A distância de P até r é ${G.f1(dm/U)} quadradinhos.`:`Ainda dá para encurtar. A distância de P até r é menor que ${G.f1(d/U)}.`,perp?'ok':'info');
+ $('rec').innerHTML=`Menor PQ que você achou: <b>${G.f1(rec/U)}</b> quadradinhos.`;}
+draw();
+
+</script>
+</body>
+</html>

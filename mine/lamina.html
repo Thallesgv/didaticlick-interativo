@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O desbaste · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O desbaste</h1></header>
+<main>
+<div class="card"><h2>Até 30 micrômetros</h2><p class="muted" style="margin-top:0">Mude a espessura da lasca, o quanto cada passada tira (um tanto fixo, uma porcentagem, ou os dois) e o número de passadas (arraste ou use − e +). A régua da esquerda está em milímetros; a lupa da direita, em micrômetros.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="si"><b>Espessura da lasca</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Tira por passada (fixo)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Tira por passada (porcentagem)</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Passadas</b><input type="range"><span></span></div><div class="kpi"><div>Espessura<b id="k1"></b></div><div>Em micrômetros<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const AZUL_RAIO='#2F5FA8',LUZ='#F2B705';
+const meio=n=>{const t=Math.max(0,Math.min(1,(n-1)/1.5));return `rgb(${Math.round(240-60*t)},${Math.round(246-40*t)},${Math.round(252-30*t)})`;};
+const SI=SL('si',0.1,2,0.01,1.03,()=>draw(),v=>F(v,2)+' mm'),SF=SL('sf',0,0.2,0.01,0.1,()=>draw(),v=>F(v,2)+' mm'),SP=SL('sp',0,30,1,0,()=>draw(),v=>v+'%'),SK=SL('sk',0,40,1,0,()=>draw(),v=>v);
+const seq=()=>{let t=SI.get(),L=[t];for(let k=0;k<SK.get();k++){t=Math.max(0,t*(1-SP.get()/100)-SF.get());L.push(t);}return L;},fim=()=>{const L=seq();return L[L.length-1];},um=()=>Math.round(fim()*1000*10)/10;
+const no30=()=>Math.abs(fim()-0.03)<0.0005,passou=()=>fim()<0.0295;
+MIS.def(()=>[
+ ['Com a lasca de <b>1,03 mm</b> e o rebolo grosso de <b>0,10 mm</b>, chegue a <b>30 μm</b>.',()=>q(SI.get(),1.03)&&q(SF.get(),0.1)&&SP.get()==0&&no30(),'10 passadas: 1,03 − 10 × 0,10 = 0,03 mm. Na vida real, as últimas são com o rebolo fino, para não passar do ponto.',()=>!(q(SI.get(),1.03)&&q(SF.get(),0.1)&&SP.get()==0)?'Lasca 1,03 mm, 0,10 mm fixo e 0% por passada.':'Agora a lasca tem '+F(fim(),2)+' mm.'],
+ ['Um rebolo que tira <b>20%</b> por passada (e nada fixo), partindo de <b>1,20 mm</b>: quantas passadas até ficar com <b>30 μm ou menos</b>?',()=>q(SI.get(),1.2)&&q(SF.get(),0)&&SP.get()==20&&fim()<=0.03&&seq()[SK.get()-1]>0.03,'17 passadas: 1,20 × 0,8<sup>17</sup> ≈ 0,027 mm. Com porcentagem, cada passada tira menos que a anterior.',()=>!(q(SI.get(),1.2)&&q(SF.get(),0)&&SP.get()==20)?'Lasca 1,20 mm, 0 mm fixo e 20% por passada.':'Agora: '+F(fim(),3)+' mm com '+SK.get()+' passadas.'],
+ ['Só com o rebolo <b>fino</b>: lasca de <b>0,13 mm</b>, <b>0,01 mm</b> por passada. Chegue a 30 μm.',()=>q(SI.get(),0.13)&&q(SF.get(),0.01)&&SP.get()==0&&no30(),'10 passadas de 0,01 mm. Somando com as 9 grossas, o Seu Benedito fez 19.',()=>!(q(SI.get(),0.13)&&q(SF.get(),0.01)&&SP.get()==0)?'Lasca 0,13 mm, 0,01 mm fixo e 0%.':'Agora a lasca tem '+F(fim()*1000,0)+' μm.']]);
+function draw(){const W=340,H=260;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=40,yb=220,Y=mm=>yb-mm/2*190;g+=LN(x0,yb,x0,Y(2),NAVY,1.2);
+ for(let k=0;k<=20;k++){const mm=k/10;g+=LN(x0-(k%5?3:6),Y(mm),x0,Y(mm),NAVY,1)+(k%5==0?TX(x0-9,Y(mm)+3,F(mm,1),{fs:9,a:'end'}):'');}
+ g+=TX(x0,Y(2)-8,'mm',{fs:9});
+ g+=RC(x0+10,yb,90,8,'#BFDBFE','stroke="'+NAVY+'" stroke-width="0.6"')+RC(x0+20,Y(SI.get()),70,yb-Y(SI.get()),'none','stroke="#9CA3AF" stroke-dasharray="3 3"')+RC(x0+20,Y(fim()),70,yb-Y(fim()),GEMA,'');
+ const X1=200,Z=um=>yb-um/100*190;g+=RC(X1-10,Z(100)-10,130,200,'#F8FAFC','stroke="#CBD5E1"')+TX(X1+55,Z(100)-16,'lupa: 0 a 100 μm',{fs:10,c:NAVY});
+ for(let k=0;k<=10;k++){const u=k*10;g+=LN(X1,Z(u),X1+6,Z(u),NAVY,1)+(k%2==0?TX(X1-3,Z(u)+3,u,{fs:8,a:'end'}):'');}
+ g+=LN(X1+10,Z(30),X1+115,Z(30),ORANGE,1.5,'4 3')+TX(X1+115,Z(30)-4,'30 μm',{fs:9,a:'end',c:ORANGE});
+ const u=Math.min(100,fim()*1000);g+=RC(X1+25,yb,80,6,'#BFDBFE','')+RC(X1+30,Z(u),70,yb-Z(u),GEMA,'');if(fim()*1000>100)g+=TX(X1+65,Z(100)+14,'grossa demais',{fs:9,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(fim(),3)+' mm';$('k2').textContent=vg(um())+' μm';$('k3').textContent=fim()<=0?'furou a lâmina!':no30()?'no ponto':passou()?'passou do ponto':'ainda grossa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

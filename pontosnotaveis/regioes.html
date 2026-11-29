@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Divida a cidade entre três antenas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Pontos Notáveis do Triângulo</div><h1 id="title">Divida a cidade entre três antenas</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ln"></label><input type="range" id="sn" min="2" max="6" value="3">
+<div class="ex"><button id="bm">Mediatrizes e circuncentro</button></div>
+<div class="fig" id="fig"></div><p class="dica">Arraste as antenas e a casa (bolinha branca).</p><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=v=>String(+(+v).toFixed(1)).replace('.',',').replace('-','−');
+const R=Math.PI/180,U=40;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',VE='#15803D',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+// mesma cor = mesmo ponto em todo o livro: O azul, I verde, G laranja, H roxo
+const CO=AZ,CI=VE,CG=LA,CH=RX;
+function lb(id,t){$(id).textContent=t;}
+const di=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+function circ(P){const[[ax,ay],[bx,by],[cx,cy]]=P,d=2*(ax*(by-cy)+bx*(cy-ay)+cx*(ay-by));if(Math.abs(d)<1e-6)return null;
+ return [((ax*ax+ay*ay)*(by-cy)+(bx*bx+by*by)*(cy-ay)+(cx*cx+cy*cy)*(ay-by))/d,((ax*ax+ay*ay)*(cx-bx)+(bx*bx+by*by)*(ax-cx)+(cx*cx+cy*cy)*(bx-ax))/d];}
+function inc(P){const a=di(P[1],P[2]),b=di(P[0],P[2]),c=di(P[0],P[1]),s=a+b+c;return [(a*P[0][0]+b*P[1][0]+c*P[2][0])/s,(a*P[0][1]+b*P[1][1]+c*P[2][1])/s];}
+const bar=P=>[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+function ort(P){const O=circ(P),g=bar(P);return O?[3*g[0]-2*O[0],3*g[1]-2*O[1]]:null;}
+function pe(p,q,r){const dx=r[0]-q[0],dy=r[1]-q[1],t=((p[0]-q[0])*dx+(p[1]-q[1])*dy)/(dx*dx+dy*dy);return [q[0]+t*dx,q[1]+t*dy];}
+function ang(V,P,Q){const a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]);let d=Math.abs(a-b);if(d>Math.PI)d=2*Math.PI-d;return d/R;}
+function ln(s,p,q,cor,w,tr,op){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round',opacity:op||1},s);}
+function retaS(s,p,q,cor,w,tr){const e=G.estende({x:p[0],y:p[1]},{x:q[0],y:q[1]},s.W,s.H);if(e[0])ln(s,[e[0].x,e[0].y],[e[1].x,e[1].y],cor,w,tr);}
+function pto(s,p,cor,nome,dx,dy,r){G.el('circle',{cx:p[0],cy:p[1],r:r||7,fill:cor,stroke:'#fff','stroke-width':2},s);if(nome)tx(s,p[0]+(dx??14),p[1]+(dy??-10),nome,{fill:cor});}
+function reto(s,Q,P1,P2,cor){const u=(a,b)=>{const n=di(a,b)||1;return [(b[0]-a[0])/n,(b[1]-a[1])/n];},a=u(Q,P1),b=u(Q,P2),k=11;
+ G.el('polyline',{points:`${Q[0]+a[0]*k},${Q[1]+a[1]*k} ${Q[0]+(a[0]+b[0])*k},${Q[1]+(a[1]+b[1])*k} ${Q[0]+b[0]*k},${Q[1]+b[1]*k}`,fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+function triS(s,P,o){o=o||{};G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:o.fill||AZC,stroke:o.cor||G.C.navy,'stroke-width':o.w||3,'stroke-linejoin':'round'},s);}
+// vértices arrastáveis: V é um vetor de pontos; nomes nas pontas
+function vertices(s,V,nomes,cb,cor,box){box=box||[20,20,s.W-20,s.H-20];const g=bar(V.length===3?V:[V[0],V[1],V[1]]);
+ V.forEach((p,i)=>{const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:10,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},h);
+  if(nomes){const dx=p[0]-g[0],dy=p[1]-g[1],n=Math.hypot(dx,dy)||1;tx(s,p[0]+dx/n*22,p[1]+dy/n*22+5,nomes[i]);}
+  G.arrasta(s,h,q=>{V[i]=[G.lim(q.x,box[0],box[2]),G.lim(q.y,box[1],box[3])];cb();});});}
+function tipo(P){const a=[ang(P[0],P[1],P[2]),ang(P[1],P[0],P[2]),ang(P[2],P[0],P[1])],m=Math.max(...a);return m>90.8?'obtusângulo':m>89.2?'retângulo':'acutângulo';}
+function dentro(P,p){const s=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const d1=s(P[0],P[1],p),d2=s(P[1],P[2],p),d3=s(P[2],P[0],p);return !((d1<-1||d2<-1||d3<-1)&&(d1>1||d2>1||d3>1));}
+const md=(p,q)=>nf(di(p,q)/U);
+
+const BASE=[[140,300],[460,320],[290,110],[520,100],[80,90],[330,380]],CS=['#DCE6FB','#FDE3CC','#DCFCE7','#EDE3F7','#FDE2E2','#FEF3C7'],CF=[AZ,LA,VE,RX,VM,'#B45309'];
+let A=BASE.map(p=>p.slice()),casa=[380,220],bm=true;
+function draw(){const n=+$('sn').value;lb('ln',`Número de antenas: ${n}`);$('bm').className=bm?'on':'alt';const s=G.svg($('fig'),600,420),An=A.slice(0,n);
+ const st=12;for(let x=0;x<600;x+=st)for(let y=0;y<420;y+=st){const c=[x+st/2,y+st/2];let k=0;An.forEach((p,i)=>{if(di(c,p)<di(c,An[k]))k=i;});G.el('rect',{x,y,width:st+0.5,height:st+0.5,fill:CS[k]},s);}
+ if(bm&&n===2){const M=mid(An[0],An[1]);retaS(s,M,[M[0]-(An[1][1]-An[0][1]),M[1]+(An[1][0]-An[0][0])],CO,2.5);}
+ if(bm&&n===3){const O=circ(An);if(O){[[0,1],[1,2],[2,0]].forEach(([i,j])=>{const t=An[3-i-j],M=mid(An[i],An[j]);let dv=[-(An[j][1]-An[i][1]),An[j][0]-An[i][0]];if((t[0]-M[0])*dv[0]+(t[1]-M[1])*dv[1]>0)dv=[-dv[0],-dv[1]];
+  const e=G.estende({x:O[0],y:O[1]},{x:O[0]+dv[0],y:O[1]+dv[1]},600,420),far=[e[0],e[1]].sort((p,q)=>((q.x-O[0])*dv[0]+(q.y-O[1])*dv[1])-((p.x-O[0])*dv[0]+(p.y-O[1])*dv[1]))[0];
+  if(O[0]>=0&&O[0]<=600&&O[1]>=0&&O[1]<=420)ln(s,O,[far.x,far.y],CO,2.5);});
+  if(O[0]>=0&&O[0]<=600&&O[1]>=0&&O[1]<=420){G.el('circle',{cx:O[0],cy:O[1],r:di(O,An[0]),fill:'none',stroke:CO,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);pto(s,O,CO,'O',14,-10,7);}}}
+ let k=0;An.forEach((p,i)=>{if(di(casa,p)<di(casa,An[k]))k=i;});ln(s,casa,An[k],CF[k],3,'6 4');
+ An.forEach((p,i)=>{const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:12,fill:CF[i],stroke:'#fff','stroke-width':2},h);tx(s,p[0],p[1]-18,'ABCDEF'[i],{fill:CF[i]});
+  G.arrasta(s,h,q=>{A[i]=[G.lim(q.x,12,588),G.lim(q.y,12,408)];draw();});});
+ const hc=G.el('g',{},s);G.el('circle',{cx:casa[0],cy:casa[1],r:10,fill:'#fff',stroke:G.C.navy,'stroke-width':3},hc);G.arrasta(s,hc,q=>{casa=[G.lim(q.x,10,590),G.lim(q.y,10,410)];draw();});
+ const ds=An.map(p=>di(casa,p)/U*100);
+ $('pas').innerHTML=`<div>A casa é atendida pela antena ${'ABCDEF'[k]}<small>distâncias: ${ds.map((d,i)=>'ABCDEF'[i]+' '+Math.round(d)+' m').join(' · ')}</small></div>`;
+ msg('m',n===3?'As fronteiras entre as cores são pedaços de mediatrizes e se encontram no circuncentro O, igualmente longe das três antenas.':n===2?'Com duas antenas, a fronteira é a mediatriz entre elas.':'Com mais antenas, cada fronteira continua sendo um pedaço de mediatriz entre duas antenas vizinhas.','ok');}
+$('sn').oninput=draw;$('bm').onclick=()=>{bm=!bm;draw();};draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espalhe a coleção · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Espalhe a coleção</h1></header>
+<main>
+<div class="card"><h2>Espalhamento em torno da média</h2><p class="muted" style="margin-top:0">Mude o espalhamento (que multiplica a distância de cada peça até a média 41) e o deslocamento (que soma o mesmo valor a todas) (arraste ou use − e +). A faixa laranja é média ± 1 desvio padrão; os traços são os desvios.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Espalhamento</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Deslocamento</b><input type="range"><span></span></div><div class="kpi"><div>Média<b id="k1"></b></div><div>Desvio padrão<b id="k2"></b></div><div class="o">Peças na faixa<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const UM=[18,24,27,31,36,42,47,53,61,71],CR=[64,71,80,84,97,104,116,123,142,156],RA=30.588549618320613,RB=1.783206106870229,SR=1.8697879211902624;
+const media=a=>a.reduce((s,v)=>s+v,0)/a.length,mediana=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;},dp=a=>{const m=media(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+const SS=SL('ss',0,2,0.05,1.5,()=>draw(),v=>'× '+vg(r2(v))),SD=SL('sd',-20,20,1,5,()=>draw(),v=>(v>0?'+':'')+v+' mm');
+const eq=(a,b)=>Math.abs(a-b)<1e-6,dados=()=>UM.map(u=>41+SS.get()*(u-41)+SD.get());
+MIS.def(()=>[
+ ['Volte para a <b>coleção original</b>.',()=>eq(SS.get(),1)&&SD.get()==0,'Média 41 e desvio padrão 16,2 mm: 6 das 10 peças na faixa.',()=>'Espalhamento × 1 e deslocamento 0.'],
+ ['Aperte os dados até o desvio padrão <b>cair à metade</b> (sem deslocar).',()=>eq(SS.get(),0.5)&&SD.get()==0,'Espalhamento × 0,5: desvio padrão 8,1 mm. A média não mudou.',()=>SD.get()!=0?'Deixe o deslocamento em 0.':'Agora o desvio padrão é '+vg(r1(dp(dados())))+' mm.'],
+ ['Volte ao espalhamento original e <b>desloque tudo 10 mm</b> para a direita.',()=>eq(SS.get(),1)&&SD.get()==10,'Média 51, desvio padrão 16,2: deslocar muda o centro, não o espalhamento.',()=>!eq(SS.get(),1)?'Espalhamento × 1.':'Deslocamento de +10 mm.']]);
+function draw(){const W=340,H=230,x0=20,w=300,X=u=>x0+(u+20)/140*w,d=dados(),m=media(d),s=dp(d),yb=200;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(Math.max(x0,X(m-s)),20,Math.min(x0+w,X(m+s))-Math.max(x0,X(m-s)),yb-20,'#FFF4E8');
+ g+=LN(x0,yb,x0+w,yb,NAVY,1);for(let u=-20;u<=120;u+=20)g+=LN(X(u),yb-4,X(u),yb+4,NAVY,1)+TX(X(u),yb+18,u,{fs:9});
+ g+=LN(X(m),20,X(m),yb,ORANGE,1.2,'4 3')+TX(X(m),16,'média '+vg(r1(m)),{fs:10,c:ORANGE});
+ d.forEach((u,i)=>{const y=yb-14-i*16;g+=LN(X(m),y,X(u),y,u<m?VERM:'#15803D',2)+CIR(X(u),y,4,NAVY);});
+ const dentro=d.filter(u=>Math.abs(u-m)<=s+1e-9).length;
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r1(m))+' mm';$('k2').textContent=vg(r1(s))+' mm';$('k3').textContent=dentro+' de 10';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meça a Terra como Eratóstenes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Retas Paralelas e Transversais</div><h1 id="title">Meça a Terra como Eratóstenes</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div>
+<label class="l" id="ra"></label><input type="range" id="sa" min="2" max="20" step="0.1" value="7.2">
+<label class="l" id="rd"></label><input type="range" id="sd" min="200" max="2000" step="10" value="800">
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// setor de ângulo em SVG (y para baixo): ângulos matemáticos em graus, anti-horário
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+
+function draw(){const a=+$('sa').value,dk=+$('sd').value,s=G.svg($('fig'),560,360),cx=200,cy=230,Rr=120,ex=a*3;// exagero para ver
+ $('ra').textContent=`Ângulo da sombra em Alexandria: ${br(a)}°`;$('rd').textContent=`Distância entre as cidades: ${dk} km`;
+ for(let i=0;i<9;i++){const x=30+i*62;G.el('line',{x1:x,y1:10,x2:x,y2:cy-Math.sqrt(Math.max(0,Rr*Rr-(x-cx)*(x-cx)))-2,stroke:'#FACC15','stroke-width':2,opacity:.8},s);}
+ tx(s,520,30,'raios de Sol',{fill:'#CA8A04','font-size':12,'text-anchor':'end'});
+ G.el('circle',{cx,cy,r:Rr,fill:'#DBEAFE',stroke:G.C.navy,'stroke-width':2},s);
+ const S0=90,A0=90+ex,Sp=[cx+Rr*Math.cos(S0*R),cy-Rr*Math.sin(S0*R)],Ap=[cx+Rr*Math.cos(A0*R),cy-Rr*Math.sin(A0*R)];
+ G.el('line',{x1:cx,y1:cy,x2:Sp[0],y2:Sp[1]-40,stroke:G.C.gy,'stroke-dasharray':'4 4'},s);G.el('line',{x1:cx,y1:cy,x2:cx+(Rr+50)*Math.cos(A0*R),y2:cy-(Rr+50)*Math.sin(A0*R),stroke:G.C.navy,'stroke-width':2},s);
+ setor(s,cx,cy,90,90+ex,40,'rgba(21,128,61,.5)','#fff');
+ G.el('line',{x1:Ap[0],y1:Ap[1],x2:Ap[0],y2:Ap[1]-70,stroke:'#CA8A04','stroke-width':3},s);
+ const tip=[cx+(Rr+50)*Math.cos(A0*R),cy-(Rr+50)*Math.sin(A0*R)];setor(s,Ap[0],Ap[1],90,90+ex,30,'rgba(247,130,31,.6)','#fff');
+ G.el('circle',{cx:Sp[0],cy:Sp[1],r:6,fill:G.C.or},s);G.el('circle',{cx:Ap[0],cy:Ap[1],r:6,fill:G.C.or},s);
+ tx(s,Sp[0]+30,Sp[1]+16,'Siena',{'font-size':12});tx(s,Ap[0]-50,Ap[1]+4,'Alexandria',{'font-size':12});
+ tx(s,cx,cy+Rr+22,'ângulo desenhado 3 vezes maior para dar para ver',{'font-size':11,'font-weight':400,fill:G.C.gy});
+ const fr=360/a,vol=fr*dk;$('res').innerHTML=`360° ÷ ${br(a)}° = ${br(fr)} · volta = ${br(fr)} × ${dk} km = <span class="k">${Math.round(vol).toLocaleString('pt-BR')} km</span>`;
+ msg('m',`Os raios são paralelos: o ângulo laranja (a sombra em Alexandria) e o verde (no centro da Terra) são alternos internos, então são iguais. A volta real da Terra é de cerca de 40 000 km; ${Math.abs(vol-40000)<2000?'você chegou perto!':'ajuste os valores de Eratóstenes: 7,2° e cerca de 800 km.'}`,Math.abs(vol-40000)<2000?'ok':'info');}
+$('sa').oninput=draw;$('sd').oninput=draw;draw();
+
+</script>
+</body>
+</html>

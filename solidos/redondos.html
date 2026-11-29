@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cilindro, cone e esfera · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sólidos Geométricos</div><h1 id="title">Cilindro, cone e esfera</h1></header>
+<main>
+
+<div class="card"><div class="ex"><button id="b-cil">Cilindro</button><button id="b-cone" class="alt">Cone</button><button id="b-esf" class="alt">Esfera</button></div>
+<p class="muted" style="margin:0 0 6px;font-size:13px;text-align:center">Arraste a figura com o dedo para girar o sólido.</p>
+<div class="fig" id="fig"></div>
+<label class="l" id="lg"></label><input type="range" id="sg" min="0" max="360" step="5" value="360">
+<label class="l" id="lr"></label><input type="range" id="sr" min="0.4" max="1.3" step="0.05" value="0.85">
+<div id="ch"><label class="l" id="lh"></label><input type="range" id="sh" min="0.6" max="2.2" step="0.05" value="1.6"></div>
+<div class="ex" id="el"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const S3={
+ rot(p,a,b){let[x,y,z]=p;let c=Math.cos(a),s=Math.sin(a);[x,z]=[c*x+s*z,-s*x+c*z];c=Math.cos(b);s=Math.sin(b);[y,z]=[c*y-s*z,s*y+c*z];return[x,y,z];},
+ sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+ cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ nrm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return a.map(v=>v/l);},
+ cen(P){const c=[0,0,0];P.forEach(p=>{c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];});return c.map(v=>v/P.length);},
+ newell(P){const n=[0,0,0];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);}return S3.nrm(n);},
+ tom(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.round(255-(255-v)*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;},
+};
+const LUZ=S3.nrm([-0.45,0.65,0.62]);
+function Vista(cont,W,H,draw,o){
+ const V=Object.assign({a:-0.62,b:0.42,u:80,W,H,cx:W/2,cy:H/2},o||{});
+ V.R=p=>S3.rot(p,V.a,V.b);V.P=p=>{const r=V.R(p);return [V.cx+r[0]*V.u,V.cy-r[1]*V.u,r[2]];};
+ V.desenha=()=>{const s=G.svg(cont,W,H);draw(s,V);return s;};
+ let d=null;cont.style.touchAction='none';
+ cont.addEventListener('pointerdown',e=>{if(V.trava)return;d={x:e.clientX,y:e.clientY};cont.setPointerCapture(e.pointerId);V.girando=true;});
+ cont.addEventListener('pointermove',e=>{if(!d)return;V.a+=(e.clientX-d.x)*0.012;V.b=G.lim(V.b+(e.clientY-d.y)*0.012,-1.5,1.5);d={x:e.clientX,y:e.clientY};V.desenha();});
+ const up=()=>{d=null;V.girando=false;};cont.addEventListener('pointerup',up);cont.addEventListener('pointercancel',up);
+ return V;}
+const pts2=Q=>Q.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+// desenha faces: L=[{p:[[x,y,z]..],cor,borda,opa}] ; o.cent = centro do sólido convexo (normais para fora, arestas ocultas tracejadas)
+function faces(s,V,Lf,o){o=o||{};
+ const R=Lf.map(f=>{const r=f.p.map(V.R);let n=S3.newell(r);
+  if(o.cent){const c=V.R(o.cent);if(S3.dot(n,S3.sub(S3.cen(r),c))<0)n=n.map(v=>-v);}
+  return {f,q:f.p.map(V.P),n,z:S3.cen(r)[2],vis:o.cent?n[2]>1e-6:true};});
+ R.sort((a,b)=>a.z-b.z);
+ if(o.cent&&o.ocultas!==false)R.filter(r=>!r.vis&&r.f.borda!==false).forEach(r=>G.el('polygon',{points:pts2(r.q),fill:'none',stroke:r.f.traco||G.C.navy,'stroke-width':1.3,'stroke-dasharray':'5 4',opacity:.55},s));
+ R.filter(r=>r.vis).forEach(r=>{const k=0.18+0.5*Math.abs(S3.dot(r.n,LUZ));const c=S3.tom(r.f.cor,k);
+  G.el('polygon',{points:pts2(r.q),fill:c,'fill-opacity':r.f.opa||0.9,stroke:r.f.borda===false?c:(r.f.traco||G.C.navy),'stroke-width':r.f.borda===false?0.8:2,'stroke-linejoin':'round'},s);});
+ return R;}
+
+let tipo=q.get('t')||'cil',giro=360,r=0.85,h=1.6,mostra={};
+const EL={cil:[['base','Bases'],['raio','Raio'],['alt','Altura'],['lat','Superfície lateral']],cone:[['base','Base'],['raio','Raio'],['alt','Altura'],['ger','Geratriz'],['vert','Vértice']],esf:[['cen','Centro'],['raio','Raio'],['diam','Diâmetro']]};
+const FIG={cil:'um retângulo',cone:'um triângulo retângulo',esf:'um semicírculo'};
+function perfil(){if(tipo==='cil')return [[0,-h/2],[r,-h/2],[r,h/2],[0,h/2]];if(tipo==='cone')return [[0,-h/2],[r,-h/2],[0,h/2]];
+ const P=[];for(let k=0;k<=14;k++){const t=Math.PI*k/14;P.push([r*1.15*Math.sin(t),-r*1.15*Math.cos(t)]);}return P;}
+const V=Vista($('fig'),420,380,(s,V)=>{const Pf=perfil(),n=Math.max(1,Math.round(giro/10)),Lf=[],ang=giro*Math.PI/180;
+ const OFF=-0.5+Math.PI-0.5,P3=(p,f)=>[p[0]*Math.cos(OFF-f),p[1],p[0]*Math.sin(OFF-f)];
+ for(let j=0;j<n;j++){const f0=ang*j/n,f1=ang*(j+1)/n;for(let i=0;i<Pf.length-1;i++){const a=Pf[i],b=Pf[i+1];
+   const hor=Math.abs(a[1]-b[1])<1e-9,lat=!hor;const cor=hor?(mostra.base?'#2457D6':'#F2A766'):(mostra.lat?'#B91C1C':'#F7821F');
+   Lf.push({p:[P3(a,f0),P3(b,f0),P3(b,f1),P3(a,f1)],cor,borda:false,opa:.93});}}
+ faces(s,V,Lf);
+ if(giro<360)[[0,[-Math.sin(OFF),0,Math.cos(OFF)]],[ang,[Math.sin(OFF-ang),0,-Math.cos(OFF-ang)]]].forEach(([f,nv])=>{if(V.R(nv)[2]>=0)return;
+  G.el('polygon',{points:pts2(Pf.map(p=>V.P(P3(p,f)))),fill:'#2457D6','fill-opacity':.75,stroke:'#0E2354','stroke-width':2.5,'stroke-linejoin':'round'},s);});
+ const L3=(a,b,cor,das)=>{const p=V.P(a),q=V.P(b);G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':4,'stroke-linecap':'round','stroke-dasharray':das||''},s);return [(p[0]+q[0])/2,(p[1]+q[1])/2];};
+ const T=(xy,t,cor)=>{const e=G.el('text',{x:xy[0]+8,y:xy[1]-8,'font-size':15,'font-weight':700,fill:cor,stroke:'#fff','stroke-width':4,'paint-order':'stroke'},s);e.textContent=t;};
+ const R=tipo==='esf'?r*1.15:r,yb=tipo==='esf'?0:-h/2;
+ if(mostra.alt&&tipo!=='esf')T(L3([0,-h/2,0],[0,h/2,0],'#15803D','8 6'),'altura','#15803D');
+ if(mostra.raio)T(L3([0,yb,0],[R,yb,0],'#0E2354'),'raio','#0E2354');
+ if(mostra.diam){L3([-R,0,0],[R,0,0],'#7A4BB5');T(V.P([-R,0,0]).slice(0,2).map((v,i)=>i?v+34:v-20),'diâmetro','#7A4BB5');}
+ if(mostra.ger)T(L3([r,-h/2,0],[0,h/2,0],'#B91C1C'),'geratriz','#B91C1C');
+ if(mostra.vert){const p=V.P([0,h/2,0]);G.el('circle',{cx:p[0],cy:p[1],r:8,fill:'#B91C1C',stroke:'#fff','stroke-width':3},s);T(p,'vértice','#B91C1C');}
+ if(mostra.cen){const p=V.P([0,0,0]);G.el('circle',{cx:p[0],cy:p[1],r:7,fill:'#0E2354',stroke:'#fff','stroke-width':3},s);T(p,'centro','#0E2354');}
+},{a:-0.5,b:0.35,u:105});
+function draw(){['cil','cone','esf'].forEach(t=>$('b-'+t).className=t===tipo?'on':'alt');
+ giro=+$('sg').value;r=+$('sr').value;h=+$('sh').value;$('ch').style.display=tipo==='esf'?'none':'';
+ $('lg').textContent=`Gire ${FIG[tipo]} em volta do eixo: ${giro}°`;$('lr').textContent=`Raio: ${G.f1(r*2)} cm`;$('lh').textContent=`Altura: ${G.f1(h*2)} cm`;
+ $('el').innerHTML=EL[tipo].map(([k,t])=>`<button data-k="${k}" class="${mostra[k]?'on':'alt'}">${t}</button>`).join('');
+ [...$('el').children].forEach(b=>b.onclick=()=>{mostra[b.dataset.k]=!mostra[b.dataset.k];draw();});
+ V.desenha();
+ const nm={cil:'Cilindro',cone:'Cone',esf:'Esfera'}[tipo];
+ $('res').innerHTML=giro<360?`${nm} pela metade do caminho: <span class="k">${giro}°</span> de 360°`:`<span class="k">${nm}</span>`;
+ const ex={cil:`2 bases circulares iguais e paralelas, de raio ${G.f1(r*2)} cm, e uma superfície lateral curva. A altura, ${G.f1(h*2)} cm, é a distância entre as bases.`,
+  cone:`1 base circular de raio ${G.f1(r*2)} cm, uma superfície lateral curva e um vértice. A altura (${G.f1(h*2)} cm) vai do vértice à base; a geratriz vai do vértice até a borda da base.`,
+  esf:`Toda curva: todos os pontos da superfície ficam a ${G.f1(r*2)} cm do centro (o raio). O diâmetro é o dobro: ${G.f1(r*4)} cm.`}[tipo];
+ msg('m',(giro<360?`Uma volta completa de ${FIG[tipo]} em torno do eixo forma o ${nm.toLowerCase()}. Leve o controle até 360°. `:`${nm}: girando ${FIG[tipo]} em volta de um eixo. `)+ex,giro<360?'info':'ok');}
+['cil','cone','esf'].forEach(t=>$('b-'+t).onclick=()=>{tipo=t;mostra={};draw();});['sg','sr','sh'].forEach(i=>$(i).oninput=draw);
+if(q.get('g'))$('sg').value=q.get('g');draw();
+
+</script>
+</body>
+</html>

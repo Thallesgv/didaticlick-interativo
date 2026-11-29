@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programe a tartaruga · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos Internos e Externos dos Polígonos</div><h1 id="title">Programe a tartaruga</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label class="l">Repita</label><input type="number" id="n" min="1" max="60"></div>
+<div><label class="l">Ande</label><input type="number" id="l" min="10" max="300"></div><div><label class="l">Gire (graus)</label><input type="number" id="g" min="1" max="359"></div></div>
+<div class="ex"><button id="go">Desenhar</button><button data-p="3,120,180" class="alt">Triângulo</button><button data-p="6,60,110" class="alt">Hexágono</button>
+<button data-p="5,144,220" class="alt">Estrela de 5</button><button data-p="8,135,200" class="alt">Estrela de 8</button><button data-p="9,160,200" class="alt">Estrela de 9</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const dir=(A,B)=>Math.atan2(A[1]-B[1],B[0]-A[0])/R; // direção de A para B em graus (y para cima)
+const norm=a=>((a%360)+360)%360;
+// polígono convexo de n vértices (anti-horário na tela, ou seja, horário em y para cima)
+function poli(n,cx,cy,r,mexe){const v=[];for(let i=0;i<n;i++){const a=90+i*360/n+(mexe?(Math.random()-.5)*(200/n):0);const rr=r*(mexe?0.85+Math.random()*.15:1);v.push([cx+rr*Math.cos(a*R),cy-rr*Math.sin(a*R)]);}return v;}
+// ângulo interno no vértice i (polígono convexo): de i para o seguinte e de i para o anterior
+function interno(v,i){const n=v.length,A=v[(i-1+n)%n],B=v[i],C=v[(i+1)%n];const a1=dir(B,C),a2=dir(B,A);return {a1,a2,m:norm(a2-a1)};}
+const COR=['#F7821F','#2457D6','#15803D','#7A4BB5','#D9363E','#0E7490','#CA8A04','#BE185D','#4B5563','#65A30D'];
+
+const N0=+(q.get('n')||5);$('n').value=N0;$('l').value=N0===6?110:N0>8?60:150;$('g').value=N0===5&&!q.get('n')?144:Math.round(360/N0*100)/100;
+let tm=null;
+function caminho(n,L,g){const p=[[0,0]];let x=0,y=0,d=0;for(let i=0;i<n;i++){x+=L*Math.cos(d*R);y+=L*Math.sin(d*R);p.push([x,y]);d+=g;}return p;}
+function go(){clearInterval(tm);const n=Math.min(60,Math.max(1,Math.round(+$('n').value||1))),L=+$('l').value||100,g=+$('g').value||0;
+ const p=caminho(n,L,g);const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]);const W=560,H=380,mx=Math.min(...xs),Mx=Math.max(...xs),my=Math.min(...ys),My=Math.max(...ys);
+ const e=Math.min((W-60)/Math.max(1,Mx-mx),(H-60)/Math.max(1,My-my),1.5);const T=a=>[30+(a[0]-mx)*e+((W-60)-(Mx-mx)*e)/2,H-30-(a[1]-my)*e-((H-60)-(My-my)*e)/2];
+ const s=G.svg($('fig'),W,H);const pl=G.el('polyline',{points:'',fill:'none',stroke:G.C.bl,'stroke-width':3,'stroke-linejoin':'round'},s);
+ const tt=G.el('g',{},s);const corpo=G.el('polygon',{points:'0,-9 16,0 0,9',fill:G.C.or,stroke:'#fff','stroke-width':2},tt);
+ let i=0;const feito=[T(p[0])];const pos=()=>{const a=feito[feito.length-1];tt.setAttribute('transform',`translate(${a[0]},${a[1]}) rotate(${-(i*g)})`);};pos();
+ const tot=n*g,volt=tot/360,fecha=Math.hypot(p[n][0],p[n][1])<0.5;
+ $('res').innerHTML=`giro total: ${n} × ${br(g,2)}° = <span class="k">${br(tot,2)}°</span> (${br(volt,2)} ${Math.abs(volt-1)<1e-9?'volta':'voltas'})`;msg('m','','');
+ tm=setInterval(()=>{if(i>=n){clearInterval(tm);
+   msg('m',fecha?(Math.abs(volt-1)<1e-9?`Fechou em uma volta: polígono regular de ${n} lados, com ângulo externo ${br(g,2)}°.`:`Fechou em ${br(volt,0)} voltas: uma estrela! Cada ponta mede 180° − ${br(g,2)}° = ${br(180-g,2)}°.`)
+    :`Não fechou: o giro total (${br(tot,2)}°) não é um número inteiro de voltas. Tente n · giro = múltiplo de 360°.`,fecha?'ok':'bad');return;}
+  i++;feito.push(T(p[i]));pl.setAttribute('points',pts(feito));pos();},Math.max(60,900/n));}
+$('go').onclick=go;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const [n,g,l]=b.dataset.p.split(',');$('n').value=n;$('g').value=g;$('l').value=l;go();});go();
+
+</script>
+</body>
+</html>

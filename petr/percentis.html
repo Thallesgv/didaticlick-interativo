@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A curva da chance · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A curva da chance</h1></header>
+<main>
+<div class="card"><h2>Chance de recuperar o volume ou mais</h2><p class="muted" style="margin-top:0">Mude o volume e a incerteza do fator de recuperação (arraste ou use − e +). A curva vem de 4 000 Arraias sorteados (porosidade 11–13%, saturação 20–30%); o ponto vermelho mostra a chance de recuperar aquele volume ou mais.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Incerteza do FR (±)</b><input type="range"><span></span></div><div class="kpi"><div>Chance de ser maior ou igual<b id="k1"></b></div><div>Chance de ser menor<b id="k2"></b></div><div class="o">Faixa P90 a P10<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RNG=s=>{let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+const TRI=(u,a,m,b)=>{if(b<=a)return a;const c=(m-a)/(b-a);return u<c?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m));};
+const REC=(f,s,fr)=>1000*(f/12)*((100-s)/75)*fr/100;
+const SV=SL('sv',100,550,1,200,()=>draw(),v=>fmt(v)+' milhões'),SR=SL('sr',0,20,1,5,()=>draw(),v=>v+' pontos');
+let A=[],last=-1;function roda(){if(last==SR.get())return;last=SR.get();const r=RNG(42);A=[];for(let i=0;i<4000;i++){const f=TRI(r(),11,12,13),s=TRI(r(),20,25,30),fr=TRI(r(),30-SR.get(),30,30+SR.get());A.push(REC(f,s,fr));}A.sort((x,y)=>x-y);}
+const exc=v=>{let lo=0,hi=A.length;while(lo<hi){const m=(lo+hi)>>1;if(A[m]<v)lo=m+1;else hi=m;}return(A.length-lo)/A.length;},pq=p=>A[Math.floor(p*A.length)];
+MIS.def(()=>[
+ ['Com FR ±10, ache o volume com <b>90% de chance</b> de ser alcançado ou superado: o P90 (diferença menor que 1 ponto).',()=>SR.get()==10&&Math.abs(exc(SV.get())-0.9)<0.01,()=>'P90 ≈ '+fmt(SV.get())+' milhões de barris: a estimativa baixa, que a empresa tem quase certeza de alcançar.',()=>SR.get()!=10?'FR ±10.':'Agora: '+vg(r1(exc(SV.get())*100))+'% de chance.'],
+ ['Agora ache o <b>P10</b>: só 10% de chance de passar.',()=>SR.get()==10&&Math.abs(exc(SV.get())-0.1)<0.01,()=>'P10 ≈ '+fmt(SV.get())+' milhões: a estimativa alta. Repare que o P10 é maior que o P90.',()=>SR.get()!=10?'FR ±10.':'Agora: '+vg(r1(exc(SV.get())*100))+'% de chance.'],
+ ['Qual a chance de recuperar <b>300 milhões</b> ou mais?',()=>SR.get()==10&&SV.get()==300,()=>vg(r1(exc(300)*100))+'%: perto de metade. O P50 do Arraia fica em uns 300.',()=>SR.get()!=10?'FR ±10.':'Volume de 300.']]);
+function draw(){roda();const W=340,H=200,ox=34,oy=14,gw=290,gh=150,lo=100,hi=550,X=v=>ox+(v-lo)/(hi-lo)*gw,Y=p=>oy+(1-p)*gh;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(const p of [0,0.1,0.5,0.9,1])g+=LN(ox,Y(p),ox+gw,Y(p),'#E5E7EB',1)+TX(ox-4,Y(p)+3,Math.round(p*100)+'%',{fs:9,a:'end'});
+ for(let v=150;v<=550;v+=100)g+=TX(X(v),oy+gh+14,v,{fs:9});
+ const pts=[];for(let v=lo;v<=hi;v+=5)pts.push([X(v),Y(exc(v))]);g+=PL(pts,'#7A5230',2.2);
+ const v=SV.get(),e=exc(v);g+=LN(X(v),oy+gh,X(v),Y(e),VERM,1,'3 3')+LN(ox,Y(e),X(v),Y(e),VERM,1,'3 3')+CIR(X(v),Y(e),5,VERM,'stroke="#fff" stroke-width="2"');
+ g+=TX(X(v)+(v>430?-8:8),Y(e)-8,vg(r1(e*100))+'%',{fs:11,c:VERM,a:v>430?'end':'start'})+TX(ox+gw,H-2,'milhões de barris',{fs:9,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r1(e*100))+'%';$('k2').textContent=vg(r1(100-e*100))+'%';$('k3').textContent=fmt(Math.round(pq(0.1)))+' a '+fmt(Math.round(pq(0.9)));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

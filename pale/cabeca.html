@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pese o crânio · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Pese o crânio</h1></header>
+<main>
+<div class="card"><h2>Do tomógrafo à balança</h2><p class="muted" style="margin-top:0">Mude o número de voxels de osso do crânio, o fator de correção e a densidade do osso (arraste ou use − e +). A cadeia de contas leva os voxels até gramas, e a barra compara o osso do crânio com o bicho inteiro (1 240 g).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Voxels de osso</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Fator de correção</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Densidade do osso</b><input type="range"><span></span></div><div class="kpi"><div>Volume medido<b id="k1"></b></div><div>Volume corrigido<b id="k2"></b></div><div class="o">Massa do osso<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nf=x=>Math.round(x).toLocaleString('pt-BR'),pts=a=>a.map(p=>p.map(v=>v.toFixed(1))),eq=(a,b)=>Math.abs(a-b)<1e-6,AGUA='#DCEBF7';
+const tubo=(R,t,L)=>Math.PI*(R*R-Math.max(0,R-t)**2)*L;
+const SV=SL('sv',5000,60000,100,30000,()=>draw(),v=>nf(v)),SF=SL('sf',0.3,1,0.01,0.8,()=>draw(),v=>'× '+vg(r2(v))),SR=SL('sr',1,3,0.1,2.5,()=>draw(),v=>vg(r1(v))+' g/cm³');
+const VOX=0.929714176,Vm=()=>SV.get()*VOX/1000,Vc=()=>Vm()*SF.get(),M=()=>Vc()*SR.get();
+MIS.def(()=>[
+ ['Pese o crânio do fóssil: <b>19 000</b> voxels, fator <b>0,65</b>, osso de <b>2,0 g/cm³</b>.',()=>SV.get()==19000&&eq(SF.get(),0.65)&&eq(SR.get(),2),'17,7 → 11,5 cm³ → 23 g: 1,9% do bicho.',()=>SV.get()!=19000?'19 000 voxels.':!eq(SF.get(),0.65)?'Fator 0,65.':'Densidade 2,0.'],
+ ['Veja quanto pesaria <b>sem a correção</b> (fator 1), com 19 000 voxels e 2,0 g/cm³.',()=>SV.get()==19000&&eq(SF.get(),1)&&eq(SR.get(),2),'35 g: o engordamento das paredes finas acrescentaria 12 g que não existem.',()=>SV.get()!=19000||!eq(SR.get(),2)?'19 000 voxels e 2,0 g/cm³.':'Fator × 1.'],
+ ['Com fator 0,65 e 2,0 g/cm³, ache quantos voxels o crânio precisaria ter para pesar <b>50 g</b>.',()=>eq(SF.get(),0.65)&&eq(SR.get(),2)&&M()>=50&&M()<50.15,'Cerca de 41 400 voxels: mais que o dobro do que o tomógrafo achou.',()=>!eq(SF.get(),0.65)||!eq(SR.get(),2)?'Fator 0,65 e 2,0 g/cm³.':'Agora são '+vg(r1(M()))+' g.']]);
+function draw(){const W=340,H=200;let g=RC(0,0,W,H,'#fff','rx="10"');const cx=[50,130,210,290],lab=[nf(SV.get())+' vox',vg(r1(Vm()))+' cm³',vg(r1(Vc()))+' cm³',vg(r1(M()))+' g'],sub=['','× 0,93 mm³','× '+vg(r2(SF.get())),'× '+vg(r1(SR.get()))];
+ cx.forEach((x,i)=>{g+=RC(x-36,40,72,34,i==3?ORANGE:'#FFE8D2','rx="6"')+TX(x,62,lab[i],{fs:11,c:i==3?'#fff':NAVY})+TX(x,90,sub[i],{fs:9,c:'#6B7280'});if(i<3)g+=LN(x+38,57,x+42,57,NAVY,2);});
+ const bx=20,bw=300,f=Math.min(1,M()/1240);g+=RC(bx,130,bw,26,'#D1D5DB')+RC(bx,130,Math.max(2,bw*f),26,VERM)+RC(bx+bw*0.2-1,124,2,38,NAVY);
+ g+=TX(bx,175,'osso do crânio: '+vg(r1(f*100))+'% do bicho',{fs:10,a:'start',c:VERM})+TX(bx+bw*0.2+4,120,'folga do Livro 6 (20%)',{fs:9,a:'start',c:'#6B7280'})+TX(bx+bw,175,'1 240 g',{fs:10,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r1(Vm()))+' cm³';$('k2').textContent=vg(r1(Vc()))+' cm³';$('k3').textContent=vg(r1(M()))+' g';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

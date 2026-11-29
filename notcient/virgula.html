@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiplique por potências de 10 · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+.cf{background:#FDE3CC;border-radius:6px;padding:0 5px}.xp{background:#DCE6FB;border-radius:6px;padding:0 5px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">Multiplique por potências de 10</h1></header>
+<main>
+
+<div class="card"><label class="l">Número</label><div class="ex" id="ns"></div><div class="fig" id="fig"></div>
+<div class="ex"><button id="mul">× 10</button><button id="div">÷ 10</button><button class="alt" id="zer">Voltar</button></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const MENOS='−';
+const br=(v,d)=>(+(+v).toFixed(d===undefined?3:d)).toLocaleString('pt-BR',{maximumFractionDigits:d===undefined?3:d});
+const ex=e=>String(e).replace('-',MENOS);
+const sup=t=>String(t).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^(−?-?[0-9a-z]+)/g,(m,a)=>'<sup>'+ex(a)+'</sup>');
+const pw=(b,e)=>`${b}<sup>${ex(e)}</sup>`;
+// texto SVG com expoentes: 'a × 10^{-3}'
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);
+ String(t).split(/(\^\{[^}]*\}|\^−?-?[0-9a-z]+)/).forEach((pt,i,arr)=>{if(!pt)return;const sp=pt.startsWith('^');const ts=G.el('tspan',sp?{'font-size':'0.66em',dy:'-0.55em'}:(i>0&&arr[i-1]&&arr[i-1].startsWith('^')?{dy:'0.55em'}:{}),e);
+  ts.textContent=sp?ex(pt.replace(/[\^{}]/g,'')):pt;});return e;}
+function sci(v){if(v===0)return {a:0,e:0};let e=Math.floor(Math.log10(Math.abs(v)));let a=+(v/Math.pow(10,e)).toPrecision(4);if(Math.abs(a)>=10){a=+(a/10).toPrecision(4);e++;}return {a,e};}
+const fsci=(a,e)=>`${br(a)} × 10<sup>${ex(e)}</sup>`;
+function seta(s,x1,y1,x2,y2,cor){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':2.5},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function abas(ids,ini,cb){const go=t=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};ids.forEach(t=>$('tab-'+t).onclick=()=>go(t));go(ini);}
+
+const NS=['3,47','52','0,8','7,125'];let base='3,47',k=0;
+$('ns').innerHTML=NS.map(v=>`<button>${v}</button>`).join('');[...$('ns').children].forEach((b,i)=>b.onclick=()=>{base=NS[i];k=0;draw();});
+const ORD=['milhar','centena','dezena','unidade','décimo','centésimo','milésimo','déc. mil.'];
+function draw(){[...$('ns').children].forEach(b=>b.className=b.textContent===base?'on':'alt');
+ const [a,f]=(base+',').split(',');const dig=(a+f).split('');const ip=a.length; // posição (casa 0 = unidade) de cada dígito: ip-1-i+k
+ const s=G.svg($('fig'),600,220),w=70,x0=10;ORD.forEach((o,i)=>{const x=x0+i*w;G.el('rect',{x,y:60,width:w-4,height:70,rx:6,fill:i===3?'#FDE3CC':'#fff',stroke:'#0E2354'},s);tx(s,x+w/2-2,50,o,{'font-size':10,'font-weight':400});});
+ tx(s,x0+4*w-4,122,',',{'font-size':40,fill:G.C.or});
+ let txt='',min=99,max=-99;dig.forEach((d,i)=>{const pos=ip-1-i+k,col=3-pos;min=Math.min(min,pos);max=Math.max(max,pos);if(col>=0&&col<ORD.length)tx(s,x0+col*w+w/2-2,108,d,{'font-size':32});});
+ // número escrito
+ const val=parseFloat(base.replace(',','.'))*Math.pow(10,k);const vs=(+val.toFixed(10)).toLocaleString('pt-BR',{maximumFractionDigits:10});
+ for(let pos=Math.max(max,0);pos>Math.max(max,0)&&false;pos--);
+ tx(s,300,180,k?`os algarismos andaram ${Math.abs(k)} casa${Math.abs(k)>1?'s':''} para a ${k>0?'esquerda':'direita'}`:'',{'font-size':13,fill:G.C.or});
+ $('res').innerHTML=`${base} × ${pw(10,k)} = <span class="k">${vs}</span>`;
+ msg('m',k>0?`Multiplicar por 10 leva cada algarismo para a casa da esquerda, que vale 10 vezes mais. No número escrito, parece que a vírgula andou ${k} casa${k>1?'s':''} para a direita.`:
+  k<0?`Dividir por 10 leva cada algarismo para a casa da direita. Parece que a vírgula andou ${-k} casa${-k>1?'s':''} para a esquerda: ${base} ÷ ${pw(10,-k)} = ${vs}.`:'Toque em × 10 ou ÷ 10. A vírgula fica parada entre a unidade e o décimo; quem anda são os algarismos.','info');}
+$('mul').onclick=()=>{if(k<3){k++;draw();}};$('div').onclick=()=>{if(k>-3){k--;draw();}};$('zer').onclick=()=>{k=0;draw();};draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O resistivímetro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O resistivímetro</h1></header>
+<main>
+<div class="card"><h2>Escutar o chão</h2><p class="muted" style="margin-top:0">Mude a posição do arranjo ao longo da linha, a abertura a e a corrente (arraste ou use − e +). O voltímetro mostra a tensão entre M e N, e o gráfico marca a resistividade de cada posição por onde você passou.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="rp"><b>Posição na linha</b><input type="range"><span></span></div><div class="sl" id="ra"><b>Abertura a</b><input type="range"><span></span></div><div class="sl" id="ri"><b>Corrente I</b><input type="range"><span></span></div><div class="kpi"><div>Tensão V<b id="k1"></b></div><div>Resistividade<b id="k2"></b></div><div class="o">Leitura<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nr=(a,b)=>Math.abs(a-b)<1e-6;const pc=v=>r1(v*100)+'%';
+function RNG(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const PERF=[[0,2600],[20,2800],[40,2500],[60,2200],[80,1500],[100,600],[110,250],[120,140],[130,120],[140,160],[150,400],[160,1200],[180,2200],[200,2700],[220,3000],[240,2600],[260,2400],[280,2900],[300,3100]];
+const RP=SL('rp',0,300,10,0,()=>draw(),v=>v+' m'),RA=SL('ra',5,50,5,10,()=>draw(),v=>v+' m'),RI=SL('ri',0.1,2,0.1,0.2,()=>draw(),v=>vg(v)+' A');
+const rho=x=>{for(let i=0;i<PERF.length-1;i++)if(x<=PERF[i+1][0]){const [x0,r0]=PERF[i],[x1,r1]=PERF[i+1];return Math.pow(10,Math.log10(r0)+(Math.log10(r1)-Math.log10(r0))*(x-x0)/(x1-x0));}return PERF[PERF.length-1][1];};
+const V=()=>rho(RP.get())*RI.get()/(2*Math.PI*RA.get());const vis={};
+MIS.def(()=>[
+ ['Meça o granito longe do riacho: ponha o arranjo em <b>220 m</b>, com <b>a = 20 m</b> e <b>I = 0,5 A</b>.',()=>RP.get()==220&&RA.get()==20&&nr(RI.get(),0.5),'Cerca de 3 000 Ω·m e 12 V: granito são, sem água.',()=>'Posição '+RP.get()+' m, a = '+RA.get()+' m, I = '+vg(RI.get())+' A.'],
+ ['Caminhe pela linha e ache a posição de <b>menor resistividade</b>: a fratura.',()=>RP.get()==130,'130 m: uns 120 Ω·m, 25 vezes menos que o granito. Ali a corrente passa pela água salobra da fratura.',()=>'Resistividade aqui: '+fmt(Math.round(rho(RP.get())))+' Ω·m.'],
+ ['Em cima da fratura, dobre a corrente para <b>1 A</b> (a = 20 m). O que acontece com a tensão e com a resistividade?',()=>RP.get()==130&&RA.get()==20&&nr(RI.get(),1),'A tensão dobra e a resistividade não muda: ela é da rocha, não do aparelho.',()=>'Posição 130 m, a = 20 m, I = 1 A.']]);
+function draw(){const W=340,H=250;let g=RC(0,0,W,H,'#fff','rx="10"');vis[RP.get()]=rho(RP.get());
+ const ox=40,oy=110,kx=280/300,ky=90/2,Y=r=>oy-(Math.log10(r)-2)*ky;
+ for(const r of [100,1000,10000])g+=LN(ox,Y(r),ox+280,Y(r),'#E5E7EB',1)+TX(ox-4,Y(r)+3,fmt(r),{fs:8,a:'end'});
+ g+=TX(ox,12,'resistividade (Ω·m), escala log',{fs:8,a:'start',c:GRAY});
+ for(const x in vis)g+=CIR(ox+x*kx,Y(vis[x]),3,ORANGE);
+ const y0=150,gx=x=>ox+x*kx;g+=RC(ox,y0,280,80,'#C9C3BA','')+RC(gx(110),y0,gx(140)-gx(110),80,'#CFE0F7','')+TX(gx(125),y0+74,'fratura',{fs:8,c:AGUA_E});
+ const a=RA.get(),c=RP.get();for(const [n,dx] of [['A',-1.5],['M',-0.5],['N',0.5],['B',1.5]]){const x=gx(Math.max(-20,Math.min(320,c+dx*a)));g+=LN(x,y0-8,x,y0+8,NAVY,2)+TX(x,y0-12,n,{fs:9});}
+ g+=LN(gx(c),y0+2,gx(c),oy+6,ORANGE,1,'3 3');
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r2(V())+' V';$('k2').textContent=fmt(Math.round(rho(RP.get())))+' Ω·m';$('k3').textContent=rho(RP.get())<500?'anomalia!':'rocha resistente';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

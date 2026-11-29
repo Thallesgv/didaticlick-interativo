@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mexa no contorno · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Mexa no contorno</h1></header>
+<main>
+<div class="card"><h2>Raiz + ponta</h2><p class="muted" style="margin-top:0">Mude a posição do pulso (para fora e para a frente) e a posição da ponta (arraste ou use − e +). A meia-asa é dividida em duas partes pela linha do pulso até a borda de trás (30; −10); a área total sai pela fórmula do cadarço.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="px"><b>Pulso: para fora (x)</b><input type="range"><span></span></div><div class="sl" id="py"><b>Pulso: para a frente (y)</b><input type="range"><span></span></div><div class="sl" id="pt"><b>Ponta (x)</b><input type="range"><span></span></div><div class="kpi"><div>Raiz (4 lados)<b id="k1"></b></div><div>Ponta (triângulo)<b id="k2"></b></div><div class="o">Meia-asa<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ASA=[[3,6],[30,8],[69,0],[30,-10],[3,-18]],PELE='#F3D9C0';
+const dentro=(x,y,P)=>{let c=false;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];if((y1>y)!=(y2>y)&&x<x1+(y-y1)*(x2-x1)/(y2-y1))c=!c;}return c;};
+const area=P=>{let s=0;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];s+=x1*y2-x2*y1;}return Math.abs(s)/2;};
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)));
+const nf=x=>Math.round(x).toLocaleString('pt-BR');
+const PX=SL('px',10,60,1,40,()=>draw(),v=>v+' cm'),PY=SL('py',0,16,1,12,()=>draw(),v=>v+' cm'),PT=SL('pt',62,100,1,85,()=>draw(),v=>v+' cm');
+const poli=()=>[[3,6],[PX.get(),PY.get()],[PT.get(),0],[30,-10],[3,-18]];
+MIS.def(()=>[
+ ['Volte ao <b>contorno do fóssil</b>: pulso em (30; 8) e ponta em 69.',()=>PX.get()==30&&PY.get()==8&&PT.get()==69,'567 + 351 = 918 cm². A linha do pulso fica vertical: trapézio + triângulo.',()=>PX.get()!=30?'Pulso para fora: x = 30.':PY.get()!=8?'Pulso para a frente: y = 8.':'Ponta em x = 69.'],
+ ['Com o pulso em y = 8 e a ponta em 69, ache a posição x do pulso que deixa a meia-asa com <b>900 cm²</b>.',()=>PX.get()==24&&PY.get()==8&&PT.get()==69,'x = 24: cada cm que o pulso vai para dentro tira 3 cm² da asa.',()=>PY.get()!=8||PT.get()!=69?'Pulso em y = 8 e ponta em 69.':'Agora são '+nf(area(poli()))+' cm².'],
+ ['Com o pulso em (30; 8), <b>estique a ponta</b> até a meia-asa passar de <b>1 000 cm²</b>.',()=>PX.get()==30&&PY.get()==8&&area(poli())>1000,'Cada cm de ponta acrescenta 9 cm² (metade da base de 18). Com a ponta em 79: 1 008 cm² e envergadura de 1,58 m.',()=>PX.get()!=30||PY.get()!=8?'Pulso em (30; 8).':'Agora são '+nf(area(poli()))+' cm².']]);
+function draw(){const P=poli(),e=3.1,X=x=>22+x*e,Y=y=>100-y*e,W=340,H=180;let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let x=0;x<=100;x+=10)g+=LN(X(x),Y(18),X(x),Y(-22),'#EEF1F5',0.8)+(x%20==0?TX(X(x),172,x,{fs:9}):'');
+ const raiz=[P[0],P[1],P[3],P[4]],ponta=[P[1],P[2],P[3]];
+ g+=PG(pts(raiz.map(([x,y])=>[X(x),Y(y)])),'#FFE8D2')+PG(pts(ponta.map(([x,y])=>[X(x),Y(y)])),'#FBB57A');
+ g+=PG(pts(P.map(([x,y])=>[X(x),Y(y)])),'none','stroke="'+OSSO+'" stroke-width="1.6"')+LN(X(P[1][0]),Y(P[1][1]),X(30),Y(-10),ORANGE,1.4,'4 3');
+ g+=`<polyline points="${pts(P.slice(0,3).map(([x,y])=>[X(x),Y(y)])).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${OSSO}" stroke-width="3.5"/>`;
+ P.forEach(([x,y],i)=>g+=CIR(X(x),Y(y),3.5,i==1||i==2?VERM:NAVY));
+ g+=TX(X(P[1][0]),Y(P[1][1])-8,'('+P[1][0]+'; '+P[1][1]+')',{fs:9.5,c:VERM})+TX(X(P[2][0]),Y(0)-8,'('+P[2][0]+'; 0)',{fs:9.5,c:VERM,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=nf(area(raiz))+' cm²';$('k2').textContent=nf(area(ponta))+' cm²';$('k3').textContent=nf(area(P))+' cm²';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

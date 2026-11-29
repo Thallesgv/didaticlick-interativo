@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atire dardos ao acaso · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Probabilidade</div><h1 id="title">Atire dardos ao acaso</h1></header>
+<main>
+
+<div class="card"><label class="l" id="lc"></label><input type="range" id="sc" min="1" max="8" value="4">
+<label class="l" id="la"></label><input type="range" id="sa" min="0" max="3" value="1">
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="um">Atirar 1 dardo</button><button class="alt" id="cem">Atirar 100</button><button class="alt" id="zera">Limpar</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const fr=(a,b)=>{const g=mdc(a,b)||1;return b===0?'—':(a===0?'0':(g>1?`${a}/${b} = ${a/g}/${b/g}`:`${a}/${b}`));};
+const pc=(a,b)=>(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function dado(s,x,y,w,n,cor,borda,pip){const g=G.el('g',{},s);G.el('rect',{x,y,width:w,height:w,rx:w*0.18,fill:cor||'#fff',stroke:borda||G.C.navy,'stroke-width':2},g);
+ PIPS[n].forEach(([a,b])=>G.el('circle',{cx:x+w/2+a*w*0.27,cy:y+w/2+b*w*0.27,r:w*0.085,fill:pip||G.C.navy},g));return g;}
+const C3=n=>n*(n-1)*(n-2)/6;
+function comb(n,k){let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+
+let c=4,a=1,dar=[];
+function regiao(x,y){const lo=(10-c)/2,hi=lo+c;if(x>=lo&&x<hi&&y>=lo&&y<hi)return 0;if(x>=lo-a&&x<hi+a&&y>=lo-a&&y<hi+a)return 1;return 2;}
+function draw(){c=G.lim(c,1,10);if(c%2)c=c;$('sc').value=c;a=Math.min(a,Math.floor((10-c)/2));$('sa').max=Math.floor((10-c)/2);$('sa').value=a;
+ $('lc').textContent=`Lado do centro: ${c} quadradinhos`;$('la').textContent=`Largura do anel: ${a}`;const s=G.svg($('fig'),600,320),u=28,x0=20,y0=20;
+ const cor=['#F7821F','#8FA9E8','#fff'],areas=[0,0,0];
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++){const r=regiao(j+0.5-0.0001+(c%2?0.5:0)*0,i+0.5);}
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++){const r=regiao(j+0.5,i+0.5);areas[r]++;G.el('rect',{x:x0+j*u,y:y0+i*u,width:u,height:u,fill:cor[r],stroke:'#D7DEEA'},s);}
+ G.el('rect',{x:x0,y:y0,width:10*u,height:10*u,fill:'none',stroke:G.C.navy,'stroke-width':2.5},s);
+ const cnt=[0,0,0];dar.forEach(([x,y])=>{const r=regiao(x,y);cnt[r]++;G.el('circle',{cx:x0+x*u,cy:y0+y*u,r:3.5,fill:G.C.navy,stroke:'#fff','stroke-width':1},s);});
+ const nm=['centro','anel','branco'];nm.forEach((t,r)=>{const y=60+r*80;G.el('rect',{x:330,y:y-18,width:22,height:22,fill:cor[r],stroke:G.C.navy},s);
+  tx(s,362,y,`${t}: ${areas[r]}/100 = ${areas[r]}%`,{'font-size':14,'text-anchor':'start'});
+  if(dar.length)tx(s,362,y+24,`dardos: ${cnt[r]} de ${dar.length} (${pc(cnt[r],dar.length)})`,{'font-size':13,'text-anchor':'start',fill:'#2457D6','font-weight':400});});
+ $('res').innerHTML=`P(centro) = ${areas[0]}/100 = <span class="k">${areas[0]}%</span>`;
+ msg('m',dar.length>=100?`Com ${dar.length} dardos, a porcentagem que caiu em cada região fica perto da fração da área.`:'Mude o tamanho do centro e do anel. A chance de cada região é a fração da área que ela ocupa.');}
+function atira(k){for(let i=0;i<k;i++)dar.push([Math.random()*10,Math.random()*10]);draw();}
+$('sc').oninput=()=>{c=+$('sc').value;if((10-c)%2)c=c;draw();};$('sa').oninput=()=>{a=+$('sa').value;draw();};
+$('um').onclick=()=>atira(1);$('cem').onclick=()=>atira(100);$('zera').onclick=()=>{dar=[];draw();};draw();
+
+</script>
+</body>
+</html>

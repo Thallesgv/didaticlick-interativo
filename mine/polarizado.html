@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entre filtros cruzados · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Entre filtros cruzados</h1></header>
+<main>
+<div class="card"><h2>Extinção a cada 90°</h2><p class="muted" style="margin-top:0">Mude o giro da platina, o ângulo entre o polarizador e o analisador, e a birrefringência do grão (arraste ou use − e +). O grão está numa lâmina de 30 μm. Com os filtros cruzados (90°), o fundo fica preto e só acende o que mexe na luz. O gráfico mostra o brilho do grão numa volta inteira.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Giro da platina</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Ângulo entre os filtros</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Birrefringência do grão</b><input type="range"><span></span></div><div class="kpi"><div>Brilho do grão<b id="k1"></b></div><div>Fundo<b id="k2"></b></div><div class="o">O grão é<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const AZUL_RAIO='#2F5FA8',LUZ='#F2B705';
+const meio=n=>{const t=Math.max(0,Math.min(1,(n-1)/1.5));return `rgb(${Math.round(240-60*t)},${Math.round(246-40*t)},${Math.round(252-30*t)})`;};
+const COR=D=>{let c=[0,0,0],w=[0,0,0];for(let l=400;l<=700;l+=10){const I=Math.pow(Math.sin(Math.PI*D/l),2),k=[Math.exp(-Math.pow((l-600)/50,2)),Math.exp(-Math.pow((l-545)/45,2)),Math.exp(-Math.pow((l-450)/35,2))];for(let j=0;j<3;j++){c[j]+=I*k[j];w[j]+=k[j];}}return c.map((v,j)=>v/w[j]);};
+const RGB=(c,f)=>'rgb('+c.map(v=>Math.round(255*Math.max(0,Math.min(1,v*f)))).join(',')+')';
+const ST=SL('st',0,360,1,20,()=>draw(),v=>v+'°'),SB=SL('sb',0,90,1,90,()=>draw(),v=>v+'°'),SD=SL('sd',0,0.04,0.001,0.02,()=>draw(),v=>F(v,3));
+const Dl=()=>30000*SD.get(),ret=(th,D,l)=>Math.pow(Cc(SB.get()),2)-S(2*th)*S(2*(th-SB.get()))*Math.pow(Math.sin(Math.PI*D/l),2);
+const cor=th=>{const D=Dl(),bg=Math.pow(Cc(SB.get()),2);if(D==0)return [bg,bg,bg];const k=COR(D);return k.map(v=>Math.pow(Cc(SB.get()),2)-S(2*th)*S(2*(th-SB.get()))*v);};
+const brilho=th=>{const c=cor(th);return (c[0]+c[1]+c[2])/3;},cruz=()=>SB.get()==90,anis=()=>SD.get()>=0.0005;
+MIS.def(()=>[
+ ['Com os filtros <b>cruzados</b> e um grão <b>anisótropo</b>, gire a platina até uma <b>extinção</b>.',()=>cruz()&&anis()&&ST.get()%90==0,()=>'Apagou em '+ST.get()+'°. As outras extinções ficam a cada 90°: quatro por volta.',()=>!cruz()?'Ponha 90° entre os filtros.':!anis()?'Dê ao grão alguma birrefringência.':'Gire até o grão sumir.'],
+ ['Ainda com os filtros cruzados, ache o giro de <b>brilho máximo</b>.',()=>cruz()&&anis()&&ST.get()%90==45,()=>'Em '+ST.get()+'°, no meio entre duas extinções: sen²(2θ) = 1.',()=>!cruz()?'Ponha 90° entre os filtros.':'Agora o brilho é '+F(brilho(ST.get())*100,0)+'% do branco.'],
+ ['Ponha um <b>caco de vidro</b> (birrefringência zero) entre os filtros cruzados e gire a platina.',()=>cruz()&&SD.get()<0.0005,'Escuro em qualquer giro: o vidro não mexe na luz. Foi assim que o caco de vidro com chumbo ficou preto ao lado da pedra.',()=>!cruz()?'Ponha 90° entre os filtros.':'Zere a birrefringência.']]);
+function draw(){const W=340,H=290,cx=90,cy=105,R=72;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const th=ST.get(),bg=Math.pow(Cc(SB.get()),2);g+=CIR(cx,cy,R,RGB([bg*0.95,bg*0.97,bg],1),'stroke="'+NAVY+'" stroke-width="2"');
+ const pts=[[-30,-18],[22,-34],[38,8],[8,36],[-34,22]].map(([x,y])=>[cx+x*Cc(th)-y*S(th),cy+x*S(th)+y*Cc(th)]);
+ g+=PG(pts,RGB(cor(th),1),'stroke="#374151" stroke-width="1"');
+ g+=LN(cx-R-8,cy,cx-R+4,cy,ORANGE,2)+TX(cx,cy+R+16,'platina a '+th+'°',{fs:11,c:NAVY});
+ const gx=185,gy=30,gw=140,gh=120,X=t=>gx+t/360*gw,Yb=b=>gy+gh-b*gh;
+ g+=RC(gx,gy,gw,gh,'#F8FAFC','stroke="#CBD5E1"');let pl=[];for(let t=0;t<=360;t+=3)pl.push([X(t),Yb(Math.max(0,Math.min(1,brilho(t))))]);
+ g+=PL(pl,ORANGE,2)+LN(X(th),gy,X(th),gy+gh,NAVY,1,'3 3')+CIR(X(th),Yb(Math.max(0,Math.min(1,brilho(th)))),4,NAVY,'');
+ for(const t of [0,90,180,270,360])g+=TX(X(t),gy+gh+13,t+'°',{fs:8});g+=TX(gx+gw/2,gy-8,'brilho do grão na volta',{fs:10,c:NAVY});
+ g+=TX(170,215,'brilho = '+F(Math.max(0,brilho(th))*100,0)+'% do branco',{fs:13,c:ORANGE});
+ g+=TX(170,240,cruz()?'filtros cruzados: fundo preto':'filtros a '+SB.get()+'°: passa luz pelo fundo',{fs:11,c:NAVY});
+ g+=TX(170,262,!anis()?'grão isótropo: não acende':'grão anisótropo: retardo '+F(Dl(),0)+' nm',{fs:11,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(Math.max(0,brilho(th))*100,0)+'%';$('k2').textContent=F(bg*100,0)+'%';$('k3').textContent=anis()?'anisótropo':'isótropo';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

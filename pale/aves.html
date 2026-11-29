@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amplie o pterossauro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Amplie o pterossauro</h1></header>
+<main>
+<div class="card"><h2>A mesma asa, maior</h2><p class="muted" style="margin-top:0">Mude a envergadura de um pterossauro com a forma de asa do fóssil e um fator de massa extra (arraste ou use − e +). Em cima, o bicho ao lado de uma pessoa de 1,70 m; embaixo, a carga alar na curva, contra a faixa das aves.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Envergadura</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Fator de massa</b><input type="range"><span></span></div><div class="kpi"><div>Massa<b id="k1"></b></div><div>Área<b id="k2"></b></div><div class="o">Carga alar<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ASA=[[3,6],[30,8],[69,0],[30,-10],[3,-18]],PELE='#F3D9C0';
+const dentro=(x,y,P)=>{let c=false;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];if((y1>y)!=(y2>y)&&x<x1+(y-y1)*(x2-x1)/(y2-y1))c=!c;}return c;};
+const area=P=>{let s=0;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];s+=x1*y2-x2*y1;}return Math.abs(s)/2;};
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)));
+const nf=x=>Math.round(x).toLocaleString('pt-BR');
+const SB=SL('sb',0.5,12,0.01,5,()=>draw(),v=>vg(r2(v))+' m'),SF=SL('sf',0.5,2,0.05,1.5,()=>draw(),v=>'× '+vg(r2(v)));
+const eq=(a,b)=>Math.abs(a-b)<1e-6,mass=(b,f)=>f*0.551*b**2.516,sup=b=>0.1836*(b/1.38)**2,Qb=(b,f)=>mass(b,f)/sup(b);
+MIS.def(()=>[
+ ['Monte o <b>fóssil</b>: 1,38 m, sem massa extra (× 1).',()=>eq(SB.get(),1.38)&&eq(SF.get(),1),'Massa 1,24 kg, área 0,18 m², carga 6,75 kg/m².',()=>!eq(SF.get(),1)?'Fator de massa × 1.':'Envergadura de 1,38 m.'],
+ ['Monte o <i>T. navigans</i>: 2,70 m, sem massa extra.',()=>eq(SB.get(),2.7)&&eq(SF.get(),1),'Massa 6,7 kg, área 0,70 m², carga 9,5 kg/m²: 1,41 vez a do fóssil.',()=>!eq(SF.get(),1)?'Fator de massa × 1.':'Envergadura de 2,70 m.'],
+ ['Sem massa extra, ache a envergadura em que a carga chega a <b>20 kg/m²</b>.',()=>eq(SF.get(),1)&&Qb(SB.get(),1)>=19.95&&Qb(SB.get(),1)<20.1,'Cerca de 11,3 m: massa de uns 247 kg. Witton e Habib estimam 10 a 11 m e 200 a 250 kg para o Quetzalcoatlus.',()=>!eq(SF.get(),1)?'Fator de massa × 1.':'Agora a carga é '+vg(r1(Qb(SB.get(),1)))+' kg/m².']]);
+function draw(){const b=SB.get(),f=SF.get(),q=Qb(b,f),W=340,H=360;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const pm=15,gy=135;g+=LN(10,gy,330,gy,'#D1D5DB',1);
+ const ex=b*pm/11.8;g+=PTERO(180,gy-4.1*ex,ex,OSSO,1.4);
+ const ph=1.7*pm;g+=CIR(24,gy-ph+4,4,NAVY)+LN(24,gy-ph+8,24,gy-ph*0.45,NAVY,3)+LN(24,gy-ph*0.45,19,gy,NAVY,2.5)+LN(24,gy-ph*0.45,29,gy,NAVY,2.5)+TX(36,gy-4,'1,70 m',{fs:9,a:'start'});
+ const x0=40,y0=340,gw=280,gh=170,X=v=>x0+v/12*gw,Y=v=>y0-Math.min(v,40)/40*gh;
+ g+=RC(x0,Y(20),gw,Y(1)-Y(20),'#DCEFE2')+LN(x0,Y(25),x0+gw,Y(25),VERM,1.4,'4 3')+TX(x0+gw,Y(25)-4,'limite 25',{fs:9,a:'end',c:VERM});
+ for(let v=0;v<=12;v+=2)g+=TX(X(v),y0+13,v,{fs:9});for(let v=0;v<=40;v+=10)g+=TX(x0-5,Y(v)+3,v,{fs:9,a:'end'});
+ let d='';for(let k=5;k<=120;k++){const bb=k/10;d+=(k==5?'M':'L')+X(bb).toFixed(1)+','+Y(Qb(bb,f)).toFixed(1);}
+ g+=`<path d="${d}" fill="none" stroke="${ORANGE}" stroke-width="2.2"/>`+LN(x0,y0,x0+gw,y0,NAVY,1.2)+LN(x0,y0,x0,Y(40),NAVY,1.2);
+ g+=CIR(X(b),Y(q),5,VERM,'stroke="#fff" stroke-width="1.5"')+TX(x0+4,Y(40)+10,'carga (kg/m²) × envergadura (m)',{fs:9,a:'start',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=(mass(b,f)<10?vg(r2(mass(b,f))):nf(mass(b,f)))+' kg';$('k2').textContent=vg(r2(sup(b)))+' m²';$('k3').textContent=vg(q<10?r2(q):r1(q))+' kg/m²';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

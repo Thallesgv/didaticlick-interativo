@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O gráfico de setores · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th{background:var(--navy);color:#fff;padding:6px}table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Porcentagem</div><h1 id="title">O gráfico de setores</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div><div id="m"></div><div id="ctl"></div>
+<label class="l">Pessoas na pesquisa: <span id="rn"></span></label><input type="range" id="np" min="20" max="1000" step="20" value="400"></div>
+<div class="card"><h2>Tabela</h2><table class="t" id="tab"></table></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const rs=v=>'R$ '+(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+
+const CAT=[['Celular',45,G.C.bl],['Computador',25,G.C.or],['Tablet',20,G.C.gr],['Não usa',10,G.C.gy]];
+function ui(){$('ctl').innerHTML=CAT.slice(0,3).map((c,i)=>`<label class="l" style="color:${c[2]}">${c[0]}: <span id="v${i}"></span></label><input type="range" id="s${i}" min="0" max="100" value="${c[1]}">`).join('');
+ CAT.slice(0,3).forEach((c,i)=>{$('s'+i).oninput=()=>{let v=+$('s'+i).value;const outros=CAT.slice(0,3).reduce((a,d,j)=>a+(j===i?0:d[1]),0);v=Math.min(v,100-outros);c[1]=v;$('s'+i).value=v;draw();};});draw();}
+function draw(){CAT[3][1]=100-CAT[0][1]-CAT[1][1]-CAT[2][1];const N=+$('np').value;$('rn').textContent=N;
+ const s=G.svg($('fig'),520,300),cx=150,cy=150,r=125;let a=-90;
+ CAT.forEach(([nm,p,cor])=>{if(p<=0)return;const b=a+p*3.6,ra=a*Math.PI/180,rb=b*Math.PI/180;
+  if(p>=100)G.el('circle',{cx,cy,r,fill:cor},s);else G.el('path',{d:`M${cx},${cy} L${cx+r*Math.cos(ra)},${cy+r*Math.sin(ra)} A${r},${r} 0 ${p>50?1:0} 1 ${cx+r*Math.cos(rb)},${cy+r*Math.sin(rb)} Z`,fill:cor,stroke:'#fff','stroke-width':2},s);
+  const m=(a+b)/2*Math.PI/180;if(p>=6)tx(s,cx+r*0.62*Math.cos(m),cy+r*0.62*Math.sin(m)+5,p+'%',{fill:'#fff'});a=b;});
+ CAT.forEach(([nm,p,cor],i)=>{G.el('rect',{x:310,y:70+i*44,width:18,height:18,rx:3,fill:cor},s);tx(s,336,84+i*44,`${nm}: ${p}%`,{'text-anchor':'start','font-size':14});
+  tx(s,336,100+i*44,`${br(p*3.6,1)}° · ${br(p*N/100,1)} pessoas`,{'text-anchor':'start','font-size':11,'font-weight':400,fill:G.C.gy});});
+ CAT.slice(0,3).forEach((c,i)=>{$('v'+i).textContent=c[1]+'%';});
+ msg('m',`O círculo todo é 100% = 360°. Cada 1% vale 3,6°. "${CAT[3][0]}" fica com o que sobra: ${CAT[3][1]}%.`,'info');
+ $('tab').innerHTML='<tr><th>Resposta</th><th>%</th><th>Pessoas</th><th>Ângulo</th></tr>'+CAT.map(([nm,p])=>`<tr><td>${nm}</td><td>${p}%</td><td>${br(p*N/100,1)}</td><td>${br(p*3.6,1)}°</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>100%</b></td><td><b>${N}</b></td><td><b>360°</b></td></tr>`;}
+$('np').oninput=draw;ui();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A balança hidrostática · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A balança hidrostática</h1></header>
+<main>
+<div class="card"><h2>d = m<sub>ar</sub> ÷ (m<sub>ar</sub> − m<sub>água</sub>)</h2><p class="muted" style="margin-top:0">Mude a massa no ar, a leitura dentro da água e a densidade da água (arraste ou use − e +). A diferença é a água deslocada; dela sai o volume e a densidade, que aparece na régua dos minerais.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Massa no ar</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Leitura na água</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Densidade da água</b><input type="range"><span></span></div><div class="kpi"><div>Volume<b id="k1"></b></div><div>Densidade<b id="k2"></b></div><div class="o">Mais parecido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const MINS=[['vidro comum',2.52,2.52,'#E3E8F0'],['ortoclásio',2.55,2.63,'#F2D7C9'],['quartzo',2.65,2.65,'#EEEEEE'],['berilo',2.63,2.92,'#BFE3F2'],['muscovita',2.76,3.0,'#E8DDB5'],['turmalina',3.06,3.06,GEMA],['cristal de chumbo',3.1,3.1,'#D5DCE8'],['apatita',3.19,3.19,APA]];
+const perto=d=>{let b=null,bd=1e9;for(const m of MINS){const e=d<m[1]?m[1]-d:d>m[2]?d-m[2]:0;if(e<bd){bd=e;b=m;}}return bd<=0.03?b[0]:'nenhum da tabela';};
+function REGUA(x0,y0,w,d){const X=v=>x0+(v-2.4)/(1.0)*w;let g=LN(x0,y0,x0+w,y0,NAVY,1.5);
+ for(let k=0;k<=10;k++){const v=2.4+k*0.1;g+=LN(X(v),y0-4,X(v),y0+4,NAVY,1)+(k%2==0?TX(X(v),y0+16,vg(Math.round(v*10)/10),{fs:9}):'');}
+ MINS.forEach((m,i)=>{const y=y0-14-i*12,dir=m[2]>2.95;g+=LN(x0,y,x0+w,y,'#F1F2F4',0.6)+(m[2]>m[1]?RC(X(m[1]),y-4,X(m[2])-X(m[1]),8,m[3],'stroke="'+NAVY+'" stroke-width="0.5"'):CIR(X(m[1]),y,4.5,m[3],'stroke="'+NAVY+'" stroke-width="0.6"'))+TX(dir?X(m[1])-7:X(m[2])+7,y+3,m[0],{fs:8.5,a:dir?'end':'start',c:NAVY});});
+ if(d>=2.4&&d<=3.4)g+=PG([[X(d),y0-2],[X(d)-6,y0+8],[X(d)+6,y0+8]],ORANGE,'')+LN(X(d),y0-14-7*12-6,X(d),y0,ORANGE,1.5,'4 3');
+ return g;}
+const SA=SL('sa',5,60,0.05,20,()=>draw(),v=>vg(r2(v))+' g'),SW=SL('sw',0,59,0.05,10,()=>draw(),v=>vg(r2(v))+' g'),SG=SL('sg',0.99,1,0.001,1,()=>draw(),v=>fmt(Math.round(v*1000)/1000)+' g/cm³');
+const ok=()=>SA.get()-SW.get()>0.01,vol=()=>(SA.get()-SW.get())/SG.get(),dd=()=>SA.get()/vol(),q=(a,b)=>Math.abs(a-b)<1e-6;
+MIS.def(()=>[
+ ['Ponha as pesagens da pedra: <b>45,90 g</b> no ar e <b>30,90 g</b> na água, com a água a <b>1,000</b>.',()=>q(SA.get(),45.9)&&q(SW.get(),30.9)&&q(SG.get(),1),'V = 15,00 cm³ e d = 3,06. Com a água a 0,997 (25 °C), d ≈ 3,05: experimente.',()=>'45,90 g no ar, 30,90 g na água e água a 1,000.'],
+ ['Monte a pesagem de uma <b>apatita de 15 cm³</b> (47,85 g no ar). Quanto ela marca na água?',()=>q(SA.get(),47.85)&&Math.abs(dd()-3.19)<0.005,()=>'Na água, '+vg(r2(SW.get()))+' g. A diferença continua 15 g, mas a densidade sobe para 3,19.',()=>!q(SA.get(),47.85)?'Massa no ar de 47,85 g.':'Agora d = '+vg(r2(dd()))+'.'],
+ ['Monte uma <b>imitação de vidro comum</b> (2,52) de <b>15 cm³</b>.',()=>Math.abs(vol()-15)<0.06&&Math.abs(dd()-2.52)<0.005,()=>'No ar, '+vg(r2(SA.get()))+' g; na água, '+vg(r2(SW.get()))+' g. A mesma perda de 15 g, mas a massa no ar denuncia o vidro.',()=>'Agora V = '+(ok()?vg(r2(vol())):'—')+' cm³ e d = '+(ok()?vg(r2(dd())):'—')+'.']]);
+function draw(){const W=340,H=260;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(20,12,130,26,NAVY,'rx="5"')+TX(85,30,'no ar: '+vg(r2(SA.get()))+' g',{fs:12,c:'#fff'})+RC(190,12,130,26,'#2F5FA8','rx="5"')+TX(255,30,'na água: '+vg(r2(SW.get()))+' g',{fs:12,c:'#fff'});
+ if(!ok()){g+=TX(170,120,'a leitura na água tem de ser menor que no ar',{fs:12,c:VERM});$('fig').innerHTML=SVG(W,H,g);$('k1').textContent='—';$('k2').textContent='—';$('k3').textContent='—';MIS.ver('m');return;}
+ g+=TX(170,58,'água deslocada: '+vg(r2(SA.get()-SW.get()))+' g → V = '+vg(r2(vol()))+' cm³',{fs:12,c:NAVY});
+ g+=TX(170,80,'d = '+vg(r2(SA.get()))+' ÷ '+vg(r2(vol()))+' = '+vg(r2(dd())),{fs:13,c:ORANGE});
+ g+=REGUA(20,230,300,dd());
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(vol()))+' cm³';$('k2').textContent=vg(r2(dd()))+' g/cm³';$('k3').textContent=perto(dd());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

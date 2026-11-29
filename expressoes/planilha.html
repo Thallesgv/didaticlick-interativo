@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fórmulas numa planilha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+.wrap{overflow-x:auto}
+table.pl{border-collapse:collapse;font-size:14px;min-width:100%}
+.pl th{background:#E7EBF3;color:var(--navy);padding:6px;border:1px solid #D7DEEA;font-weight:600}
+.pl td{border:1px solid #D7DEEA;padding:7px 8px;min-width:70px;cursor:pointer;background:#fff;text-align:right}
+.pl td.f{color:var(--orange);font-weight:700}.pl td.sel{outline:3px solid var(--navy);outline-offset:-3px}
+.pl td.ref{background:#FDE9D8}
+</style>
+<script src="ex.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Expressões Numéricas</div><h1 id="title">Fórmulas numa planilha</h1></header>
+<main>
+
+<div class="card"><p style="margin:0 0 8px">Toque numa célula para editar. Fórmulas começam com <b>=</b> e podem usar células (A1, B2…), + − * / ^ e parênteses.</p>
+<div class="wrap"><table class="pl" id="pl"></table></div>
+<label class="l">Célula <span id="ref">D2</span></label><input type="text" id="ed" autocomplete="off"></div>
+<div class="card"><h2>Como a planilha calculou</h2><div class="big" id="sub"></div><div id="m"></div></div>
+<div class="card"><h2>Desafios</h2><ol id="des" style="margin:0;padding-left:20px"></ol></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const COL='ABCD',NL=5;
+let C={A1:'Produto',B1:'Preço',C1:'Quant.',D1:'Total',A2:'Caderno',B2:'12',C2:'3',D2:'=B2*C2',A3:'Caneta',B3:'4',C3:'5',D3:'=B3*C3',A4:'Mochila',B4:'80',C4:'1',D4:'=B4*C4',C5:'Soma',D5:'=D2+D3+D4'};
+let sel='D2';
+function valor(r,vis){vis=vis||new Set();if(vis.has(r))throw new Error('Uma célula está usando ela mesma');vis.add(r);const s=(C[r]||'').trim();
+ if(!s.startsWith('='))return s===''?0:(isNaN(+s.replace(',','.'))?s:+s.replace(',','.'));
+ const e=s.slice(1).toUpperCase().replace(/[A-D][1-5]/g,m=>{const v=valor(m,new Set(vis));if(typeof v!=='number')throw new Error(m+' não é um número');return '('+v+')';});
+ return EX.val(EX.parse(e));}
+function subst(r){const s=(C[r]||'');if(!s.startsWith('='))return null;return s.slice(1).toUpperCase().replace(/[A-D][1-5]/g,m=>{const v=valor(m);return v;});}
+function draw(){const refs=(C[sel]||'').toUpperCase().match(/[A-D][1-5]/g)||[];
+ let h='<tr><th></th>'+[...COL].map(c=>`<th>${c}</th>`).join('')+'</tr>';
+ for(let l=1;l<=NL;l++){h+=`<tr><th>${l}</th>`;for(const c of COL){const r=c+l;let v;try{v=valor(r);v=(C[r]||'')===''?'':typeof v==='number'?EX.fmt(v):v;}catch(e){v='#ERRO';}
+  h+=`<td data-r="${r}" class="${r===sel?'sel':''} ${refs.includes(r)?'ref':''} ${(C[r]||'').startsWith('=')?'f':''}">${v}</td>`;}h+='</tr>';}
+ $('pl').innerHTML=h;document.querySelectorAll('#pl td').forEach(td=>td.onclick=()=>{sel=td.dataset.r;$('ed').value=C[sel]||'';$('ref').textContent=sel;draw();});
+ const s=C[sel]||'';if(s.startsWith('=')){try{const e=subst(sel);const n=EX.parse(e);$('sub').innerHTML=`${s} → ${EX.texto(n)} = <span class="k">${EX.fmt(EX.val(n))}</span>`;
+  msg('m',EX.passos(e).map(p=>p.plano).join(' = '),'info');}catch(err){$('sub').textContent=s;msg('m',err.message,'bad');}}
+ else{$('sub').textContent=s?`${sel} guarda o valor ${s}`:'Célula vazia';msg('m','');}
+ checa();}
+const DES=[['Mude o preço da caneta para 6. O que acontece com D3 e D5?',()=>valor('B3')===6],
+ ['Escreva em D4 uma fórmula com parênteses que dê o total da mochila com R$ 10 de desconto: (preço − 10) × quantidade.',()=>/\(/.test(C.D4||'')&&valor('D4')===(valor('B4')-10)*valor('C4')],
+ ['Em B5, calcule a média dos três preços: (B2+B3+B4)/3.',()=>(C.B5||'').startsWith('=')&&Math.abs(valor('B5')-(valor('B2')+valor('B3')+valor('B4'))/3)<1e-9],
+ ['Faça D5 dar exatamente 100 mudando só as quantidades.',()=>valor('D5')===100]];
+function checa(){$('des').innerHTML=DES.map(([t,f])=>{let ok=false;try{ok=f();}catch(e){}return `<li style="margin:4px 0">${ok?'✅ ':''}${t}</li>`;}).join('');}
+$('ed').oninput=()=>{C[sel]=$('ed').value;draw();};$('ed').value=C[sel];draw();
+
+</script>
+</body>
+</html>

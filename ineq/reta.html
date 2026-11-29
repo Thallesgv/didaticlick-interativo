@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desigualdades na reta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opc button{font-size:20px}.sim button{font-size:22px;min-width:56px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Inequação do 1º grau</div><h1 id="title">Desigualdades na reta</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Explorar</button><button id="tab-desafio">Desafio</button></div>
+<div class="card"><div class="fig" id="fig"></div><div class="big" id="ex"></div>
+<div id="pn-livre"><div class="row sim" style="justify-content:center;gap:6px" id="sims"></div>
+<div class="row" style="align-items:center;gap:10px;justify-content:center;margin-top:8px"><b>fronteira:</b><span class="step3" id="sf"></span></div>
+<p class="muted" style="font-size:13px;text-align:center">Toque na reta para testar um número.</p></div>
+<div id="pn-desafio" class="hide"><p style="text-align:center;font-weight:600">Que desigualdade a reta mostra?</p><div class="opc" id="opc"></div>
+<div class="row" style="margin-top:8px"><button class="alt" id="outro">Outra</button><span class="placar" id="placar" style="margin-left:auto"></span></div></div>
+<div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const sg=v=>String(v).replace('-','−');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${sg(v)}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=sg(v);cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+// reta numérica de lo a hi; partes: [{a,b,fa,fb,cor}] com a/b = null para infinito; fa/fb: bolinha fechada
+function retaNum(s,y,lo,hi,partes,W){W=W||560;const x0=30,x1=W-30,X=v=>x0+(v-lo)*(x1-x0)/(hi-lo);
+ G.el('line',{x1:x0-15,y1:y,x2:x1+15,y2:y,stroke:G.C.navy,'stroke-width':2},s);G.el('polygon',{points:`${x1+20},${y} ${x1+10},${y-5} ${x1+10},${y+5}`,fill:G.C.navy},s);
+ for(let v=lo;v<=hi;v++){G.el('line',{x1:X(v),y1:y-6,x2:X(v),y2:y+6,stroke:G.C.navy},s);tx(s,X(v),y+24,sg(v),{'font-size':12,'font-weight':400});}
+ partes.forEach(p=>{const xa=p.a===null?x0-15:X(p.a),xb=p.b===null?x1+10:X(p.b);G.el('line',{x1:xa,y1:y,x2:xb,y2:y,stroke:p.cor||G.C.or,'stroke-width':8,'stroke-linecap':'butt',opacity:.85},s);
+  if(p.a!==null)G.el('circle',{cx:X(p.a),cy:y,r:8,fill:p.fa?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);
+  if(p.b!==null)G.el('circle',{cx:X(p.b),cy:y,r:8,fill:p.fb?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);});return X;}
+
+let sm='<',f=3,teste=null,desafio=null;const LO=-6,HI=8;
+const parte=(sm,f)=>sm==='<'||sm==='≤'?{a:null,b:f,fb:sm==='≤'}:{a:f,b:null,fa:sm==='≥'};
+const vale=(x,sm,f)=>({'<':x<f,'≤':x<=f,'>':x>f,'≥':x>=f})[sm];
+function draw(){const s=G.svg($('fig'),560,130);const [S2,F2]=desafio?desafio:[sm,f];const X=retaNum(s,60,LO,HI,[parte(S2,F2)]);
+ if(teste!==null&&!desafio){const ok=vale(teste,sm,f);G.el('circle',{cx:X(teste),cy:28,r:9,fill:ok?G.C.gr:G.C.rd},s);tx(s,X(teste),18-4,br(teste,1),{'font-size':12,fill:ok?G.C.gr:G.C.rd});
+  msg('m',`x = ${br(teste,1)}: ${br(teste,1)} ${sm} ${sg(f)} é <b>${ok?'verdadeiro':'falso'}</b>. ${ok?'É solução.':'Não é solução.'}`,ok?'ok':'bad');}
+ $('ex').innerHTML=desafio?'?':`x ${sm} ${sg(f)}`;}
+$('sims').innerHTML=['<','≤','>','≥'].map(c=>`<button class="${c===sm?'':'alt'}">${c}</button>`).join('');
+[...$('sims').children].forEach(b=>b.onclick=()=>{sm=b.textContent;[...$('sims').children].forEach(c=>c.className=c===b?'':'alt');teste=null;msg('m',{'<':'Menor que: bolinha aberta, a fronteira fica de fora.','≤':'Menor ou igual: bolinha fechada, a fronteira entra.','>':'Maior que: pinta à direita, bolinha aberta.','≥':'Maior ou igual: pinta à direita, bolinha fechada.'}[sm],'info');draw();});
+stepper('sf',f,LO+1,HI-1,v=>{f=v;teste=null;draw();});
+$('fig').addEventListener('pointerdown',e=>{if(desafio)return;const sv=$('fig').querySelector('svg'),p=G.pos(sv,e);const v=LO+(p.x-30)*(HI-LO)/500;teste=Math.round(G.lim(v,LO,HI)*2)/2;draw();});
+function novo(){const s2=pick(['<','≤','>','≥']),f2=rnd(-4,6);desafio=[s2,f2];const ops=[[s2,f2],[{'<':'≤','≤':'<','>':'≥','≥':'>'}[s2],f2],[{'<':'>','≤':'≥','>':'<','≥':'≤'}[s2],f2],[s2,f2+1]].sort(()=>Math.random()-.5);
+ $('opc').innerHTML=ops.map(([a,b])=>`<button class="alt" data-s="${a}" data-f="${b}">x ${a} ${sg(b)}</button>`).join('');
+ [...$('opc').children].forEach(bt=>bt.onclick=()=>{const ok=bt.dataset.s===s2&&+bt.dataset.f===f2;placar(ok);msg('m',ok?'Isso!':'Olhe a bolinha (aberta ou fechada) e para que lado está pintado.',ok?'ok':'bad');});msg('m','');draw();}
+$('outro').onclick=novo;tabs(['livre','desafio'],t=>{if(t==='desafio')novo();else{desafio=null;msg('m','');draw();}});draw();
+
+</script>
+</body>
+</html>

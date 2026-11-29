@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A régua logarítmica · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A régua logarítmica</h1></header>
+<main>
+<div class="card"><h2>Duas réguas</h2><p class="muted" style="margin-top:0">Escolha dois números, a e b (arraste ou use − e +). Na régua comum, eles ficam onde estão; na logarítmica, cada um fica na posição do seu log. Emendando os dois comprimentos na régua logarítmica, chega-se ao produto a × b.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ea"><b>Número a</b><input type="range"><span></span></div><div class="sl" id="eb"><b>Número b</b><input type="range"><span></span></div><div class="kpi"><div>log a<b id="k1"></b></div><div>log b<b id="k2"></b></div><div class="o">log a + log b = log (a × b)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const L10=Math.log10;const sT=(Q,T,S,r,tmin)=>0.183*Q/T*L10(2.25*T*(tmin/1440)/(r*r*S));
+const EA=SL('ea',1,1000,1,7,()=>draw(),v=>fmt(v)),EB=SL('eb',1,1000,1,1,()=>draw(),v=>fmt(v));
+const la=()=>L10(EA.get()),lb=()=>L10(EB.get());
+MIS.def(()=>[
+ ['Deixe b = 1 e ache o número a que fica <b>no meio do primeiro ciclo</b> (log a perto de 0,5).',()=>EB.get()==1&&EA.get()==3,'O 3: log 3 ≈ 0,477. No meio da régua logarítmica entre 1 e 10 não está o 5,5, e sim o 3 (√10 ≈ 3,16).',()=>'Agora log a = '+(Math.round(la()*1000)/1000).toString().replace('.',',')+'.'],
+ ['Multiplique <b>2 × 5</b> emendando os dois comprimentos.',()=>EA.get()*EB.get()==10&&(EA.get()==2||EA.get()==5),'0,301 + 0,699 = 1: o fim do primeiro ciclo, o 10. Somar logaritmos é multiplicar.',()=>'a = 2 e b = 5.'],
+ ['Ache o log de <b>1 440</b>, os minutos do teste: faça a × b = 1 440 com a = <b>144</b>.',()=>EA.get()==144&&EB.get()==10,'log 144 + log 10 = 2,158 + 1 = 3,158: o último ponto do teste fica a 3,16 ciclos do começo.',()=>'a = 144 e b = 10.']]);
+function draw(){const W=340,H=200,x0=20,w=300;let g=RC(0,0,W,H,'#fff','rx="10"');const a=EA.get(),b=EB.get(),p=a*b;
+ g+=TX(x0,30,'régua comum (0 a 1 000)',{fs:9,a:'start'})+LN(x0,45,x0+w,45,NAVY,1.5);for(let v=0;v<=1000;v+=200)g+=LN(x0+v/1000*w,40,x0+v/1000*w,50,NAVY,1)+TX(x0+v/1000*w,62,v,{fs:8});
+ g+=CIR(x0+a/1000*w,45,5,ORANGE)+CIR(x0+b/1000*w,45,5,AGUA_E);
+ const Y=132,X=v=>x0+L10(v)/6*w;g+=TX(x0,84,'régua logarítmica (1 a 1 000 000)',{fs:9,a:'start'})+LN(x0,Y,x0+w,Y,NAVY,1.5);
+ for(let d=0;d<6;d++)for(let m=1;m<10;m++){const x=X(m*Math.pow(10,d));g+=LN(x,Y-(m==1?7:3),x,Y+(m==1?7:3),NAVY,m==1?1.2:0.6);}
+ for(let d=0;d<=6;d++)g+=TX(X(Math.pow(10,d)),Y+20,['1','10','100','1 mil','10 mil','100 mil','1 mi'][d],{fs:8});
+ g+=RC(X(1),Y-24,X(a)-X(1),8,ORANGE,'')+RC(X(a),Y-24,X(p)-X(a),8,AGUA_E,'')+LN(X(p),Y-30,X(p),Y,VERM,2)+TX(Math.min(300,Math.max(40,X(p))),Y-30,'a × b = '+fmt(p),{fs:10,c:VERM});
+ g+=TX(x0,182,'laranja: comprimento log a; azul: comprimento log b',{fs:9,c:GRAY,a:'start'});
+ const f3=v=>(Math.round(v*1000)/1000).toString().replace('.',',');
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=f3(la());$('k2').textContent=f3(lb());$('k3').textContent=f3(la()+lb())+' → '+fmt(p);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

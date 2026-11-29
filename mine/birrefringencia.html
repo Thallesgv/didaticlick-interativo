@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dois raios · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Dois raios</h1></header>
+<main>
+<div class="card"><h2>Dupla refração</h2><p class="muted" style="margin-top:0">Mude os dois índices do cristal, o ângulo de entrada e a espessura (arraste ou use − e +). Cada índice dá um raio. Se os índices são iguais, os raios coincidem; quanto maior a diferença e a espessura, mais eles se separam na saída. Modelo simples, com a lei de Snell para cada índice.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s1"><b>Índice 1</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Índice 2</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Ângulo de entrada</b><input type="range"><span></span></div><div class="sl" id="se"><b>Espessura</b><input type="range"><span></span></div><div class="kpi"><div>Birrefringência<b id="k1"></b></div><div>Ângulos dentro<b id="k2"></b></div><div class="o">Separação na saída<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const AZUL_RAIO='#2F5FA8',LUZ='#F2B705';
+const meio=n=>{const t=Math.max(0,Math.min(1,(n-1)/1.5));return `rgb(${Math.round(240-60*t)},${Math.round(246-40*t)},${Math.round(252-30*t)})`;};
+const S1=SL('s1',1.4,1.8,0.001,1.55,()=>draw(),v=>F(v,3)),S2=SL('s2',1.4,1.8,0.001,1.6,()=>draw(),v=>F(v,3)),SA=SL('sa',0,80,0.5,30,()=>draw(),v=>vg(v)+'°'),SE=SL('se',0.5,5,0.1,2,()=>draw(),v=>F(v,1)+' cm');
+const r1_=()=>AS(S(SA.get())/S1.get()),r2_=()=>AS(S(SA.get())/S2.get()),dl=()=>Math.abs(S1.get()-S2.get()),sep=()=>SE.get()*Math.abs(Math.tan(r1_()*RAD)-Math.tan(r2_()*RAD))*10;
+const par=(a,b)=>(q(S1.get(),a)&&q(S2.get(),b))||(q(S1.get(),b)&&q(S2.get(),a));
+MIS.def(()=>[
+ ['Monte um <b>vidro</b>: um raio só.',()=>dl()<1e-9,'Índices iguais, birrefringência zero: o vidro não divide a luz, em nenhum ângulo.',()=>'O vidro tem um índice só.'],
+ ['Monte a <b>pedra do Seu Jorge</b> (1,620 e 1,640), com a luz a <b>45°</b> e <b>4,0 cm</b> de espessura.',()=>par(1.62,1.64)&&q(SA.get(),45)&&q(SE.get(),4),'Os raios vão a 25,9° e 25,5° e saem uns 0,3 mm um do outro: com lupa, as arestas do fundo aparecem dobradas.',()=>!par(1.62,1.64)?'Índices 1,620 e 1,640.':'Ângulo 45° e espessura 4,0 cm.'],
+ ['Monte uma <b>calcita</b> (1,486 e 1,658) que separe os raios em <b>mais de 1 mm</b>.',()=>par(1.486,1.658)&&sep()>1,()=>'Separação de '+F(sep(),2)+' mm: a imagem dobrada aparece. Birrefringência 0,172, mais de 8 vezes a da pedra.',()=>!par(1.486,1.658)?'Índices 1,486 e 1,658.':'Agora a separação é '+F(sep(),2)+' mm. Mude o ângulo ou a espessura.']]);
+function draw(){const W=340,H=250,x0=40,xs=300,yt=70,k=24,yb=yt+SE.get()*k;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(x0,yt,xs-x0,yb-yt,dl()<1e-9?'#E5E7EB':'#C9F0F0','stroke="'+NAVY+'"');
+ const a=SA.get(),cx=110,L=60;g+=LN(cx-L*S(a),yt-L*Cc(a),cx,yt,LUZ,3)+LN(cx,yt-50,cx,yb+20,'#9CA3AF',1,'4 3')+TX(cx-8,yt-28,F(a,1)+'°',{fs:11,a:'end',c:'#B45309'});
+ const e1=cx+(yb-yt)*Math.tan(r1_()*RAD),e2=cx+(yb-yt)*Math.tan(r2_()*RAD);
+ g+=LN(cx,yt,e1,yb,ORANGE,2.5)+LN(cx,yt,e2,yb,AZUL_RAIO,2.5);
+ g+=LN(e1,yb,e1+40*S(a),yb+40*Cc(a),ORANGE,2.5)+LN(e2,yb,e2+40*S(a),yb+40*Cc(a),AZUL_RAIO,2.5);
+ g+=TX(x0+6,yt+16,'n = '+F(S1.get(),3),{fs:11,a:'start',c:ORANGE})+TX(x0+6,yt+32,'n = '+F(S2.get(),3),{fs:11,a:'start',c:AZUL_RAIO});
+ g+=TX(170,24,'δ = '+F(dl(),3)+(dl()<1e-9?'  (um raio só)':''),{fs:13,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(dl(),3);$('k2').textContent=F(r1_(),1)+'° e '+F(r2_(),1)+'°';$('k3').textContent=F(sep(),2)+' mm';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

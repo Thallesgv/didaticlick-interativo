@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perímetro e área na malha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Perímetro e Área</div><h1 id="title">Perímetro e área na malha</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Explorar</button><button id="tab-desafio">Desafio</button></div>
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Toque ou arraste sobre os quadradinhos para pintar e apagar. O contorno laranja é o perímetro.</p>
+<div class="fig" id="fig"></div><div class="dupla"><div class="big">Área: <span class="k" id="a"></span></div><div class="big">Perímetro: <span class="k" id="p"></span></div></div>
+<div id="pn-livre"><div class="row" style="justify-content:center"><button class="alt" id="limpa">Apagar tudo</button><button class="alt" id="ret">Retângulo 6 × 3</button><button class="alt" id="ele">Figura em L</button></div></div>
+<div id="pn-desafio" class="hide"><p id="des" style="font-weight:600;text-align:center"></p><div class="row" style="justify-content:center"><button id="conf">Conferir</button><button class="alt" id="outro">Outro</button></div><div class="placar" id="placar"></div></div>
+<div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+const pstr=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+
+const NX=12,NY=8,U=40;let on=[],modo=null,des=null;
+const id=(i,j)=>j*NX+i,get=(i,j)=>i>=0&&j>=0&&i<NX&&j<NY&&on[id(i,j)];
+function limpa(){on=new Array(NX*NY).fill(false);}
+function conta(){let a=0,p=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)if(get(i,j)){a++;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!get(i+dx,j+dy))p++;});}return [a,p];}
+function draw(){const s=G.svg($('fig'),NX*U+20,NY*U+20);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)G.el('rect',{x:10+i*U+1,y:10+j*U+1,width:U-2,height:U-2,rx:3,fill:get(i,j)?'#DCE6FB':'#fff',stroke:'#D7DEEA'},s);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)if(get(i,j)){const x=10+i*U,y=10+j*U;const L=(x1,y1,x2,y2)=>G.el('line',{x1,y1,x2,y2,stroke:G.C.or,'stroke-width':5,'stroke-linecap':'round'},s);
+  if(!get(i,j-1))L(x,y,x+U,y);if(!get(i,j+1))L(x,y+U,x+U,y+U);if(!get(i-1,j))L(x,y,x,y+U);if(!get(i+1,j))L(x+U,y,x+U,y+U);}
+ const [a,p]=conta();$('a').textContent=a;$('p').textContent=p;
+ if(!des)msg('m',a?`${a} quadradinhos por dentro e ${p} lados de quadradinho no contorno. Tente aumentar a área sem mudar o perímetro!`:'Pinte alguns quadradinhos.','info');}
+function marca(e){const sv=$('fig').querySelector('svg'),p=G.pos(sv,e);const i=Math.floor((p.x-10)/U),j=Math.floor((p.y-10)/U);if(i<0||j<0||i>=NX||j>=NY)return;
+ if(modo===null)modo=!on[id(i,j)];if(on[id(i,j)]!==modo){on[id(i,j)]=modo;draw();}}
+const fg=$('fig');fg.style.touchAction='none';fg.addEventListener('pointerdown',e=>{modo=null;marca(e);fg.setPointerCapture(e.pointerId);});fg.addEventListener('pointermove',e=>{if(e.buttons)marca(e);});
+function forma(cells){limpa();cells.forEach(([i,j])=>on[id(i,j)]=true);draw();}
+$('limpa').onclick=()=>{limpa();draw();};$('ret').onclick=()=>{const c=[];for(let i=2;i<8;i++)for(let j=2;j<5;j++)c.push([i,j]);forma(c);};
+$('ele').onclick=()=>{const c=[];for(let i=2;i<7;i++)for(let j=4;j<6;j++)c.push([i,j]);for(let i=2;i<4;i++)for(let j=2;j<4;j++)c.push([i,j]);forma(c);};
+const DES=[[12,14,'Pinte uma figura com área 12 e perímetro 14.'],[12,16,'Área 12 e perímetro 16.'],[12,26,'Área 12 e perímetro 26 (a mais comprida!).'],[9,12,'Área 9 e perímetro 12.'],[9,20,'Área 9 e perímetro 20.'],[16,16,'Área 16 e perímetro 16.'],[10,22,'Área 10 e perímetro 22.'],[8,18,'Área 8 e perímetro 18.']];
+function novo(){des=pick(DES);$('des').textContent=des[2];limpa();msg('m','');draw();}
+$('conf').onclick=()=>{const [a,p]=conta(),ok=a===des[0]&&p===des[1];placar(ok);msg('m',ok?'Isso! Mesma área pode ter perímetros bem diferentes.':`Sua figura: área ${a}, perímetro ${p}. ${a!==des[0]?'Ajuste primeiro a área.':p<des[1]?'Espalhe mais a figura para aumentar o contorno.':'Junte mais os quadradinhos para diminuir o contorno.'}`,ok?'ok':'bad');};
+$('outro').onclick=novo;tabs(['livre','desafio'],t=>{if(t==='desafio')novo();else{des=null;$('ele').click();}});$('ele').click();
+
+</script>
+</body>
+</html>

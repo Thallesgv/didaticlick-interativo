@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A toleta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/nav.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática da Navegação</div><h1>A toleta</h1></header>
+<main>
+<div class="card"><h2>Desviar e voltar</h2><p class="muted" style="margin-top:0">O vento tira a nau da rota. Escolha o desvio (em quartas de 11,25°) e a distância. Depois escolha o ângulo da volta e veja o triângulo da toleta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sq"><b>Desvio</b><input type="range"><span></span></div>
+<div class="sl" id="sd"><b>Distância do desvio</b><input type="range"><span></span></div>
+<div class="sl" id="sb"><b>Ângulo da volta</b><input type="range"><span></span></div>
+<div class="kpi"><div class="o">Afastamento (alargar)<b id="ka"></b></div><div>Distância da volta<b id="kv"></b></div><div>Avanço total na rota<b id="kt"></b></div></div>
+<div id="m"></div></div>
+<div class="card"><h2>Missão</h2><p style="margin:0">O vento empurrou a nau <b>10 léguas</b> a cerca de <b>30°</b> (use 3 quartas, 33,75°, ou 2 quartas, 22,5°). Escolha a volta para que a nau avance <b>pelo menos 15 léguas</b> na rota no total, navegando o mínimo possível.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const mt=()=>{const a=Q.get()*11.25*RAD,d=Dd.get(),b=B.get()*RAD,af=d*Math.sin(a);return {af,vol:af/Math.sin(b),tot:d*Math.cos(a)+af/Math.tan(b)};},ms=()=>'Avanço total: '+r2(mt().tot)+' léguas; volta de '+r2(mt().vol)+' léguas.';
+MIS.def(()=>[
+ ['O vento empurrou a nau <b>10 léguas</b> a cerca de <b>30°</b> (2 ou 3 quartas). Escolha a volta para que a nau avance <b>pelo menos 15 léguas</b> na rota, navegando o mínimo possível.',()=>Dd.get()==10&&(Q.get()==2||Q.get()==3)&&mt().tot>=15,()=>'Avanço de '+r2(mt().tot)+' léguas, navegando '+r2(10+mt().vol)+' no total. Quanto menor o ângulo da volta, mais a nau avança, mas mais ela navega.',ms],
+ ['Com 3 quartas e 10 léguas, volte à rota num ângulo de <b>90°</b>.',()=>Q.get()==3&&Dd.get()==10&&B.get()==90,'Volta a 90°: a nau anda só o afastamento (5,56 léguas) e não avança nada na volta.',ms],
+ ['Desvie <b>4 quartas</b> (45°) por 10 léguas e volte também a <b>45°</b>. Quanto mede a volta?',()=>Q.get()==4&&Dd.get()==10&&B.get()==45,'Triângulo isósceles: a volta mede as mesmas 10 léguas, e o avanço total é 2 × 7,07 = 14,14.',ms],
+ ['Com 3 quartas e 10 léguas, ache o <b>maior ângulo de volta</b> que ainda dá <b>20 léguas</b> de avanço.',()=>Q.get()==3&&Dd.get()==10&&B.get()==25,'Com 25° a nau avança 20,2 léguas; com 26°, só 19,7. Volta mais fechada: mais avanço, mas mais caminho.',ms]]);
+const Q=SL('sq',1,7,1,3,draw,v=>v+' quartas = '+fmt(v*11.25)+'°'),Dd=SL('sd',2,20,1,10,draw,v=>v+' léguas'),B=SL('sb',10,90,1,45,draw,v=>v+'°');
+function draw(){const a=Q.get()*11.25*RAD,d=Dd.get(),b=B.get()*RAD,af=d*Math.sin(a),av1=d*Math.cos(a),vol=af/Math.sin(b),av2=af/Math.tan(b),tot=av1+av2;
+ const W=320,k=Math.min(W/(av1+av2+2),130/(af+1)),ox=10,oy=190;
+ let g=LN(0,oy,340,oy,NAVY,2,'8 4')+TX(336,oy+14,'rota desejada',{fs:9,a:'end'});
+ const px=ox+av1*k,py=oy-af*k,qx=px+av2*k;
+ g+=`<polygon points="${ox},${oy} ${px},${py} ${px},${oy}" fill="${PEACH}"/>`;
+ g+=LN(ox,oy,px,py,ORANGE,3)+LN(px,py,qx,oy,GREEN,3)+LN(px,py,px,oy,GRAY,1,'3 3');
+ g+=TX(px+4,(py+oy)/2,'alargar '+r1(af),{fs:10,a:'start',c:GRAY})+TX((ox+px)/2,oy+14,'avançar '+r1(av1),{fs:10,c:ORANGE})+TX((px+qx)/2,oy+28,'+ '+r1(av2),{fs:10,c:GREEN});
+ g+=`<circle cx="${qx}" cy="${oy}" r="5" fill="${GREEN}"/>`;
+ $('fig').innerHTML=SVG(340,230,g);
+ $('ka').textContent=r2(af)+' léguas';$('kv').textContent=r2(vol)+' léguas';$('kt').textContent=r2(tot)+' léguas';
+ const ok=d==10&&(Q.get()==2||Q.get()==3)&&tot>=15;
+ MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

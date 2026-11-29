@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A curva das durezas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A curva das durezas</h1></header>
+<main>
+<div class="card"><h2>H = a × b elevado a (M − 3)</h2><p class="muted" style="margin-top:0">Mude o valor inicial a (na calcita, M = 3), o fator b de cada degrau e o ponto M que você quer ler (arraste ou use − e +). O eixo vertical está em potências de 10, onde a curva exponencial vira reta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Valor inicial a</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Fator b</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Ponto M</b><input type="range"><span></span></div><div class="kpi"><div>Modelo em M<b id="k1"></b></div><div>Modelo no coríndon (9)<b id="k2"></b></div><div class="o">Modelo no quartzo (7)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const MO=[['talco',1,1],['gipsita',2,2],['calcita',3,14],['fluorita',4,21],['apatita',5,48],['ortoclásio',6,72],['quartzo',7,100],['topázio',8,200],['coríndon',9,400],['diamante',10,1500]];
+const MH=v=>F(v,1).replace(',0','');
+const SA=SL('sa',5,30,0.5,10,()=>draw(),v=>F(v,1)),SB=SL('sb',1.2,2.5,0.001,1.5,()=>draw(),v=>F(v,3)),SM=SL('sm',1,10,0.1,5,()=>draw(),v=>F(v,1));
+const Hm=m=>SA.get()*Math.pow(SB.get(),m-3),m1=()=>q(SA.get(),14)&&Math.abs(Hm(9)-400)/400<=0.01;
+MIS.def(()=>[
+ ['Faça a curva passar pela <b>calcita</b> (3; 14) e pelo <b>coríndon</b> (9; 400), com até 1% de erro.',()=>m1(),()=>'b = '+F(SB.get(),3)+': (400 ÷ 14) elevado a 1/6 ≈ 1,748.',()=>!q(SA.get(),14)?'a = 14, o valor da calcita.':'No coríndon, o modelo dá '+MIL(F(Hm(9),0))+'.'],
+ ['Com esse modelo, leia a <b>pedra</b> (M = 7,5).',()=>m1()&&q(SM.get(),7.5),()=>'≈ '+F(Hm(7.5),0)+'. Uma estimativa entre o quartzo (100) e o topázio (200); a média geométrica deles dá 141.',()=>!m1()?'Primeiro, a curva da missão 1.':'Ponha M em 7,5.'],
+ ['Com a = 14, faça a curva passar pelo <b>quartzo</b> (7; 100), até 1%.',()=>q(SA.get(),14)&&Math.abs(Hm(7)-100)/100<=0.01,()=>'b = '+F(SB.get(),3)+' ≈ (100 ÷ 14) elevado a 1/4 ≈ 1,635. Agora o coríndon fica em '+F(Hm(9),0)+': nenhum b acerta todos.',()=>!q(SA.get(),14)?'a = 14.':'No quartzo, o modelo dá '+F(Hm(7),0)+'.']]);
+function draw(){const W=340,H=230,x0=40,x1=325,y0=195,y1=20,X=m=>x0+(m-1)/9*(x1-x0),Y=v=>y0-Math.log10(Math.max(v,0.5))/Math.log10(3000)*(y0-y1);let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(const v of [1,10,100,1000])g+=LN(x0,Y(v),x1,Y(v),'#E5E7EB',1)+TX(x0-4,Y(v)+3,MIL(v),{fs:8,a:'end',c:'#6B7280'});
+ for(let m=1;m<=10;m++)g+=TX(X(m),y0+13,String(m),{fs:9});
+ let pl=[];for(let i=0;i<=90;i++){const m=1+9*i/90,v=Hm(m);if(v<3000)pl.push([X(m),Y(v)]);}g+=PL(pl,ORANGE,2);
+ MO.forEach(m=>{g+=CIR(X(m[1]),Y(m[2]),4,'#2F5FA8','stroke="#fff"');});
+ const M=SM.get(),v=Hm(M);g+=LN(X(M),y0,X(M),Y(Math.min(v,2999)),GEMA_E,1.5,'3 2')+CIR(X(M),Y(Math.min(v,2999)),5,GEMA,'stroke="'+NAVY+'"');
+ g+=TX(X(M)+(M>7?-6:6),Math.max(Y(Math.min(v,2999))-8,14),'≈ '+MIL(F(v,0)),{fs:11,a:M>7?'end':'start',c:GEMA_E});
+ g+=TX(x0+4,y1+8,'pontos: os 10 minerais de Mohs',{fs:9,a:'start',c:'#2F5FA8'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=MIL(F(v,1));$('k2').textContent=MIL(F(Hm(9),0))+' (real 400)';$('k3').textContent=MIL(F(Hm(7),0))+' (real 100)';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

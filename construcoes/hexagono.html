@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gire o compasso na circunferência · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}.ex button:disabled{opacity:.4}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:16px;color:#9CA3AF}.passos div.feito{color:#0E2354}.passos div.agora{color:#15803D;font-weight:700}
+.passos small{color:#6B7280;display:block;font-size:13px}.info div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:16px}.info small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Construções Geométricas</div><h1 id="title">Gire o compasso na circunferência</h1></header>
+<main>
+
+<div class="card"><div class="duas"><div><label class="l">Polígono</label><select id="pol"><option value="6">hexágono</option><option value="3">triângulo equilátero</option><option value="4">quadrado</option><option value="8">octógono</option><option value="12">dodecágono</option></select></div><div><label class="l" id="lr"></label><input type="range" id="sr" min="2" max="4.5" value="4" step="0.1"></div></div><div class="ex"><button class="alt" id="zero">Recomeçar</button><button class="alt" id="ant">Voltar</button><button id="prox">Próximo passo</button><button class="alt" id="tudo">Ver tudo</button></div><div class="fig" id="fig"></div><p class="dica" id="dica"></p><div class="passos" id="pas"></div><div class="info" id="inf"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=v=>String(+(+v).toFixed(1)).replace('.',',').replace('-','−');
+const R=Math.PI/180,U=40;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF',NV='#0E2354';
+// convenção do livro: dado em azul-escuro, arcos do compasso em laranja tracejado, resultado em verde
+function lb(id,t){$(id).textContent=t;}
+const di=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+const angd=(c,p)=>Math.atan2(p[1]-c[1],p[0]-c[0])/R;
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function retaS(s,p,q,cor,w,tr){const e=G.estende({x:p[0],y:p[1]},{x:q[0],y:q[1]},s.W,s.H);if(e[0])ln(s,[e[0].x,e[0].y],[e[1].x,e[1].y],cor,w,tr);}
+function semi(s,p,q,cor,w,tr){const e=G.estende({x:p[0],y:p[1]},{x:q[0],y:q[1]},s.W,s.H);if(!e[0])return;const f=[e[0],e[1]].sort((a,b)=>((b.x-p[0])*(q[0]-p[0])+(b.y-p[1])*(q[1]-p[1]))-((a.x-p[0])*(q[0]-p[0])+(a.y-p[1])*(q[1]-p[1])))[0];ln(s,p,[f.x,f.y],cor,w,tr);}
+function pto(s,p,cor,nome,dx,dy,r){G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);if(nome)tx(s,p[0]+(dx??14),p[1]+(dy??-10),nome,{fill:cor});}
+// arco do compasso: ângulos em graus (sentido da tela), de a0 a a1
+function arc(s,c,r,a0,a1,cor,w,tr){const n=40;let d='';for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*R;d+=(i?'L':'M')+(c[0]+r*Math.cos(a))+' '+(c[1]+r*Math.sin(a));}
+ return G.el('path',{d,fill:'none',stroke:cor||LA,'stroke-width':w||2.5,'stroke-dasharray':tr===undefined?'7 5':tr},s);}
+function arcEm(s,c,r,p,abre,cor){const a=angd(c,p);return arc(s,c,r,a-(abre||14),a+(abre||14),cor);}
+function circInt(c1,r1,c2,r2){const d=di(c1,c2);if(d<1e-6||d>r1+r2||d<Math.abs(r1-r2))return null;const a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a)),ex=(c2[0]-c1[0])/d,ey=(c2[1]-c1[1])/d,m=[c1[0]+a*ex,c1[1]+a*ey];
+ return [[m[0]-h*ey,m[1]+h*ex],[m[0]+h*ey,m[1]-h*ex]];}
+function lineCirc(p,q,c,r){const dx=q[0]-p[0],dy=q[1]-p[1],fx=p[0]-c[0],fy=p[1]-c[1],a=dx*dx+dy*dy,b=2*(fx*dx+fy*dy),cc=fx*fx+fy*fy-r*r,D=b*b-4*a*cc;if(D<0)return null;const s=Math.sqrt(D);
+ return [(-b-s)/(2*a),(-b+s)/(2*a)].map(t=>[p[0]+t*dx,p[1]+t*dy]);}
+function pe(p,q,r){const dx=r[0]-q[0],dy=r[1]-q[1],t=((p[0]-q[0])*dx+(p[1]-q[1])*dy)/(dx*dx+dy*dy);return [q[0]+t*dx,q[1]+t*dy];}
+function reto(s,Q,P1,P2,cor){const u=(a,b)=>{const n=di(a,b)||1;return [(b[0]-a[0])/n,(b[1]-a[1])/n];},a=u(Q,P1),b=u(Q,P2),k=13;
+ G.el('polyline',{points:`${Q[0]+a[0]*k},${Q[1]+a[1]*k} ${Q[0]+(a[0]+b[0])*k},${Q[1]+(a[1]+b[1])*k} ${Q[0]+b[0]*k},${Q[1]+b[1]*k}`,fill:'none',stroke:cor||NV,'stroke-width':1.8},s);}
+function ang3(V,P,Q){const a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]);let d=Math.abs(a-b);if(d>Math.PI)d=2*Math.PI-d;return d/R;}
+// arrastável
+function arr(s,p,cor,cb,box,r){const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:r||10,fill:cor||NV,stroke:'#fff','stroke-width':2},h);box=box||[15,15,s.W-15,s.H-15];
+ G.arrasta(s,h,q=>cb([G.lim(q.x,box[0],box[2]),G.lim(q.y,box[1],box[3])]));}
+// passo a passo
+let K=0,NP=1;
+function etapas(n,draw){NP=n;$('ant').onclick=()=>{K=Math.max(0,K-1);draw();};$('prox').onclick=()=>{K=Math.min(NP,K+1);draw();};$('tudo').onclick=()=>{K=NP;draw();};$('zero').onclick=()=>{K=0;draw();};}
+function mostraPasso(textos){$('pas').innerHTML=textos.map((t,i)=>`<div class="${i<K?'feito':''}${i===K-1?' agora':''}">${i+1}. ${t}</div>`).join('');$('ant').disabled=K===0;$('prox').disabled=K>=NP;}
+
+const TX={6:['Trace a circunferência e marque um ponto A nela.','Sem mudar a abertura (o raio), marque cordas seguidas: 6 pontos.','Ligue os pontos em ordem: hexágono regular.'],
+ 3:['Trace a circunferência e marque um ponto A nela.','Com a abertura igual ao raio, marque os 6 pontos do hexágono.','Ligue um ponto sim, outro não: triângulo equilátero.'],
+ 4:['Trace a circunferência e um diâmetro.','Construa a mediatriz do diâmetro: outro diâmetro, perpendicular.','Ligue as 4 pontas: quadrado.'],
+ 8:['Trace a circunferência e dois diâmetros perpendiculares.','Trace as bissetrizes dos 4 ângulos retos: mais 4 pontos.','Ligue os 8 pontos: octógono regular.'],
+ 12:['Trace a circunferência e marque os 6 pontos do hexágono.','Trace as bissetrizes dos ângulos centrais de 60°: mais 6 pontos.','Ligue os 12 pontos: dodecágono regular.']};
+function draw(){const n=+$('pol').value,r=+$('sr').value*U;lb('lr',`raio: ${nf(r/U)}`);const s=G.svg($('fig'),600,420),c=[300,210];
+ G.el('circle',{cx:c[0],cy:c[1],r,fill:'none',stroke:NV,'stroke-width':2.5},s);pto(s,c,NV,'O',12,22,4);
+ const pt=(i,m)=>[c[0]+r*Math.cos(-Math.PI/2*0+2*Math.PI*i/m),c[1]+r*Math.sin(2*Math.PI*i/m)];
+ const base=(n===4||n===8)?4:6,B=[...Array(base)].map((_,i)=>pt(i,base));
+ if(K>=1){if(base===6){pto(s,B[0],LA,'A',18,5);}else{ln(s,B[0],B[2],CZ,2,'6 4');}}
+ if(K>=2){if(base===6){B.forEach((p,i)=>{arcEm(s,p,r,B[(i+1)%6],14);pto(s,p,LA);});}else{ln(s,B[1],B[3],CZ,2,'6 4');reto(s,c,B[0],B[1]);B.forEach(p=>pto(s,p,LA));}
+  if(n===8||n===12){const m=n;for(let i=0;i<m;i++)if(i%2){const p=pt(i,m);ln(s,c,p,CZ,1.5,'3 4');pto(s,p,RX);}}}
+ if(K>=3){const V=n===3?[0,2,4].map(i=>B[i]):[...Array(n)].map((_,i)=>pt(i,n));G.el('polygon',{points:V.map(p=>p.join(',')).join(' '),fill:'rgba(21,128,61,0.12)',stroke:VE,'stroke-width':4},s);}
+ NP=3;K=Math.min(K,3);mostraPasso(TX[n]);$('dica').textContent='Escolha o polígono e o raio.';
+ const lado=2*r*Math.sin(Math.PI/n)/U;$('inf').innerHTML=K>=3?`<div>Lado: ${nf(lado)} · perímetro: ${nf(lado*n)}<small>${n===6?'o lado é igual ao raio':'raio '+nf(r/U)}</small></div><div>Ângulo central: ${nf(360/n)}°</div>`:'';
+ msg('m',K>=3?(n===6?'O raio cabe exatamente 6 vezes como corda: cada triângulo central é equilátero.':'Construído só com régua e compasso.'):'Avance os passos.',K>=3?'ok':'info');}
+etapas(3,draw);$('pol').onchange=()=>{K=0;draw();};$('sr').oninput=draw;draw();
+
+</script>
+</body>
+</html>

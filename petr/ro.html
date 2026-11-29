@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A rocha com água · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A rocha com água</h1></header>
+<main>
+<div class="card"><h2>Ro = F × Rw</h2><p class="muted" style="margin-top:0">Mude a resistividade da água, a porosidade e o expoente m (arraste ou use − e +). Na régua de potências de dez aparecem Rw, Ro e as marcas do perfil do Arraia (0,5, 3,5 e 55).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sw"><b>Água (Rw, ohm·m)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Porosidade</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Expoente m</b><input type="range"><span></span></div><div class="kpi"><div>Fator F<b id="k1"></b></div><div>Ro (ohm·m)<b id="k2"></b></div><div class="o">Passos de Rw a Ro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const L10=Math.log10,sig=v=>{if(v>=100)return fmt(Math.round(v));if(v>=10)return vg(r1(v));if(v>=1)return vg(r2(v));return vg(Math.round(v*1000)/1000);};
+function regLog(g,x0,w,y,lo,hi,lab){g+=LN(x0,y,x0+w,y,NAVY,1.2);for(let k=lo;k<=hi;k++){const X=x0+(k-lo)/(hi-lo)*w;g+=LN(X,y-5,X,y+5,NAVY,1.2)+TX(X,y+17,lab?lab(k):fmt(10**k).replace('.',','),{fs:9});
+ if(k<hi)for(let j=2;j<10;j++){const Xj=x0+(k+L10(j)-lo)/(hi-lo)*w;g+=LN(Xj,y-3,Xj,y+3,'#9AA7B8',1);}}return g;}
+const SW=SL('sw',0.01,1,0.01,0.2,()=>draw(),v=>vg(r2(v))),SP=SL('sp',2,35,0.5,20,()=>draw(),v=>vg(v)+'%'),SM=SL('sm',1.3,2.5,0.1,1.5,()=>draw(),v=>vg(r1(v)));
+const F=()=>(SP.get()/100)**(-SM.get()),Ro=()=>F()*SW.get(),m2=()=>Math.abs(SM.get()-2)<1e-9;
+MIS.def(()=>[
+ ['Calcule o <b>Ro do Arraia</b>: água de 0,05, porosidade de 12%, m = 2.',()=>Math.abs(SW.get()-0.05)<1e-9&&SP.get()==12&&m2(),'Ro ≈ 3,47: exatamente o que o perfil mostra abaixo do contato, na zona de água.',()=>'Ro agora: '+sig(Ro())+'.'],
+ ['Com a mesma água e m = 2, ache a porosidade da <b>camada de 0,5</b> do perfil (Ro entre 0,5 e 0,6).',()=>Math.abs(SW.get()-0.05)<1e-9&&m2()&&Ro()>=0.5&&Ro()<=0.6,()=>'Porosidade de '+vg(SP.get())+'%: uma camada muito porosa e cheia de água salgada.',()=>'Ro agora: '+sig(Ro())+'.'],
+ ['Volte ao carbonato do Arraia (12%, m = 2) e troque a água por <b>água doce</b> até o Ro passar de 30.',()=>SP.get()==12&&m2()&&Ro()>30,()=>'Rw de '+vg(r2(SW.get()))+': Ro ≈ '+sig(Ro())+'. Sem medir a água, alguém acharia que é óleo.',()=>'Ro agora: '+sig(Ro())+'.']]);
+function draw(){const W=340,H=170,x0=20,w=300,X=v=>x0+(L10(v)+2)/5*w;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g=regLog(g,x0,w,110,-2,3,k=>k==-2?'0,01':k==-1?'0,1':fmt(10**k));
+ for(const[v,t]of[[0.5,'0,5'],[3.5,'3,5'],[55,'55']])g+=LN(X(v),118,X(v),132,'#9AA7B8',2)+TX(X(v),146,t,{fs:9,c:'#5B6B80'});
+ g+=TX(x0+w/2,160,'marcas do perfil do Arraia',{fs:8,c:'#5B6B80'});
+ const xw=X(SW.get()),xr=X(Math.min(Ro(),1000));g+=LN(xw,80,xr,80,ORANGE,4)+TX((xw+xr)/2,70,'× F = '+sig(F()),{fs:10,c:ORANGE});
+ g+=CIR(xw,110,6,'#2F5FA8')+CIR(xr,110,7,VERM)+TX(xw,40,'Rw',{fs:11,c:'#2F5FA8'})+TX(xr,40,'Ro',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=sig(F());$('k2').textContent=sig(Ro());$('k3').textContent=vg(r2(L10(F())));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

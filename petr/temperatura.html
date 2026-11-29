@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O termômetro da Terra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O termômetro da Terra</h1></header>
+<main>
+<div class="card"><h2>T = T<sub>fundo</sub> + G · z</h2><p class="muted" style="margin-top:0">Mude a lâmina d’água, a temperatura do fundo do mar, o gradiente geotérmico e a profundidade do ponto vermelho (arraste ou use − e +). A linha vermelha é a temperatura em cada profundidade; abaixo do fundo do mar ela sobe em linha reta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sl"><b>Lâmina d’água</b><input type="range"><span></span></div><div class="sl" id="st"><b>Temperatura do fundo</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Gradiente geotérmico</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Profundidade do ponto</b><input type="range"><span></span></div><div class="kpi"><div>Abaixo do fundo<b id="k1"></b></div><div>Temperatura no ponto<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SLm=SL('sl',500,3000,50,1500,()=>draw(),v=>fmt(v)+' m'),ST=SL('st',0,10,1,4,()=>draw(),v=>v+' °C'),SG=SL('sg',15,45,1,30,()=>draw(),v=>v+' °C/km'),SZ=SL('sz',2000,8000,10,4000,()=>draw(),v=>fmt(v)+' m');
+const Tz=z=>z<=SLm.get()?ST.get():ST.get()+SG.get()*(z-SLm.get())/1000,Tp=()=>Tz(SZ.get()),arr=()=>SLm.get()==2100&&ST.get()==4&&SG.get()==25;
+const sit=t=>t<60?'imatura (fria)':(t<=120?'janela do óleo':'janela do gás');
+MIS.def(()=>[
+ ['Monte o <b>Arraia</b> (lâmina 2 100 m, fundo a 4 °C, gradiente 25 °C/km) e ache a temperatura da <b>geradora</b>, a 6 100 m.',()=>arr()&&SZ.get()==6100,'4 + 25 × 4 = 104 °C: a geradora está quente o bastante para cozinhar óleo.',()=>arr()?'Leve o ponto até 6 100 m.':'Lâmina 2 100 m, fundo 4 °C e gradiente 25 °C/km.'],
+ ['Agora ache a temperatura do <b>reservatório</b>, a 5 300 m.',()=>arr()&&SZ.get()==5300,'4 + 25 × 3,2 = 84 °C: 20 °C mais frio que a geradora, 800 m abaixo.',()=>arr()?'Leve o ponto até 5 300 m.':'Volte ao Arraia: 2 100 m, 4 °C, 25 °C/km.'],
+ ['Ainda no Arraia, ache a profundidade em que a rocha chega a <b>60 °C</b>.',()=>arr()&&Math.abs(Tp()-60)<0.01,()=>fmt(SZ.get())+' m: 56 °C a mais ÷ 25 °C/km = 2,24 km abaixo do fundo. Aí começa a janela do óleo.',()=>arr()?'Agora: '+vg(r1(Tp()))+' °C a '+fmt(SZ.get())+' m.':'Volte ao Arraia: 2 100 m, 4 °C, 25 °C/km.']]);
+function draw(){const W=340,H=250,ox=46,oy=14,gw=270,gh=210,X=t=>ox+t/200*gw,Y=z=>oy+z/9000*gh;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(ox,Y(0),gw,Y(SLm.get())-Y(0),'#DCEBFA','')+RC(ox,Y(SLm.get()),gw,Y(9000)-Y(SLm.get()),'#F3EBDD','');
+ g+=RC(X(60),Y(0),X(120)-X(60),gh,'#2E8B57','opacity="0.12"');
+ for(let t=0;t<=200;t+=40)g+=LN(X(t),oy,X(t),oy+gh,'#E5E7EB',1)+TX(X(t),oy+gh+12,t+' °C',{fs:9});
+ for(let z=0;z<=9000;z+=1500)g+=LN(ox,Y(z),ox+gw,Y(z),'#E5E7EB',1)+TX(ox-4,Y(z)+3,fmt(z),{fs:9,a:'end'});
+ g+=TX(X(90),Y(0)+10,'janela do óleo',{fs:9,c:GREEN});g+=TX(ox+gw-4,Y(SLm.get())-4,'fundo do mar',{fs:9,c:'#2F5FA8',a:'end'});
+ const pts=[];for(let z=0;z<=9000;z+=50){const t=Tz(z);if(t>200)break;pts.push([X(t),Y(z)]);}g+=PL(pts,VERM,2.2);
+ const zp=SZ.get(),tp=Tp();if(tp<=200){g+=LN(ox,Y(zp),X(tp),Y(zp),NAVY,1,'3 3')+CIR(X(tp),Y(zp),6,VERM,'stroke="#fff" stroke-width="2"');
+  g+=TX(X(tp)+(tp>140?-10:10),Y(zp)+4,vg(r1(tp))+' °C',{fs:11,c:VERM,a:tp>140?'end':'start'});}
+ else g+=TX(ox+gw-4,oy+gh-6,'ponto acima de 200 °C',{fs:10,c:VERM,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=zp<=SLm.get()?'no mar':fmt(zp-SLm.get())+' m';$('k2').textContent=vg(r1(tp))+' °C';$('k3').textContent=zp<=SLm.get()?'água do mar':sit(tp);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O triângulo da dúvida · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O triângulo da dúvida</h1></header>
+<main>
+<div class="card"><h2>Mínimo, mais provável, máximo</h2><p class="muted" style="margin-top:0">Mude o mínimo, o valor mais provável, o máximo e um valor de teste (arraste ou use − e +). A área laranja é a chance de o número ficar até o valor de teste.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Mínimo</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Mais provável</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Máximo</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Valor de teste</b><input type="range"><span></span></div><div class="kpi"><div>Média<b id="k1"></b></div><div>Chance de ficar até o teste<b id="k2"></b></div><div class="o">Chance de passar<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SA=SL('sa',5,15,0.5,9,()=>draw(),v=>vg(v)+'%'),SM=SL('sm',5,20,0.5,10,()=>draw(),v=>vg(v)+'%'),SB=SL('sb',5,20,0.5,14,()=>draw(),v=>vg(v)+'%'),SX=SL('sx',5,20,0.5,11,()=>draw(),v=>vg(v)+'%');
+const abm=()=>{const a=SA.get(),b=Math.max(a,SB.get()),m=Math.min(b,Math.max(a,SM.get()));return[a,m,b];};
+function cdf(x){const[a,m,b]=abm();if(b<=a)return x>=a?1:0;if(x<=a)return 0;if(x>=b)return 1;if(x<=m)return (x-a)**2/((b-a)*(m-a));return 1-(b-x)**2/((b-a)*(b-m));}
+const med=()=>{const[a,m,b]=abm();return(a+m+b)/3;},arr=()=>SA.get()==11&&SM.get()==12&&SB.get()==13;
+MIS.def(()=>[
+ ['Monte a <b>porosidade do Arraia</b>: mínimo 11%, mais provável 12%, máximo 13%.',()=>arr(),'Média de 12%: o triângulo é simétrico, e a média cai no mais provável.',()=>'11, 12 e 13%.'],
+ ['No Arraia, ache a chance de a porosidade ficar <b>até 11,5%</b>.',()=>arr()&&SX.get()==11.5,'12,5%: a área laranja é um triângulo com metade da base e metade da altura, 1/4 da metade esquerda.',()=>arr()?'Teste agora em '+vg(SX.get())+'%.':'Volte para 11, 12 e 13%.'],
+ ['Faça um triângulo <b>torto</b>, com a média pelo menos 2 pontos acima do mais provável.',()=>{const[a,m,b]=abm();return med()-m>=2-1e-9;},()=>{const[a,m,b]=abm();return 'Média '+vg(r2(med()))+'% contra mais provável '+vg(m)+'%: a cauda comprida puxa a média para o lado dela.';},()=>{const[a,m,b]=abm();return 'Agora a média passa o mais provável em '+vg(r2(med()-m))+' ponto.';}]]);
+function draw(){const W=340,H=200,ox=20,oy=170,gw=300,gh=140,X=v=>ox+(v-5)/15*gw;const[a,m,b]=abm();let g=RC(0,0,W,H,'#fff','rx="10"');
+ for(let v=5;v<=20;v+=2.5)g+=LN(X(v),oy,X(v),oy+4,NAVY,1)+TX(X(v),oy+16,vg(v)+'%',{fs:9});
+ const hh=b>a?gh:0;g+=PG([[X(a),oy],[X(m),oy-hh],[X(b),oy]],'#F6E3CB','stroke="'+ORANGE+'" stroke-width="2"');
+ const x=Math.min(Math.max(SX.get(),a),b);if(x>a&&b>a){const pts=[[X(a),oy]];for(let i=0;i<=40;i++){const v=a+(x-a)*i/40;const h=v<=m?(m>a?(v-a)/(m-a):1):(b>m?(b-v)/(b-m):1);pts.push([X(v),oy-h*gh]);}pts.push([X(x),oy]);g+=PG(pts,ORANGE,'opacity="0.85"');}
+ g+=LN(ox,oy,ox+gw,oy,NAVY,1)+LN(X(SX.get()),oy-gh-8,X(SX.get()),oy,VERM,1.5,'4 3')+TX(X(SX.get()),oy-gh-12,'teste',{fs:9,c:VERM});
+ g+=LN(X(med()),oy,X(med()),oy-20,NAVY,2)+TX(X(med()),oy-24,'média',{fs:9});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(med()))+'%';$('k2').textContent=vg(r1(cdf(SX.get())*100))+'%';$('k3').textContent=vg(r1(100-cdf(SX.get())*100))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

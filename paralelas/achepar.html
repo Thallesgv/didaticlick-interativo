@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jogo: ache o alterno externo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Retas Paralelas e Transversais</div><h1 id="title">Jogo: ache o alterno externo</h1></header>
+<main>
+
+<div class="card"><div class="placar" id="placar">Acertos: 0 de 0</div><div class="big" id="pg"></div>
+<div class="fig" id="fig"></div><div class="ex"><button id="nov">Outra rodada</button></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// setor de ângulo em SVG (y para baixo): ângulos matemáticos em graus, anti-horário
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+
+function geo(ang,incl,ya,yb,xb){const t=ang*R,si=incl*R,Pa=[xb+(yb-ya)/Math.tan(t),ya];let Ps=[xb,yb];
+ const den=Math.cos(t)*Math.sin(si)-Math.sin(t)*Math.cos(si);if(Math.abs(den)>1e-6){const dx=xb-Pa[0],dy=-(yb-Pa[1]);const u=(dx*Math.sin(si)-dy*Math.cos(si))/den;Ps=[Pa[0]+u*Math.cos(t),Pa[1]-u*Math.sin(t)];}
+ const SA=[[0,ang],[ang,180],[180,180+ang],[180+ang,360]],SB=[[incl,ang],[ang,incl+180],[incl+180,ang+180],[ang+180,incl+360]];
+ const sec=k=>k<=4?SA[k-1]:SB[k-5],cen=k=>k<=4?Pa:Ps,med=k=>{const [a,b]=sec(k);return ((b-a)%360+360)%360;};return {t,si,Pa,Ps,sec,cen,med,xb,yb,ya};}
+function retas(s,g,W,o){o=o||{};G.el('line',{x1:10,y1:g.ya,x2:W-10,y2:g.ya,stroke:G.C.navy,'stroke-width':3},s);
+ G.el('line',{x1:g.xb-600*Math.cos(g.si),y1:g.yb+600*Math.sin(g.si),x2:g.xb+600*Math.cos(g.si),y2:g.yb-600*Math.sin(g.si),stroke:G.C.navy,'stroke-width':3},s);
+ G.el('line',{x1:g.Pa[0]-400*Math.cos(g.t),y1:g.Pa[1]+400*Math.sin(g.t),x2:g.Pa[0]+400*Math.cos(g.t),y2:g.Pa[1]-400*Math.sin(g.t),stroke:G.C.bl,'stroke-width':3},s);
+ tx(s,W-16,g.ya-8,'r');if(!o.semS)tx(s,W-16,g.yb-(W-16-g.xb)*Math.tan(g.si)-8,'s');}
+function rotulo(s,g,k,o){const [a,b]=g.sec(k),c=g.cen(k),m=(a+b)/2*R;tx(s,c[0]+54*Math.cos(m),c[1]-54*Math.sin(m)+5,o&&o.med?Math.round(g.med(k))+'°':k,Object.assign({'font-size':13},o||{}));}
+
+const PAR={1:7,7:1,2:8,8:2};let ang,alvo,resp=null;
+function nova(){ang=rnd(35,145);if(Math.abs(ang-90)<8)ang+=15;alvo=pick([1,2,7,8]);resp=null;msg('m','');draw();}
+function draw(){const W=560,s=G.svg($('fig'),W,340),g=geo(ang,0,100,240,260);retas(s,g,W);
+ for(let k=1;k<=8;k++){const ext=[1,2,7,8].includes(k);let c=ext?'rgba(215,222,234,.7)':'rgba(243,244,246,.5)';
+  if(k===alvo)c='rgba(247,130,31,.65)';if(resp&&k===resp)c=resp===PAR[alvo]?'rgba(21,128,61,.55)':'rgba(185,28,28,.5)';if(resp&&resp!==PAR[alvo]&&k===PAR[alvo])c='rgba(21,128,61,.55)';
+  const e=setor(s,g.cen(k)[0],g.cen(k)[1],...g.sec(k),44,c,'#fff');e.style.cursor='pointer';e.addEventListener('click',()=>{if(resp||k===alvo)return;resp=k;placar(k===PAR[alvo]);
+   msg('m',k===PAR[alvo]?`Isso! ${alvo} e ${k} são alternos externos: fora da faixa entre r e s, um de cada lado da transversal. Os dois medem ${Math.round(g.med(alvo))}°.`:
+    `Ainda não. O ${k} ${[3,4,5,6].includes(k)?'fica dentro da faixa (é interno)':'está do mesmo lado da transversal'}. O alterno externo do ${alvo} é o ${PAR[alvo]} (em verde).`,k===PAR[alvo]?'ok':'bad');draw();});
+  rotulo(s,g,k,resp?{med:true,'font-size':12}:{});}
+ $('pg').innerHTML=`Toque no alterno externo do ângulo <span class="k">${alvo}</span>`;}
+$('nov').onclick=nova;nova();
+
+</script>
+</body>
+</html>

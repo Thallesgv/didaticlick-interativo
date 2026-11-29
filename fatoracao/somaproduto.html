@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jogo: ache os dois números · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Fatoração Algébrica</div><h1 id="title">Jogo: ache os dois números</h1></header>
+<main>
+
+<div class="card"><label class="l" id="lmx"></label><input type="range" id="smx" min="4" max="12" value="6">
+<div class="ex"><button id="pos">Só positivos</button><button class="alt" id="neg">Com negativos</button><button class="alt" id="novo">Novo trinômio</button></div>
+<div class="big" id="alvo"></div><div class="fig" id="fig"></div><div id="m"></div><p class="placar" id="placar"></p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const pw=(e,l)=>e===0?'':e===1?(l||'x'):(l||'x')+SUP[e];
+const nf=v=>String(+v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const lin=(a,b)=>{let t=a===0?'':(a===1?'x':a+'x');if(b){t+=t?(b>0?' + '+b:' − '+(-b)):String(b);}return t||'0';};
+const fat=r=>r===0?'x':r>0?`(x − ${r})`:`(x + ${-r})`;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VM='#B91C1C';
+function lb(id,t){$(id).textContent=t;}
+
+let ng=false,S0,P0,feito=false,esc=null;
+function novo(){const M=+$('smx').value,f=()=>{let v=rnd(1,M);return ng&&Math.random()<0.5?-v:v;};let m,n;do{m=f();n=f();}while(m+n===0);S0=m+n;P0=m*n;feito=false;esc=null;draw();}
+const sgn=(v,t)=>v===0?'':(v>0?' + ':' − ')+(Math.abs(v)===1&&t?'':Math.abs(v))+(t||'');
+function pares(){const r=[],A=Math.abs(P0);for(let d=1;d<=A;d++)if(A%d===0){const e=A/d;if(d>e)break;if(P0>0){r.push([d,e]);if(ng)r.push([-d,-e]);}else{r.push([d,-e]);r.push([-d,e]);}}return r;}
+function draw(){lb('lmx',`Números até: ${$('smx').value}`);$('pos').className=ng?'alt':'on';$('neg').className=ng?'on':'alt';
+ $('alvo').innerHTML=`x²${sgn(S0,'x')}${sgn(P0,'')} &nbsp; <small>soma ${S0}, produto ${P0}</small>`;
+ const R=pares(),cols=Math.min(R.length,4),rows=Math.ceil(R.length/cols),s=G.svg($('fig'),600,rows*150+20);
+ R.forEach(([m,n],i)=>{const x=10+(i%cols)*(580/cols),y=10+Math.floor(i/cols)*150,w=580/cols-10;
+  const certo=m+n===S0,marc=esc===i,cor=marc?(certo?VE:VM):(feito&&certo?VE:G.C.navy);
+  const g=G.el('g',{style:'cursor:pointer'},s);re(g,x,y,w,140,marc?(certo?'#E4F4E8':'#FDE2E2'):'#fff',cor,{rx:10,'stroke-width':marc?3:1.5});
+  const A=Math.abs(m),B=Math.abs(n),c=Math.min(70/Math.max(A,1),(w-30)/Math.max(B,1),14);
+  for(let a=0;a<A;a++)for(let b=0;b<B;b++)re(g,x+w/2-B*c/2+b*c,y+12+a*c,c,c,(m<0)!==(n<0)?'#FDE2E2':LAC,(m<0)!==(n<0)?VM:LA,{'stroke-width':0.6});
+  tx(g,x+w/2,y+104,`${m} · ${n} = ${P0}`,{'font-size':14});tx(g,x+w/2,y+126,feito||marc?`soma ${m+n}`:'soma ?',{'font-size':13,fill:cor});
+  g.onclick=()=>{if(feito)return;esc=i;placar(certo);if(certo)feito=true;draw();};});
+ const b=R.find(([m,n])=>m+n===S0);
+ msg('m',feito?`Isso! ${b[0]} + ${b[1]} = ${S0} e ${b[0]} · ${b[1]} = ${P0}. Então x²${sgn(S0,'x')}${sgn(P0,'')} = ${fat(-b[0])}${fat(-b[1])}.`:
+  esc!==null?'Esse par dá o produto, mas a soma não confere. Tente outro.':'Todos os pares abaixo multiplicam P. Toque no par cuja soma é S.',feito?'ok':esc!==null?'bad':'info');}
+$('pos').onclick=()=>{ng=false;novo();};$('neg').onclick=()=>{ng=true;novo();};$('novo').onclick=novo;$('smx').oninput=novo;novo();
+
+</script>
+</body>
+</html>

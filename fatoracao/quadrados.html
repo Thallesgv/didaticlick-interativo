@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recorte e remonte o quadrado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Fatoração Algébrica</div><h1 id="title">Recorte e remonte o quadrado</h1></header>
+<main>
+
+<div class="card"><label class="l" id="la"></label><input type="range" id="sa" min="3" max="12" value="7">
+<label class="l" id="lb2"></label><input type="range" id="sb" min="1" max="6" value="3">
+<label class="l">Mova para recortar e remontar</label><input type="range" id="st" min="0" max="100" value="0">
+<div class="ex"><button id="vai">Remontar</button><button class="alt" id="volta">Voltar ao quadrado</button></div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const pw=(e,l)=>e===0?'':e===1?(l||'x'):(l||'x')+SUP[e];
+const nf=v=>String(+v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const lin=(a,b)=>{let t=a===0?'':(a===1?'x':a+'x');if(b){t+=t?(b>0?' + '+b:' − '+(-b)):String(b);}return t||'0';};
+const fat=r=>r===0?'x':r>0?`(x − ${r})`:`(x + ${-r})`;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VM='#B91C1C';
+function lb(id,t){$(id).textContent=t;}
+
+let anim=null;
+function draw(){let a=+$('sa').value,b=+$('sb').value;$('sb').max=a-1;b=Math.min(b,a-1);$('sb').value=b;
+ lb('la',`Lado do quadrado grande a = ${a}`);lb('lb2',`Lado do quadradinho tirado b = ${b}`);
+ const t=+$('st').value/100,u=Math.min(500/(a+b),280/a),X0=40,Y0=30,s=G.svg($('fig'),600,Y0+a*u+40),c=a-b;
+ // quadradinho tirado
+ re(s,X0+c*u,Y0+c*u,b*u,b*u,'none',G.C.gy,{'stroke-dasharray':'5 4',opacity:1-t*0.6});tx(s,X0+c*u+b*u/2,Y0+c*u+b*u/2+5,'b²',{'font-size':13,fill:G.C.gy});
+ // peça de cima: a por (a − b)
+ re(s,X0,Y0,a*u,c*u,AZC,AZ);tx(s,X0+a*u/2,Y0+c*u/2+5,`${a} · ${c}`,{'font-size':14,fill:AZ});
+ // peça de baixo: (a − b) por b, gira 90° e vai para a direita
+ const w=c*u,h=b*u,cx0=X0+w/2,cy0=Y0+c*u+h/2,cx1=X0+a*u+h/2,cy1=Y0+w/2,cx=cx0+(cx1-cx0)*t,cy=cy0+(cy1-cy0)*t;
+ const g=G.el('g',{transform:`translate(${cx},${cy}) rotate(${90*t})`},s);re(g,-w/2,-h/2,w,h,LAC,LA);tx(g,0,5,`${c} · ${b}`,{'font-size':14,fill:LA});
+ if(t>0.99){re(s,X0,Y0,(a+b)*u,c*u,'none',G.C.navy,{'stroke-width':3});tx(s,X0+(a+b)*u/2,Y0-10,`a + b = ${a+b}`,{'font-size':13});tx(s,X0+(a+b)*u+18,Y0+c*u/2+5,`a − b = ${c}`,{'font-size':13,'text-anchor':'start'});}
+ else{tx(s,X0+a*u/2,Y0-10,`a = ${a}`,{'font-size':13});}
+ $('pas').innerHTML=`<div>a² − b² = ${a*a} − ${b*b} = ${a*a-b*b}<small>área que sobrou depois de tirar o quadradinho</small></div><div>(a + b)(a − b) = ${a+b} · ${c} = ${(a+b)*c}<small>a mesma sobra, remontada num retângulo</small></div>`;
+ msg('m',t>0.99?`Mesma área, outro formato: a² − b² = (a + b)(a − b).`:'Mova o controle ou toque em Remontar: a peça laranja gira e vai para a direita.',t>0.99?'ok':'info');}
+function animar(alvo){if(anim)clearInterval(anim);anim=setInterval(()=>{let v=+$('st').value;v+=alvo>v?4:-4;if(Math.abs(v-alvo)<4){v=alvo;clearInterval(anim);anim=null;}$('st').value=v;draw();},30);}
+$('vai').onclick=()=>animar(100);$('volta').onclick=()=>animar(0);['sa','sb','st'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

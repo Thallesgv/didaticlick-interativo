@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A soma dos ângulos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Triângulos e Quadriláteros</div><h1 id="title">A soma dos ângulos</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-tri" class="on">Triângulo</button><button id="tab-qua">Quadrilátero</button></div>
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste os vértices. À direita, os cantos "rasgados" são encostados uns nos outros.</p>
+<div class="fig" id="fig"></div><div class="big" id="sm"></div><div id="m"></div></div>
+<div class="hide" id="pn-tri"></div><div class="hide" id="pn-qua"></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const RAD=180/Math.PI;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// ângulo interno no vértice b (entre ba e bc), em graus
+function angV(a,b,c){const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b.x,y:c.y-b.y};return Math.acos(G.lim((u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)),-1,1))*RAD;}
+// setor do ângulo em b, raio r
+function setor(s,a,b,c,r,cor,fill){const t1=Math.atan2(a.y-b.y,a.x-b.x),t2=Math.atan2(c.y-b.y,c.x-b.x);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ const p={x:b.x+r*Math.cos(t1),y:b.y+r*Math.sin(t1)},q={x:b.x+r*Math.cos(t1+d),y:b.y+r*Math.sin(t1+d)};
+ G.el('path',{d:`M${b.x},${b.y} L${p.x},${p.y} A${r},${r} 0 0 ${d>0?1:0} ${q.x},${q.y} Z`,fill:fill||'none',stroke:cor,'stroke-width':2},s);return t1+d/2;}
+function marcas(s,a,b,k,cor){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+ for(let i=0;i<k;i++){const o=(i-(k-1)/2)*6;G.el('line',{x1:mx+ux*o-uy*8,y1:my+uy*o+ux*8,x2:mx+ux*o+uy*8,y2:my+uy*o-ux*8,stroke:cor||G.C.or,'stroke-width':2.5},s);}}
+function pontoArr(s,p,cor,nome,mover){const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:10,fill:cor||G.C.or,stroke:'#fff','stroke-width':3},g);if(nome)tx(s,p.x,p.y-16,nome);G.arrasta(s,g,mover);}
+const U=40;const un=v=>G.f1(v/U);
+
+const W=640,H=330,CORES=[G.C.or,G.C.bl,G.C.gr,G.C.pu],FILL=['rgba(247,130,31,.3)','rgba(36,87,214,.25)','rgba(21,128,61,.25)','rgba(122,75,181,.25)'];
+let modo=q.get('q')?'qua':'tri';
+let T=[{x:40,y:290},{x:330,y:290},{x:120,y:60}],Q=[{x:40,y:290},{x:320,y:300},{x:290,y:90},{x:90,y:60}];
+function draw(){const s=G.svg($('fig'),W,H);const V=modo==='tri'?T:Q,n=V.length;
+ G.el('polygon',{points:pstr(V),fill:'rgba(14,35,84,.06)',stroke:G.C.navy,'stroke-width':3},s);
+ if(n===4)G.el('line',{x1:V[0].x,y1:V[0].y,x2:V[2].x,y2:V[2].y,stroke:G.C.gy,'stroke-width':1.5,'stroke-dasharray':'6 4'},s);
+ const ang=V.map((v,i)=>angV(V[(i+n-1)%n],v,V[(i+1)%n]));
+ V.forEach((v,i)=>{setor(s,V[(i+n-1)%n],v,V[(i+1)%n],30,CORES[i],FILL[i]);});
+ // leque à direita
+ const O={x:modo==='tri'?500:500,y:modo==='tri'?260:170},R=95;let a0=0;
+ if(modo==='tri')G.el('line',{x1:O.x-125,y1:O.y,x2:O.x+125,y2:O.y,stroke:G.C.navy,'stroke-width':2},s);else G.el('circle',{cx:O.x,cy:O.y,r:R+6,fill:'none',stroke:G.C.lg,'stroke-dasharray':'4 4'},s);
+ ang.forEach((a,i)=>{const t1=-a0/RAD,t2=-(a0+a)/RAD;const p={x:O.x+R*Math.cos(t1),y:O.y+R*Math.sin(t1)},q2={x:O.x+R*Math.cos(t2),y:O.y+R*Math.sin(t2)};
+  G.el('path',{d:`M${O.x},${O.y} L${p.x},${p.y} A${R},${R} 0 ${a>180?1:0} 0 ${q2.x},${q2.y} Z`,fill:FILL[i],stroke:CORES[i],'stroke-width':2},s);
+  const tm=-(a0+a/2)/RAD;tx(s,O.x+R*0.62*Math.cos(tm),O.y+R*0.62*Math.sin(tm)+5,Math.round(a)+'°',{'font-size':12,fill:CORES[i]});a0+=a;});
+ V.forEach((v,i)=>pontoArr(s,v,CORES[i],'ABCD'[i],p=>{V[i]={x:G.lim(p.x,15,380),y:G.lim(p.y,15,H-15)};draw();}));
+ const tot=ang.reduce((t,a)=>t+a,0);const r=ang.map(Math.round);let soma=r.reduce((t,a)=>t+a,0);
+ $('sm').innerHTML=r.join('° + ')+`° = <span class="k">${Math.round(tot)}°</span>`;
+ msg('m',modo==='tri'?'Mexa como quiser: os três cantos sempre formam meia volta, um ângulo raso de 180°.':(Math.abs(tot-360)<1?'A diagonal tracejada divide o quadrilátero em dois triângulos: 2 × 180° = 360°, uma volta inteira.':'Esse quadrilátero não é convexo, ou os lados se cruzaram: arraste de volta para ver a volta inteira de 360°.'),'info');
+ if(soma!==Math.round(tot))$('sm').innerHTML+=' <span class="muted" style="font-size:13px">(arredondando cada ângulo)</span>';}
+['tri','qua'].forEach(t=>{$('tab-'+t).onclick=()=>{modo=t;['tri','qua'].forEach(u=>$('tab-'+u).classList.toggle('on',u===t));draw();};});
+$('tab-tri').classList.toggle('on',modo==='tri');$('tab-qua').classList.toggle('on',modo==='qua');draw();
+
+</script>
+</body>
+</html>

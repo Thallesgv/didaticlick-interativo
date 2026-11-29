@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A pipa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/nav.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática da Navegação</div><h1>A pipa</h1></header>
+<main>
+<div class="card"><h2>Cilindro ou troncos de cone?</h2><p class="muted" style="margin-top:0">A pipa (madeira) é mais larga no meio (raio R) do que nas tampas (raio r). Para calcular quantos litros ela guarda, troque a pipa por um sólido que você sabe calcular. Escolha o sólido nos botões: ele aparece em cor por cima da pipa, e você vê se ele sobra (fica para fora) ou falta (deixa madeira à mostra).</p>
+<div class="chips" id="ch"></div>
+<div class="fig" id="fig"></div>
+<div id="exp" class="muted" style="margin:4px 0 8px"></div>
+<div class="sl" id="sr"><b>Raio das tampas (r)</b><input type="range"><span></span></div>
+<div class="sl" id="sR"><b>Raio do meio (R)</b><input type="range"><span></span></div>
+<div class="sl" id="sh"><b>Comprimento</b><input type="range"><span></span></div>
+<div class="kpi"><div>Cilindro pelas tampas<b id="kf"></b></div><div class="o">Dois troncos de cone<b id="kt"></b></div><div>Cilindro pelo raio médio<b id="km"></b></div><div>Cilindro pelo meio<b id="kc"></b></div></div>
+<div id="m"></div></div>
+<div class="card"><h2>Missão</h2><p style="margin:0">Faça a pipa de Enzo: tampas com raio de <b>28 cm</b>, meio com <b>35 cm</b> e comprimento de <b>90 cm</b>. Quantos litros ela guarda? Qual cilindro chega mais perto?</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const enzo=()=>r.get()==28&&R.get()==35&&H.get()==90,trf=()=>{const a=r.get(),b=R.get(),h=H.get();return 2*PI*(h/2)*(b*b+a*b+a*a)/3/1000;};
+MIS.def(()=>[
+ ['Faça a pipa de Enzo: tampas com raio de <b>28 cm</b>, meio com <b>35 cm</b> e comprimento de <b>90 cm</b>. Quantos litros ela guarda?',enzo,'Pipa de Enzo: cerca de 282 L pelos troncos de cone. Pelas tampas o cilindro dá 222 L (pouco); pelo meio, 346 L (demais).','Ajuste r, R e o comprimento para a pipa de Enzo.'],
+ ['Na pipa de Enzo, escolha o <b>cilindro</b> que chega mais perto dos troncos de cone.',()=>enzo()&&C.get()==2,'O cilindro pelo raio médio (31,5 cm) dá 280 L, só 2 L a menos que os troncos: as sobras e as faltas quase se compensam.',()=>enzo()?'Compare os três cilindros nos botões.':'Volte às medidas da pipa de Enzo (28, 35 e 90 cm).'],
+ ['Faça os quatro sólidos darem <b>o mesmo volume</b>.',()=>r.get()==R.get(),'Com r = R a pipa vira um cilindro, e as quatro contas ficam iguais.',()=>'Agora r = '+r.get()+' cm e R = '+R.get()+' cm.'],
+ ['Monte uma pipa de pelo menos <b>500 litros</b> com comprimento de no máximo 100 cm.',()=>trf()>=500&&H.get()<=100,()=>'Cerca de '+fmt(Math.round(trf()))+' L. O raio pesa mais que o comprimento, porque entra ao quadrado.',()=>'Agora: '+fmt(Math.round(trf()))+' L com '+H.get()+' cm de comprimento.']]);
+const SOL=['Dois troncos de cone','Cilindro pelas tampas','Cilindro pelo raio médio','Cilindro pelo meio'];
+const CORS=['#E11D48','#7C3AED',GREEN,BLUE];
+const C=chips('ch',SOL,0,draw);
+const r=SL('sr',10,40,1,25,draw,v=>v+' cm'),R=SL('sR',10,50,1,30,draw,v=>v+' cm'),H=SL('sh',40,120,5,80,draw,v=>v+' cm');
+const PI=3.14;
+function corpo(prof,h,k,cx,cy,fill,stroke,op,dash){ // prof(u) = raio na posição u de -1 a 1
+ const n=40,top=[],bot=[];for(let i=0;i<=n;i++){const u=-1+2*i/n,x=cx+u*h/2*k,y=prof(u)*k;top.push(x.toFixed(1)+','+(cy-y).toFixed(1));bot.unshift(x.toFixed(1)+','+(cy+y).toFixed(1));}
+ const rL=prof(-1)*k,rR=prof(1)*k,xL=cx-h/2*k,xR=cx+h/2*k;
+ let g=`<polygon points="${top.concat(bot).join(' ')}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="2"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ g+=`<path d="M${xL} ${cy-rL} A ${rL*.3} ${rL} 0 0 0 ${xL} ${cy+rL}" fill="none" stroke="${stroke}" stroke-width="1.5"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ g+=`<ellipse cx="${xR}" cy="${cy}" rx="${rR*.3}" ry="${rR}" fill="${fill}" fill-opacity="${Math.min(1,op+.25)}" stroke="${stroke}" stroke-width="2"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ return g;}
+function draw(){let a=r.get(),b=R.get();const h=H.get();if(b<a){b=a;R.set(a);}
+ const tr=2*PI*(h/2)*(b*b+a*b+a*a)/3/1000,cm=PI*((a+b)/2)**2*h/1000,cc=PI*b*b*h/1000,cf=PI*a*a*h/1000,vols=[tr,cf,cm,cc];
+ const k=Math.min(2.2,220/h,100/b),cx=160,cy=118,s=C.get();
+ // a pipa de verdade: perfil curvo (parábola) entre r e R
+ const barril=u=>b-(b-a)*u*u;
+ let g=corpo(barril,h,k,cx,cy,'#B7793F','#7A4E26',.95);
+ [-.7,-.35,0,.35,.7].forEach(f=>{}); // aduelas desenhadas abaixo
+ for(let j=-2;j<=2;j++){const n=30,pts=[];for(let i=0;i<=n;i++){const u=-1+2*i/n,x=cx+u*h/2*k,y=barril(u)*k*j/2.6;pts.push(x.toFixed(1)+','+(cy+y).toFixed(1));}g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#8B5A2B" stroke-width="1"/>`;}
+ [-.75,.75].forEach(u=>{const x=cx+u*h/2*k,y=barril(u)*k;g+=`<path d="M${x} ${cy-y} A ${y*.3} ${y} 0 0 1 ${x} ${cy+y}" fill="none" stroke="#3F2A14" stroke-width="3"/>`;});
+ const prof=[u=>b-(b-a)*Math.abs(u),u=>a,u=>(a+b)/2,u=>b][s];
+ g+=corpo(prof,h,k,cx,cy,CORS[s],CORS[s],.35,'6 3');
+ g+=LN(cx-h/2*k,cy+b*k+14,cx+h/2*k,cy+b*k+14,NAVY,1.2)+TX(cx,cy+b*k+27,h+' cm',{fs:11});
+ g+=LN(cx,cy,cx,cy-b*k,NAVY,1.5,'3 2')+TX(cx+4,cy-b*k/2,'R = '+b,{fs:10,a:'start'});
+ const xR=cx+h/2*k;g+=LN(xR,cy,xR,cy-a*k,NAVY,1.5,'3 2')+TX(xR+a*k*.3+4,cy-a*k/2,'r = '+a,{fs:10,a:'start'});
+ $('fig').innerHTML=SVG(340,250,g);
+ const EXP=['Cada metade da pipa vira um tronco de cone: raio r na tampa e R no meio. É a conta do livro, a mais próxima da pipa.',
+  'Um cilindro com o raio das tampas: fica todo por dentro da pipa e deixa a barriga de fora. Dá pouco demais.',
+  'Um cilindro com o raio médio (r + R) ÷ 2: sobra um pouco nas pontas e falta um pouco no meio, e os erros quase se compensam.',
+  'Um cilindro com o raio da barriga: envolve a pipa inteira e sobra nas pontas. Dá demais.'];
+ $('exp').innerHTML='<b style="color:'+CORS[s]+'">'+SOL[s]+':</b> '+EXP[s]+' Volume: <b>'+fmt(Math.round(vols[s]))+' L</b>.';
+ $('kt').textContent=fmt(Math.round(tr))+' L';$('km').textContent=fmt(Math.round(cm))+' L';$('kc').textContent=fmt(Math.round(cc))+' L';$('kf').textContent=fmt(Math.round(cf))+' L';
+ const ok=a==28&&b==35&&h==90;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

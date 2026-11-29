@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pese o pterossauro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Pese o pterossauro</h1></header>
+<main>
+<div class="card"><h2>m = k · bᵃ</h2><p class="muted" style="margin-top:0">Mude o coeficiente k, o expoente a e a envergadura b (arraste ou use − e +). À esquerda, a curva da massa pela envergadura; à direita, a mesma curva com log b e log m nos eixos, onde ela vira reta de inclinação a.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sk"><b>Coeficiente k</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Expoente a</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Envergadura b</b><input type="range"><span></span></div><div class="kpi"><div>Massa<b id="k1"></b></div><div>log m<b id="k2"></b></div><div class="o">Se b dobrar, m ×<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SK=SL('sk',0.1,1,0.001,0.5,()=>draw(),v=>vg(Math.round(v*1000)/1000)),SA=SL('sa',1,3.5,0.001,2,()=>draw(),v=>vg(Math.round(v*1000)/1000)),SB=SL('sb',0.5,10,0.01,1,()=>draw(),v=>vg(r2(v))+' m');
+const eq=(a,b)=>Math.abs(a-b)<1e-6,m=b=>SK.get()*b**SA.get(),wit=()=>eq(SK.get(),0.551)&&eq(SA.get(),2.516);
+MIS.def(()=>[
+ ['Monte a fórmula de Witton (<b>k = 0,551</b>, <b>a = 2,516</b>) e pese o <b>T. navigans</b> (2,7 m).',()=>wit()&&eq(SB.get(),2.7),'6,7 kg: um bicho de 2,7 m de envergadura com o peso de um gato grande.',()=>!wit()?'Ponha k = 0,551 e a = 2,516.':'Ponha a envergadura em 2,7 m.'],
+ ['Pese o <b>fóssil</b> do Seu Cícero: <b>1,38 m</b>.',()=>wit()&&eq(SB.get(),1.38),'≈ 1,24 kg. A envergadura é metade, mas a massa é quase 5,4 vezes menor.',()=>!wit()?'Volte para k = 0,551 e a = 2,516.':'Ponha a envergadura em 1,38 m.'],
+ ['Troque o expoente por <b>3</b>, a ampliação pura.',()=>eq(SK.get(),0.551)&&eq(SA.get(),3),()=>'Agora dobrar a envergadura multiplica a massa por 8, e não por 5,7. Para b = '+vg(r2(SB.get()))+' m, a massa seria '+vg(r2(m(SB.get())))+' kg.',()=>'Ponha a = 3 (mantenha k = 0,551).']]);
+function draw(){const W=340,H=230,b=SB.get(),mb=m(b);let g=RC(0,0,W,H,'#fff','rx="10"');
+ // painel linear
+ const x0=34,y0=190,gw=130,gh=160,bm=10,mm=Math.max(m(bm),1),X=v=>x0+v/bm*gw,Y=v=>y0-v/mm*gh;
+ let d='';for(let i=1;i<=80;i++){const v=bm*i/80;d+=(i>1?'L':'M')+X(v).toFixed(1)+' '+Y(m(v)).toFixed(1);}
+ g+=LN(x0,y0,x0+gw,y0,NAVY,1)+LN(x0,y0,x0,y0-gh,NAVY,1)+'<path d="'+d+'" fill="none" stroke="'+ORANGE+'" stroke-width="2"/>'+CIR(X(b),Y(mb),5,ORANGE,'stroke="#fff" stroke-width="1.5"');
+ g+=TX(x0+gw/2,y0+16,'b (m), de 0 a 10',{fs:9})+TX(x0,y0-gh-6,'m (kg), até '+vg(r1(mm)),{fs:9,a:'start'});
+ // painel log-log: log b de −0,3 a 1; log m de log m(0,5) a log m(10)
+ const x1=200,lx0=Math.log10(0.5),lx1=1,ly0=Math.log10(m(0.5)),ly1=Math.log10(m(10)),XL=v=>x1+(v-lx0)/(lx1-lx0)*gw,YL=v=>y0-(v-ly0)/(ly1-ly0)*gh;
+ g+=LN(x1,y0,x1+gw,y0,NAVY,1)+LN(x1,y0,x1,y0-gh,NAVY,1)+LN(XL(lx0),YL(ly0),XL(lx1),YL(ly1),ORANGE,2)+CIR(XL(Math.log10(b)),YL(Math.log10(mb)),5,ORANGE,'stroke="#fff" stroke-width="1.5"');
+ g+=TX(x1+gw/2,y0+16,'log b',{fs:9})+TX(x1,y0-gh-6,'log m (reta, inclinação '+vg(Math.round(SA.get()*1000)/1000)+')',{fs:9,a:'start'});
+ g+=TX(170,222,'m = '+vg(Math.round(SK.get()*1000)/1000)+' · '+vg(r2(b))+'^'+vg(Math.round(SA.get()*1000)/1000)+' ≈ '+vg(r2(mb))+' kg',{fs:11,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(mb))+' kg';$('k2').textContent=vg(Math.round(Math.log10(mb)*1000)/1000);$('k3').textContent=vg(r2(2**SA.get()));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Três poços, um plano · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/hidr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Três poços, um plano</h1></header>
+<main>
+<div class="card"><h2>O plano que passa pelos três níveis</h2><p class="muted" style="margin-top:0">Mude o nível da água nos poços A, B e C (arraste ou use − e +). O mapa pinta o lençol (azul-escuro onde a água está mais alta) e a seta vermelha mostra para onde ela anda. As contas mostram quanto o plano desce para leste e para norte.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ha"><b>Nível no A (0, 0)</b><input type="range"><span></span></div><div class="sl" id="hb"><b>Nível no B (1 km a leste)</b><input type="range"><span></span></div><div class="sl" id="hc"><b>Nível no C (1 km ao norte)</b><input type="range"><span></span></div><div class="kpi"><div>Desce para leste<b id="k1"></b></div><div>Desce para norte<b id="k2"></b></div><div class="o">Gradiente<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const MX=x=>20+(x+200)*0.1875,MY=y=>300-(y+200)*0.1875,RIO=[[250,1300],[700,1150],[1000,1000],[1250,700],[1400,520]];
+function MAPA(f){let g=RC(20,300-281,300,281,f===false?'none':'#FBF3E6','stroke="#D1D5DB"');g+=PL(RIO.map(p=>[MX(p[0]),MY(p[1])]),AREIA,9)+PL(RIO.map(p=>[MX(p[0]),MY(p[1])]),AGUA_C,1.5,'2 3');
+ g+=TX(MX(250),MY(1300)-6,'Riacho do Lajedo (seco)',{fs:9,c:TERRA_E,a:'start'});g+=LN(30,292,30+500*0.1875,292,NAVY,2)+TX(30+500*0.1875+4,295,'500 m',{fs:8,a:'start'});
+ g+=TX(306,40,'N',{fs:10})+LN(306,58,306,44,NAVY,1.5)+PG([[306,42],[302,49],[310,49]],NAVY);return g;}
+function POCO(x,y,nome,cor){return CIR(MX(x),MY(y),5,cor||NAVY,'stroke="#fff" stroke-width="1.5"')+RC(MX(x)+7,MY(y)-17,nome.length*6.2+4,14,'#FBF3E6','opacity="0.85"')+TX(MX(x)+9,MY(y)-6,nome,{fs:10,a:'start'});}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),k=8;return LN(x1,y1,x2,y2,c,w||2.5)+PG([[x2,y2],[x2-k*Math.cos(a-0.45),y2-k*Math.sin(a-0.45)],[x2-k*Math.cos(a+0.45),y2-k*Math.sin(a+0.45)]],c);}
+const HA=SL('ha',390,410,0.5,400,()=>draw(),v=>vg(v)+' m'),HB=SL('hb',390,410,0.5,400,()=>draw(),v=>vg(v)+' m'),HC=SL('hc',390,410,0.5,400,()=>draw(),v=>vg(v)+' m');
+const a=()=>HA.get()-HB.get(),b=()=>HA.get()-HC.get(),gr=()=>Math.hypot(a(),b()),rumo=()=>Math.round(Math.atan2(a(),b())*180/Math.PI);
+function rumoTx(){if(gr()<1e-9)return 'parada';const r=(rumo()+360)%360,n=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'][Math.round(r/45)%8];return n+' ('+r+'° a partir do norte)';}
+MIS.def(()=>[
+ ['Ponha os níveis medidos: <b>A 400 m</b>, <b>B 397 m</b> e <b>C 396 m</b>. Para onde a água anda?',()=>HA.get()==400&&HB.get()==397&&HC.get()==396,()=>'O plano desce 3 m por km para leste e 4 m por km para norte: gradiente √(3² + 4²) = 5 m por km. A água anda para o '+rumoTx()+'.',()=>'A 400, B 397 e C 396.'],
+ ['Faça a água andar <b>exatamente para leste</b>.',()=>b()==0&&a()>0,()=>'C no mesmo nível do A e B mais baixo: o plano só desce para leste. As curvas de mesmo nível ficam na direção norte-sul.',()=>'Agora: '+rumoTx()+'.'],
+ ['Faça um lençol com gradiente de <b>10 m por km</b> (1%), descendo nas duas direções.',()=>Math.abs(gr()-10)<0.05&&a()>0&&b()>0,()=>'Desce '+vg(a())+' para leste e '+vg(b())+' para norte: √('+vg(a())+'² + '+vg(b())+'²) = 10. Mais um triângulo 3-4-5, dobrado!',()=>'Gradiente agora: '+r1(gr())+' m por km.']]);
+function draw(){const W=340,H=310;let g=RC(0,0,W,H,'#fff','rx="10"');const h=(x,y)=>HA.get()-a()*x/1000-b()*y/1000;
+ for(let i=0;i<16;i++)for(let j=0;j<15;j++){const x=-200+i*100+50,y=-200+j*100+50,v=h(x,y),t=Math.max(0,Math.min(1,(v-385)/30));g+=RC(MX(x-50),MY(y+50),18.9,18.9,'rgb('+Math.round(235-150*t)+','+Math.round(243-120*t)+','+Math.round(252-60*t)+')');}
+ g+=MAPA(false);
+ g+=PL([[MX(0),MY(0)],[MX(1000),MY(0)],[MX(0),MY(1000)],[MX(0),MY(0)]],ORANGE,1.5,'5 3');
+ if(gr()>1e-9){const ux=a()/gr(),uy=b()/gr();g+=SETA(MX(500-260*ux),MY(400-260*uy),MX(500+260*ux),MY(400+260*uy),VERM,3.5);}else g+=TX(MX(500),MY(400),'lençol plano: água parada',{fs:11,c:VERM});
+ g+=POCO(0,0,'A '+vg(HA.get()))+POCO(1000,0,'B '+vg(HB.get()))+POCO(0,1000,'C '+vg(HC.get()));
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(a())+' m/km';$('k2').textContent=vg(b())+' m/km';$('k3').textContent=r2(gr())+' m/km';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

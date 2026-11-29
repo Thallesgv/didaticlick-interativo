@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mil Arraias · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/petr.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Mil Arraias</h1></header>
+<main>
+<div class="card"><h2>Sortear, calcular, repetir</h2><p class="muted" style="margin-top:0">Mude o número de sorteios, a incerteza (meia-largura da faixa) da porosidade, da saturação de água e do fator de recuperação, e o número da rodada (arraste ou use − e +). Cada sorteio é um Arraia possível; o histograma mostra quantos deram cada resultado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Sorteios</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Incerteza da porosidade (±)</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Incerteza da saturação (±)</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Incerteza do FR (±)</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Rodada</b><input type="range"><span></span></div><div class="kpi"><div>P90<b id="k1"></b></div><div>P50<b id="k2"></b></div><div class="o">P10<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RNG=s=>{let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+const TRI=(u,a,m,b)=>{if(b<=a)return a;const c=(m-a)/(b-a);return u<c?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m));};
+const REC=(f,s,fr)=>1000*(f/12)*((100-s)/75)*fr/100;
+const SN=SL('sn',10,5000,10,100,()=>draw(),v=>fmt(v)),SF=SL('sf',0,3,0.5,0.5,()=>draw(),v=>vg(v)+' ponto'),SW=SL('sw',0,15,1,3,()=>draw(),v=>v+' pontos'),SR=SL('sr',0,20,1,5,()=>draw(),v=>v+' pontos'),SS=SL('ss',1,20,1,1,()=>draw(),v=>v);
+function roda(){const r=RNG(SS.get()*104729),n=SN.get(),a=[];for(let i=0;i<n;i++){const f=TRI(r(),12-SF.get(),12,12+SF.get()),s=TRI(r(),25-SW.get(),25,25+SW.get()),fr=TRI(r(),30-SR.get(),30,30+SR.get());a.push(REC(f,s,fr));}a.sort((x,y)=>x-y);return a;}
+let A=roda();const pq=p=>A[Math.min(A.length-1,Math.floor(p*A.length))],arr=()=>SF.get()==1&&SW.get()==5&&SR.get()==10;
+MIS.def(()=>[
+ ['Rode o <b>Arraia</b> com pelo menos 1 000 sorteios: porosidade ±1, saturação ±5 e FR ±10 pontos.',()=>arr()&&SN.get()>=1000,()=>'P90 ≈ '+fmt(Math.round(pq(0.1)))+', P50 ≈ '+fmt(Math.round(pq(0.5)))+', P10 ≈ '+fmt(Math.round(pq(0.9)))+' milhões de barris. Mude a rodada: os números quase não mexem.',()=>arr()?'Agora são '+fmt(SN.get())+' sorteios.':'Incertezas ±1, ±5 e ±10.'],
+ ['Com 1 000 sorteios ou mais, aumente a dúvida do FR para <b>±20 pontos</b> (porosidade ±1, saturação ±5).',()=>SF.get()==1&&SW.get()==5&&SR.get()==20&&SN.get()>=1000,()=>'De P90 a P10 agora vão '+fmt(Math.round(pq(0.9)-pq(0.1)))+' milhões, quase o dobro de antes. O FR é o que mais pesa.',()=>'FR ±20, porosidade ±1, saturação ±5 e 1 000 sorteios ou mais.'],
+ ['Tire <b>toda a dúvida</b>: as três incertezas em zero.',()=>SF.get()==0&&SW.get()==0&&SR.get()==0,'Todo sorteio dá 300: P90, P50 e P10 iguais. Sem dúvida, não há estatística a fazer.',()=>'Zere as três incertezas.']]);
+function draw(){A=roda();const W=340,H=200,ox=20,oy=170,gw=300,gh=140,lo=100,hi=550,nb=45,X=v=>ox+(v-lo)/(hi-lo)*gw;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const c=new Array(nb).fill(0);A.forEach(v=>{c[Math.max(0,Math.min(nb-1,Math.floor((v-lo)/(hi-lo)*nb)))]++;});const m=Math.max(...c);
+ c.forEach((k,i)=>{const h=k/m*gh;g+=RC(X(lo+i*(hi-lo)/nb)+0.5,oy-h,gw/nb-1,h,'#CDB37A','');});
+ g+=LN(ox,oy,ox+gw,oy,NAVY,1);for(let v=150;v<=500;v+=100)g+=TX(X(v),oy+14,v,{fs:9});
+ [['P90',0.1,VERM],['P50',0.5,NAVY],['P10',0.9,VERM]].forEach(([nm,p,cor],j)=>{const v=pq(p);g+=LN(X(v),oy,X(v),oy-gh-4,cor,1.5,'4 3')+TX(X(v),oy-gh-8-(j==1?0:0),nm,{fs:9,c:cor});});
+ g+=TX(ox+gw,H-2,'milhões de barris',{fs:9,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(pq(0.1)));$('k2').textContent=fmt(Math.round(pq(0.5)));$('k3').textContent=fmt(Math.round(pq(0.9)));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estruturas firmes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Triângulos e Quadriláteros</div><h1 id="title">Estruturas firmes</h1></header>
+<main>
+
+<div class="card"><div class="row" style="justify-content:center;gap:6px" id="formas"></div>
+<p class="muted" style="margin:8px 0 6px;font-size:13px">As barras giram nas juntas, mas não esticam. Arraste um vértice laranja ou toque em Empurrar. Para colocar uma barra nova, toque em <b>Nova barra</b> e depois em dois vértices.</p>
+<div class="fig" id="fig"></div><div class="big" id="st"></div><div id="m"></div>
+<div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="or" id="emp">Empurrar</button><button class="alt" id="nova">Nova barra</button><button class="alt" id="desf">Tirar a última barra</button><button class="alt" id="rei">Recomeçar</button></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const RAD=180/Math.PI;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// ângulo interno no vértice b (entre ba e bc), em graus
+function angV(a,b,c){const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b.x,y:c.y-b.y};return Math.acos(G.lim((u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)),-1,1))*RAD;}
+// setor do ângulo em b, raio r
+function setor(s,a,b,c,r,cor,fill){const t1=Math.atan2(a.y-b.y,a.x-b.x),t2=Math.atan2(c.y-b.y,c.x-b.x);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ const p={x:b.x+r*Math.cos(t1),y:b.y+r*Math.sin(t1)},q={x:b.x+r*Math.cos(t1+d),y:b.y+r*Math.sin(t1+d)};
+ G.el('path',{d:`M${b.x},${b.y} L${p.x},${p.y} A${r},${r} 0 0 ${d>0?1:0} ${q.x},${q.y} Z`,fill:fill||'none',stroke:cor,'stroke-width':2},s);return t1+d/2;}
+function marcas(s,a,b,k,cor){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+ for(let i=0;i<k;i++){const o=(i-(k-1)/2)*6;G.el('line',{x1:mx+ux*o-uy*8,y1:my+uy*o+ux*8,x2:mx+ux*o+uy*8,y2:my+uy*o-ux*8,stroke:cor||G.C.or,'stroke-width':2.5},s);}}
+function pontoArr(s,p,cor,nome,mover){const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:10,fill:cor||G.C.or,stroke:'#fff','stroke-width':3},g);if(nome)tx(s,p.x,p.y-16,nome);G.arrasta(s,g,mover);}
+const U=40;const un=v=>G.f1(v/U);
+
+const W=560,H=380;let pts,barras,fix,orig,extra=[],sel=-1,modoBarra=false,forma=q.get('ponte')?'ponte':({3:'tri',5:'pen',6:'hex'})[q.get('n')]||'qua';
+const FORMAS={tri:'Triângulo',qua:'Quadrado',pen:'Pentágono',hex:'Hexágono',ponte:'Ponte'};
+$('formas').innerHTML=Object.keys(FORMAS).map(k=>`<button class="alt" data-f="${k}">${FORMAS[k]}</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{forma=b.dataset.f;monta();});
+function poligono(n,r){const a=[];const cx=W/2,cy=H/2+20;for(let k=0;k<n;k++){const t=Math.PI/2+Math.PI/n+2*Math.PI*k/n;a.push({x:cx+r*Math.cos(t),y:cy+r*Math.sin(t)});}return a;}
+function monta(){extra=[];sel=-1;modoBarra=false;
+ if(forma==='ponte'){pts=[];const n=5,s=90,x0=55,yb=290,yt=200;for(let i=0;i<=n;i++)pts.push({x:x0+i*s,y:yb});for(let i=0;i<=n;i++)pts.push({x:x0+i*s,y:yt});
+  barras=[];for(let i=0;i<n;i++){barras.push([i,i+1]);barras.push([n+1+i,n+2+i]);}for(let i=0;i<=n;i++)barras.push([i,n+1+i]);fix=[0,n];}
+ else{const n={tri:3,qua:4,pen:5,hex:6}[forma];pts=poligono(n,140);barras=[];for(let i=0;i<n;i++)barras.push([i,(i+1)%n]);fix=[0,n-1];}
+ barras=barras.map(([i,j])=>[i,j,G.dist(pts[i],pts[j])]);orig=pts.map(p=>({...p}));draw();}
+function todas(){return barras.concat(extra);}
+function resolve(k,alvo,it){for(let r=0;r<it;r++){if(k>=0&&alvo){pts[k].x+=(alvo.x-pts[k].x)*0.25;pts[k].y+=(alvo.y-pts[k].y)*0.25;}
+  for(let pass=0;pass<6;pass++)todas().forEach(([i,j,L])=>{const a=pts[i],b=pts[j],d=G.dist(a,b)||1e-6,e=(d-L)/d/2;const fi=fix.includes(i),fj=fix.includes(j);
+   const dx=(b.x-a.x)*e,dy=(b.y-a.y)*e;if(!fi&&!fj){a.x+=dx;a.y+=dy;b.x-=dx;b.y-=dy;}else if(!fi){a.x+=2*dx;a.y+=2*dy;}else if(!fj){b.x-=2*dx;b.y-=2*dy;}});
+  fix.forEach(i=>{pts[i].x=orig[i].x;pts[i].y=orig[i].y;});}}
+function deform(){let m=0;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)m=Math.max(m,Math.abs(G.dist(pts[i],pts[j])-G.dist(orig[i],orig[j])));return m;}
+function draw(){const s=G.svg($('fig'),W,H);G.el('rect',{x:0,y:H-40,width:W,height:40,fill:'#F1F3F7'},s);
+ fix.forEach(i=>{const p=pts[i];G.el('path',{d:`M${p.x},${p.y} L${p.x-16},${p.y+26} L${p.x+16},${p.y+26} Z`,fill:G.C.gy},s);});
+ barras.forEach(([i,j])=>G.el('line',{x1:pts[i].x,y1:pts[i].y,x2:pts[j].x,y2:pts[j].y,stroke:G.C.navy,'stroke-width':8,'stroke-linecap':'round'},s));
+ extra.forEach(([i,j])=>G.el('line',{x1:pts[i].x,y1:pts[i].y,x2:pts[j].x,y2:pts[j].y,stroke:G.C.or,'stroke-width':7,'stroke-linecap':'round'},s));
+ pts.forEach((p,i)=>{if(fix.includes(i)){G.el('circle',{cx:p.x,cy:p.y,r:8,fill:'#fff',stroke:G.C.navy,'stroke-width':3},s);return;}
+  const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:i===sel?13:10,fill:i===sel?G.C.gr:G.C.or,stroke:'#fff','stroke-width':3},g);
+  G.arrasta(s,g,q=>{if(modoBarra)return;resolve(i,q,8);draw();},m=>{if(modoBarra)escolhe(i);else{resolve(-1,null,30);draw();}});});
+ if(modoBarra)fix.forEach(i=>{const g=G.el('g',{},s);G.el('circle',{cx:pts[i].x,cy:pts[i].y,r:12,fill:i===sel?G.C.gr:'transparent',stroke:G.C.gr,'stroke-width':2},g);G.arrasta(s,g,()=>{},()=>escolhe(i));});
+ const d=deform();$('st').innerHTML=`${todas().length} barras · `+(d>4?'<span style="color:#B91C1C">balança!</span>':'<span style="color:#15803D">firme por enquanto</span>');
+ const n=pts.length;const tri=forma==='ponte'?'Cada quadrado da ponte precisa de uma diagonal.':`Com ${n} vértices, bastam ${n-3} diagonal(is) saindo do mesmo vértice: formam ${n-2} triângulo(s).`;
+ msg('m',modoBarra?(sel<0?'Toque no primeiro vértice da barra nova.':'Agora toque no segundo vértice.'):(d>4?'A estrutura mudou de forma, mas nenhuma barra esticou: só os ângulos mudaram. '+tri:'Toque em Empurrar para testar se ela fica firme. '+(forma==='tri'?'O triângulo é rígido: três lados fixos, uma forma só.':'')),d>4?'bad':'info');}
+function escolhe(i){if(sel<0){sel=i;draw();return;}if(sel!==i&&!todas().some(([a,b])=>(a===sel&&b===i)||(a===i&&b===sel)))extra.push([sel,i,G.dist(pts[sel],pts[i])]);sel=-1;modoBarra=false;$('nova').classList.remove('or');draw();}
+$('nova').onclick=()=>{modoBarra=!modoBarra;sel=-1;$('nova').classList.toggle('or',modoBarra);draw();};
+$('desf').onclick=()=>{extra.pop();draw();};$('rei').onclick=monta;
+$('emp').onclick=()=>{const livres=pts.map((p,i)=>i).filter(i=>!fix.includes(i));const k=livres.reduce((b,i)=>pts[i].y<pts[b].y?i:b,livres[0]);let t=0;
+ const iv=setInterval(()=>{t++;resolve(k,{x:pts[k].x+14,y:pts[k].y},2);draw();if(t>12){clearInterval(iv);resolve(-1,null,30);draw();}},40);};
+monta();
+
+</script>
+</body>
+</html>
