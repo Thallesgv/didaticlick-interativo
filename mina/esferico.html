@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O modelo esférico · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O modelo esférico</h1></header>
+<main>
+<div class="card"><h2>Ajustar a curva aos pontos</h2><p class="muted" style="margin-top:0">Mude C₀, C e a (arraste ou use − e +) até a curva passar perto dos quatro primeiros pontos, os de mais pares. Os tracinhos vermelhos são os erros. Com o controle h, leia o valor do modelo em qualquer distância: γ(h) = C₀ + C × (1,5 × h/a − 0,5 × (h/a)³) antes do alcance, e C₀ + C depois.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s0"><b>C₀: pepita</b><input type="range"><span></span></div><div class="sl" id="sc"><b>C: contribuição</b><input type="range"><span></span></div><div class="sl" id="sa"><b>a: alcance</b><input type="range"><span></span></div><div class="sl" id="sh"><b>h: distância lida</b><input type="range"><span></span></div><div class="kpi"><div>Soma dos erros²<b id="k1"></b></div><div>γ(h) do modelo<b id="k2"></b></div><div class="o">h ÷ a<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const MIL=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const EIXOS=(ox,oy,W,H,hmax,gmax,ph)=>{let g='';const X=h=>ox+h/hmax*W,Y=v=>oy+H-v/gmax*H;
+ for(let v=0;v<=gmax;v+=100){g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,v,{fs:8,c:'#6B7280',a:'end'});}
+ for(let h=0;h<=hmax;h+=(ph||50))g+=TX(X(h),oy+H+11,h,{fs:8,c:'#6B7280'});
+ g+=LN(ox,oy,ox,oy+H,'#6B7280',1)+LN(ox,oy+H,ox+W,oy+H,'#6B7280',1)+TX(ox+W,oy+H+22,'h (m)',{fs:8,c:'#6B7280',a:'end'})+TX(ox,oy-6,'γ(h)',{fs:9,c:'#6B7280',a:'start'});
+ return {g,X,Y};};
+const CURVA=(E,f,hmax,cor)=>{let d='';for(let h=0;h<=hmax;h+=2)d+=(h?'L':'M')+E.X(h).toFixed(1)+' '+E.Y(Math.min(f(h),640)).toFixed(1);return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const VARX=[[50,201.3,113],[100,368.2,134],[150,498.3,133],[200,541.6,164],[250,489.2,73],[300,394.9,53]];
+const S0=SL('s0',0,200,10,0,()=>draw(),v=>v),SC=SL('sc',300,700,10,400,()=>draw(),v=>v),SA=SL('sa',100,300,10,150,()=>draw(),v=>v+' m'),SHh=SL('sh',0,350,5,120,()=>draw(),v=>v+' m');
+const M=h=>SPH(h,S0.get(),SC.get(),SA.get()),SSE=()=>VARX.slice(0,4).reduce((t,p)=>t+Math.pow(p[1]-M(p[0]),2),0),LIV=()=>S0.get()==0&&SC.get()==540&&SA.get()==200;
+MIS.def(()=>[
+ ['Ajuste o modelo: deixe a <b>soma dos erros²</b> dos 4 primeiros pontos <b>abaixo de 50</b>.',()=>SSE()<50,'C₀ = 0, C = 540, a = 200 m: soma ≈ 43. É o único ajuste, nesses passos, abaixo de 50. Esse é o modelo do Pequizeiro.',()=>'Soma agora: '+MIL(SSE())+'.'],
+ ['Com o modelo do livro (0; 540; 200 m), leia <b>γ(100)</b>.',()=>LIV()&&SHh.get()==100,'h ÷ a = 0,5. 1,5 × 0,5 − 0,5 × 0,125 = 0,6875. γ(100) = 540 × 0,6875 ≈ 371. O ponto medido foi 368.',()=>LIV()?'h agora: '+SHh.get()+' m.':'Ponha C₀ = 0, C = 540 e a = 200 m.'],
+ ['Com o mesmo modelo, ache o <b>menor h</b> (de 5 em 5) em que γ passa da <b>metade do patamar</b> (270).',()=>LIV()&&SHh.get()==70,'h = 70 m: γ ≈ 272. Com 65 m, ≈ 254. A metade da diferença entre os furos já aparece a um terço do alcance: o esférico sobe rápido no começo.',()=>LIV()?'γ('+SHh.get()+') = '+MIL(M(SHh.get()))+'.':'Ponha C₀ = 0, C = 540 e a = 200 m.']]);
+function draw(){const W=340,H=230;let g=RC(0,0,W,H,'#fff','rx="10"');const E=EIXOS(44,22,280,170,350,700);g+=E.g;
+ VARX.forEach((p,i)=>{if(i<4)g+=LN(E.X(p[0]),E.Y(p[1]),E.X(p[0]),E.Y(M(p[0])),'#D9452F',2);g+=CIR(E.X(p[0]),E.Y(p[1]),4,i<4?'#F28C28':'#F8C79A','stroke="#fff"');});
+ g+=CURVA(E,M,350);const h=SHh.get();g+=LN(E.X(h),E.Y(0),E.X(h),E.Y(M(h)),'#2E5FA8',1,'4 3')+CIR(E.X(h),E.Y(M(h)),5,'#2E5FA8','stroke="#fff" stroke-width="1.5"')+TX(E.X(h)+7,E.Y(M(h))+14,'γ('+h+') = '+MIL(M(h)),{fs:9,c:'#2E5FA8',a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=MIL(SSE());$('k2').textContent=MIL(M(h));$('k3').textContent=T2(h/SA.get());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
