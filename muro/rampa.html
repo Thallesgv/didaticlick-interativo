@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O bloco na rampa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O bloco na rampa</h1></header>
+<main>
+<div class="card"><h2>O bloco na rampa</h2><p class="muted" style="margin-top:0">Mude a inclinação da rampa, o peso do bloco e a coesão (arraste ou use − e +). A base do bloco tem 4 m e o atrito é o do colúvio, φ' = 30°. O peso se divide em W sen α, que empurra, e W cos α, que aperta; o que segura é c' × 4 + W cos α × tg 30°. A barra mostra o FS, com o mínimo de 1,5 tracejado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Inclinação α</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Peso W</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Coesão c'</b><input type="range"><span></span></div><div class="kpi"><div>Empurra<b id="k1"></b></div><div>Segura<b id="k2"></b></div><div class="o">FS<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD);
+const VERDE='#2E7D4F',ROXO='#8E5BB0',AG='#A9C9E0',CINZA='#6B7280',MUROC='#A7ADB7';
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+function BARRA(x,y,w,v,vmax,m,ok,rot){const f=Math.max(0,Math.min(1,v/vmax));return TX(x,y-4,rot,{fs:9,a:'start'})+RC(x,y,w,12,'#EEF0F3','rx="3"')+RC(x,y,w*f,12,ok?VERDE:VERM,'rx="3"')
+ +LN(x+w*m/vmax,y-3,x+w*m/vmax,y+15,NAVY,1.5,'3 2')+TX(x+w+6,y+10,r2(v),{fs:10,a:'start',c:ok?VERDE:VERM});}
+// O arco de teste: centro O, R = 10; fatias de 2 m com centros em x = −1, 1, …, 9.
+const XS=[-1,1,3,5,7,9],HS=[2.2,4.2,4.5,5,5,3.6],PROP=[0,0,0.5,1,0.75,0.25];
+const SUP=x=>x<=-2?-9.8:x<=0?-9.8+(x+2)*2:x<=2?-5.8:x<=10?-5.8+(x-2)*0.725:0,ARC=x=>-Math.sqrt(Math.max(0,100-x*x));
+function FAT(c,f,g,hw){return XS.map((x,i)=>{const s=x/10,co=Math.sqrt(1-s*s),W=g*2*HS[i],l=2/co,u=10*hw*PROP[i],N=W*co-u*l;return{s,co,W,l,u,emp:W*s,coe:c*l,atr:Math.max(0,N)*tg(f),N};});}
+function FS(fs){const e=fs.reduce((a,v)=>a+v.emp,0),r=fs.reduce((a,v)=>a+v.coe+v.atr,0);return{e,r,fs:r/e};}
+// Desenha o corte: O em (ox, oy), k px por metro.
+function CENA(ox,oy,k,hw,cores){const P=(x,y)=>[ox+x*k,oy-y*k];let s='';
+ s+=PG([P(-4,-11.2),P(-4,-9.8),P(-2,-9.8),P(0,-5.8),P(2,-5.8),P(10,0),P(12,0),P(12,-11.2)],COLU_C);
+ s+=PG([P(-4,-11.2),P(12,-11.2),P(12,-4.5),P(2,-10.3),P(-4,-10.3)],RESI_C);
+ if(cores)XS.forEach((x,i)=>{const pts=[];for(let t=0;t<=8;t++){const xx=x-1+t*0.25;pts.push(P(xx,ARC(xx)));}for(let t=8;t>=0;t--){const xx=x-1+t*0.25;pts.push(P(xx,SUP(xx)));}s+=PG(pts,cores[i],'opacity="0.75"');});
+ if(hw>0){const nv=x=>{const L=[[2,0],[3,0.5],[5,1],[7,0.75],[9,0.25],[10,0]];for(let j=0;j<L.length-1;j++)if(x>=L[j][0]&&x<=L[j+1][0])return hw*(L[j][1]+(L[j+1][1]-L[j][1])*(x-L[j][0])/(L[j+1][0]-L[j][0]));return 0;};
+  const pts=[];for(let t=0;t<=32;t++){const x=2+t*0.25;pts.push(P(x,Math.min(SUP(x),ARC(x)+nv(x))));}for(let t=32;t>=0;t--){const x=2+t*0.25;pts.push(P(x,ARC(x)));}s+=PG(pts,AG,'opacity="0.85"');}
+ s+=PG([P(-2,-9.8),P(0.6,-9.8),P(0.6,-5.8),P(0,-5.8)],MUROC,'stroke="'+NAVY+'"');
+ s+=PL([P(-4,-9.8),P(-2,-9.8),P(0,-5.8),P(2,-5.8),P(10,0),P(12,0)],NAVY,1.2);
+ const ap=[];for(let t=0;t<=48;t++){const x=-2+t*0.25;ap.push(P(x,ARC(x)));}s+=PL(ap,VERM,2.5);
+ for(let x=0;x<=8;x+=2)s+=LN(...P(x,ARC(x)),...P(x,SUP(x)),NAVY,0.8);
+ return s;}
+const SA=SL('sa',5,45,0.5,40,()=>draw(),v=>vg(v)+'°'),SW=SL('sw',50,200,1,150,()=>draw(),v=>v+' kN/m'),SC=SL('sc',0,20,1,5,()=>draw(),v=>v+' kPa');
+const EMP=()=>SW.get()*Math.sin(SA.get()*RAD),SEG=()=>SC.get()*4+SW.get()*Math.cos(SA.get()*RAD)*tg(30),F=()=>SEG()/EMP();
+MIS.def(()=>[
+ ['O bloco do exemplo: rampa de <b>30°</b>, <b>100 kN/m</b> e c\' = <b>10 kPa</b>.',()=>perto(SA.get(),30)&&SW.get()==100&&SC.get()==10,'Empurra 50; segura 40 + 50,0 = 90. FS = 1,8.',()=>'Agora FS = '+r2(F())+'.'],
+ ['O mesmo bloco <b>sem coesão</b>.',()=>perto(SA.get(),30)&&SW.get()==100&&SC.get()==0,'Segura só o atrito, 50,0: FS = 1. Com α = φ\', o bloco fica na beira de escorregar.',()=>'Agora c\' = '+SC.get()+' kPa.'],
+ ['Sem coesão, ache a rampa <b>mais íngreme</b> (de meio em meio grau) que passa no mínimo de 1,5.',()=>SC.get()==0&&perto(SA.get(),21),'tg 30° ÷ tg 21° ≈ 0,577 ÷ 0,384 ≈ 1,50; com 21,5°, cai para 1,47.',()=>SC.get()!=0?'Ponha c\' = 0.':F()>=1.5?'Passa, mas dá para inclinar mais?':'FS = '+r2(F())+': não passa.']]);
+function draw(){const W=340,H=260,a=SA.get()*RAD,f=F();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=30,y0=200,L=Math.min(270,170/Math.tan(a)),xt=x0+L,yt=y0-L*Math.tan(a);s+=PG([[x0,y0],[xt,y0],[xt,yt]],RESI_C,'stroke="'+NAVY+'"');
+ const ang=a,ux=Math.cos(ang),uy=-Math.sin(ang),nx=Math.sin(ang),ny=Math.cos(ang);
+ const desl=f<1?-25:0,bs=L*0.45+desl,bx=x0+bs*ux,by=y0+bs*uy,sz=60,hz=34;
+ s+=PG([[bx,by],[bx+sz*ux,by+sz*uy],[bx+sz*ux-hz*nx,by+sz*uy-hz*ny],[bx-hz*nx,by-hz*ny]],COLU,'stroke="'+NAVY+'"');
+ const cx=bx+sz/2*ux-hz/2*nx,cy=by+sz/2*uy-hz/2*ny,k=0.45;
+ s+=SETA(cx,cy,cx,cy+SW.get()*k,NAVY,2.5)+SETA(cx,cy,cx-EMP()*k*ux,cy-EMP()*k*uy,ORANGE,2.5)+SETA(cx,cy,cx+SW.get()*Math.cos(a)*k*nx,cy+SW.get()*Math.cos(a)*k*ny,ROXO,2.5);
+ s+=TX(x0+40,y0-6,vg(SA.get())+'°',{fs:10,a:'start'});if(f<1)s+=TX(cx,cy-40,'escorrega!',{fs:11,c:VERM});
+ s+=BARRA(30,232,200,f,3,1.5,f>=1.5,'FS = segura ÷ empurra (mínimo 1,5)');
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(EMP())+' kN/m';$('k2').textContent=r1(SEG())+' kN/m';$('k3').textContent=r2(f);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O arco de ruptura · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O arco de ruptura</h1></header>
+<main>
+<div class="card"><h2>O arco de ruptura</h2><p class="muted" style="margin-top:0">Mude o raio do círculo e a distância horizontal x do ponto até o centro (arraste ou use − e +). O raio vai do centro O ao ponto do arco; a reta tangente mostra a inclinação da base ali. No triângulo do raio, sen α = x ÷ R, e α é ao mesmo tempo o ângulo do raio com a vertical e o da tangente com a horizontal.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sr"><b>Raio R</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Distância x do ponto ao centro</b><input type="range"><span></span></div><div class="kpi"><div>sen α<b id="k1"></b></div><div>Ângulo α<b id="k2"></b></div><div class="o">cos α<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD);
+const VERDE='#2E7D4F',ROXO='#8E5BB0',AG='#A9C9E0',CINZA='#6B7280',MUROC='#A7ADB7';
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+function BARRA(x,y,w,v,vmax,m,ok,rot){const f=Math.max(0,Math.min(1,v/vmax));return TX(x,y-4,rot,{fs:9,a:'start'})+RC(x,y,w,12,'#EEF0F3','rx="3"')+RC(x,y,w*f,12,ok?VERDE:VERM,'rx="3"')
+ +LN(x+w*m/vmax,y-3,x+w*m/vmax,y+15,NAVY,1.5,'3 2')+TX(x+w+6,y+10,r2(v),{fs:10,a:'start',c:ok?VERDE:VERM});}
+// O arco de teste: centro O, R = 10; fatias de 2 m com centros em x = −1, 1, …, 9.
+const XS=[-1,1,3,5,7,9],HS=[2.2,4.2,4.5,5,5,3.6],PROP=[0,0,0.5,1,0.75,0.25];
+const SUP=x=>x<=-2?-9.8:x<=0?-9.8+(x+2)*2:x<=2?-5.8:x<=10?-5.8+(x-2)*0.725:0,ARC=x=>-Math.sqrt(Math.max(0,100-x*x));
+function FAT(c,f,g,hw){return XS.map((x,i)=>{const s=x/10,co=Math.sqrt(1-s*s),W=g*2*HS[i],l=2/co,u=10*hw*PROP[i],N=W*co-u*l;return{s,co,W,l,u,emp:W*s,coe:c*l,atr:Math.max(0,N)*tg(f),N};});}
+function FS(fs){const e=fs.reduce((a,v)=>a+v.emp,0),r=fs.reduce((a,v)=>a+v.coe+v.atr,0);return{e,r,fs:r/e};}
+// Desenha o corte: O em (ox, oy), k px por metro.
+function CENA(ox,oy,k,hw,cores){const P=(x,y)=>[ox+x*k,oy-y*k];let s='';
+ s+=PG([P(-4,-11.2),P(-4,-9.8),P(-2,-9.8),P(0,-5.8),P(2,-5.8),P(10,0),P(12,0),P(12,-11.2)],COLU_C);
+ s+=PG([P(-4,-11.2),P(12,-11.2),P(12,-4.5),P(2,-10.3),P(-4,-10.3)],RESI_C);
+ if(cores)XS.forEach((x,i)=>{const pts=[];for(let t=0;t<=8;t++){const xx=x-1+t*0.25;pts.push(P(xx,ARC(xx)));}for(let t=8;t>=0;t--){const xx=x-1+t*0.25;pts.push(P(xx,SUP(xx)));}s+=PG(pts,cores[i],'opacity="0.75"');});
+ if(hw>0){const nv=x=>{const L=[[2,0],[3,0.5],[5,1],[7,0.75],[9,0.25],[10,0]];for(let j=0;j<L.length-1;j++)if(x>=L[j][0]&&x<=L[j+1][0])return hw*(L[j][1]+(L[j+1][1]-L[j][1])*(x-L[j][0])/(L[j+1][0]-L[j][0]));return 0;};
+  const pts=[];for(let t=0;t<=32;t++){const x=2+t*0.25;pts.push(P(x,Math.min(SUP(x),ARC(x)+nv(x))));}for(let t=32;t>=0;t--){const x=2+t*0.25;pts.push(P(x,ARC(x)));}s+=PG(pts,AG,'opacity="0.85"');}
+ s+=PG([P(-2,-9.8),P(0.6,-9.8),P(0.6,-5.8),P(0,-5.8)],MUROC,'stroke="'+NAVY+'"');
+ s+=PL([P(-4,-9.8),P(-2,-9.8),P(0,-5.8),P(2,-5.8),P(10,0),P(12,0)],NAVY,1.2);
+ const ap=[];for(let t=0;t<=48;t++){const x=-2+t*0.25;ap.push(P(x,ARC(x)));}s+=PL(ap,VERM,2.5);
+ for(let x=0;x<=8;x+=2)s+=LN(...P(x,ARC(x)),...P(x,SUP(x)),NAVY,0.8);
+ return s;}
+const SR=SL('sr',6,14,0.5,12,()=>draw(),v=>vg(v)+' m'),SX=SL('sx',-3,10,0.5,2,()=>draw(),v=>vg(v)+' m');
+const S=()=>Math.max(-0.99,Math.min(0.99,SX.get()/SR.get())),A=()=>Math.asin(S())/RAD;
+MIS.def(()=>[
+ ['O ponto da fatia 4: <b>R = 10 m</b> e <b>x = 5 m</b>.',()=>perto(SR.get(),10)&&perto(SX.get(),5),'sen α = 5 ÷ 10 = 0,5 → α = 30°; cos α ≈ 0,866.',()=>'Agora sen α = '+r2(S())+'.'],
+ ['O ponto perto da rua de cima: R = 10 m e <b>x = 9 m</b>.',()=>perto(SR.get(),10)&&perto(SX.get(),9),'sen α = 0,9 → α ≈ 64,2°: o arco fica quase em pé.',()=>'Agora x = '+vg(SX.get())+' m.'],
+ ['O ponto do pé, do outro lado do centro: R = 10 m e <b>x = −1 m</b>.',()=>perto(SR.get(),10)&&perto(SX.get(),-1),'sen α = −0,1 → α ≈ −5,7°: o arco sobe em direção ao pé.',()=>'Agora x = '+vg(SX.get())+' m.']]);
+function draw(){const W=340,H=260,R=SR.get(),k=15,ox=110,oy=30,s0=S(),x=s0*R,y=-Math.sqrt(R*R-x*x);let s=RC(0,0,W,H,'#fff','rx="10"');
+ const P=(a,b)=>[ox+a*k,oy-b*k];const ap=[];for(let t=-60;t<=80;t+=2){const th=t*RAD;ap.push(P(R*Math.sin(th),-R*Math.cos(th)));}s+=PL(ap,VERM,2.5);
+ s+=CIR(ox,oy,4,NAVY)+TX(ox-6,oy+4,'O',{fs:11,a:'end'})+LN(ox,oy,...P(0,-R),CINZA,1,'3 3');
+ s+=LN(ox,oy,...P(x,y),NAVY,2)+CIR(...P(x,y),5,ORANGE);
+ const tx=Math.cos(Math.asin(s0)),ty=s0;s+=LN(...P(x-3*tx,y-3*ty),...P(x+3*tx,y+3*ty),ORANGE,2);
+ s+=LN(...P(x,y),...P(x,0),CINZA,1,'2 3')+TX(...P(x/2,1),'x = '+vg(SX.get()),{fs:10})+TX(...P(x/2+0.4,y/2),'R',{fs:11,a:'start'});
+ s+=TX(...P(x+0.6,y-1.2),'α = '+r1(A())+'°',{fs:11,c:ORANGE,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(s0).replace('-','−');$('k2').textContent=r1(A()).replace('-','−')+'°';$('k3').textContent=vg(Math.round(Math.sqrt(1-s0*s0)*1000)/1000);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
