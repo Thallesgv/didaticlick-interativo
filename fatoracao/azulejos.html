@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte retângulos com azulejos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Fatoração Algébrica</div><h1 id="title">Monte retângulos com azulejos</h1></header>
+<main>
+
+<div class="card"><label class="l" id="lb"></label><input type="range" id="sb" min="1" max="12" value="2">
+<label class="l" id="lc"></label><input type="range" id="sc" min="0" max="24" value="6">
+<label class="l" id="lh"></label><input type="range" id="sh" min="1" max="12" value="1">
+<label class="l" id="lx"></label><input type="range" id="sx" min="3" max="8" value="5">
+<div class="fig" id="fig"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const pw=(e,l)=>e===0?'':e===1?(l||'x'):(l||'x')+SUP[e];
+const nf=v=>String(+v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const lin=(a,b)=>{let t=a===0?'':(a===1?'x':a+'x');if(b){t+=t?(b>0?' + '+b:' − '+(-b)):String(b);}return t||'0';};
+const fat=r=>r===0?'x':r>0?`(x − ${r})`:`(x + ${-r})`;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VM='#B91C1C';
+function lb(id,t){$(id).textContent=t;}
+
+function draw(){const b=+$('sb').value,c=+$('sc').value,h=+$('sh').value,sx=+$('sx').value;
+ lb('lb',`Barras x (cada uma vale x): ${b}`);lb('lc',`Quadradinhos (cada um vale 1): ${c}`);lb('lh',`Altura do retângulo (linhas): ${h}`);lb('lx',`Comprimento de x no desenho: ${sx} quadradinhos`);
+ const pb=Math.floor(b/h),pc=Math.floor(c/h),rb=b-pb*h,rc=c-pc*h,ok=rb===0&&rc===0;
+ let u=Math.min(24,470/Math.max(1,pb*sx+pc),220/h);const X=sx*u,x0=60,y0=40;
+ const extra=(rb||rc)?u+56:0;const s=G.svg($('fig'),600,y0+h*u+70+extra);
+ for(let r=0;r<h;r++){let x=x0;const y=y0+r*u;
+  for(let i=0;i<pb;i++){re(s,x,y,X,u,AZC,AZ);if(r===0)tx(s,x+X/2,y0-8,'x',{'font-size':13,fill:AZ});x+=X;}
+  for(let i=0;i<pc;i++){re(s,x,y,u,u,LAC,LA);x+=u;}}
+ const W=pb*X+pc*u;
+ if(W>0){re(s,x0,y0,W,h*u,'none',G.C.navy,{'stroke-width':2.5});
+  tx(s,x0-14,y0+h*u/2+5,String(h),{fill:G.C.navy});
+  tx(s,x0+W/2,y0+h*u+22,'base: '+lin(pb,pc),{'font-size':14});}
+ if(rb||rc){let x=x0;const y=y0+h*u+54;tx(s,x0,y-6,'sobraram:',{'font-size':12,fill:VM,'text-anchor':'start'});
+  for(let i=0;i<rb;i++){re(s,x,y+4,X*0.8,u*0.8,'#FDE2E2',VM);x+=X*0.8+6;}
+  for(let i=0;i<rc;i++){re(s,x,y+4,u*0.8,u*0.8,'#FDE2E2',VM);x+=u*0.8+4;}}
+ const g=mdc(b,c);
+ $('res').innerHTML=ok?`${lin(b,c)} = <span class="k">${h}(${lin(pb,pc)})</span>`:`${lin(b,c)}: não fecha com altura ${h}`;
+ msg('m',!ok?`Sobraram peças. A altura precisa dividir o número de barras e o de quadradinhos. Tente alturas que dividem ${b} e ${c}.`:
+  h===g?`Retângulo fechado com a maior altura possível: ${h} = mdc(${b}, ${c}). Altura vezes base dá a mesma área: ${h} · (${lin(pb,pc)}) = ${lin(b,c)}.`:
+  `Fecha! Mas ainda dá para usar uma altura maior: o mdc de ${b} e ${c} é ${g}.`,ok?'ok':'bad');}
+['sb','sc','sh','sx'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

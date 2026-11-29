@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coloque o fator comum em evidência · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Fatoração Algébrica</div><h1 id="title">Coloque o fator comum em evidência</h1></header>
+<main>
+
+<div class="card"><label class="l">Termos da expressão (coeficiente e expoente de x; coeficiente 0 apaga o termo)</label>
+<div class="ex"><span>1º termo · número e expoente</span></div><div class="ex"><input type="range" id="a0" min="1" max="36" value="6"><input type="range" id="e0" min="0" max="4" value="2"></div>
+<div class="ex"><span>2º termo · número e expoente</span></div><div class="ex"><input type="range" id="a1" min="1" max="36" value="9"><input type="range" id="e1" min="0" max="4" value="1"></div>
+<div class="ex"><span>3º termo · número e expoente</span></div><div class="ex"><input type="range" id="a2" min="0" max="36" value="0"><input type="range" id="e2" min="0" max="4" value="3"></div>
+<label class="l" id="lk"></label><input type="range" id="sk" min="1" max="36" value="1">
+<label class="l" id="le"></label><input type="range" id="se" min="0" max="4" value="0">
+<div class="fig" id="fig"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const pw=(e,l)=>e===0?'':e===1?(l||'x'):(l||'x')+SUP[e];
+const nf=v=>String(+v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const lin=(a,b)=>{let t=a===0?'':(a===1?'x':a+'x');if(b){t+=t?(b>0?' + '+b:' − '+(-b)):String(b);}return t||'0';};
+const fat=r=>r===0?'x':r>0?`(x − ${r})`:`(x + ${-r})`;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VM='#B91C1C';
+function lb(id,t){$(id).textContent=t;}
+
+const tm=(a,e)=>(a===1&&e>0?'':String(a))+pw(e);
+function draw(){const T=[0,1,2].map(i=>({a:+$('a'+i).value,e:+$('e'+i).value})).filter(t=>t.a>0);
+ const k=+$('sk').value,e=+$('se').value;lb('lk',`Número do fator: ${k}`);lb('le',`Expoente de x no fator: ${e}`);
+ const s=G.svg($('fig'),600,T.length*70+40);tx(s,300,20,'fator (laranja) × o que sobra (azul)',{'font-size':12,fill:G.C.gy,'font-weight':400});
+ let ok=true;T.forEach((t,i)=>{const y=34+i*70,div=t.a%k===0&&e<=t.e;if(!div)ok=false;t.r=div?{a:t.a/k,e:t.e-e}:null;
+  tx(s,50,y+30,tm(t.a,t.e),{'font-size':17});tx(s,100,y+30,'=',{'font-size':17});
+  let x=120;const chip=(t2,cor,f)=>{const w=Math.max(30,t2.length*10+12);re(s,x,y+10,w,30,f,cor,{rx:8});tx(s,x+w/2,y+30,t2,{'font-size':14,fill:cor});x+=w+6;};
+  if(t.a%k===0){chip(String(k),LA,LAC);tx(s,x+2,y+30,'×',{'font-size':14});x+=14;chip(String(t.a/k),AZ,AZC);}
+  else chip(t.a+' não divide por '+k,VM,'#FDE2E2');
+  for(let j=0;j<t.e;j++){tx(s,x+2,y+30,'×',{'font-size':14});x+=14;chip('x',j<e?LA:AZ,j<e?LAC:AZC);}
+  if(e>t.e)chip('faltam x',VM,'#FDE2E2');});
+ const g=T.reduce((m,t)=>mdc(m,t.a),0),em=Math.min(...T.map(t=>t.e)),F=tm(k,e)||'1';
+ $('res').innerHTML=ok?`${T.map(t=>tm(t.a,t.e)).join(' + ')} = <span class="k">${F}(${T.map(t=>tm(t.r.a,t.r.e)||'1').join(' + ')})</span>`:'Esse fator não serve para todos os termos.';
+ msg('m',!ok?'Um termo em vermelho não tem esse fator. O fator comum precisa dividir o número de todos os termos e usar o menor expoente de x.':
+  (k===g&&e===em)?`Maior fator comum: ${tm(g,em)||'1'} (mdc dos números e menor expoente de x). Dentro dos parênteses não sobra nada em comum.`:
+  `Funciona, mas ainda sobra coisa em comum lá dentro. O maior fator comum é ${tm(g,em)||'1'}.`,ok?(k===g&&e===em?'ok':'info'):'bad');}
+['a0','a1','a2','e0','e1','e2','sk','se'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>
