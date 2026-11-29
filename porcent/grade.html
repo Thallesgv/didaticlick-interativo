@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A grade de cem · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th{background:var(--navy);color:#fff;padding:6px}table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Porcentagem</div><h1 id="title">A grade de cem</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Explorar</button><button id="tab-desafio">Desafio</button></div>
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Toque nos quadradinhos ou arraste o dedo sobre eles para pintar e apagar. Cada um é 1% da grade.</p>
+<div class="fig" id="fig"></div><div class="big" id="val"></div>
+<div id="pn-livre"><div class="row" style="justify-content:center"><button class="alt" id="limpa">Apagar tudo</button><button class="alt" id="tudo">Pintar tudo</button></div>
+<label class="l">Ou use o controle</label><input type="range" id="sl" min="0" max="100" value="35"></div>
+<div id="pn-desafio" class="hide"><p id="des" style="font-weight:600;text-align:center"></p><div class="row" style="justify-content:center"><button id="conf">Conferir</button><button class="alt" id="outro">Outro</button></div>
+<div class="placar" id="placar"></div></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const rs=v=>'R$ '+(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+
+let on=new Array(100).fill(false),modo=null,alvo=null;
+const U=40,s0=()=>$('fig').querySelector('svg');
+function setN(n){on=on.map((_,k)=>k<n);draw();}
+function draw(){const s=G.svg($('fig'),400,400);const n=on.filter(Boolean).length;
+ for(let k=0;k<100;k++){const i=k%10,j=Math.floor(k/10);G.el('rect',{x:i*U+1,y:j*U+1,width:U-3,height:U-3,rx:4,fill:on[k]?G.C.bl:'#fff',stroke:'#B8C4DD'},s);}
+ for(let j=1;j<10;j++)G.el('line',{x1:0,y1:j*U-0.5,x2:400,y2:j*U-0.5,stroke:j===5?G.C.or:'transparent','stroke-width':2,'stroke-dasharray':'6 4'},s),G.el('line',{x1:j*U-0.5,y1:0,x2:j*U-0.5,y2:400,stroke:j===5?G.C.or:'transparent','stroke-width':2,'stroke-dasharray':'6 4'},s);
+ const g=n%10===0&&n?` = ${n/10}/10`:'';const fr=[[25,'1/4'],[50,'1/2'],[75,'3/4'],[20,'1/5'],[40,'2/5'],[60,'3/5'],[80,'4/5']].find(a=>a[0]===n);
+ $('val').innerHTML=`<span class="k">${n}%</span> = ${n}/100${fr?' = '+fr[1]:g} = ${br(n/100)}`;}
+function marca(e){const p=G.pos(s0(),e);const i=Math.floor(p.x/U),j=Math.floor(p.y/U);if(i<0||i>9||j<0||j>9)return;const k=j*10+i;
+ if(modo===null)modo=!on[k];if(on[k]!==modo){on[k]=modo;draw();$('sl').value=on.filter(Boolean).length;}}
+const fg=$('fig');fg.style.touchAction='none';fg.addEventListener('pointerdown',e=>{modo=null;marca(e);fg.setPointerCapture(e.pointerId);});
+fg.addEventListener('pointermove',e=>{if(e.buttons)marca(e);});fg.addEventListener('pointerup',()=>{modo=null;});
+$('sl').oninput=()=>setN(+$('sl').value);$('limpa').onclick=()=>setN(0);$('tudo').onclick=()=>setN(100);
+const DES=[['Pinte 35%',35],['Pinte 1/4 da grade',25],['Pinte 0,6 da grade',60],['Pinte 3/5 da grade',60],['Pinte 0,08 da grade',8],['Pinte 7/20 da grade',35],['Pinte 0,45 da grade',45],['Pinte metade da metade',25],['Pinte 2/25 da grade',8],['Pinte 9/10 da grade',90]];
+function novo(){alvo=pick(DES);$('des').textContent=alvo[0];setN(0);msg('m','');}
+$('conf').onclick=()=>{const n=on.filter(Boolean).length,ok=n===alvo[1];placar(ok);msg('m',ok?`Isso! ${alvo[0].replace('Pinte ','')} = ${alvo[1]}%.`:`Você pintou ${n}%. Transforme em centésimos: o alvo tem ${alvo[1]>n?'mais':'menos'} quadradinhos.`,ok?'ok':'bad');};
+$('outro').onclick=novo;tabs(['livre','desafio'],t=>{if(t==='desafio')novo();else{msg('m','');setN(+$('sl').value);}});setN(+q.get('n')||35);
+
+</script>
+</body>
+</html>
