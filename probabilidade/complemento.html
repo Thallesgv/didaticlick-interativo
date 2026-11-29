@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinte um evento e veja o complementar · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Probabilidade</div><h1 id="title">Pinte um evento e veja o complementar</h1></header>
+<main>
+
+<div class="card"><div class="ex"><button id="tdado">Dado (6 faces)</button><button id="trol">Roleta (10 casas)</button></div>
+<div class="fig" id="fig"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const fr=(a,b)=>{const g=mdc(a,b)||1;return b===0?'—':(a===0?'0':(g>1?`${a}/${b} = ${a/g}/${b/g}`:`${a}/${b}`));};
+const pc=(a,b)=>(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function dado(s,x,y,w,n,cor,borda,pip){const g=G.el('g',{},s);G.el('rect',{x,y,width:w,height:w,rx:w*0.18,fill:cor||'#fff',stroke:borda||G.C.navy,'stroke-width':2},g);
+ PIPS[n].forEach(([a,b])=>G.el('circle',{cx:x+w/2+a*w*0.27,cy:y+w/2+b*w*0.27,r:w*0.085,fill:pip||G.C.navy},g));return g;}
+const C3=n=>n*(n-1)*(n-2)/6;
+function comb(n,k){let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+
+let tipo='dado',A=new Set([6]);
+function draw(){$('tdado').className=tipo==='dado'?'on':'alt';$('trol').className=tipo==='rol'?'on':'alt';const n=tipo==='dado'?6:10,s=G.svg($('fig'),600,tipo==='dado'?250:300);
+ if(tipo==='dado'){for(let i=1;i<=6;i++){const x=40+(i-1)*90,on=A.has(i);const g=dado(s,x,20,70,i,on?'#F7821F':'#DCE6FB',G.C.navy,on?'#fff':G.C.navy);g.style.cursor='pointer';g.onclick=()=>{on?A.delete(i):A.add(i);draw();};}}
+ else{const cx=150,cy=140,R=120;for(let i=1;i<=10;i++){const a1=(i-1)*36-90,a2=i*36-90,r_=Math.PI/180,on=A.has(i);
+   const p=G.el('path',{d:`M${cx},${cy} L${cx+R*Math.cos(a1*r_)},${cy+R*Math.sin(a1*r_)} A${R},${R} 0 0 1 ${cx+R*Math.cos(a2*r_)},${cy+R*Math.sin(a2*r_)} Z`,fill:on?'#F7821F':'#DCE6FB',stroke:'#fff','stroke-width':2,style:'cursor:pointer'},s);
+   p.onclick=()=>{on?A.delete(i):A.add(i);draw();};const am=(a1+a2)/2*r_;tx(s,cx+R*0.7*Math.cos(am),cy+R*0.7*Math.sin(am)+5,i,{'font-size':14,fill:on?'#fff':G.C.navy});}}
+ const k=A.size,y0=tipo==='dado'?130:40,x0=tipo==='dado'?30:310,W=tipo==='dado'?540:270;
+ G.el('rect',{x:x0,y:y0,width:W*k/n,height:34,fill:'#F7821F'},s);G.el('rect',{x:x0+W*k/n,y:y0,width:W*(n-k)/n,height:34,fill:'#8FA9E8'},s);G.el('rect',{x:x0,y:y0,width:W,height:34,fill:'none',stroke:G.C.navy,'stroke-width':1.5},s);
+ tx(s,x0,y0+58,`A: ${k}/${n}`,{'font-size':14,fill:'#F7821F','text-anchor':'start'});tx(s,x0+W,y0+58,`não A: ${n-k}/${n}`,{'font-size':14,fill:'#2457D6','text-anchor':'end'});
+ tx(s,x0+W/2,y0+90,'as duas partes juntas formam a barra inteira: 1',{'font-size':12,fill:G.C.gy,'font-weight':400});
+ const lista=[...A].sort((a,b)=>a-b),fora=[...Array(n).keys()].map(i=>i+1).filter(i=>!A.has(i));
+ $('res').innerHTML=`P(A) + P(não A) = ${k}/${n} + ${n-k}/${n} = <span class="k">1</span>`;
+ msg('m',`A = {${lista.join(', ')}}; não A = {${fora.join(', ')}}. Toque para pintar ou despintar. P(não A) = 1 − ${k}/${n} = ${n-k}/${n}.`);}
+$('tdado').onclick=()=>{tipo='dado';A=new Set([6]);draw();};$('trol').onclick=()=>{tipo='rol';A=new Set([1,2,3]);draw();};draw();
+
+</script>
+</body>
+</html>
