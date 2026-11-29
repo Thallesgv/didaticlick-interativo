@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ligue as seções · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Ligue as seções</h1></header>
+<main>
+<div class="card"><h2>Entre duas seções</h2><p class="muted" style="margin-top:0">Duas seções paralelas, com as áreas do corpo em cada uma, e a distância entre elas (arraste ou use − e +). Entre as duas, a área muda em linha reta: a fatia laranja mostra a área numa posição intermediária. O volume é a média das duas áreas vezes a distância.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="a1"><b>Área da seção da frente</b><input type="range"><span></span></div><div class="sl" id="a2"><b>Área da seção de trás</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Distância entre as seções</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Posição da fatia</b><input type="range"><span></span></div><div class="kpi"><div>Área na fatia<b id="k1"></b></div><div>Volume<b id="k2"></b></div><div class="o">Média das áreas<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const A1=SL('a1',1000,8000,50,4000,()=>draw(),v=>fmt(v)+' m²'),A2=SL('a2',1000,8000,50,4000,()=>draw(),v=>fmt(v)+' m²'),SD=SL('sd',25,100,5,50,()=>draw(),v=>v+' m'),SX=SL('sx',0,100,5,10,()=>draw(),v=>v+' m');
+const x=()=>Math.min(SX.get(),SD.get()),fat=()=>A1.get()+(A2.get()-A1.get())*x()/SD.get(),vol=()=>(A1.get()+A2.get())/2*SD.get();
+MIS.def(()=>[
+ ['Monte as seções <b>S3</b> (5 950 m²) e <b>S4</b> (6 300 m²), a <b>50 m</b> uma da outra. Qual o volume entre elas?',()=>A1.get()==5950&&A2.get()==6300&&SD.get()==50,'(5 950 + 6 300) ÷ 2 × 50 = 306 250 m³. É um dos sete pedaços que somam o corpo todo.',()=>'Agora: '+fmt(Math.round(vol()))+' m³.'],
+ ['Entre S3 e S4 passa uma estrada a <b>30 m</b> de S3. Qual a área do corpo debaixo dela?',()=>A1.get()==5950&&A2.get()==6300&&SD.get()==50&&x()==30,'5 950 + (6 300 − 5 950) × 30 ÷ 50 = 5 950 + 210 = 6 160 m². Interpolação linear: 60% do caminho, 60% da diferença.',()=>A1.get()!=5950||A2.get()!=6300||SD.get()!=50?'Volte a S3 = 5 950, S4 = 6 300 e 50 m.':'A fatia está a '+x()+' m de S3.'],
+ ['Com S3 = 5 950 m² e 50 m, que área de trás faria o volume ser exatamente <b>250 000 m³</b>?',()=>A1.get()==5950&&SD.get()==50&&A2.get()==4050,'4 050 m²: a média tem de ser 250 000 ÷ 50 = 5 000, e 2 × 5 000 − 5 950 = 4 050.',()=>A1.get()!=5950||SD.get()!=50?'Ponha S3 em 5 950 m² e a distância em 50 m.':'Agora o volume é '+fmt(Math.round(vol()))+' m³.']]);
+function draw(){const W=340,H=240;let g=RC(0,0,W,H,'#fff','rx="10"');const k=0.0105,dz=SD.get()*1.6;
+ const sec=(a,ox,oy,cor,op)=>{const h=Math.sqrt(a)*1.25,w=a/Math.sqrt(a)*1.25;return PG([[ox,oy],[ox+w,oy],[ox+w,oy-h],[ox,oy-h]],cor,'opacity="'+op+'" stroke="#2F7A4B" stroke-width="1.5"');};
+ const ox1=60,oy1=215,ox2=60+dz,oy2=215-dz*0.75;
+ const w1=Math.sqrt(A1.get())*1.25,w2=Math.sqrt(A2.get())*1.25;
+ g+=sec(A2.get(),ox2,oy2,ESPO,0.55);
+ g+=LN(ox1,oy1,ox2,oy2,'#2F7A4B',1,'4 3')+LN(ox1+w1,oy1,ox2+w2,oy2,'#2F7A4B',1,'4 3')+LN(ox1+w1,oy1-w1,ox2+w2,oy2-w2,'#2F7A4B',1,'4 3')+LN(ox1,oy1-w1,ox2,oy2-w2,'#2F7A4B',1,'4 3');
+ const t=x()/SD.get(),af=fat(),wf=Math.sqrt(af)*1.25;g+=sec(af,ox1+dz*t,oy1-dz*0.75*t,ORANGE,0.75);
+ g+=sec(A1.get(),ox1,oy1,ESPO,0.85);
+ g+=TX(ox1+w1/2,oy1+16,'frente: '+fmt(A1.get())+' m²',{fs:10})+TX(ox2+w2/2+20,oy2-w2-6,'trás: '+fmt(A2.get())+' m²',{fs:10});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(Math.round(af))+' m²';$('k2').textContent=fmt(Math.round(vol()))+' m³';$('k3').textContent=fmt((A1.get()+A2.get())/2)+' m²';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
