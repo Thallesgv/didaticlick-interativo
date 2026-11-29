@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A chuva nos vazios · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A chuva nos vazios</h1></header>
+<main>
+<div class="card"><h2>O grau de saturação</h2><p class="muted" style="margin-top:0">Mude o volume de vazios e o volume de água (arraste ou use − e +). A água enche os vazios de baixo para cima. O grau de saturação é a parte dos vazios que tem água: S = Vw ÷ Vv. Com S = 0 o solo está seco; com S = 100%, saturado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sz"><b>Vazios Vv</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Água Vw</b><input type="range"><span></span></div><div class="kpi"><div>Ar Var = Vv − Vw<b id="k1"></b></div><div>S = Vw ÷ Vv<b id="k2"></b></div><div class="o">Estado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const AR_C='#FFFFFF',GRAO=COLU,AGUA_F=AGUA;
+// Coluna de fases: x, y do topo, largura, altura total em px e as três partes (de baixo para cima: sólidos, água, ar).
+function COLUNA(x,yb,w,esc,vs,vw,va,rot){let s='',y=yb;const parte=(v,f,t,c)=>{if(v<=0)return;const h=v*esc;y-=h;s+=RC(x,y,w,h,f,'stroke="'+NAVY+'" stroke-width="1"');if(h>=13)s+=TX(x+w/2,y+h/2+4,t,{fs:10,c:c||NAVY});};
+ parte(vs,GRAO,rot?rot[0]:'sólidos','#fff');parte(vw,AGUA_F,rot?rot[1]:'água','#fff');parte(va,AR_C,rot?rot[2]:'ar');return {s,top:y};}
+// Grade 10 × 10 com a mistura (ordem fixa embaralhada): quantos de cada tipo.
+const ORD=(()=>{const o=[...Array(100).keys()];let k=7;for(let i=99;i>0;i--){k=(k*37+11)%101;const j=k%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;})();
+function GRADE(x,y,lado,ng,nw){let s=RC(x-3,y-3,lado*10+6,lado*10+6,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="2"');
+ for(let i=0;i<100;i++){const c=ORD[i],cx=x+(c%10)*lado,cy=y+Math.floor(c/10)*lado,t=i<ng?0:i<ng+nw?1:2;
+  if(t==0)s+=CIR(cx+lado/2,cy+lado/2,lado*0.46,GRAO,'stroke="#8E6136" stroke-width="0.6"');else if(t==1)s+=RC(cx+0.5,cy+0.5,lado-1,lado-1,AGUA_C);}
+ return s;}
+const SZ=SL('sz',20,150,1,100,()=>draw(),v=>v+' cm³'),SW=SL('sw',0,150,1,30,()=>draw(),v=>v+' cm³');
+const S_=()=>SW.get()/SZ.get()*100,ok=()=>SW.get()<=SZ.get();
+MIS.def(()=>[
+ ['Monte o <b>anel do colúvio</b>: 80 cm³ de vazios com 54 cm³ de água.',()=>SZ.get()==80&&SW.get()==54,'S = 54 ÷ 80 = 0,675 = 67,5%. Sobram 26 cm³ de ar.',()=>'Agora Vv = '+SZ.get()+' e Vw = '+SW.get()+'.'],
+ ['Depois de uma chuva longa, <b>sature</b> os 80 cm³ de vazios.',()=>SZ.get()==80&&SW.get()==80,'Vw = Vv = 80 cm³: S = 80 ÷ 80 = 100%. Não sobra ar. Entraram 80 − 54 = 26 cm³ de água.',()=>SZ.get()!=80?'Ponha os vazios em 80 cm³.':'Agora S = '+r1(S_())+'%.'],
+ ['Ache o volume de água que deixa os 80 cm³ de vazios <b>pela metade</b>.',()=>SZ.get()==80&&SW.get()==40,'Metade de 80 é 40 cm³: S = 40 ÷ 80 = 50%.',()=>SZ.get()!=80?'Ponha os vazios em 80 cm³.':'Agora S = '+(ok()?r1(S_())+'%':'mais de 100%')+'.']]);
+function draw(){const W=340,H=270,vz=SZ.get(),vw=SW.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const esc=1.4,yb=240,x=50,w=90,top=yb-vz*esc,hw=Math.min(vw,vz)*esc;
+ s+=RC(x,yb+2,w,14,GRAO,'stroke="'+NAVY+'"')+TX(x+w/2,yb+13,'sólidos',{fs:9,c:'#fff'});
+ s+=RC(x,top,w,vz*esc,'#fff','stroke="'+NAVY+'" stroke-dasharray="4 3"')+RC(x,yb-hw,w,hw,AGUA);
+ if(hw>=14)s+=TX(x+w/2,yb-hw/2+4,'água '+Math.min(vw,vz),{fs:10,c:'#fff'});if(vz*esc-hw>=14)s+=TX(x+w/2,top+(vz*esc-hw)/2+4,'ar '+Math.max(0,vz-vw),{fs:10});
+ if(!ok()){for(let i=0;i<5;i++)s+=CIR(x+10+i*18,top-8-(i%2)*6,4,AGUA);s+=TX(x+w/2,top-24,'transbordou!',{fs:10,c:VERM});}
+ s+=TX(x-6,top+4,'Vv = '+vz,{fs:10,a:'end'});
+ const gx=200,gw=110,gy=70;s+=TX(gx,gy-14,'saturação',{fs:11,a:'start'})+RC(gx,gy,gw,16,'#F1F3F7','rx="4"')+RC(gx,gy,gw*Math.min(1,vw/vz),16,ok()?AGUA:VERM,'rx="4"');
+ [0,50,100].forEach(t=>{s+=TX(gx+gw*t/100,gy+30,t+'%',{fs:9});});
+ if(ok())s+=TX(gx,gy+64,'S = '+vw+' ÷ '+vz,{fs:12,a:'start'})+TX(gx,gy+84,'= '+r1(S_())+'%',{fs:14,a:'start',c:ORANGE});
+ else s+=TX(gx,gy+64,'A água não cabe:',{fs:11,a:'start',c:VERM})+TX(gx,gy+80,'Vw não passa de Vv.',{fs:11,a:'start',c:VERM});
+ const est=!ok()?'—':vw==0?'seco':vw==vz?'saturado':'parcialmente saturado';
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=ok()?(vz-vw)+' cm³':'—';$('k2').textContent=ok()?r1(S_())+'%':'—';$('k3').textContent=est;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

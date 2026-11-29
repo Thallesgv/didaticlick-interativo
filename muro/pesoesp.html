@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A balança do metro cúbico · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A balança do metro cúbico</h1></header>
+<main>
+<div class="card"><h2>O peso específico</h2><p class="muted" style="margin-top:0">Mude a massa e o volume da amostra (arraste ou use − e +). A tela divide a massa pelo volume (g/cm³), aumenta a amostra até 1 m³ (1 g/cm³ = 1 tonelada por m³) e converte em peso com g ≈ 10 m/s² (1 tonelada pesa cerca de 10 kN). A barra azul é a água: 10 kN/m³.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Massa M</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Volume V</b><input type="range"><span></span></div><div class="kpi"><div>Massa específica M ÷ V<b id="k1"></b></div><div>Peso específico γ<b id="k2"></b></div><div class="o">Comparado com a água<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const AR_C='#FFFFFF',GRAO=COLU,AGUA_F=AGUA;
+// Coluna de fases: x, y do topo, largura, altura total em px e as três partes (de baixo para cima: sólidos, água, ar).
+function COLUNA(x,yb,w,esc,vs,vw,va,rot){let s='',y=yb;const parte=(v,f,t,c)=>{if(v<=0)return;const h=v*esc;y-=h;s+=RC(x,y,w,h,f,'stroke="'+NAVY+'" stroke-width="1"');if(h>=13)s+=TX(x+w/2,y+h/2+4,t,{fs:10,c:c||NAVY});};
+ parte(vs,GRAO,rot?rot[0]:'sólidos','#fff');parte(vw,AGUA_F,rot?rot[1]:'água','#fff');parte(va,AR_C,rot?rot[2]:'ar');return {s,top:y};}
+// Grade 10 × 10 com a mistura (ordem fixa embaralhada): quantos de cada tipo.
+const ORD=(()=>{const o=[...Array(100).keys()];let k=7;for(let i=99;i>0;i--){k=(k*37+11)%101;const j=k%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;})();
+function GRADE(x,y,lado,ng,nw){let s=RC(x-3,y-3,lado*10+6,lado*10+6,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="2"');
+ for(let i=0;i<100;i++){const c=ORD[i],cx=x+(c%10)*lado,cy=y+Math.floor(c/10)*lado,t=i<ng?0:i<ng+nw?1:2;
+  if(t==0)s+=CIR(cx+lado/2,cy+lado/2,lado*0.46,GRAO,'stroke="#8E6136" stroke-width="0.6"');else if(t==1)s+=RC(cx+0.5,cy+0.5,lado-1,lado-1,AGUA_C);}
+ return s;}
+const SM=SL('sm',100,500,1,300,()=>draw(),v=>v+' g'),SV=SL('sv',100,300,1,250,()=>draw(),v=>v+' cm³');
+const RHO=()=>SM.get()/SV.get(),G_=()=>RHO()*10;
+MIS.def(()=>[
+ ['Ache o <b>γn do anel 1</b>: 324 g num anel de 180 cm³.',()=>SM.get()==324&&SV.get()==180,'324 ÷ 180 = 1,8 g/cm³ = 1,8 t/m³. Peso: 1,8 × 10 = 18 kN/m³.',()=>'Agora: '+SM.get()+' g em '+SV.get()+' cm³.'],
+ ['Ache o <b>γd do anel 1</b>: só os grãos, 270 g, no mesmo anel.',()=>SM.get()==270&&SV.get()==180,'270 ÷ 180 = 1,5 g/cm³, então γd = 15 kN/m³. A água pesava 18 − 15 = 3 kN em cada m³.',()=>SV.get()!=180?'O anel tem 180 cm³.':'Agora a massa é '+SM.get()+' g; os grãos secos são 270 g.'],
+ ['Que massa daria <b>20 kN/m³</b> no anel de 180 cm³?',()=>SM.get()==360&&SV.get()==180,'20 kN/m³ é 2,0 g/cm³: M = 2,0 × 180 = 360 g.',()=>SV.get()!=180?'O anel tem 180 cm³.':'Agora γ = '+r2(G_())+' kN/m³.']]);
+function draw(){const W=340,H=270,m=SM.get(),v=SV.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const lado=Math.cbrt(v)*6;s+=TX(60,24,'a amostra',{fs:11})+RC(60-lado/2,110-lado,lado,lado,COLU,'rx="3" stroke="'+NAVY+'"')+TX(60,128,m+' g',{fs:11})+TX(60,143,v+' cm³',{fs:10,c:'#5B6472'});
+ s+=TX(60,175,vg(Math.round(RHO()*1000)/1000)+' g/cm³',{fs:12,c:ORANGE});
+ s+=LN(112,90,140,90,NAVY,1.5)+PG([[140,85],[148,90],[140,95]],NAVY)+TX(130,80,'× 1 m³',{fs:9});
+ s+=RC(160,40,90,90,COLU_C,'stroke="'+NAVY+'" stroke-width="1.5"')+TX(205,80,'1 m³',{fs:12})+TX(205,98,r2(RHO())+' t',{fs:12,c:ORANGE});
+ const bx=150,bw=170,px=g=>bw*Math.min(g,30)/30;
+ s+=TX(bx,176,'peso de 1 m³ (kN)',{fs:10,a:'start'})+RC(bx,184,px(G_()),14,ORANGE,'rx="3"')+TX(bx+px(G_())+4,196,r2(G_()),{fs:10,a:'start'});
+ s+=RC(bx,206,px(10),14,AGUA,'rx="3"')+TX(bx+px(10)+4,218,'10 (água)',{fs:10,a:'start',c:AGUA});
+ s+=TX(bx,248,'γ = '+r2(RHO())+' × 10 = '+r2(G_())+' kN/m³',{fs:11,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(RHO()*1000)/1000)+' g/cm³';$('k2').textContent=r2(G_())+' kN/m³';$('k3').textContent=r2(G_()/10)+' × a água';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

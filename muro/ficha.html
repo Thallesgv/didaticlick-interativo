@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A ficha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A ficha</h1></header>
+<main>
+<div class="card"><h2>A ficha de índices</h2><p class="muted" style="margin-top:0">Mude a massa natural, a massa seca, o volume do anel e a densidade dos grãos (arraste ou use − e +). A ficha inteira é recalculada a partir dessas quatro medidas, com o diagrama de fases ao lado: Vs = Ms ÷ G, Vw = Mw (1 g de água ocupa 1 cm³) e Var = V − Vs − Vw.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Massa natural M</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Massa seca Ms</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Volume do anel V</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Densidade dos grãos G</b><input type="range"><span></span></div><div class="kpi"><div>Umidade w<b id="k1"></b></div><div>Índice de vazios e<b id="k2"></b></div><div class="o">γn<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const AR_C='#FFFFFF',GRAO=COLU,AGUA_F=AGUA;
+// Coluna de fases: x, y do topo, largura, altura total em px e as três partes (de baixo para cima: sólidos, água, ar).
+function COLUNA(x,yb,w,esc,vs,vw,va,rot){let s='',y=yb;const parte=(v,f,t,c)=>{if(v<=0)return;const h=v*esc;y-=h;s+=RC(x,y,w,h,f,'stroke="'+NAVY+'" stroke-width="1"');if(h>=13)s+=TX(x+w/2,y+h/2+4,t,{fs:10,c:c||NAVY});};
+ parte(vs,GRAO,rot?rot[0]:'sólidos','#fff');parte(vw,AGUA_F,rot?rot[1]:'água','#fff');parte(va,AR_C,rot?rot[2]:'ar');return {s,top:y};}
+// Grade 10 × 10 com a mistura (ordem fixa embaralhada): quantos de cada tipo.
+const ORD=(()=>{const o=[...Array(100).keys()];let k=7;for(let i=99;i>0;i--){k=(k*37+11)%101;const j=k%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;})();
+function GRADE(x,y,lado,ng,nw){let s=RC(x-3,y-3,lado*10+6,lado*10+6,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="2"');
+ for(let i=0;i<100;i++){const c=ORD[i],cx=x+(c%10)*lado,cy=y+Math.floor(c/10)*lado,t=i<ng?0:i<ng+nw?1:2;
+  if(t==0)s+=CIR(cx+lado/2,cy+lado/2,lado*0.46,GRAO,'stroke="#8E6136" stroke-width="0.6"');else if(t==1)s+=RC(cx+0.5,cy+0.5,lado-1,lado-1,AGUA_C);}
+ return s;}
+const SM=SL('sm',250,400,1,300,()=>draw(),v=>v+' g'),SS=SL('ss',200,350,1,260,()=>draw(),v=>v+' g'),SV=SL('sv',150,220,1,170,()=>draw(),v=>v+' cm³'),SG=SL('sg',2.5,2.9,0.01,2.65,()=>draw(),v=>vg(v));
+const F=()=>{const M=SM.get(),Ms=SS.get(),V=SV.get(),G=SG.get(),Mw=M-Ms,Vs=Ms/G,Vv=V-Vs,Va=Vv-Mw;return {M,Ms,V,G,Mw,Vs,Vv,Va,ok:Mw>=0&&Va>=-1e-9,w:Mw/Ms*100,e:Vv/Vs,n:Vv/V*100,S:Mw/Vv*100,gn:M/V*10,gd:Ms/V*10,gsat:(Ms+Vv)/V*10};};
+const base=()=>SV.get()==180&&perto(SG.get(),2.7);
+MIS.def(()=>[
+ ['Monte o <b>anel 1</b>: 324 g, 270 g, 180 cm³ e G = 2,70.',()=>base()&&SM.get()==324&&SS.get()==270,'w = 20%, e = 0,80, n ≈ 44,4%, S = 67,5%, γn = 18, γd = 15 e γsat ≈ 19,44 kN/m³.',()=>!base()?'Primeiro: V = 180 cm³ e G = 2,70.':'Agora M = '+SM.get()+' g e Ms = '+SS.get()+' g.'],
+ ['Monte o <b>anel 2</b>: 327 g e 272 g, no mesmo anel e com o mesmo G.',()=>base()&&SM.get()==327&&SS.get()==272,'w = 55 ÷ 272 ≈ 20,2%; Vs = 272 ÷ 2,70 ≈ 100,7 cm³; e ≈ 79,3 ÷ 100,7 ≈ 0,79; γn = 327 ÷ 180 × 10 ≈ 18,2 kN/m³. Quase igual ao anel 1: o colúvio é parecido de um anel para outro.',()=>!base()?'Primeiro: V = 180 cm³ e G = 2,70.':'Agora M = '+SM.get()+' g e Ms = '+SS.get()+' g.'],
+ ['No anel de 180 cm³ (G = 2,70), que <b>massa seca</b> daria <b>e = 1,00</b>?',()=>base()&&SS.get()==243&&F().ok,'e = 1 quer Vv = Vs: cada um com 180 ÷ 2 = 90 cm³. Ms = 90 × 2,70 = 243 g.',()=>!base()?'Primeiro: V = 180 cm³ e G = 2,70.':!F().ok?'A água não cabe nos vazios: diminua a massa natural.':'Agora e = '+r2(F().e)+'.']]);
+function draw(){const W=340,H=290,f=F();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const esc=220/240,yb=262;
+ if(f.ok){const c=COLUNA(20,yb,70,esc,f.Vs,f.Mw,Math.max(0,f.Va),['Vs '+r1(f.Vs),'Vw '+f.Mw,'ar '+r1(Math.max(0,f.Va))]);s+=c.s+TX(55,c.top-8,'V = '+f.V+' cm³',{fs:10});}
+ else s+=TX(55,140,'impossível',{fs:11,c:VERM})+TX(55,156,f.Mw<0?'Ms > M':'água > vazios',{fs:10,c:VERM});
+ const L=[['w = Mw ÷ Ms',f.ok?r1(f.w)+'%':'—'],['e = Vv ÷ Vs',f.ok?r2(f.e):'—'],['n = Vv ÷ V',f.ok?r1(f.n)+'%':'—'],['S = Vw ÷ Vv',f.ok?r1(f.S)+'%':'—'],['γn = M ÷ V × 10',f.ok?r2(f.gn)+' kN/m³':'—'],['γd = Ms ÷ V × 10',f.ok?r2(f.gd)+' kN/m³':'—'],['γsat',f.ok?r2(f.gsat)+' kN/m³':'—'],['γsub = γsat − 10',f.ok?r2(f.gsat-10)+' kN/m³':'—']];
+ s+=RC(115,14,215,262,PAPEL,'rx="6" stroke="'+NAVY+'" stroke-width="1"')+TX(222,34,'FICHA DO ANEL',{fs:11,c:ORANGE});
+ L.forEach(([a,b],i)=>{const y=60+i*27;s+=TX(125,y,a,{fs:10,a:'start'})+TX(322,y,b,{fs:11,a:'end',c:NAVY})+LN(125,y+8,322,y+8,'#E3E6EC',1);});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=f.ok?r1(f.w)+'%':'—';$('k2').textContent=f.ok?r2(f.e):'—';$('k3').textContent=f.ok?r2(f.gn)+' kN/m³':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

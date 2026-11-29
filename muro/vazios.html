@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os vazios · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Os vazios</h1></header>
+<main>
+<div class="card"><h2>Índice de vazios e porosidade</h2><p class="muted" style="margin-top:0">Mude o volume de sólidos e o volume de vazios (arraste ou use − e +). A coluna se divide em grãos (embaixo) e vazios (em cima). O índice de vazios compara vazios com sólidos: e = Vv ÷ Vs. A porosidade compara vazios com o total: n = Vv ÷ V. A régua mostra a faixa da areia uniforme (0,40 a 1,00).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Sólidos Vs</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Vazios Vv</b><input type="range"><span></span></div><div class="kpi"><div>Volume total V<b id="k1"></b></div><div>e = Vv ÷ Vs<b id="k2"></b></div><div class="o">n = Vv ÷ V<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const AR_C='#FFFFFF',GRAO=COLU,AGUA_F=AGUA;
+// Coluna de fases: x, y do topo, largura, altura total em px e as três partes (de baixo para cima: sólidos, água, ar).
+function COLUNA(x,yb,w,esc,vs,vw,va,rot){let s='',y=yb;const parte=(v,f,t,c)=>{if(v<=0)return;const h=v*esc;y-=h;s+=RC(x,y,w,h,f,'stroke="'+NAVY+'" stroke-width="1"');if(h>=13)s+=TX(x+w/2,y+h/2+4,t,{fs:10,c:c||NAVY});};
+ parte(vs,GRAO,rot?rot[0]:'sólidos','#fff');parte(vw,AGUA_F,rot?rot[1]:'água','#fff');parte(va,AR_C,rot?rot[2]:'ar');return {s,top:y};}
+// Grade 10 × 10 com a mistura (ordem fixa embaralhada): quantos de cada tipo.
+const ORD=(()=>{const o=[...Array(100).keys()];let k=7;for(let i=99;i>0;i--){k=(k*37+11)%101;const j=k%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;})();
+function GRADE(x,y,lado,ng,nw){let s=RC(x-3,y-3,lado*10+6,lado*10+6,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="2"');
+ for(let i=0;i<100;i++){const c=ORD[i],cx=x+(c%10)*lado,cy=y+Math.floor(c/10)*lado,t=i<ng?0:i<ng+nw?1:2;
+  if(t==0)s+=CIR(cx+lado/2,cy+lado/2,lado*0.46,GRAO,'stroke="#8E6136" stroke-width="0.6"');else if(t==1)s+=RC(cx+0.5,cy+0.5,lado-1,lado-1,AGUA_C);}
+ return s;}
+const SV=SL('sv',40,200,1,120,()=>draw(),v=>v+' cm³'),SZ=SL('sz',10,200,1,60,()=>draw(),v=>v+' cm³');
+const E_=()=>SZ.get()/SV.get(),N_=()=>SZ.get()/(SV.get()+SZ.get())*100;
+MIS.def(()=>[
+ ['Monte o <b>anel do colúvio</b>: 100 cm³ de sólidos e 80 cm³ de vazios.',()=>SV.get()==100&&SZ.get()==80,'e = 80 ÷ 100 = 0,80 e n = 80 ÷ 180 ≈ 44,4%. O mesmo buraco, comparado com coisas diferentes.',()=>'Agora e = '+r2(E_())+'.'],
+ ['Ache um solo com <b>tanto buraco quanto grão</b>.',()=>SV.get()==SZ.get(),()=>'Vv = Vs dá e = 1,00 e n = '+SZ.get()+' ÷ '+(2*SZ.get())+' = 50%. Qualquer par igual serve: e não depende do tamanho da amostra.',()=>'Agora Vv − Vs = '+(SZ.get()-SV.get())+' cm³.'],
+ ['Monte a <b>areia uniforme mais apertada</b> da tabela, com <b>100 cm³</b> de grãos.',()=>SV.get()==100&&SZ.get()==40,'O mínimo da areia uniforme é e = 0,40: Vv = 0,40 × 100 = 40 cm³. Então n = 40 ÷ 140 ≈ 28,6%.',()=>SV.get()!=100?'Ponha os sólidos em 100 cm³.':'Agora e = '+r2(E_())+'; o mais apertado da tabela é 0,40.']]);
+function draw(){const W=340,H=270,vs=SV.get(),vz=SZ.get(),v=vs+vz;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const esc=200/400,yb=240,x=40,w=70;
+ s+=RC(x,yb-vs*esc,w,vs*esc,GRAO,'stroke="'+NAVY+'"')+RC(x,yb-v*esc,w,vz*esc,'#fff','stroke="'+NAVY+'" stroke-dasharray="4 3"');
+ s+=TX(x+w/2,yb-vs*esc/2+4,'Vs',{fs:12,c:'#fff'})+TX(x+w/2,yb-vs*esc-vz*esc/2+4,'Vv',{fs:12,c:ORANGE});
+ s+=LN(x+w+8,yb,x+w+8,yb-vs*esc,NAVY,2)+TX(x+w+12,yb-vs*esc/2+4,vs,{fs:10,a:'start'});
+ s+=LN(x+w+8,yb-vs*esc-1,x+w+8,yb-v*esc,ORANGE,2)+TX(x+w+12,yb-vs*esc-vz*esc/2+4,vz,{fs:10,c:ORANGE,a:'start'});
+ s+=LN(x-8,yb,x-8,yb-v*esc,'#8C939E',2)+TX(x-12,yb-v*esc/2+4,v,{fs:10,a:'end',c:'#5B6472'});
+ s+=TX(160,40,'e = '+vz+' ÷ '+vs+' = '+r2(E_()),{fs:12,a:'start',c:ORANGE})+TX(160,62,'n = '+vz+' ÷ '+v+' = '+r1(N_())+'%',{fs:12,a:'start'});
+ const rx=160,rw=160,ry=120,emax=2,px=e=>rx+rw*Math.min(e,emax)/emax;
+ s+=TX(rx,ry-12,'régua do índice de vazios',{fs:10,a:'start'})+RC(rx,ry,rw,12,'#F1F3F7','rx="3"')+RC(px(0.4),ry,px(1)-px(0.4),12,RESI_C)+TX((px(0.4)+px(1))/2,ry+26,'areia uniforme',{fs:9});
+ [0,0.4,1,2].forEach(t=>{s+=LN(px(t),ry+12,px(t),ry+16,NAVY,1)+TX(px(t),ry+40,vg(t),{fs:9});});
+ s+=PG([[px(E_()),ry-2],[px(E_())-6,ry-10],[px(E_())+6,ry-10]],ORANGE);
+ s+=TX(rx,200,'n nunca passa de 100%;',{fs:10,a:'start',c:'#5B6472'})+TX(rx,214,'e pode passar de 1.',{fs:10,a:'start',c:'#5B6472'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=v+' cm³';$('k2').textContent=r2(E_());$('k3').textContent=r1(N_())+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
