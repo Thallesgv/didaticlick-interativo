@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O seno no círculo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O seno no círculo</h1></header>
+<main>
+<div class="card"><h2>n₁ · sen a₁ = n₂ · sen a₂</h2><p class="muted" style="margin-top:0">Mude o ângulo de entrada e o índice da pedra (arraste ou use − e +). No círculo de raio 1, a altura laranja é o seno da entrada; a azul, o seno dentro da pedra, que é a laranja dividida pelo índice.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Ângulo de entrada</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Índice da pedra</b><input type="range"><span></span></div><div class="kpi"><div>sen da entrada<b id="k1"></b></div><div>sen dentro da pedra<b id="k2"></b></div><div class="o">Ângulo dentro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const AZUL_RAIO='#2F5FA8',LUZ='#F2B705';
+const meio=n=>{const t=Math.max(0,Math.min(1,(n-1)/1.5));return `rgb(${Math.round(240-60*t)},${Math.round(246-40*t)},${Math.round(252-30*t)})`;};
+const SA=SL('sa',0,90,0.5,20,()=>draw(),v=>vg(v)+'°'),SN=SL('sn',1,2.5,0.01,1.3,()=>draw(),v=>F(v,2));
+const s1=()=>S(SA.get()),s2=()=>s1()/SN.get(),a2=()=>AS(s2());
+MIS.def(()=>[
+ ['Ache o <b>seno de 30°</b>.',()=>q(SA.get(),30),'sen 30° = 0,5: a altura é metade do raio. Repare que sen 60° (0,866) não é o dobro disso.',()=>'Ponha o ângulo de entrada em 30°.'],
+ ['Refaça a medida da <b>janela polida</b>: 45° de entrada e a pedra com índice 1,64.',()=>q(SA.get(),45)&&q(SN.get(),1.64),'sen 45° = 0,707; dividido por 1,64 dá 0,431, o seno de 25,5°. O Tiago mediu 25,5° com o transferidor.',()=>'Entrada 45° e índice 1,64.'],
+ ['Com a entrada a <b>45°</b>, ache o índice que leva o raio a <b>30°</b> lá dentro.',()=>q(SA.get(),45)&&Math.abs(a2()-30)<0.15,()=>'Índice '+F(SN.get(),2)+': sen 45° ÷ sen 30° = 0,707 ÷ 0,5 ≈ 1,41.',()=>!q(SA.get(),45)?'Entrada em 45°.':'Agora o raio vai a '+F(a2(),1)+'° lá dentro.']]);
+function draw(){const W=340,H=260,ox=60,oy=225,R=190;let g=RC(0,0,W,H,'#fff','rx="10"');
+ let arc=[];for(let k=0;k<=45;k++){const t=k*2;arc.push([ox+R*Cc(t),oy-R*S(t)]);}
+ g+=PL(arc,'#CBD5E1',1.5)+LN(ox,oy,ox+R+10,oy,NAVY,1.2)+LN(ox,oy,ox,oy-R-10,NAVY,1.2)+TX(ox+R,oy+16,'1',{fs:10})+TX(ox-8,oy-R+4,'1',{fs:10,a:'end'});
+ const a=SA.get(),b=a2(),pa=[ox+R*Cc(a),oy-R*S(a)],pb=[ox+R*Cc(b),oy-R*S(b)];
+ g+=LN(ox,oy,pa[0],pa[1],ORANGE,2)+LN(pa[0],pa[1],pa[0],oy,ORANGE,3)+CIR(pa[0],pa[1],4,ORANGE,'');
+ g+=LN(ox,oy,pb[0],pb[1],AZUL_RAIO,2)+LN(pb[0],pb[1],pb[0],oy,AZUL_RAIO,3)+CIR(pb[0],pb[1],4,AZUL_RAIO,'');
+ g+=TX(pa[0]-6,(pa[1]+oy)/2,F(s1(),3),{fs:11,a:'end',c:ORANGE})+TX(pb[0]+6,(pb[1]+oy)/2+14,F(s2(),3),{fs:11,a:'start',c:AZUL_RAIO});
+ g+=TX(330,22,'entrada '+F(a,1)+'°',{fs:12,a:'end',c:ORANGE})+TX(330,40,'na pedra '+F(b,1)+'°',{fs:12,a:'end',c:AZUL_RAIO})+TX(330,58,F(s1(),3)+' ÷ '+F(SN.get(),2)+' = '+F(s2(),3),{fs:11,a:'end',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(s1(),3);$('k2').textContent=F(s2(),3);$('k3').textContent=F(b,1)+'°';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

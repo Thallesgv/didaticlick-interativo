@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A luz que dobra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A luz que dobra</h1></header>
+<main>
+<div class="card"><h2>A refração</h2><p class="muted" style="margin-top:0">Mude o ângulo do laser e o índice de refração de cima e de baixo (arraste ou use − e +). O raio amarelo chega, o laranja segue. Os ângulos se medem a partir da normal, a linha tracejada.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Ângulo de chegada</b><input type="range"><span></span></div><div class="sl" id="s1"><b>Índice de cima</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Índice de baixo</b><input type="range"><span></span></div><div class="kpi"><div>Ângulo de saída<b id="k1"></b></div><div>Velocidade embaixo<b id="k2"></b></div><div class="o">Desvio<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const AZUL_RAIO='#2F5FA8',LUZ='#F2B705';
+const meio=n=>{const t=Math.max(0,Math.min(1,(n-1)/1.5));return `rgb(${Math.round(240-60*t)},${Math.round(246-40*t)},${Math.round(252-30*t)})`;};
+const SA=SL('sa',0,89,0.5,30,()=>draw(),v=>vg(v)+'°'),S1=SL('s1',1,2.5,0.01,1,()=>draw(),v=>F(v,2)),S2=SL('s2',1,2.5,0.01,1.5,()=>draw(),v=>F(v,2));
+const sr=()=>S1.get()*S(SA.get())/S2.get(),tot=()=>sr()>1+1e-12,a2=()=>tot()?NaN:AS(sr());
+MIS.def(()=>[
+ ['Repita o <b>aquário do Tiago</b>: laser a <b>45°</b>, do ar (1,00) para a água (1,33).',()=>q(SA.get(),45)&&q(S1.get(),1)&&q(S2.get(),1.33),'O raio segue a 32,0°: aproxima-se da normal, porque a água tem índice maior.',()=>'Ângulo 45°, índice de cima 1,00 e de baixo 1,33.'],
+ ['Agora ponha a <b>pedra</b> (1,64) no lugar da água, com o laser ainda a 45°.',()=>q(SA.get(),45)&&q(S1.get(),1)&&q(S2.get(),1.64),'25,5°: dentro da pedra a luz dobra mais que na água (32,0°).',()=>'Ângulo 45°, de cima 1,00 e de baixo 1,64.'],
+ ['Faça o raio passar <b>sem desviar</b>, com o laser inclinado (mais de 0°).',()=>SA.get()>0&&!tot()&&Math.abs(a2()-SA.get())<0.01,'Com os dois índices iguais, a luz não muda de velocidade e não dobra. É por isso que um vidro some dentro de um líquido de mesmo índice.',()=>'Há um jeito: pense no que faz a luz mudar de velocidade.']]);
+function draw(){const W=340,H=270,cx=170,cy=135,L=120;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(0,0,W,cy,meio(S1.get()),'')+RC(0,cy,W,H-cy,meio(S2.get()),'')+LN(0,cy,W,cy,NAVY,1.5)+LN(cx,10,cx,H-10,'#9CA3AF',1,'4 3');
+ const a=SA.get(),x0=cx-L*S(a),y0=cy-L*Cc(a);g+=LN(x0,y0,cx,cy,LUZ,3);
+ if(tot()){g+=LN(cx,cy,cx+L*S(a),cy-L*Cc(a),ORANGE,3)+TX(cx+60,cy-L*Cc(a)/2-12,'reflexão total',{fs:12,c:VERM});}
+ else{const b=a2();g+=LN(cx,cy,cx+L*S(b),cy+L*Cc(b),ORANGE,3)+TX(cx+18,cy+46,F(b,1)+'°',{fs:12,a:'start',c:ORANGE});}
+ g+=TX(cx-18,cy-46,F(a,1)+'°',{fs:12,a:'end',c:'#B45309'})+TX(10,20,'n = '+F(S1.get(),2),{fs:12,a:'start',c:NAVY})+TX(10,H-12,'n = '+F(S2.get(),2),{fs:12,a:'start',c:NAVY})+TX(cx+5,20,'normal',{fs:10,a:'start',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=tot()?'não sai':F(a2(),1)+'°';$('k2').textContent=vg(Math.round(299792/S2.get()/100)*100)+' km/s';$('k3').textContent=tot()?'—':F(Math.abs(a-a2()),1)+'°';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
