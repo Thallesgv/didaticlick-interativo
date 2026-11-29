@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte a geratriz com a subtração · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center}.lin input[type=number]{width:80px;font-size:17px;padding:4px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Dízimas Periódicas e Fração Geratriz</div><h1 id="title">Monte a geratriz com a subtração</h1></header>
+<main>
+
+<div class="card"><label class="l" id="lp"></label><input type="range" id="sp" min="1" max="3" value="1">
+<label class="l" id="lv"></label><input type="range" id="sv" min="1" max="9" value="7">
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="sub">Subtrair as linhas</button><button class="alt" id="volta">Voltar</button></div>
+<div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+// divisão longa de n por d: parte inteira, algarismos, restos, início e tamanho do período
+function divide(n,d,lim){lim=lim||60;const I=Math.floor(n/d);let r=n%d;const dig=[],rest=[],visto={};
+ while(r!==0&&!(r in visto)&&dig.length<lim){visto[r]=dig.length;rest.push(r);r*=10;dig.push(Math.floor(r/d));r%=d;}
+ const ini=r===0?-1:visto[r];return {I,dig,rest,ini,per:ini<0?0:dig.length-ini,ante:ini<0?dig.length:ini,fim:r};}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':16,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||16)*0.36,t,{'font-size':fs||16,fill:fc||G.C.navy});}
+function seta(s,x1,y1,x2,y2,cor,w){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':w||2.2},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function fatores(n){const f=[];let p=2;while(n>1&&p*p<=n){while(n%p===0){f.push(p);n/=p;}p++;}if(n>1)f.push(n);return f;}
+// texto da dízima: 2,35181818...
+function escreve(o,rep){let t=o.I+',';if(o.ini<0)return o.dig.length?t+o.dig.join(''):String(o.I);
+ t+=o.dig.slice(0,o.ini).join('');const p=o.dig.slice(o.ini).join('');let k=0;while(t.length<14||k<(rep||2)){t+=p;k++;if(k>6)break;}return t+'…';}
+
+let tam=1,per=7,fase=0,anim=0,tm=null;
+function txt(){return String(per).padStart(tam,'0');}
+function draw(){$('sp').value=tam;$('sv').max=Math.pow(10,tam)-1;$('sv').value=per;$('lp').textContent=`Algarismos no período: ${tam}`;$('lv').textContent=`Período: ${txt()}`;
+ const p=txt(),M=Math.pow(10,tam),s=G.svg($('fig'),600,250),w=26,xv=170;
+ const linha=(y,ints,lab,cor,dy)=>{tx(s,90,y+dy+19,lab,{'font-size':17,'text-anchor':'end',fill:cor});
+  ints.split('').reverse().forEach((c,i)=>caixa(s,xv-(i+1)*w,y+dy,w-2,28,c,'#DCE6FB',G.C.navy,16));tx(s,xv+3,y+dy+22,',',{'font-size':22});
+  for(let i=0;i<15;i++)caixa(s,xv+8+i*w,y+dy,w-2,28,p[i%tam],'#FDE3CC',G.C.or,16);tx(s,xv+8+15*w+12,y+dy+20,'…',{'font-size':18});};
+ const sobe=fase?Math.min(anim,1)*0:0;
+ linha(20,p,`${M}x =`,G.C.navy,0);linha(70,'0','x =',G.C.navy,0);
+ if(fase){G.el('line',{x1:20,y1:112,x2:590,y2:112,stroke:G.C.navy,'stroke-width':2},s);tx(s,30,92,'−',{'font-size':24,fill:G.C.rd});
+  const a=Math.min(anim,1);G.el('rect',{x:xv+5,y:16,width:15*w+30,height:86,fill:'#fff',opacity:a*0.82},s);
+  tx(s,xv+8+7*w,64,'as caudas são iguais: se cancelam',{'font-size':13,fill:G.C.rd,opacity:a});
+  if(anim>=1){tx(s,90,145,`${M-1}x =`,{'font-size':19,'text-anchor':'end'});tx(s,140,145,String(per),{'font-size':19,fill:G.C.or});
+   const g=mdc(per,M-1);tx(s,90,190,'x =',{'font-size':19,'text-anchor':'end'});tx(s,150,190,`${per}/${M-1}`,{'font-size':19,fill:G.C.or});
+   if(g>1)tx(s,280,190,`= ${per/g}/${(M-1)/g}`,{'font-size':19,fill:G.C.gr});
+   tx(s,300,235,`confira: ${per/g} ÷ ${(M-1)/g} = ${escreve(divide(per/g,(M-1)/g,30))}`,{'font-size':13,fill:G.C.gy,'font-weight':400});}}
+ $('pas').innerHTML=`<div>x = 0,${p}${p}…<small>chame a dízima de x</small></div><div>${M}x = ${per},${p}${p}…<small>multiplique por ${M}: a vírgula anda ${tam} casa${tam>1?'s':''}, um período inteiro</small></div>`+
+  (fase&&anim>=1?`<div>${M}x − x = ${M-1}x = ${per}<small>subtraia: as partes depois da vírgula são iguais e somem</small></div><div>x = <b class="k">${per}/${M-1}</b><small>${tam} período${tam>1?'s':''} de ${tam} algarismo${tam>1?'s':''}: ${tam} nove${tam>1?'s':''} no denominador</small></div>`:'');
+ msg('m',fase&&anim>=1?`A geratriz de 0,${p}… é ${per}/${M-1}: o período em cima e um 9 para cada algarismo do período embaixo.`:'Escolha o período e toque em “Subtrair as linhas”.');}
+$('sub').onclick=()=>{fase=1;anim=0;clearInterval(tm);tm=setInterval(()=>{anim+=0.1;draw();if(anim>=1)clearInterval(tm);},60);};
+$('volta').onclick=()=>{clearInterval(tm);fase=0;anim=0;draw();};
+$('sp').oninput=()=>{tam=+$('sp').value;per=Math.min(per,Math.pow(10,tam)-1);fase=0;draw();};$('sv').oninput=()=>{per=+$('sv').value;fase=0;draw();};draw();
+
+</script>
+</body>
+</html>
