@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A curva · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A curva</h1></header>
+<main>
+<div class="card"><h2>A curva granulométrica</h2><p class="muted" style="margin-top:0">Escolha dois diâmetros (arraste ou use − e +). Os pontos marrons são as medidas do colúvio (peneiras e proveta). A tela lê, por interpolação na escala logarítmica, quanto passa em cada diâmetro, e a diferença é a fração do solo entre eles.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Diâmetro A</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Diâmetro B</b><input type="range"><span></span></div><div class="kpi"><div>Passa em A<b id="k1"></b></div><div>Passa em B<b id="k2"></b></div><div class="o">Entre A e B<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const L10=Math.log10,vd=v=>v>=0.1?vg(Math.round(v*100)/100):v>=0.01?vg(Math.round(v*1000)/1000):vg(Math.round(v*10000)/10000);
+const FRAC=[[0.001,0.002,'#E9D8F2','argila'],[0.002,0.06,'#DCEAF9','silte'],[0.06,2,'#FBE7C8','areia'],[2,10,'#E2E4E8','pedregulho']];
+// Eixo logarítmico horizontal: devolve a função d → x e o SVG.
+function EIXOLOG(x0,x1,y,dmin,dmax,faixas){const a=L10(dmin),b=L10(dmax),X=v=>x0+(L10(v)-a)/(b-a)*(x1-x0);let s='';
+ if(faixas){let t='';FRAC.forEach(([lo,hi,c,n])=>{const l=Math.max(lo,dmin),h=Math.min(hi,dmax);if(h>l){s+=RC(X(l),y-26,X(h)-X(l),26,c);t+=TX((X(l)+X(h))/2,y-10,n,{fs:9});}});s+=t;}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let k=Math.floor(a);k<=b;k++)for(let m=1;m<10;m++){const v=m*Math.pow(10,k);if(v<dmin-1e-12||v>dmax+1e-9)continue;s+=LN(X(v),y,X(v),y+(m==1?6:3),NAVY,m==1?1:0.6);if(m==1)s+=TX(X(v),y+17,vg(v),{fs:8});}
+ return {X,s};}
+// Curva do colúvio e leitura por interpolação logarítmica.
+const CURVA=[[4.8,100],[2,97],[0.6,90],[0.42,86],[0.25,78],[0.15,69],[0.075,61],[0.04,55],[0.02,50],[0.0103,47],[0.0052,44],[0.0026,43],[0.0018,41],[0.0011,37]];
+function LER(c,d){for(let i=0;i<c.length-1;i++){const [d1,p1]=c[i],[d2,p2]=c[i+1];if(d<=d1+1e-12&&d>=d2-1e-12)return p1+(p2-p1)*L10(d/d1)/L10(d2/d1);}return null;}
+const LD=[0.0011,0.0018,0.002,0.0026,0.005,0.01,0.02,0.04,0.06,0.075,0.15,0.25,0.42,0.6,2,4.8];
+const SA=SL('sa',0,LD.length-1,1,9,()=>draw(),i=>vg(LD[i])+' mm'),SB=SL('sb',0,LD.length-1,1,11,()=>draw(),i=>vg(LD[i])+' mm');
+const da=()=>LD[SA.get()],db=()=>LD[SB.get()],pa=()=>LER(CURVA,da()),pb=()=>LER(CURVA,db()),dif=()=>Math.abs(pa()-pb()),par=(x,y)=>perto(Math.min(da(),db()),x)&&perto(Math.max(da(),db()),y);
+MIS.def(()=>[
+ ['Ache a <b>areia</b>: o que passa em 2 mm e fica em 0,06 mm.',()=>par(0.06,2),'Passa 97% em 2 mm e cerca de 58,9% em 0,06 mm: areia ≈ 97 − 58,9 ≈ 38%.',()=>'Agora: '+vg(Math.min(da(),db()))+' e '+vg(Math.max(da(),db()))+' mm.'],
+ ['Ache o <b>silte</b>: entre 0,002 mm e 0,06 mm.',()=>par(0.002,0.06),'Cerca de 58,9% − 41,6% ≈ 17%. O 41,6% sai da interpolação entre 0,0026 mm (43%) e 0,0018 mm (41%).',()=>'Agora: '+vg(Math.min(da(),db()))+' e '+vg(Math.max(da(),db()))+' mm.'],
+ ['Ache o <b>pedregulho</b>: entre 2 mm e 4,8 mm (nada fica acima de 4,8).',()=>par(2,4.8),'100 − 97 = 3%. Na peneira de 4,8 mm passou tudo.',()=>'Agora: '+vg(Math.min(da(),db()))+' e '+vg(Math.max(da(),db()))+' mm.']]);
+function draw(){const W=340,H=270;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=34,x1=328,y0=228,y1=30,E=EIXOLOG(x0,x1,y0,0.001,10,false),Y=p=>y0+(p/100)*(y1-y0);
+ FRAC.forEach(([lo,hi,c,n])=>{s+=RC(E.X(lo),y1,E.X(hi)-E.X(lo),y0-y1,c)+TX((E.X(lo)+E.X(hi))/2,y1-6,n,{fs:9});});
+ for(let p=0;p<=100;p+=20)s+=LN(x0,Y(p),x1,Y(p),'#D5D9E0',0.6)+TX(x0-4,Y(p)+3,p,{fs:8,a:'end'});
+ s+=E.s+PL(CURVA.map(([d,p])=>[E.X(d),Y(p)]),'#9C6B3F',2);CURVA.forEach(([d,p])=>{s+=CIR(E.X(d),Y(p),2.5,'#9C6B3F');});
+ [[da(),pa(),ORANGE],[db(),pb(),'#2457D6']].forEach(([d,p,c])=>{s+=LN(E.X(d),y0,E.X(d),Y(p),c,1.2,'4 3')+LN(x0,Y(p),E.X(d),Y(p),c,1.2,'4 3')+CIR(E.X(d),Y(p),5,c);});
+ s+=TX((x0+x1)/2,H-4,'diâmetro (mm), escala logarítmica',{fs:9});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(pa())+'%';$('k2').textContent=r1(pb())+'%';$('k3').textContent=r1(dif())+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

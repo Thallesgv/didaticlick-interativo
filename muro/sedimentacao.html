@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A proveta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A proveta</h1></header>
+<main>
+<div class="card"><h2>A sedimentação</h2><p class="muted" style="margin-top:0">Mude o tempo de leitura, pela lista do guia do SGB, e o diâmetro que já desceu em 1 minuto, k (arraste ou use − e +). Na proveta, os grãos maiores que d já desceram abaixo do densímetro; os menores continuam em suspensão. O diâmetro é d = k ÷ √t, com t em minutos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Tempo t</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Diâmetro em 1 min (k)</b><input type="range"><span></span></div><div class="kpi"><div>√t<b id="k1"></b></div><div>d = k ÷ √t<b id="k2"></b></div><div class="o">Fração do maior grão em suspensão<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const L10=Math.log10,vd=v=>v>=0.1?vg(Math.round(v*100)/100):v>=0.01?vg(Math.round(v*1000)/1000):vg(Math.round(v*10000)/10000);
+const FRAC=[[0.001,0.002,'#E9D8F2','argila'],[0.002,0.06,'#DCEAF9','silte'],[0.06,2,'#FBE7C8','areia'],[2,10,'#E2E4E8','pedregulho']];
+// Eixo logarítmico horizontal: devolve a função d → x e o SVG.
+function EIXOLOG(x0,x1,y,dmin,dmax,faixas){const a=L10(dmin),b=L10(dmax),X=v=>x0+(L10(v)-a)/(b-a)*(x1-x0);let s='';
+ if(faixas){let t='';FRAC.forEach(([lo,hi,c,n])=>{const l=Math.max(lo,dmin),h=Math.min(hi,dmax);if(h>l){s+=RC(X(l),y-26,X(h)-X(l),26,c);t+=TX((X(l)+X(h))/2,y-10,n,{fs:9});}});s+=t;}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let k=Math.floor(a);k<=b;k++)for(let m=1;m<10;m++){const v=m*Math.pow(10,k);if(v<dmin-1e-12||v>dmax+1e-9)continue;s+=LN(X(v),y,X(v),y+(m==1?6:3),NAVY,m==1?1:0.6);if(m==1)s+=TX(X(v),y+17,vg(v),{fs:8});}
+ return {X,s};}
+// Curva do colúvio e leitura por interpolação logarítmica.
+const CURVA=[[4.8,100],[2,97],[0.6,90],[0.42,86],[0.25,78],[0.15,69],[0.075,61],[0.04,55],[0.02,50],[0.0103,47],[0.0052,44],[0.0026,43],[0.0018,41],[0.0011,37]];
+function LER(c,d){for(let i=0;i<c.length-1;i++){const [d1,p1]=c[i],[d2,p2]=c[i+1];if(d<=d1+1e-12&&d>=d2-1e-12)return p1+(p2-p1)*L10(d/d1)/L10(d2/d1);}return null;}
+const TT=[0.5,1,2,4,8,15,30,60,120,240,480,1440],TL=['30 s','1 min','2 min','4 min','8 min','15 min','30 min','1 h','2 h','4 h','8 h','24 h'];
+const ST=SL('st',0,TT.length-1,1,0,()=>draw(),i=>TL[i]),SK=SL('sk',0.02,0.08,0.001,0.05,()=>draw(),v=>vg(v)+' mm');
+const t=()=>TT[ST.get()],D_=()=>SK.get()/Math.sqrt(t()),fr=v=>v<0.002?'argila':v<0.06?'silte':v<2?'areia':'pedregulho';
+MIS.def(()=>[
+ ['Com <b>k = 0,040 mm</b>, faça a leitura de <b>4 minutos</b>.',()=>perto(SK.get(),0.04)&&t()==4,'√4 = 2: d = 0,040 ÷ 2 = 0,020 mm. Quatro vezes o tempo, metade do diâmetro.',()=>!perto(SK.get(),0.04)?'Ponha k em 0,040 mm.':'Agora t = '+TL[ST.get()]+'.'],
+ ['Com k = 0,040 mm, ache a <b>primeira leitura</b> da lista em que só restam grãos de <b>argila</b> (menores que 0,002 mm) em suspensão.',()=>perto(SK.get(),0.04)&&t()==480,'Em 4 h (240 min): 0,040 ÷ 15,5 ≈ 0,0026 mm, ainda silte. Em 8 h (480 min): 0,040 ÷ 21,9 ≈ 0,0018 mm, já argila.',()=>!perto(SK.get(),0.04)?'Ponha k em 0,040 mm.':'Agora d = '+vd(D_())+' mm: '+fr(D_())+(D_()<0.002?'. Há uma leitura anterior que já serve?':'.')],
+ ['Com <b>k = 0,060 mm</b>, ache a primeira leitura em que o diâmetro fica <b>dez vezes menor</b> que k.',()=>perto(SK.get(),0.06)&&t()==120,'Dez vezes menor pede √t ≥ 10, ou t ≥ 100 min. A primeira leitura da lista depois disso é 2 h (120 min): 0,060 ÷ 10,95 ≈ 0,0055 mm.',()=>!perto(SK.get(),0.06)?'Ponha k em 0,060 mm.':'Agora d = '+vd(D_())+' mm; o alvo é 0,006 mm ou menos.']]);
+const GR=(()=>{let k=11,a=[];for(let i=0;i<90;i++){k=(k*53+7)%97;const u=k/97;k=(k*53+7)%97;const v=k/97;k=(k*53+7)%97;a.push([u,v,Math.pow(10,-3+3*(k/97))]);}return a;})();
+function draw(){const W=340,H=270,d=D_();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x=40,w=90,yb=245,Hp=215;s+=RC(x,yb-Hp,w,Hp,AGUA_C,'stroke="'+NAVY+'" stroke-width="1.5"');
+ GR.forEach(([u,v,dd])=>{const r=2+Math.pow(dd,0.4)*4,cx=x+6+u*(w-12);if(dd>d)s+=CIR(cx,yb-3-v*14,r,'#9C6B3F');else s+=CIR(cx,yb-Hp+10+v*(Hp*0.75),r,'#B07A45');});
+ const zt=yb-Hp+12,zb=yb-Hp+120;s+=RC(x+w/2-5,zt-30,10,110,'#fff','stroke="'+NAVY+'"')+CIR(x+w/2,zb,14,'#fff','stroke="'+NAVY+'"');
+ s+=LN(x+w+10,zt,x+w+10,zb,ORANGE,1.5)+TX(x+w+14,(zt+zb)/2+4,'z',{fs:12,c:ORANGE,a:'start'});
+ s+=TX(x+w/2,yb+16,'no fundo: maiores que d',{fs:9});
+ const tx=170;s+=TX(tx,40,'t = '+TL[ST.get()]+' = '+vg(t())+' min',{fs:12,a:'start'})+TX(tx,64,'√t = '+r2(Math.sqrt(t())),{fs:12,a:'start'});
+ s+=TX(tx,94,'d = '+vg(SK.get())+' ÷ '+r2(Math.sqrt(t())),{fs:12,a:'start'})+TX(tx,118,'= '+vd(d)+' mm',{fs:15,a:'start',c:ORANGE})+TX(tx,142,'('+fr(d)+')',{fs:11,a:'start'});
+ const E=EIXOLOG(tx,325,215,0.001,0.1,false);s+=E.s+RC(E.X(0.001),205,E.X(0.002)-E.X(0.001),10,'#E9D8F2')+TX(E.X(0.0014),200,'argila',{fs:8});
+ if(d>=0.001&&d<=0.1)s+=PG([[E.X(d),214],[E.X(d)-5,206],[E.X(d)+5,206]],ORANGE);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(Math.sqrt(t()));$('k2').textContent=vd(d)+' mm';$('k3').textContent=fr(d);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
