@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A soma dos vetores · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A soma dos vetores</h1></header>
+<main>
+<div class="card"><h2>A soma dos vetores</h2><p class="muted" style="margin-top:0">Mude a sobrecarga na crista, a altura da água presa e o ângulo de atrito (arraste ou use − e +). Muro de 4 m, γ = 18 e γsat = 19,4. Cada empurrão aparece como uma seta na sua altura (solo, água, sobrecarga), e a seta escura é a resultante: a soma das forças, na altura dada por soma dos momentos ÷ soma das forças.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sq"><b>Sobrecarga q</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Altura da água presa</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito φ</b><input type="range"><span></span></div><div class="kpi"><div>Resultante R<b id="k1"></b></div><div>Altura de R<b id="k2"></b></div><div class="o">Momento no pé<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),KA=f=>Math.pow(tg(45-f/2),2),KP=f=>Math.pow(tg(45+f/2),2);
+const PRES='#FBD3A6',MUROC='#A7ADB7',AG='#A9C9E0',ROXO='#8E5BB0';
+// Muro visto de lado: tardoz vertical em x, base em yb, altura em px hp.
+function MURO(x,yb,hp){return PG([[x-hp*0.4,yb],[x,yb],[x,yb-hp],[x-hp*0.15,yb-hp]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Empuxos de um muro de H m com água presa de hw m (a partir da base): solo (γ acima, γsat − 10 abaixo), água e sobrecarga q.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let Fs=0,Ms=0,Fw=0,Mw=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;Fs+=ka*sv*dz;Ms+=ka*sv*dz*arm;Fw+=u*dz;Mw+=u*dz*arm;}
+ const Fq=q*ka*H,Mq=Fq*H/2;return {Fs,Ms,Fw,Mw,Fq,Mq,R:Fs+Fw+Fq,M:Ms+Mw+Mq};}
+const SQ=SL('sq',0,30,1,5,()=>draw(),v=>v+' kPa'),SW=SL('sw',0,4,0.1,1,()=>draw(),v=>vg(v)+' m'),SF=SL('sf',20,40,0.5,25,()=>draw(),v=>vg(v)+'°');
+const E=()=>EMP(4,KA(SF.get()),18,19.4,SW.get(),SQ.get());
+MIS.def(()=>[
+ ['O caso de projeto: φ = 30°, muro drenado (sem água) e <b>q = 10 kPa</b>.',()=>perto(SF.get(),30)&&perto(SW.get(),0)&&SQ.get()==10,'R = 48 + 13,3 = 61,3 kN/m a 90,7 ÷ 61,3 ≈ 1,48 m.',()=>!perto(SF.get(),30)?'Ponha φ = 30°.':'Agora R = '+r1(E().R)+' kN/m.'],
+ ['O dreno entupido: água até o topo (4 m), q = 10.',()=>perto(SF.get(),30)&&perto(SW.get(),4)&&SQ.get()==10,'R ≈ 25,1 + 80 + 13,3 = 118,4 kN/m a cerca de 1,41 m: quase o dobro do projeto.',()=>!perto(SF.get(),30)?'Ponha φ = 30°.':'Agora R = '+r1(E().R)+' kN/m.'],
+ ['Muro drenado com a sobrecarga <b>dobrada</b> (20 kPa).',()=>perto(SF.get(),30)&&perto(SW.get(),0)&&SQ.get()==20,'R = 48 + 26,7 = 74,7 kN/m a (64 + 53,3) ÷ 74,7 ≈ 1,57 m: a resultante subiu.',()=>!perto(SF.get(),30)?'Ponha φ = 30°.':'Agora R = '+r1(E().R)+' kN/m.']]);
+function draw(){const W=340,H=260,e=E();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=50,x=70,yb=235,hp=4*k,Y=a=>yb-a*k,sc=1.2;s+=RC(x,yb-hp,240,hp,COLU_C)+MURO(x,yb,hp);
+ if(SW.get()>0)s+=RC(x,Y(SW.get()),240,SW.get()*k,AG,'opacity="0.6"');
+ for(let i=0;i<8;i++)s+=SETA(x+12+i*26,yb-hp-16,x+12+i*26,yb-hp-2,ROXO,1+SQ.get()/15);
+ const arr=[[e.Fs,e.Fs>0?e.Ms/e.Fs:0,ORANGE,'solo'],[e.Fw,e.Fw>0?e.Mw/e.Fw:0,AGUA,'água'],[e.Fq,2,ROXO,'q']];
+ arr.forEach(([F,y,c,t])=>{if(F>0.05)s+=SETA(x+12+F*sc,Y(y),x+3,Y(y),c,2)+TX(x+16+F*sc,Y(y)+4,t+' '+r1(F),{fs:9,c,a:'start'});});
+ const yr=e.M/e.R;s+=SETA(x+12+e.R*sc,Y(yr),x+3,Y(yr),NAVY,3.5)+TX(x+16+e.R*sc,Y(yr)-6,'R '+r1(e.R),{fs:10,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(e.R)+' kN/m';$('k2').textContent=r2(yr)+' m';$('k3').textContent=r1(e.M)+' kN·m/m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

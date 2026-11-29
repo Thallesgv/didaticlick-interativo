@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O empurrão de lado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O empurrão de lado</h1></header>
+<main>
+<div class="card"><h2>O empurrão de lado</h2><p class="muted" style="margin-top:0">Mude a profundidade do cubinho de solo, o peso específico e o coeficiente K (arraste ou use − e +). O cubinho desce atrás do muro; a seta vertical é o aperto σv = γ × z e a seta horizontal é o empurrão σh = K × σv.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sz"><b>Profundidade z</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Peso específico γ</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Coeficiente K</b><input type="range"><span></span></div><div class="kpi"><div>σv<b id="k1"></b></div><div>σh<b id="k2"></b></div><div class="o">σh ÷ σv<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),KA=f=>Math.pow(tg(45-f/2),2),KP=f=>Math.pow(tg(45+f/2),2);
+const PRES='#FBD3A6',MUROC='#A7ADB7',AG='#A9C9E0',ROXO='#8E5BB0';
+// Muro visto de lado: tardoz vertical em x, base em yb, altura em px hp.
+function MURO(x,yb,hp){return PG([[x-hp*0.4,yb],[x,yb],[x,yb-hp],[x-hp*0.15,yb-hp]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Empuxos de um muro de H m com água presa de hw m (a partir da base): solo (γ acima, γsat − 10 abaixo), água e sobrecarga q.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let Fs=0,Ms=0,Fw=0,Mw=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;Fs+=ka*sv*dz;Ms+=ka*sv*dz*arm;Fw+=u*dz;Mw+=u*dz*arm;}
+ const Fq=q*ka*H,Mq=Fq*H/2;return {Fs,Ms,Fw,Mw,Fq,Mq,R:Fs+Fw+Fq,M:Ms+Mw+Mq};}
+const SZ=SL('sz',0.5,4,0.1,1,()=>draw(),v=>vg(v)+' m'),SG=SL('sg',15,21,0.1,17,()=>draw(),v=>vg(v)+' kN/m³'),SK=SL('sk',0.2,1,0.01,0.5,()=>draw(),v=>vg(v));
+const SV=()=>SG.get()*SZ.get(),SH=()=>SK.get()*SV();
+MIS.def(()=>[
+ ['O cubinho a <b>2 m</b> no colúvio (γ = 18), com K de cerca de <b>um terço</b> (0,33).',()=>perto(SG.get(),18)&&perto(SZ.get(),2)&&perto(SK.get(),0.33),'σv = 36 kPa; σh = 0,33 × 36 ≈ 11,9, quase 12 kPa: um terço do aperto.',()=>!perto(SG.get(),18)?'Ponha γ = 18 kN/m³.':'Agora σh = '+r1(SH())+' kPa.'],
+ ['O mesmo K (0,33), no pé do muro, a <b>4 m</b>.',()=>perto(SG.get(),18)&&perto(SZ.get(),4)&&perto(SK.get(),0.33),'σv = 72 kPa; σh ≈ 23,8, quase 24 kPa. O empurrão dobrou com a profundidade.',()=>'Agora z = '+vg(SZ.get())+' m e K = '+vg(SK.get())+'.'],
+ ['Com K = <b>0,5</b> e γ = 18, ache a profundidade em que o empurrão é <b>18 kPa</b>.',()=>perto(SG.get(),18)&&perto(SK.get(),0.5)&&perto(SH(),18,0.01),'0,5 × 18 × z = 18 → z = 2 m.',()=>!perto(SK.get(),0.5)?'Ponha K = 0,5.':'Agora σh = '+r1(SH())+' kPa.']]);
+function draw(){const W=340,H=260,z=SZ.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=50,x=60,top=30,yb=top+4*k;s+=RC(x,top,170,4*k,COLU_C)+MURO(x,yb,4*k)+LN(x,top,x+170,top,NAVY,1.2);
+ const cy=top+z*k,cx=x+90;s+=RC(cx-14,cy-14,28,28,COLU,'stroke="'+NAVY+'"');
+ const lv=Math.min(90,SV()*0.9),lh=Math.min(80,SH()*0.9);s+=SETA(cx,cy-14-lv,cx,cy-16,NAVY,2.5)+TX(cx+6,cy-20-lv/2,'σv = '+r1(SV()),{fs:10,a:'start'});
+ s+=SETA(cx-14,cy,cx-16-lh,cy,ORANGE,2.5)+TX(cx-18,cy+30,'σh = '+r1(SH()),{fs:10,c:ORANGE,a:'end'});
+ s+=LN(x+170+10,top,x+170+10,cy,'#6B7280',1,'3 2')+TX(x+186,(top+cy)/2+4,'z = '+vg(z),{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(SV())+' kPa';$('k2').textContent=r1(SH())+' kPa';$('k3').textContent=r2(SK.get());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A água atrás do muro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A água atrás do muro</h1></header>
+<main>
+<div class="card"><h2>A água atrás do muro</h2><p class="muted" style="margin-top:0">Mude a altura da água presa atrás do muro de 4 m e o peso saturado do solo (arraste ou use − e +). O colúvio acima da água pesa 18 kN/m³ e φ = 30°. O triângulo azul é a água; o laranja, o solo, que debaixo d’água empurra com γsat − 10. A tela soma os dois empuxos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sw"><b>Altura da água presa</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Peso saturado γsat</b><input type="range"><span></span></div><div class="kpi"><div>Empuxo do solo<b id="k1"></b></div><div>Empuxo da água<b id="k2"></b></div><div class="o">Total<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),KA=f=>Math.pow(tg(45-f/2),2),KP=f=>Math.pow(tg(45+f/2),2);
+const PRES='#FBD3A6',MUROC='#A7ADB7',AG='#A9C9E0',ROXO='#8E5BB0';
+// Muro visto de lado: tardoz vertical em x, base em yb, altura em px hp.
+function MURO(x,yb,hp){return PG([[x-hp*0.4,yb],[x,yb],[x,yb-hp],[x-hp*0.15,yb-hp]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Empuxos de um muro de H m com água presa de hw m (a partir da base): solo (γ acima, γsat − 10 abaixo), água e sobrecarga q.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let Fs=0,Ms=0,Fw=0,Mw=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;Fs+=ka*sv*dz;Ms+=ka*sv*dz*arm;Fw+=u*dz;Mw+=u*dz*arm;}
+ const Fq=q*ka*H,Mq=Fq*H/2;return {Fs,Ms,Fw,Mw,Fq,Mq,R:Fs+Fw+Fq,M:Ms+Mw+Mq};}
+const SW=SL('sw',0,4,0.1,1,()=>draw(),v=>vg(v)+' m'),SS=SL('ss',18,22,0.1,20,()=>draw(),v=>vg(v)+' kN/m³');
+const E=()=>EMP(4,1/3,18,SS.get(),SW.get(),0);
+MIS.def(()=>[
+ ['O muro <b>drenado</b>: nenhuma água presa.',()=>perto(SW.get(),0),'Só o solo: 48 kN/m.',()=>'Agora a água presa tem '+vg(SW.get())+' m.'],
+ ['O <b>dreno entupido</b>: água até o topo (4 m) e γsat = 19,4.',()=>perto(SW.get(),4)&&perto(SS.get(),19.4),'Água 80 + solo submerso 25,1 = 105,1 kN/m: mais que o dobro do drenado.',()=>!perto(SS.get(),19.4)?'Ponha γsat = 19,4.':'Agora a água presa tem '+vg(SW.get())+' m.'],
+ ['O nível d’água de hoje, a 3,2 m de profundidade: <b>0,8 m</b> de água no pé (γsat = 19,4).',()=>perto(SW.get(),0.8)&&perto(SS.get(),19.4),'Solo ≈ 47,1 + água 3,2 ≈ 50,3 kN/m.',()=>!perto(SS.get(),19.4)?'Ponha γsat = 19,4.':'Agora a água presa tem '+vg(SW.get())+' m.']]);
+function draw(){const W=340,H=260,hw=SW.get(),e=E();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=50,x=80,yb=235,hp=4*k,sc=2.4,d=4-hw;s+=RC(x,yb-hp,230,hp,COLU_C)+RC(x,yb-hw*k,230,hw*k,AG,'opacity="0.6"')+MURO(x,yb,hp);
+ const pts=[],ptw=[];for(let i=0;i<=40;i++){const z=4*i/40,sv=z<=d?18*z:18*d+(SS.get()-10)*(z-d),u=z>d?10*(z-d):0;ptw.push([x+u*sc,yb-hp+z*k]);pts.push([x+(u+sv/3)*sc,yb-hp+z*k]);}
+ s+=PG([[x,yb-hp]].concat(pts).concat([[x,yb]]),PRES,'stroke="'+ORANGE+'"')+PG([[x,yb-hw*k]].concat(ptw.filter(p=>p[1]>=yb-hw*k-0.1)).concat([[x,yb]]),AG,'stroke="'+AGUA+'"');
+ if(hw>0)s+=LN(x,yb-hw*k,x+230,yb-hw*k,AGUA,1.5,'6 3')+TX(x+226,yb-hw*k-4,'água presa',{fs:9,c:AGUA,a:'end'});
+ s+=TX(x+226,30,'total '+r1(e.Fs+e.Fw)+' kN/m',{fs:12,a:'end',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(e.Fs)+' kN/m';$('k2').textContent=r1(e.Fw)+' kN/m';$('k3').textContent=r1(e.Fs+e.Fw)+' kN/m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
