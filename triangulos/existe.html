@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Será que fecha? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:40px;padding:6px 0}.step3 b{min-width:26px;text-align:center;font-size:19px;color:var(--navy)}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Triângulos e Quadriláteros</div><h1 id="title">Será que fecha?</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Testar palitos</button><button id="tab-desafio">Desafio dos palitos</button></div>
+<div class="card" id="pn-livre"><p class="muted" style="margin:0 0 6px;font-size:13px">Escolha o tamanho de cada palito. O maior fica deitado como base; os outros dois tentam se encontrar.</p>
+<div class="row" style="gap:12px;flex-wrap:wrap"><span><b style="color:var(--orange)">a</b> <span class="step3" id="sa"></span></span><span><b style="color:#2457D6">b</b> <span class="step3" id="sb"></span></span><span><b>c</b> <span class="step3" id="sc"></span></span></div>
+<div class="fig" id="fig" style="margin-top:8px"></div><div class="big" id="res"></div><div id="m"></div></div>
+<div class="card hide" id="pn-desafio"><p style="margin:0">Você tem <b><span id="np"></span> palitos</b> iguais. Usando todos, sem quebrar, quais triângulos diferentes dá para montar? Escolha quantos palitos vão em cada lado.</p>
+<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px"><span>lado 1 <span class="step3" id="d1"></span></span><span>lado 2 <span class="step3" id="d2"></span></span><span>lado 3: <b id="d3"></b></span></div>
+<div class="fig" id="fig2" style="margin-top:8px"></div><div class="chips" id="ach"></div><div id="dm"></div>
+<div class="row" style="margin-top:8px"><button class="alt" id="outro">Outra quantidade</button></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const RAD=180/Math.PI;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// ângulo interno no vértice b (entre ba e bc), em graus
+function angV(a,b,c){const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b.x,y:c.y-b.y};return Math.acos(G.lim((u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)),-1,1))*RAD;}
+// setor do ângulo em b, raio r
+function setor(s,a,b,c,r,cor,fill){const t1=Math.atan2(a.y-b.y,a.x-b.x),t2=Math.atan2(c.y-b.y,c.x-b.x);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ const p={x:b.x+r*Math.cos(t1),y:b.y+r*Math.sin(t1)},q={x:b.x+r*Math.cos(t1+d),y:b.y+r*Math.sin(t1+d)};
+ G.el('path',{d:`M${b.x},${b.y} L${p.x},${p.y} A${r},${r} 0 0 ${d>0?1:0} ${q.x},${q.y} Z`,fill:fill||'none',stroke:cor,'stroke-width':2},s);return t1+d/2;}
+function marcas(s,a,b,k,cor){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+ for(let i=0;i<k;i++){const o=(i-(k-1)/2)*6;G.el('line',{x1:mx+ux*o-uy*8,y1:my+uy*o+ux*8,x2:mx+ux*o+uy*8,y2:my+uy*o-ux*8,stroke:cor||G.C.or,'stroke-width':2.5},s);}}
+function pontoArr(s,p,cor,nome,mover){const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:10,fill:cor||G.C.or,stroke:'#fff','stroke-width':3},g);if(nome)tx(s,p.x,p.y-16,nome);G.arrasta(s,g,mover);}
+const U=40;const un=v=>G.f1(v/U);
+
+const W=560,H=300,K=36;
+function cena(s,l,cores){// l: três medidas; base = maior
+ const idx=[0,1,2].sort((i,j)=>l[j]-l[i]);const c=l[idx[0]],a=l[idx[1]],b=l[idx[2]];const base=c*K,x0=(W-base)/2,y0=H-50;
+ G.el('line',{x1:x0,y1:y0,x2:x0+base,y2:y0,stroke:cores[idx[0]],'stroke-width':10,'stroke-linecap':'round'},s);tx(s,x0+base/2,y0+30,c,{fill:cores[idx[0]]});
+ const fecha=a+b>c;let A={x:x0,y:y0},B={x:x0+base,y:y0},P1,P2;
+ if(fecha){const xx=(a*a-b*b+c*c)/(2*c),yy=Math.sqrt(Math.max(0,a*a-xx*xx));P1=P2={x:x0+xx*K,y:y0-yy*K};G.el('polygon',{points:pstr([A,B,P1]),fill:'rgba(21,128,61,.12)',stroke:'none'},s);}
+ else{const ang=a+b===c?0:35*Math.PI/180;P1={x:x0+a*K*Math.cos(ang),y:y0-a*K*Math.sin(ang)};P2={x:x0+base-b*K*Math.cos(ang),y:y0-b*K*Math.sin(ang)};
+  if(a+b<c){G.el('line',{x1:P1.x,y1:P1.y,x2:P2.x,y2:P2.y,stroke:G.C.rd,'stroke-width':2,'stroke-dasharray':'5 4'},s);tx(s,(P1.x+P2.x)/2,(P1.y+P2.y)/2-10,'falta '+(c-a-b),{fill:G.C.rd,'font-size':13});}}
+ G.el('line',{x1:A.x,y1:A.y,x2:P1.x,y2:P1.y,stroke:cores[idx[1]],'stroke-width':10,'stroke-linecap':'round',opacity:.9},s);G.el('line',{x1:B.x,y1:B.y,x2:P2.x,y2:P2.y,stroke:cores[idx[2]],'stroke-width':10,'stroke-linecap':'round',opacity:.9},s);
+ tx(s,(A.x+P1.x)/2-14,(A.y+P1.y)/2,a,{fill:cores[idx[1]]});tx(s,(B.x+P2.x)/2+14,(B.y+P2.y)/2,b,{fill:cores[idx[2]]});
+ [A,B].forEach(p=>G.el('circle',{cx:p.x,cy:p.y,r:5,fill:G.C.navy},s));return {a,b,c,fecha};}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+let l=[+q.get('a')||4,+q.get('b')||5,+q.get('c')||6];
+function draw(){const s=G.svg($('fig'),W,H);const r=cena(s,l,[G.C.or,G.C.bl,G.C.navy]);
+ $('res').innerHTML=r.fecha?'<span style="color:#15803D">Fecha!</span>':'<span style="color:#B91C1C">Não fecha</span>';
+ msg('m',`Maior palito: ${r.c}. Soma dos outros dois: ${r.a} + ${r.b} = <b>${r.a+r.b}</b>. `+(r.fecha?`${r.a+r.b} > ${r.c}: os palitos se encontram acima da base.`:(r.a+r.b===r.c?`${r.a+r.b} = ${r.c}: os palitos deitam em cima da base e o triângulo achata (vira um segmento).`:`${r.a+r.b} < ${r.c}: eles não alcançam um ao outro.`)),r.fecha?'ok':'bad');}
+stepper('sa',l[0],1,12,v=>{l[0]=v;draw();});stepper('sb',l[1],1,12,v=>{l[1]=v;draw();});stepper('sc',l[2],1,12,v=>{l[2]=v;draw();});
+let N,d1,d2,ach;
+function novo(n){N=n||pick([7,9,10,11,12]);d1=1;d2=1;ach=new Set();$('np').textContent=N;stepper('d1',d1,1,N-2,v=>{d1=v;draw2();});stepper('d2',d2,1,N-2,v=>{d2=v;draw2();});draw2();}
+function total(n){let t=0;for(let a=1;a<=n;a++)for(let b=a;b<=n;b++){const c=n-a-b;if(c>=b&&a+b>c)t++;}return t;}
+function draw2(){const s=G.svg($('fig2'),W,H);const d3=N-d1-d2;$('d3').textContent=d3>0?d3:'—';
+ if(d3<1){msg('dm','Os dois primeiros lados já usaram todos os palitos!','bad');return;}
+ const r=cena(s,[d1,d2,d3],[G.C.or,G.C.bl,G.C.navy]);if(r.fecha)ach.add([d1,d2,d3].sort((x,y)=>x-y).join(', '));
+ const T=total(N);$('ach').innerHTML=[...ach].map(t=>`<span class="g">(${t}) ✓</span>`).join('')||'<span>nenhum ainda</span>';
+ msg('dm',ach.size===T?`Achou todos os ${T}! Com ${N} palitos, o maior lado tem que ser menor que a metade de ${N}.`:`Achados: ${ach.size} de ${T}. Mude a divisão dos palitos.`,ach.size===T?'ok':'info');}
+$('outro').onclick=()=>novo();tabs(['livre','desafio'],t=>{if(t==='desafio')draw2();});
+novo(+q.get('p')||0);if(q.get('p'))$('tab-desafio').click();else draw();
+
+</script>
+</body>
+</html>

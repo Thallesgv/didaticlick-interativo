@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A família dos quadriláteros · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Triângulos e Quadriláteros</div><h1 id="title">A família dos quadriláteros</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste os vértices (eles encaixam na malha). O nome mais específico aparece embaixo, e a lista mostra as propriedades.</p>
+<div class="fig" id="fig"></div><div class="big" id="nm"></div>
+<div class="chips" id="props" style="text-align:center"></div>
+<div class="ex" style="justify-content:center"><button class="alt" data-p="trap">trapézio</button><button class="alt" data-p="para">paralelogramo</button><button class="alt" data-p="ret">retângulo</button><button class="alt" data-p="los">losango</button><button class="alt" data-p="qua">quadrado</button><button class="alt" data-p="qq">qualquer</button></div></div>
+<div class="card"><h2>Missões</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Monte cada um arrastando os vértices (os botões acima valem só como exemplo).</p><div class="chips" id="mis"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const RAD=180/Math.PI;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// ângulo interno no vértice b (entre ba e bc), em graus
+function angV(a,b,c){const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b.x,y:c.y-b.y};return Math.acos(G.lim((u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)),-1,1))*RAD;}
+// setor do ângulo em b, raio r
+function setor(s,a,b,c,r,cor,fill){const t1=Math.atan2(a.y-b.y,a.x-b.x),t2=Math.atan2(c.y-b.y,c.x-b.x);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ const p={x:b.x+r*Math.cos(t1),y:b.y+r*Math.sin(t1)},q={x:b.x+r*Math.cos(t1+d),y:b.y+r*Math.sin(t1+d)};
+ G.el('path',{d:`M${b.x},${b.y} L${p.x},${p.y} A${r},${r} 0 0 ${d>0?1:0} ${q.x},${q.y} Z`,fill:fill||'none',stroke:cor,'stroke-width':2},s);return t1+d/2;}
+function marcas(s,a,b,k,cor){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+ for(let i=0;i<k;i++){const o=(i-(k-1)/2)*6;G.el('line',{x1:mx+ux*o-uy*8,y1:my+uy*o+ux*8,x2:mx+ux*o+uy*8,y2:my+uy*o-ux*8,stroke:cor||G.C.or,'stroke-width':2.5},s);}}
+function pontoArr(s,p,cor,nome,mover){const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:10,fill:cor||G.C.or,stroke:'#fff','stroke-width':3},g);if(nome)tx(s,p.x,p.y-16,nome);G.arrasta(s,g,mover);}
+const U=40;const un=v=>G.f1(v/U);
+
+const W=520,H=400,GR=20;let V,usouBotao=false;const feitas=new Set();
+const PRE={trap:[[120,300],[420,300],[340,140],[200,140]],para:[[100,300],[360,300],[440,140],[180,140]],ret:[[120,300],[420,300],[420,140],[120,140]],
+ los:[[260,360],[360,220],[260,80],[160,220]],qua:[[160,320],[360,320],[360,120],[160,120]],qq:[[100,320],[420,280],[380,100],[160,160]]};
+const set=k=>{V=PRE[k].map(([x,y])=>({x,y}));};set('qq');
+const snap=p=>({x:G.lim(Math.round(p.x/GR)*GR,GR,W-GR),y:G.lim(Math.round(p.y/GR)*GR,GR,H-GR)});
+const par=(a,b,c,d)=>Math.abs((b.x-a.x)*(d.y-c.y)-(b.y-a.y)*(d.x-c.x))<1e-6;
+function analisa(){const l=[0,1,2,3].map(i=>G.dist(V[i],V[(i+1)%4]));const ang=[0,1,2,3].map(i=>angV(V[(i+3)%4],V[i],V[(i+1)%4]));
+ const p1=par(V[0],V[1],V[3],V[2]),p2=par(V[1],V[2],V[0],V[3]);const np=(p1?1:0)+(p2?1:0);const retos=ang.every(a=>Math.abs(a-90)<0.5);const iguais=l.every(x=>Math.abs(x-l[0])<0.5);
+ const cruz=(()=>{const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));const c=(a,b,c2,d)=>o(a,b,c2)*o(a,b,d)<0&&o(c2,d,a)*o(c2,d,b)<0;return c(V[0],V[1],V[2],V[3])||c(V[1],V[2],V[3],V[0]);})();
+ let nome=cruz?'não é polígono (lados se cruzam)':retos&&iguais?'quadrado':retos?'retângulo':iguais?'losango':np===2?'paralelogramo':np===1?'trapézio':'quadrilátero qualquer';
+ return {l,ang,np,retos,iguais,nome,cruz,p1,p2};}
+function draw(){const s=G.svg($('fig'),W,H);for(let x=0;x<=W;x+=GR)G.el('line',{x1:x,y1:0,x2:x,y2:H,stroke:'#EEF1F7'},s);for(let y=0;y<=H;y+=GR)G.el('line',{x1:0,y1:y,x2:W,y2:y,stroke:'#EEF1F7'},s);
+ const A=analisa();G.el('polygon',{points:pstr(V),fill:A.cruz?'rgba(185,28,28,.1)':'rgba(247,130,31,.15)',stroke:A.cruz?G.C.rd:G.C.navy,'stroke-width':3},s);
+ // lados paralelos em azul
+ const lados=[[0,1],[1,2],[2,3],[3,0]];if(A.p1){[[0,1],[2,3]].forEach(([i,j])=>G.el('line',{x1:V[i].x,y1:V[i].y,x2:V[j].x,y2:V[j].y,stroke:G.C.bl,'stroke-width':5},s));}
+ if(A.p2){[[1,2],[3,0]].forEach(([i,j])=>G.el('line',{x1:V[i].x,y1:V[i].y,x2:V[j].x,y2:V[j].y,stroke:G.C.gr,'stroke-width':5},s));}
+ if(A.iguais)lados.forEach(([i,j])=>marcas(s,V[i],V[j],1));
+ V.forEach((v,i)=>{if(Math.abs(A.ang[i]-90)<0.5){const a=V[(i+3)%4],b=V[(i+1)%4];const u1={x:(a.x-v.x)/G.dist(a,v),y:(a.y-v.y)/G.dist(a,v)},u2={x:(b.x-v.x)/G.dist(b,v),y:(b.y-v.y)/G.dist(b,v)};const r=16;
+  G.el('path',{d:`M${v.x+u1.x*r},${v.y+u1.y*r} L${v.x+(u1.x+u2.x)*r},${v.y+(u1.y+u2.y)*r} L${v.x+u2.x*r},${v.y+u2.y*r}`,fill:'none',stroke:G.C.or,'stroke-width':2.5},s);}});
+ V.forEach((v,i)=>pontoArr(s,v,G.C.navy,'ABCD'[i],p=>{V[i]=snap(p);usouBotao=false;draw();}));
+ $('nm').innerHTML=`<span class="k">${A.nome}</span>`;
+ const pr=[[A.np>=1,'tem lados paralelos'],[A.np===2,'dois pares de lados paralelos'],[A.retos,'4 ângulos retos'],[A.iguais,'4 lados iguais']];
+ $('props').innerHTML=pr.map(([ok,t])=>`<span class="${ok?'g':''}">${ok?'✓':'✗'} ${t}</span>`).join('')+`<span>ângulos: ${A.ang.map(a=>Math.round(a)+'°').join(' + ')} = ${Math.round(A.ang.reduce((t,a)=>t+a,0))}°</span>`;
+ if(!usouBotao&&!A.cruz)feitas.add(A.nome);
+ $('mis').innerHTML=['trapézio','paralelogramo','retângulo','losango','quadrado'].map(t=>`<span class="${feitas.has(t)?'g':''}">${t}${feitas.has(t)?' ✓':''}</span>`).join('');}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{set(b.dataset.p);usouBotao=true;draw();});draw();
+
+</script>
+</body>
+</html>
