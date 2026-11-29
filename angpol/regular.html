@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polígonos regulares · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos Internos e Externos dos Polígonos</div><h1 id="title">Polígonos regulares</h1></header>
+<main>
+
+<div class="card"><div class="tabs"><button id="tab-ver" class="on">Explorar</button><button id="tab-des">Desafio</button></div>
+<div id="pn-ver"><div class="fig" id="fig"></div><label class="l" id="rn"></label><input type="range" id="sn" min="3" max="24" value="6">
+<div class="big" id="res"></div><div id="m"></div></div>
+<div id="pn-des" class="hide"><div class="placar" id="placar"></div><div class="big" id="perg"></div><input type="number" id="r" placeholder="sua resposta">
+<div class="ex"><button id="ok">Conferir</button><button id="nv" class="alt">Outra</button></div><div id="m2"></div></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const dir=(A,B)=>Math.atan2(A[1]-B[1],B[0]-A[0])/R; // direção de A para B em graus (y para cima)
+const norm=a=>((a%360)+360)%360;
+// polígono convexo de n vértices (anti-horário na tela, ou seja, horário em y para cima)
+function poli(n,cx,cy,r,mexe){const v=[];for(let i=0;i<n;i++){const a=90+i*360/n+(mexe?(Math.random()-.5)*(200/n):0);const rr=r*(mexe?0.85+Math.random()*.15:1);v.push([cx+rr*Math.cos(a*R),cy-rr*Math.sin(a*R)]);}return v;}
+// ângulo interno no vértice i (polígono convexo): de i para o seguinte e de i para o anterior
+function interno(v,i){const n=v.length,A=v[(i-1+n)%n],B=v[i],C=v[(i+1)%n];const a1=dir(B,C),a2=dir(B,A);return {a1,a2,m:norm(a2-a1)};}
+const COR=['#F7821F','#2457D6','#15803D','#7A4BB5','#D9363E','#0E7490','#CA8A04','#BE185D','#4B5563','#65A30D'];
+
+let n=6;
+function draw(){const s=G.svg($('fig'),560,360),cx=280,cy=185,r=140;n=+$('sn').value;$('rn').textContent=`Número de lados: ${n}`;
+ const v=poli(n,cx,cy,r,false);G.el('polygon',{points:pts(v),fill:'#EEF3FF',stroke:G.C.navy,'stroke-width':3},s);
+ const ie=180-360/n,ee=360/n;
+ // central
+ G.el('line',{x1:cx,y1:cy,x2:v[0][0],y2:v[0][1],stroke:G.C.gr,'stroke-width':2},s);G.el('line',{x1:cx,y1:cy,x2:v[1][0],y2:v[1][1],stroke:G.C.gr,'stroke-width':2},s);
+ setor(s,cx,cy,90,90+ee,30,'rgba(21,128,61,.4)','#fff');
+ // interno e externo no vértice 1
+ const {a1,m}=interno(v,1),B=v[1];setor(s,B[0],B[1],a1,a1+m,32,'rgba(36,87,214,.35)','#fff');
+ const d=dir(v[0],v[1]);G.el('line',{x1:B[0],y1:B[1],x2:B[0]+70*Math.cos(d*R),y2:B[1]-70*Math.sin(d*R),stroke:G.C.or,'stroke-width':2,'stroke-dasharray':'5 4'},s);
+ setor(s,B[0],B[1],d,dir(v[1],v[2]),40,'rgba(247,130,31,.5)','#fff');
+ G.el('circle',{cx,cy,r:4,fill:G.C.gr},s);
+ $('res').innerHTML=`<span style="color:#2457D6">interno ${br(ie,2)}°</span> · <span class="k">externo ${br(ee,2)}°</span> · <span style="color:#15803D">central ${br(ee,2)}°</span>`;
+ msg('m',`Externo = 360° ÷ ${n} = ${br(ee,2)}°. Interno = 180° − externo = ${br(ie,2)}°. Soma dos internos = ${(n-2)*180}°. Quanto mais lados, mais o polígono parece um círculo.`,'info');}
+$('sn').oninput=draw;draw();
+const BOA=[3,4,5,6,8,9,10,12,15,18,20,24,30,36];let cur;
+function nova(){const nn=pick(BOA),t=rnd(0,2);cur=t===0?{p:`Quanto mede o ângulo interno de um polígono regular de ${nn} lados?`,r:180-360/nn}:t===1?{p:`Um polígono regular tem ângulo externo de ${360/nn}°. Quantos lados tem?`,r:nn}:{p:`Um polígono regular tem ângulo interno de ${180-360/nn}°. Quantos lados tem?`,r:nn};
+ $('perg').textContent=cur.p;$('r').value='';msg('m2','');}
+$('ok').onclick=()=>{const x=parseFloat(String($('r').value).replace(',','.'));const ok=Math.abs(x-cur.r)<0.01;placar(ok);
+ msg('m2',ok?'Certo!':`A resposta é ${br(cur.r,2)}. Lembre: externo = 360° ÷ n e interno = 180° − externo.`,ok?'ok':'bad');};
+$('nv').onclick=nova;nova();
+tabs(['ver','des']);
+
+</script>
+</body>
+</html>
