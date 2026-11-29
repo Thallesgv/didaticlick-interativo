@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O marco dos cinco quilates · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O marco dos cinco quilates</h1></header>
+<main>
+<div class="card"><h2>V(m) em faixas</h2><p class="muted" style="margin-top:0">Mude a massa da gema e o preço por quilate de cada faixa (arraste ou use − e +). Dentro de cada faixa o valor é uma reta; nas divisas de 1, 5 e 10 ct ele pode saltar.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Massa da gema</b><input type="range"><span></span></div><div class="sl" id="p1"><b>Menos de 1 ct</b><input type="range"><span></span></div><div class="sl" id="p2"><b>De 1 a 5 ct</b><input type="range"><span></span></div><div class="sl" id="p3"><b>De 5 a 10 ct</b><input type="range"><span></span></div><div class="sl" id="p4"><b>10 ct ou mais</b><input type="range"><span></span></div><div class="kpi"><div>Faixa<b id="k1"></b></div><div>Preço por quilate<b id="k2"></b></div><div class="o">Valor<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const K=v=>MIL(F(v,0)),US=v=>'US$ '+K(v),RS=v=>'R$ '+K(v);
+// Eixos simples: devolve o SVG da grade.
+function GRADE(x0,x1,y0,y1,X,Y,xs,ys,fx,fy){let g='';ys.forEach(v=>{g+=LN(x0,Y(v),x1,Y(v),'#E5E7EB',1)+TX(x0-4,Y(v)+3,fy(v),{fs:8,a:'end',c:'#6B7280'});});
+ xs.forEach(v=>{g+=TX(X(v),y0+13,fx(v),{fs:8,c:'#6B7280'});});return g+LN(x0,y0,x1,y0,NAVY,1)+LN(x0,y0,x0,y1,NAVY,1);}
+const pf=v=>K(v)+' /ct',SM=SL('sm',0.1,12,0.01,3,()=>draw(),v=>F(v,2)+' ct'),P1=SL('p1',1000,40000,500,8000,()=>draw(),pf),P2=SL('p2',1000,40000,500,15000,()=>draw(),pf),P3=SL('p3',1000,40000,500,22000,()=>draw(),pf),P4=SL('p4',1000,40000,500,30000,()=>draw(),pf);
+const DV=[1,5,10],PS=()=>[P1,P2,P3,P4].map(s=>s.get()),fx=m=>m<1?0:m<5?1:m<10?2:3,V=m=>m*PS()[fx(m)];
+const tab=()=>q(P1.get(),8000)&&q(P2.get(),15000)&&q(P3.get(),22000)&&q(P4.get(),30000);
+MIS.def(()=>[
+ ['Com a tabela do catálogo (8 000, 15 000, 22 000, 30 000), ponha a massa em <b>5,00 ct</b>. Depois tire um centésimo com o −.',()=>tab()&&q(SM.get(),5),()=>US(V(5))+'. Com 4,99 ct seriam '+US(V(4.99))+': um salto de '+US(V(5)-V(4.99))+'.',()=>!tab()?'Volte a tabela do catálogo.':'Massa em 5,00 ct.'],
+ ['Com a mesma tabela, quanto vale a gema pequena de <b>2,10 ct</b>?',()=>tab()&&q(SM.get(),2.1),()=>US(V(2.1))+': 15 000 × 2,10.',()=>!tab()?'Volte a tabela do catálogo.':'Massa em 2,10 ct.'],
+ ['Mudando <b>só o preço da faixa de 1 a 5 ct</b>, faça o salto em 5 ct <b>sumir</b>.',()=>q(P1.get(),8000)&&q(P3.get(),22000)&&q(P4.get(),30000)&&q(P2.get(),P3.get()),()=>'1 a 5 ct a '+K(P2.get())+' por quilate: igual à faixa seguinte. Os saltos em 1 e 10 ct continuam.',()=>'As outras faixas em 8 000, 22 000 e 30 000. Salto agora: '+US(5*P3.get()-5*P2.get())+'.']]);
+function draw(){const W=340,H=240,x0=58,x1=325,y0=200,y1=20,ym=Math.max(...PS())*12*1.05,X=m=>x0+m/12*(x1-x0),Y=v=>y0-v/ym*(y0-y1);let g=RC(0,0,W,H,'#fff','rx="10"');
+ const st=ym>800000?200000:ym>300000?100000:50000,ys=[];for(let v=0;v<=ym;v+=st)ys.push(v);
+ g+=GRADE(x0,x1,y0,y1,X,Y,[0,1,5,10,12],ys,v=>String(v),v=>K(v));
+ const ps=PS(),ed=[0,1,5,10,12];for(let i=0;i<4;i++){const a=ed[i],b=ed[i+1];g+=LN(X(a),Y(a*ps[i]),X(b),Y(b*ps[i]),ORANGE,2.5);
+  g+=CIR(X(a),Y(a*ps[i]),3.5,ORANGE);if(i<3){g+=CIR(X(b),Y(b*ps[i]),3.5,'#fff','stroke="'+ORANGE+'" stroke-width="1.5"');if(Math.abs(ps[i]-ps[i+1])>1)g+=LN(X(b),Y(b*ps[i]),X(b),Y(b*ps[i+1]),VERM,1.2,'3 2');}}
+ const m=SM.get(),v=V(m);g+=LN(X(m),y0,X(m),Y(v),GEMA_E,1.2,'3 2')+CIR(X(m),Y(v),6,GEMA,'stroke="'+NAVY+'"');
+ g+=TX(x0+6,y1+10,'massa (ct) × preço da faixa',{fs:10,a:'start',c:'#6B7280'});
+ g+=TX(X(m)>200?X(m)-10:X(m)+8,Math.max(Y(v)-10,40),US(v),{fs:11,a:X(m)>200?'end':'start',c:GEMA_E});
+ const nm=['menos de 1 ct','1 a 5 ct','5 a 10 ct','10 ct ou mais'];
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=nm[fx(m)];$('k2').textContent=US(ps[fx(m)]);$('k3').textContent=US(v);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

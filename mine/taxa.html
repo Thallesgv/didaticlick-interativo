@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A taxa do comprador · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A taxa do comprador</h1></header>
+<main>
+<div class="card"><h2>taxa por faixas</h2><p class="muted" style="margin-top:0">Mude o preço do martelo, as três taxas e os dois limites das faixas (arraste ou use − e +). Cada taxa vale só para a parte do martelo dentro da sua faixa; o gráfico é a taxa contra o martelo.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Martelo</b><input type="range"><span></span></div><div class="sl" id="r1"><b>Taxa da 1ª faixa</b><input type="range"><span></span></div><div class="sl" id="r2"><b>Taxa da 2ª faixa</b><input type="range"><span></span></div><div class="sl" id="r3"><b>Taxa da 3ª faixa</b><input type="range"><span></span></div><div class="sl" id="l1"><b>Fim da 1ª faixa</b><input type="range"><span></span></div><div class="sl" id="l2"><b>Fim da 2ª faixa</b><input type="range"><span></span></div><div class="kpi"><div>Taxa do comprador<b id="k1"></b></div><div>Taxa efetiva<b id="k2"></b></div><div class="o">Total do comprador<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const K=v=>MIL(F(v,0)),US=v=>'US$ '+K(v),RS=v=>'R$ '+K(v);
+// Eixos simples: devolve o SVG da grade.
+function GRADE(x0,x1,y0,y1,X,Y,xs,ys,fx,fy){let g='';ys.forEach(v=>{g+=LN(x0,Y(v),x1,Y(v),'#E5E7EB',1)+TX(x0-4,Y(v)+3,fy(v),{fs:8,a:'end',c:'#6B7280'});});
+ xs.forEach(v=>{g+=TX(X(v),y0+13,fx(v),{fs:8,c:'#6B7280'});});return g+LN(x0,y0,x1,y0,NAVY,1)+LN(x0,y0,x0,y1,NAVY,1);}
+const pc=v=>F(v,1)+'%',SM=SL('sm',0,10000000,10000,500000,()=>draw(),US),R1=SL('r1',0,40,0.5,25,()=>draw(),pc),R2=SL('r2',0,40,0.5,20,()=>draw(),pc),R3=SL('r3',0,40,0.5,12,()=>draw(),pc),L1=SL('l1',500000,5000000,100000,1500000,()=>draw(),US),L2=SL('l2',2000000,9500000,100000,6000000,()=>draw(),US);
+const Tx=M=>{const a=L1.get(),b=Math.max(L2.get(),a);return R1.get()/100*Math.min(M,a)+R2.get()/100*Math.max(0,Math.min(M,b)-a)+R3.get()/100*Math.max(0,M-b);};
+const ny=()=>q(R1.get(),28)&&q(R2.get(),22)&&q(R3.get(),15)&&q(L1.get(),2000000)&&q(L2.get(),8000000);
+MIS.def(()=>[
+ ['Ponha a tabela de Nova York (<b>28%</b> até <b>2 milhões</b>, <b>22%</b> até <b>8 milhões</b>, <b>15%</b> acima) e o martelo do lote 41, <b>1 350 000</b>.',()=>ny()&&q(SM.get(),1350000),()=>'Taxa '+US(Tx(1350000))+'; a compradora paga '+US(1350000+Tx(1350000))+'.',()=>!ny()?'28%, 22%, 15%, 2 000 000 e 8 000 000.':'Martelo em 1 350 000.'],
+ ['Com a mesma tabela, qual a taxa de um lote de <b>3 milhões</b>?',()=>ny()&&q(SM.get(),3000000),()=>US(Tx(3000000))+': 560 000 da 1ª faixa e 220 000 da 2ª. Taxa efetiva '+F(Tx(3000000)/30000,1)+'%.',()=>!ny()?'Volte a tabela de Nova York.':'Martelo em 3 000 000.'],
+ ['Uma compradora pode gastar <b>2 milhões no total</b>. Ache o <b>maior martelo</b> (de 10 000 em 10 000) que cabe.',()=>ny()&&SM.get()+Tx(SM.get())<=2000000&&SM.get()+10000+Tx(SM.get()+10000)>2000000,()=>US(SM.get())+': total '+US(SM.get()+Tx(SM.get()))+'. A conta é 2 000 000 ÷ 1,28 ≈ 1 562 500.',()=>!ny()?'Volte a tabela de Nova York.':'Total agora: '+US(SM.get()+Tx(SM.get()))+'.']]);
+function draw(){const W=340,H=230,x0=58,x1=325,y0=195,y1=20,X=v=>x0+v/10000000*(x1-x0),ym=Math.max(Tx(10000000)*1.1,100000),Y=v=>y0-v/ym*(y0-y1);let g=RC(0,0,W,H,'#fff','rx="10"');
+ const st=ym>2000000?1000000:ym>800000?500000:200000,ys=[];for(let v=0;v<=ym;v+=st)ys.push(v);
+ g+=GRADE(x0,x1,y0,y1,X,Y,[0,2500000,5000000,7500000,10000000],ys,v=>F(v/1e6,1)+' mi',v=>K(v));
+ const a=L1.get(),b=Math.max(L2.get(),a),cs=['#2F5FA8',ORANGE,GEMA_E];[[0,a],[a,b],[b,10000000]].forEach(([u,w],i)=>{if(w>u)g+=LN(X(u),Y(Tx(u)),X(Math.min(w,10000000)),Y(Tx(Math.min(w,10000000))),cs[i],2.5);});
+ const M=SM.get();g+=LN(X(M),y0,X(M),Y(Tx(M)),VERM,1.2,'3 2')+CIR(X(M),Y(Tx(M)),6,VERM,'stroke="#fff"');
+ g+=TX(x0+6,y1+10,'taxa do comprador (US$)',{fs:10,a:'start',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=US(Tx(M));$('k2').textContent=M>0?F(Tx(M)/M*100,1)+'%':'—';$('k3').textContent=US(M+Tx(M));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
