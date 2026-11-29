@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilhas de cubinhos e vistas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sólidos Geométricos</div><h1 id="title">Pilhas de cubinhos e vistas</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Montar</button><button id="tab-desafio">Desafio: conte</button></div>
+<div class="card" id="pn-livre">
+<p class="muted" style="margin:0 0 6px;font-size:13px">Toque nas casas do tabuleiro (visto de cima) para empilhar cubinhos: cada toque põe mais um; depois de 4, a pilha zera. Arraste a pilha para girar.</p>
+<div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center;align-items:center"><div class="fig" id="tab" style="flex:0 0 auto"></div><div class="fig" id="fig" style="flex:1 1 280px"></div></div>
+<div class="big" id="tot"></div>
+<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><div style="text-align:center"><div class="fig" id="vf"></div><b style="color:var(--navy)">de frente</b></div>
+<div style="text-align:center"><div class="fig" id="vc"></div><b style="color:var(--navy)">de cima</b></div><div style="text-align:center"><div class="fig" id="vl"></div><b style="color:var(--navy)">de lado (direita)</b></div></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="alt" id="zera">Esvaziar</button></div></div>
+<div class="card hide" id="pn-desafio"><div class="placar" id="placar">Acertos: 0 de 0</div><div class="big" id="pq"></div>
+<p class="muted" style="margin:0 0 6px;font-size:13px;text-align:center">Gire a pilha para ver os escondidos. Lembre: um cubinho no alto precisa de outro embaixo.</p>
+<div class="fig" id="fig2"></div>
+<div class="row" style="gap:8px;margin-top:8px;align-items:flex-end"><div style="flex:1"><label class="l">Resposta</label><input type="number" id="r"></div><button id="conf">Conferir</button><button class="alt" id="prox">Outra pilha</button></div>
+<div id="dm"></div><div id="rev" style="display:flex;justify-content:center"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const S3={
+ rot(p,a,b){let[x,y,z]=p;let c=Math.cos(a),s=Math.sin(a);[x,z]=[c*x+s*z,-s*x+c*z];c=Math.cos(b);s=Math.sin(b);[y,z]=[c*y-s*z,s*y+c*z];return[x,y,z];},
+ sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+ cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ nrm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return a.map(v=>v/l);},
+ cen(P){const c=[0,0,0];P.forEach(p=>{c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];});return c.map(v=>v/P.length);},
+ newell(P){const n=[0,0,0];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);}return S3.nrm(n);},
+ tom(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.round(255-(255-v)*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;},
+};
+const LUZ=S3.nrm([-0.45,0.65,0.62]);
+function Vista(cont,W,H,draw,o){
+ const V=Object.assign({a:-0.62,b:0.42,u:80,W,H,cx:W/2,cy:H/2},o||{});
+ V.R=p=>S3.rot(p,V.a,V.b);V.P=p=>{const r=V.R(p);return [V.cx+r[0]*V.u,V.cy-r[1]*V.u,r[2]];};
+ V.desenha=()=>{const s=G.svg(cont,W,H);draw(s,V);return s;};
+ let d=null;cont.style.touchAction='none';
+ cont.addEventListener('pointerdown',e=>{if(V.trava)return;d={x:e.clientX,y:e.clientY};cont.setPointerCapture(e.pointerId);V.girando=true;});
+ cont.addEventListener('pointermove',e=>{if(!d)return;V.a+=(e.clientX-d.x)*0.012;V.b=G.lim(V.b+(e.clientY-d.y)*0.012,-1.5,1.5);d={x:e.clientX,y:e.clientY};V.desenha();});
+ const up=()=>{d=null;V.girando=false;};cont.addEventListener('pointerup',up);cont.addEventListener('pointercancel',up);
+ return V;}
+const pts2=Q=>Q.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+// desenha faces: L=[{p:[[x,y,z]..],cor,borda,opa}] ; o.cent = centro do sólido convexo (normais para fora, arestas ocultas tracejadas)
+function faces(s,V,Lf,o){o=o||{};
+ const R=Lf.map(f=>{const r=f.p.map(V.R);let n=S3.newell(r);
+  if(o.cent){const c=V.R(o.cent);if(S3.dot(n,S3.sub(S3.cen(r),c))<0)n=n.map(v=>-v);}
+  return {f,q:f.p.map(V.P),n,z:S3.cen(r)[2],vis:o.cent?n[2]>1e-6:true};});
+ R.sort((a,b)=>a.z-b.z);
+ if(o.cent&&o.ocultas!==false)R.filter(r=>!r.vis&&r.f.borda!==false).forEach(r=>G.el('polygon',{points:pts2(r.q),fill:'none',stroke:r.f.traco||G.C.navy,'stroke-width':1.3,'stroke-dasharray':'5 4',opacity:.55},s));
+ R.filter(r=>r.vis).forEach(r=>{const k=0.18+0.5*Math.abs(S3.dot(r.n,LUZ));const c=S3.tom(r.f.cor,k);
+  G.el('polygon',{points:pts2(r.q),fill:c,'fill-opacity':r.f.opa||0.9,stroke:r.f.borda===false?c:(r.f.traco||G.C.navy),'stroke-width':r.f.borda===false?0.8:2,'stroke-linejoin':'round'},s);});
+ return R;}
+
+const N=4;let h=[...Array(N)].map(()=>Array(N).fill(0));// h[x][r], r=0 fundo, r=N-1 frente
+if(q.get('h')){q.get('h').split(',').map(Number).forEach((v,i)=>{const x=i%N,r=N-1-Math.floor(i/N);if(r>=0)h[x][r]=G.lim(v||0,0,4);});}
+else{h[0][3]=3;h[1][3]=1;h[2][3]=1;h[0][2]=2;}
+const DIR=[[[1,0,0],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[[-1,0,0],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]],[[0,1,0],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]],
+ [[0,-1,0],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[[0,0,1],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[[0,0,-1],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]]];
+function pilha(s,V,H){const tem=(x,y,r)=>x>=0&&x<N&&r>=0&&r<N&&y>=0&&y<H[x][r];const L=[];
+ for(let x=0;x<N;x++)for(let r=0;r<N;r++)for(let y=0;y<H[x][r];y++)DIR.forEach(([d,P])=>{
+  // mundo: x -> x, y -> y, frente (r maior) -> z maior
+  if(tem(x+d[0],y+d[1],r+d[2]))return;const pts=P.map(p=>[x+p[0]-N/2,y+p[1],r+p[2]-N/2]);const n=V.R(d);if(n[2]<=1e-6)return;
+  L.push({p:pts,cor:G.C.or,opa:1,z:S3.cen(pts.map(V.R))[2]});});
+ // chão
+ const ch=[[-N/2,0,-N/2],[N/2,0,-N/2],[N/2,0,N/2],[-N/2,0,N/2]];G.el('polygon',{points:pts2(ch.map(V.P)),fill:'#EEF3FF',stroke:'#C9D3E6'},s);
+ for(let i=1;i<N;i++){[[[-N/2+i,0,-N/2],[-N/2+i,0,N/2]],[[-N/2,0,-N/2+i],[N/2,0,-N/2+i]]].forEach(([a,b])=>{const p=V.P(a),q2=V.P(b);G.el('line',{x1:p[0],y1:p[1],x2:q2[0],y2:q2[1],stroke:'#D7DEEA'},s);});}
+ L.sort((a,b)=>a.z-b.z).forEach(f=>{const n=S3.newell(f.p.map(V.R));const k=0.2+0.55*Math.abs(S3.dot(n,LUZ));G.el('polygon',{points:pts2(f.p.map(V.P)),fill:S3.tom(G.C.or,k),stroke:G.C.navy,'stroke-width':1.5,'stroke-linejoin':'round'},s);});}
+function grade(cont,cols,z){// cols: lista de alturas (de baixo p/ cima) ou matriz booleana
+ const w=cols.w*z+2,hh=cols.h*z+2;const s=G.svg(cont,Math.max(w,60),Math.max(hh,30));cols.cel.forEach(([i,j])=>G.el('rect',{x:1+i*z,y:1+(cols.h-1-j)*z,width:z,height:z,fill:'#DCE6FF',stroke:G.C.navy,'stroke-width':1.5},s));}
+function vistas(H){const fr={w:N,h:4,cel:[]},ci={w:N,h:N,cel:[]},la={w:N,h:4,cel:[]};
+ for(let x=0;x<N;x++){const m=Math.max(...H[x]);for(let y=0;y<m;y++)fr.cel.push([x,y]);}
+ for(let x=0;x<N;x++)for(let r=0;r<N;r++)if(H[x][r])ci.cel.push([x,N-1-r]);
+ for(let r=0;r<N;r++){const m=Math.max(...H.map(c=>c[r]));for(let y=0;y<m;y++)la.cel.push([N-1-r,y]);}// frente à esquerda
+ return {fr,ci,la};}
+const V1=Vista($('fig'),330,300,(s,V)=>pilha(s,V,h),{u:44,cy:190});
+function tabuleiro(){const z=46,s=G.svg($('tab'),N*z+2,N*z+30);
+ const t1=G.el('text',{x:(N*z)/2,y:12,'text-anchor':'middle','font-size':11,fill:G.C.gy},s);t1.textContent='fundo';
+ const t2=G.el('text',{x:(N*z)/2,y:N*z+28,'text-anchor':'middle','font-size':11,fill:G.C.gy},s);t2.textContent='frente';
+ for(let x=0;x<N;x++)for(let r=0;r<N;r++){const v=h[x][r];const g=G.el('g',{},s);g.style.cursor='pointer';
+  G.el('rect',{x:1+x*z,y:16+r*z,width:z,height:z,fill:v?S3.tom(G.C.or,0.2+0.18*v):'#fff',stroke:G.C.navy,'stroke-width':1.2},g);
+  if(v){const e=G.el('text',{x:1+x*z+z/2,y:16+r*z+z/2+7,'text-anchor':'middle','font-size':20,'font-weight':700,fill:G.C.navy},g);e.textContent=v;}
+  g.onclick=()=>{h[x][r]=(h[x][r]+1)%5;tudo();};}}
+function tudo(){tabuleiro();V1.desenha();const vs=vistas(h);grade($('vf'),vs.fr,18);grade($('vc'),vs.ci,18);grade($('vl'),vs.la,18);
+ const tot=h.flat().reduce((a,b)=>a+b,0);$('tot').innerHTML=`Cubinhos na pilha: <span class="k">${tot}</span> · quadradinhos na vista de cima: <span class="k">${vs.ci.cel.length}</span>`;}
+$('zera').onclick=()=>{h=h.map(c=>c.map(()=>0));tudo();};
+tudo();
+// desafio
+let dh,per;const V2=Vista($('fig2'),360,300,(s,V)=>pilha(s,V,dh),{u:46,cy:190});
+function proximo(){dh=[...Array(N)].map(()=>Array(N).fill(0));const k=rnd(4,7);for(let i=0;i<k;i++){const x=rnd(0,2),r=rnd(1,3);dh[x][r]=Math.max(dh[x][r],rnd(1,3));}
+ per=pick(['tot','tot','cima','frente']);$('pq').textContent=per==='tot'?'Quantos cubinhos tem a pilha?':per==='cima'?'Quantos quadradinhos aparecem na vista de cima?':'Quantos quadradinhos aparecem na vista de frente?';
+ $('r').value='';msg('dm','');$('rev').innerHTML='';V2.desenha();}
+$('prox').onclick=proximo;
+$('conf').onclick=()=>{const vs=vistas(dh);const c=per==='tot'?dh.flat().reduce((a,b)=>a+b,0):per==='cima'?vs.ci.cel.length:vs.fr.cel.length;const ok=+$('r').value===c;placar(ok);
+ msg('dm',ok?`Isso! São ${c}.`:`Ainda não: são ${c}. Veja abaixo a pilha vista de cima, com a altura de cada coluna.`,ok?'ok':'err');
+ const z=40,s=G.svg($('rev'),N*z+2,N*z+2);for(let x=0;x<N;x++)for(let r=0;r<N;r++){const v=dh[x][r];G.el('rect',{x:1+x*z,y:1+r*z,width:z,height:z,fill:v?S3.tom(G.C.or,0.2+0.18*v):'#fff',stroke:G.C.navy},s);
+  if(v){const e=G.el('text',{x:1+x*z+z/2,y:1+r*z+z/2+6,'text-anchor':'middle','font-size':17,'font-weight':700,fill:G.C.navy},s);e.textContent=v;}}};
+tabs(['livre','desafio'],t=>{if(t==='desafio'&&!dh)proximo();});
+
+</script>
+</body>
+</html>
