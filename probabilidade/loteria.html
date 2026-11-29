@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte sua loteria e veja a chance · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Probabilidade</div><h1 id="title">Monte sua loteria e veja a chance</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ln"></label><input type="range" id="sn" min="5" max="60" value="20">
+<label class="l" id="lk"></label><input type="range" id="sk" min="1" max="6" value="3">
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="sort">Sortear</button><button class="alt" id="aut">Escolher para mim</button><button class="alt" id="mega">Mega-Sena (6 de 60)</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const fr=(a,b)=>{const g=mdc(a,b)||1;return b===0?'—':(a===0?'0':(g>1?`${a}/${b} = ${a/g}/${b/g}`:`${a}/${b}`));};
+const pc=(a,b)=>(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function dado(s,x,y,w,n,cor,borda,pip){const g=G.el('g',{},s);G.el('rect',{x,y,width:w,height:w,rx:w*0.18,fill:cor||'#fff',stroke:borda||G.C.navy,'stroke-width':2},g);
+ PIPS[n].forEach(([a,b])=>G.el('circle',{cx:x+w/2+a*w*0.27,cy:y+w/2+b*w*0.27,r:w*0.085,fill:pip||G.C.navy},g));return g;}
+const C3=n=>n*(n-1)*(n-2)/6;
+function comb(n,k){let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+
+let N=20,K=3,esc=new Set(),sorteados=[],tent=0;
+function draw(){$('sn').value=N;$('sk').value=K;$('ln').textContent=`Números na cartela: ${N}`;$('lk').textContent=`Quantos você escolhe: ${K}`;
+ const cols=10,rows=Math.ceil(N/cols),u=52,s=G.svg($('fig'),600,rows*u+40);
+ for(let i=1;i<=N;i++){const x=40+((i-1)%cols)*u,y=20+Math.floor((i-1)/cols)*u,on=esc.has(i),sai=sorteados.includes(i);const g=G.el('g',{style:'cursor:pointer'},s);
+  G.el('circle',{cx:x+u/2-14,cy:y+u/2,r:20,fill:on?'#F7821F':'#fff',stroke:sai?'#15803D':'#9CA3AF','stroke-width':sai?4:1.5},g);tx(g,x+u/2-14,y+u/2+5,String(i).padStart(2,'0'),{'font-size':13,fill:on?'#fff':G.C.navy});
+  g.onclick=()=>{if(on)esc.delete(i);else if(esc.size<K)esc.add(i);sorteados=[];draw();};}
+ const tot=comb(N,K),ac=sorteados.filter(v=>esc.has(v)).length;
+ $('res').innerHTML=`${fmt(tot)} apostas possíveis · P(acertar tudo) = <span class="k">1/${fmt(tot)}</span>`;
+ msg('m',esc.size<K?`Escolha ${K-esc.size} número${K-esc.size>1?'s':''} na cartela (ou toque em “Escolher para mim”).`:
+  sorteados.length?`Sorteio ${tent}: ${sorteados.map(v=>String(v).padStart(2,'0')).join(', ')}. Você acertou ${ac} de ${K}.${ac===K?' Ganhou!':''} Chance de acertar tudo: ${(100/tot).toLocaleString('pt-BR',{maximumSignificantDigits:3})}%.`:
+  `Contagem: ${Array.from({length:K},(_,i)=>N-i).join(' · ')} em ordem, dividido por ${K}! = ${fmt(tot)}. Agora sorteie.`,ac===K&&sorteados.length?'ok':'info');}
+$('sn').oninput=()=>{N=+$('sn').value;esc=new Set([...esc].filter(v=>v<=N));sorteados=[];tent=0;draw();};
+$('sk').oninput=()=>{K=+$('sk').value;esc=new Set([...esc].slice(0,K));sorteados=[];tent=0;draw();};
+$('aut').onclick=()=>{esc=new Set();while(esc.size<K)esc.add(rnd(1,N));sorteados=[];draw();};
+$('mega').onclick=()=>{N=60;K=6;esc=new Set();sorteados=[];tent=0;draw();};
+$('sort').onclick=()=>{if(esc.size<K)return draw();const st=new Set();while(st.size<K)st.add(rnd(1,N));sorteados=[...st].sort((a,b)=>a-b);tent++;draw();};draw();
+
+</script>
+</body>
+</html>

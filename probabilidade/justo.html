@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste se o jogo é justo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Probabilidade</div><h1 id="title">Teste se o jogo é justo</h1></header>
+<main>
+
+<div class="card"><label class="l">Regra do jogo com dois dados</label><div class="ex" id="regras"></div>
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="um">Jogar 1 partida</button><button class="alt" id="cem">Jogar 100</button><button class="alt" id="zera">Zerar</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const fr=(a,b)=>{const g=mdc(a,b)||1;return b===0?'—':(a===0?'0':(g>1?`${a}/${b} = ${a/g}/${b/g}`:`${a}/${b}`));};
+const pc=(a,b)=>(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function dado(s,x,y,w,n,cor,borda,pip){const g=G.el('g',{},s);G.el('rect',{x,y,width:w,height:w,rx:w*0.18,fill:cor||'#fff',stroke:borda||G.C.navy,'stroke-width':2},g);
+ PIPS[n].forEach(([a,b])=>G.el('circle',{cx:x+w/2+a*w*0.27,cy:y+w/2+b*w*0.27,r:w*0.085,fill:pip||G.C.navy},g));return g;}
+const C3=n=>n*(n-1)*(n-2)/6;
+function comb(n,k){let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+
+const REG=[['soma',(a,b)=>(a+b)%2===0,'Ana: soma par · Beto: soma ímpar'],['produto',(a,b)=>(a*b)%2===0,'Ana: produto par · Beto: produto ímpar'],
+ ['maior',(a,b)=>a+b>=7,'Ana: soma 7 ou mais · Beto: soma até 6'],['dif',(a,b)=>Math.abs(a-b)<=1,'Ana: diferença 0 ou 1 · Beto: diferença 2 ou mais'],['meio',(a,b)=>a+b>=6&&a+b<=8,'Ana: soma 6, 7 ou 8 · Beto: outras somas']];
+let r=1,pa=0,pb=0,ult=null;
+$('regras').innerHTML=REG.map((x,i)=>`<button data-i="${i}">${x[0]==='soma'?'soma par/ímpar':x[0]==='produto'?'produto par/ímpar':x[0]==='maior'?'soma ≥ 7':x[0]==='dif'?'diferença':'soma 6 a 8'}</button>`).join('');
+[...$('regras').children].forEach(b=>b.onclick=()=>{r=+b.dataset.i;pa=pb=0;ult=null;draw();});
+function draw(){[...$('regras').children].forEach(b=>b.className=+b.dataset.i===r?'on':'alt');const f=REG[r][1],s=G.svg($('fig'),600,300),cw=36,x0=40,y0=40;let na=0;
+ for(let j=1;j<=6;j++)tx(s,x0+(j-0.5)*cw,y0-10,j,{'font-size':13,fill:'#2457D6'});
+ for(let i=1;i<=6;i++){tx(s,x0-14,y0+(i-0.5)*cw+5,i,{'font-size':13,fill:'#F7821F'});for(let j=1;j<=6;j++){const A_=f(i,j);if(A_)na++;const hit=ult&&ult[0]===i&&ult[1]===j;
+  caixa(s,x0+(j-1)*cw+1,y0+(i-1)*cw+1,cw-2,cw-2,A_?'A':'B',A_?'#DCE6FB':'#FDE3CC',hit?'#15803D':G.C.navy,13);if(hit)G.el('rect',{x:x0+(j-1)*cw,y:y0+(i-1)*cw,width:cw,height:cw,fill:'none',stroke:'#15803D','stroke-width':4},s);}}
+ tx(s,420,40,REG[r][2],{'font-size':12,fill:G.C.navy,'font-weight':400});
+ const bx=300,bw=270;G.el('rect',{x:bx,y:70,width:bw*na/36,height:34,fill:'#8FA9E8'},s);G.el('rect',{x:bx+bw*na/36,y:70,width:bw*(36-na)/36,height:34,fill:'#F2A766'},s);
+ tx(s,bx+6,124,`Ana ${na}/36`,{'font-size':13,'text-anchor':'start',fill:'#2457D6'});tx(s,bx+bw,124,`Beto ${36-na}/36`,{'font-size':13,'text-anchor':'end',fill:G.C.or});
+ const n=pa+pb;if(n){G.el('rect',{x:bx,y:160,width:bw*pa/n,height:34,fill:'#2457D6'},s);G.el('rect',{x:bx+bw*pa/n,y:160,width:bw*pb/n,height:34,fill:'#F7821F'},s);
+  tx(s,bx+6,214,`vitórias Ana: ${pa}`,{'font-size':13,'text-anchor':'start',fill:'#2457D6'});tx(s,bx+bw,214,`Beto: ${pb}`,{'font-size':13,'text-anchor':'end',fill:G.C.or});tx(s,bx+bw/2,150,`${n} partidas jogadas`,{'font-size':12,fill:G.C.gy,'font-weight':400});}
+ if(ult){dado(s,300,236,44,ult[0],'#FDE3CC');dado(s,356,236,44,ult[1],'#DCE6FB');tx(s,470,264,f(ult[0],ult[1])?'Ana ganhou':'Beto ganhou',{'font-size':15,fill:f(ult[0],ult[1])?'#2457D6':G.C.or});}
+ const justo=na===18;$('res').innerHTML=justo?'<span class="k" style="color:#15803D">Jogo justo</span>: 18 a 18':`<span class="k">Não é justo</span>: ${na} a ${36-na}`;
+ msg('m',justo?'Os dois têm a mesma chance, 1/2.':`${na>18?'Ana':'Beto'} tem mais casos na tabela. Jogue muitas partidas e veja a diferença aparecer nas vitórias.`,justo?'ok':'info');}
+function joga(){ult=[rnd(1,6),rnd(1,6)];REG[r][1](ult[0],ult[1])?pa++:pb++;}
+$('um').onclick=()=>{joga();draw();};$('cem').onclick=()=>{for(let i=0;i<100;i++)joga();draw();};$('zera').onclick=()=>{pa=pb=0;ult=null;draw();};draw();
+
+</script>
+</body>
+</html>
