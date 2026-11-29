@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A lei de Bragg · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A lei de Bragg</h1></header>
+<main>
+<div class="card"><h2>n × λ = 2 × d × sen θ</h2><p class="muted" style="margin-top:0">Mude a distância d entre os planos de átomos, a onda λ dos raios X e o ângulo 2θ do detector (arraste ou use − e +). O caminho a mais do raio de baixo, medido em ondas, decide: número inteiro, os raios se reforçam e aparece um pico.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Distância entre os planos (d)</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Onda dos raios X (λ)</b><input type="range"><span></span></div><div class="sl" id="st"><b>Ângulo do detector (2θ)</b><input type="range"><span></span></div><div class="kpi"><div>Caminho a mais<b id="k1"></b></div><div>Em ondas<b id="k2"></b></div><div class="o">O detector vê<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c=='-'?'⁻':c)).join('');
+const CIENT=(v,d)=>{if(v==0)return '0';const e=Math.floor(Math.log10(Math.abs(v))+1e-9);let m=v/Math.pow(10,e);if(Math.round(m*Math.pow(10,d))>=10*Math.pow(10,d)){m/=10;return F(m,d)+' × 10'+SUP(e+1);}return F(m,d)+' × 10'+SUP(e);};
+const MIL=s=>{const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const SD=SL('sd',1,20,0.01,4,()=>draw(),v=>F(v,2)+' Å'),SLm=SL('sl',0.5,20,0.0001,1.5418,()=>draw(),v=>F(v,4)+' Å'),ST=SL('st',1,170,0.01,30,()=>draw(),v=>F(v,2)+'°');
+const ond=t=>2*SD.get()*S(t/2)/SLm.get(),I=t=>{const x=ond(t),N=12,s=Math.sin(Math.PI*x);return Math.abs(s)<1e-9?1:Math.pow(Math.sin(N*Math.PI*x)/(N*s),2);},pico=()=>I(ST.get())>0.9;
+MIS.def(()=>[
+ ['Com d = <b>7,92 Å</b> e os raios X do cobre (<b>1,5418 Å</b>), ache o ângulo do <b>pico</b> da pedra.',()=>q(SD.get(),7.92)&&q(SLm.get(),1.5418)&&Math.abs(ond(ST.get())-1)<0.004,()=>'2θ = '+F(ST.get(),2)+'°: o raio de baixo anda exatamente uma onda a mais. É o pico de 11,17° do difratômetro.',()=>!(q(SD.get(),7.92)&&q(SLm.get(),1.5418))?'d = 7,92 Å e λ = 1,5418 Å.':'Agora o caminho a mais é '+F(ond(ST.get()),3)+' onda.'],
+ ['Ainda com d = 7,92 Å, ache o pico de <b>segunda ordem</b> (duas ondas a mais).',()=>q(SD.get(),7.92)&&q(SLm.get(),1.5418)&&Math.abs(ond(ST.get())-2)<0.006,()=>'2θ = '+F(ST.get(),2)+'°: n = 2. Os mesmos planos dão vários picos, um para cada número inteiro de ondas.',()=>!(q(SD.get(),7.92)&&q(SLm.get(),1.5418))?'d = 7,92 Å e λ = 1,5418 Å.':'Agora: '+F(ond(ST.get()),3)+' ondas.'],
+ ['Ponha uma onda <b>maior que 2 × d</b> e mostre que não há pico em ângulo nenhum.',()=>SLm.get()>2*SD.get(),'Com λ maior que 2d, nem a 180° o caminho a mais chega a uma onda. É por isso que a luz visível, de 5 000 Å, não difrata na rede.',()=>'Agora λ = '+F(SLm.get(),2)+' Å e 2d = '+F(2*SD.get(),2)+' Å.']]);
+function draw(){const W=340,H=290;let g=RC(0,0,W,H,'#fff','rx="10"');const t=ST.get(),th=t/2,yp1=70,yp2=115;
+ for(const y of [yp1,yp2])for(let k=0;k<9;k++)g+=CIR(30+k*24,y,3.5,'#12808A','');
+ const L=70,xa=110,xb=xa+(yp2-yp1)/Math.tan(Math.max(th,1)*RAD)*0;
+ g+=LN(xa-L*Cc(th),yp1-L*S(th),xa,yp1,'#F2B705',2)+LN(xa,yp1,xa+L*Cc(th),yp1-L*S(th),'#F2B705',2);
+ g+=LN(xa+12-L*Cc(th),yp2-L*S(th),xa+12,yp2,'#E08A00',2)+LN(xa+12,yp2,xa+12+L*Cc(th),yp2-L*S(th),'#E08A00',2);
+ g+=LN(250,yp1,250,yp2,ORANGE,1.2)+TX(256,(yp1+yp2)/2+4,'d',{fs:12,a:'start',c:ORANGE});
+ g+=TX(320,30,pico()?'pico! os raios se reforçam':'sem pico',{fs:12,a:'end',c:pico()?VERDE_E:'#6B7280'});
+ const gx=30,gy=150,gw=290,gh=90,X=a=>gx+a/180*gw;g+=RC(gx,gy,gw,gh,'#F8FAFC','stroke="#CBD5E1"');let pl=[];for(let a=1;a<=179;a+=0.25)pl.push([X(a),gy+gh-I(a)*gh*0.95]);
+ g+=PL(pl,NAVY,1.2)+LN(X(t),gy,X(t),gy+gh,ORANGE,1.5,'3 3');for(const a of [0,30,60,90,120,150,180])g+=TX(X(a),gy+gh+13,a+'°',{fs:8});
+ g+=TX(gx,gy-6,'contagens do detector em cada ângulo 2θ',{fs:9,a:'start',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(2*SD.get()*S(th),3)+' Å';$('k2').textContent=F(ond(t),3);$('k3').textContent=pico()?'um pico':'quase nada';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
