@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escolha caminhos entre cidades · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lin input[type=text]{width:160px;font-size:18px;padding:4px;text-transform:uppercase}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem: o Princípio Multiplicativo</div><h1 id="title">Escolha caminhos entre cidades</h1></header>
+<main>
+
+<div class="card"><label class="l" id="l1"></label><input type="range" id="s1" min="1" max="4" value="3">
+<label class="l" id="l2"></label><input type="range" id="s2" min="1" max="4" value="2">
+<label class="l" id="l3"></label><input type="range" id="s3" min="0" max="4" value="2">
+<div class="fig" id="fig"></div><div class="ex"><button id="ver">Mostrar um caminho por vez</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+function bola(s,x,y,r,t,cor,fs){G.el('circle',{cx:x,cy:y,r,fill:cor,stroke:G.C.navy,'stroke-width':1.5},s);return tx(s,x,y+(fs||13)*0.36,t,{'font-size':fs||13});}
+const fat=n=>n<=1?1:n*fat(n-1);
+const PAL=['#FDE3CC','#DCE6FB','#DCFCE7','#EBDDF7','#FEF3C7','#E0F2FE','#FCE7F3','#F3F4F6'];
+function slider(id,v){$(id).value=v;}
+
+let ab=3,bc=2,dr=2,k=-1,tm=null;
+function caminhos(){const L=[];for(let i=0;i<ab;i++)for(let j=0;j<bc;j++)L.push({tipo:'B',i,j});for(let d=0;d<dr;d++)L.push({tipo:'D',d});return L;}
+function draw(){slider('s1',ab);slider('s2',bc);slider('s3',dr);$('l1').textContent=`Estradas de A até B: ${ab}`;$('l2').textContent=`Estradas de B até C: ${bc}`;$('l3').textContent=`Estradas diretas de A até C: ${dr}`;
+ const s=G.svg($('fig'),600,300),A={x:60,y:200},B={x:300,y:60},C={x:540,y:200},L=caminhos(),cur=k>=0?L[k]:null;
+ const arco=(P,Q,i,n,cor,on,cv)=>{const mx=(P.x+Q.x)/2,my=(P.y+Q.y)/2,dx=Q.x-P.x,dy=Q.y-P.y,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,o=(i-(n-1)/2)*cv;
+  G.el('path',{d:`M${P.x},${P.y} Q${mx+nx*o*2},${my+ny*o*2} ${Q.x},${Q.y}`,fill:'none',stroke:on?'#F7821F':cor,'stroke-width':on?5:2.2},s);return {x:mx+nx*o,y:my+ny*o};};
+ for(let i=0;i<ab;i++){const p=arco(A,B,i,ab,'#8FA9E8',cur&&cur.tipo==='B'&&cur.i===i,22);tx(s,p.x-10,p.y-4,i+1,{'font-size':11,fill:'#2457D6'});}
+ for(let j=0;j<bc;j++){const p=arco(B,C,j,bc,'#8FA9E8',cur&&cur.tipo==='B'&&cur.j===j,22);tx(s,p.x+10,p.y-4,'abcd'[j],{'font-size':11,fill:'#2457D6'});}
+ for(let d=0;d<dr;d++){const p=arco(A,C,d,dr,'#F2A766',cur&&cur.tipo==='D'&&cur.d===d,-26);tx(s,p.x,p.y+16,'D'+(d+1),{'font-size':11,fill:G.C.or});}
+ [[A,'A'],[B,'B'],[C,'C']].forEach(([P,t])=>bola(s,P.x,P.y,20,t,'#fff',16));
+ const vb=ab*bc;$('res').innerHTML=`<span style="color:#2457D6">${ab} · ${bc} = ${vb}</span> + <span style="color:#F7821F">${dr}</span> = <span class="k">${vb+dr}</span> caminhos`;
+ msg('m',cur?`Caminho ${k+1} de ${L.length}: ${cur.tipo==='B'?`estrada ${cur.i+1} até B e depois estrada ${'abcd'[cur.j]} até C`:`estrada direta D${cur.d+1}`}.`:
+  'Passando por B são duas etapas (multiplique). Direto é outro caso (some).');}
+['s1','s2','s3'].forEach((id,i)=>$(id).oninput=()=>{clearInterval(tm);k=-1;const v=+$(id).value;if(i===0)ab=v;else if(i===1)bc=v;else dr=v;draw();});
+$('ver').onclick=()=>{clearInterval(tm);k=0;draw();tm=setInterval(()=>{k++;if(k>=caminhos().length){clearInterval(tm);k=-1;}draw();},900);};draw();
+
+</script>
+</body>
+</html>

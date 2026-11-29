@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forme grupos e veja as repetições · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lin input[type=text]{width:160px;font-size:18px;padding:4px;text-transform:uppercase}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem: o Princípio Multiplicativo</div><h1 id="title">Forme grupos e veja as repetições</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ln"></label><input type="range" id="sn" min="3" max="6" value="4">
+<label class="l" id="lk"></label><input type="range" id="sk" min="2" max="3" value="2">
+<div class="ex"><button id="ord">Em ordem (cargos)</button><button id="sem">Sem ordem (grupo)</button></div>
+<div class="fig" id="fig"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+function bola(s,x,y,r,t,cor,fs){G.el('circle',{cx:x,cy:y,r,fill:cor,stroke:G.C.navy,'stroke-width':1.5},s);return tx(s,x,y+(fs||13)*0.36,t,{'font-size':fs||13});}
+const fat=n=>n<=1?1:n*fat(n-1);
+const PAL=['#FDE3CC','#DCE6FB','#DCFCE7','#EBDDF7','#FEF3C7','#E0F2FE','#FCE7F3','#F3F4F6'];
+function slider(id,v){$(id).value=v;}
+
+let n=4,k=2,junta=false;
+function lista(){const L=[];const rec=(a)=>{if(a.length===k){L.push(a.slice());return;}for(let i=0;i<n;i++)if(!a.includes(i)){a.push(i);rec(a);a.pop();}};rec([]);return L;}
+function draw(){slider('sn',n);$('sk').max=Math.min(3,n);k=Math.min(k,n);slider('sk',k);$('ln').textContent=`Alunos: ${n}`;$('lk').textContent=`Tamanho do grupo: ${k}`;
+ $('ord').className=junta?'alt':'on';$('sem').className=junta?'on':'alt';
+ const L=lista(),gr={};L.forEach(a=>{const c=a.slice().sort().join('');if(!(c in gr))gr[c]=Object.keys(gr).length;});
+ const itens=junta?Object.keys(gr).map(c=>c.split('').map(Number)):L;const cols=k===2?6:5,cw=560/cols,ch=34,rows=Math.ceil(itens.length/cols);
+ const s=G.svg($('fig'),600,Math.max(120,rows*ch+20));
+ itens.forEach((a,q)=>{const c=a.slice().sort().join(''),x=20+(q%cols)*cw,y=10+Math.floor(q/cols)*ch;caixa(s,x+3,y,cw-6,ch-6,a.map(i=>'ABCDEF'[i]).join(''),PAL[gr[c]%PAL.length],G.C.navy,14);});
+ const ordem=L.length,sem=Object.keys(gr).length;
+ $('res').innerHTML=junta?`${fmt(ordem)} ÷ ${k}! = ${fmt(ordem)} ÷ ${fat(k)} = <span class="k">${sem}</span> grupos`:`${Array.from({length:k},(_,i)=>n-i).join(' · ')} = <span class="k">${fmt(ordem)}</span> em ordem`;
+ msg('m',junta?`Juntando as ordens de cada grupo, sobram ${sem} grupos. Cada um aparecia ${fat(k)} vezes (${k}! ordens).`:
+  `Mesma cor = mesmo grupo em outra ordem. Para cargos (presidente e vice…) todas contam: ${fmt(ordem)}. Toque em “Sem ordem” para juntar as repetidas.`,junta?'ok':'info');}
+$('sn').oninput=()=>{n=+$('sn').value;draw();};$('sk').oninput=()=>{k=+$('sk').value;draw();};$('ord').onclick=()=>{junta=false;draw();};$('sem').onclick=()=>{junta=true;draw();};draw();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gire as rodas do cadeado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lin input[type=text]{width:160px;font-size:18px;padding:4px;text-transform:uppercase}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem: o Princípio Multiplicativo</div><h1 id="title">Gire as rodas do cadeado</h1></header>
+<main>
+
+<div class="card"><label class="l" id="lr"></label><input type="range" id="sr" min="1" max="6" value="3">
+<label class="l" id="ls"></label><div class="ex"><button id="t10">algarismos (10)</button><button id="t26">letras (26)</button><button id="t2">só 0 e 1 (2)</button></div>
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="sorteia">Sortear uma senha secreta</button><button class="alt" id="tenta">Tentar todas, em ordem</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+function bola(s,x,y,r,t,cor,fs){G.el('circle',{cx:x,cy:y,r,fill:cor,stroke:G.C.navy,'stroke-width':1.5},s);return tx(s,x,y+(fs||13)*0.36,t,{'font-size':fs||13});}
+const fat=n=>n<=1?1:n*fat(n-1);
+const PAL=['#FDE3CC','#DCE6FB','#DCFCE7','#EBDDF7','#FEF3C7','#E0F2FE','#FCE7F3','#F3F4F6'];
+function slider(id,v){$(id).value=v;}
+
+let n=3,base=10,rod=[0,0,0,0,0,0],seg=null,tm=null,tent=0;
+const SIM=k=>base===26?String.fromCharCode(65+k):String(k);
+function draw(){slider('sr',n);$('lr').textContent=`Rodas: ${n}`;$('ls').textContent='Cada roda tem:';['t10','t26','t2'].forEach((b,i)=>$(b).className=[10,26,2][i]===base?'on':'alt');
+ const s=G.svg($('fig'),600,250),w=Math.min(80,480/n),x0=300-n*(w+10)/2;
+ G.el('path',{d:`M${210},${95} L210,40 Q300,-10 390,40 L390,95`,fill:'none',stroke:'#9CA3AF','stroke-width':14},s);
+ G.el('rect',{x:x0-25,y:90,width:n*(w+10)+40,height:130,rx:18,fill:G.C.navy},s);
+ for(let i=0;i<n;i++){const x=x0+i*(w+10);G.el('rect',{x,y:105,width:w,height:100,rx:10,fill:'#fff',stroke:'#F7821F','stroke-width':2},s);
+  tx(s,x+w/2,128,SIM((rod[i]+base-1)%base),{'font-size':13,fill:'#9CA3AF'});tx(s,x+w/2,168,SIM(rod[i]),{'font-size':30});tx(s,x+w/2,198,SIM((rod[i]+1)%base),{'font-size':13,fill:'#9CA3AF'});
+  const up=G.el('g',{style:'cursor:pointer'},s);G.el('rect',{x,y:105,width:w,height:50,fill:'transparent'},up);up.onclick=()=>{rod[i]=(rod[i]+base-1)%base;draw();};
+  const dn=G.el('g',{style:'cursor:pointer'},s);G.el('rect',{x,y:155,width:w,height:50,fill:'transparent'},dn);dn.onclick=()=>{rod[i]=(rod[i]+1)%base;draw();};}
+ tx(s,300,242,'toque em cima ou embaixo de uma roda para girá-la',{'font-size':12,fill:G.C.gy,'font-weight':400});
+ const tot=Math.pow(base,n);$('res').innerHTML=`${Array(n).fill(base).join(' · ')} = <span class="k">${fmt(tot)}</span> senhas`;
+ if(seg){const ok=seg.every((v,i)=>v===rod[i]);if(ok){clearInterval(tm);msg('m',`Abriu! A senha era ${seg.map(SIM).join('')}. ${tent?`Foram ${fmt(tent)} tentativas de ${fmt(tot)}.`:''}`,'ok');return;}
+  msg('m',`Há uma senha secreta entre ${fmt(tot)}. ${tent?`Tentativas: ${fmt(tent)}.`:'Gire as rodas ou deixe o robô tentar todas.'}`);}
+ else msg('m',`Cada roda nova multiplica o número de senhas por ${base}. Com ${n} roda${n>1?'s':''}: ${fmt(tot)}.`);}
+function reset(){clearInterval(tm);rod=[0,0,0,0,0,0];seg=null;tent=0;}
+$('sr').oninput=()=>{n=+$('sr').value;reset();draw();};$('t10').onclick=()=>{base=10;reset();draw();};$('t26').onclick=()=>{base=26;reset();draw();};$('t2').onclick=()=>{base=2;reset();draw();};
+$('sorteia').onclick=()=>{reset();seg=Array.from({length:n},()=>rnd(0,base-1));draw();};
+$('tenta').onclick=()=>{if(!seg)seg=Array.from({length:n},()=>rnd(0,base-1));clearInterval(tm);rod=[0,0,0,0,0,0];tent=1;const tot=Math.pow(base,n),passo=Math.max(1,Math.ceil(tot/150));
+ tm=setInterval(()=>{for(let k=0;k<passo;k++){if(seg.every((v,i)=>v===rod[i]))break;let i=n-1;while(i>=0){rod[i]++;if(rod[i]<base)break;rod[i]=0;i--;}tent++;}draw();},40);};
+draw();
+
+</script>
+</body>
+</html>
