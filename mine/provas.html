@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As provas do laudo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>As provas do laudo</h1></header>
+<main>
+<div class="card"><h2>Só fica quem passa em todas</h2><p class="muted" style="margin-top:0">Mude a densidade, a birrefringência e a dureza de Mohs de uma pedra desconhecida (arraste ou use − e +). Cada faixa é o intervalo aceito para a elbaíta (azul) e para a apatita (verde); a linha laranja é a medida.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Densidade</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Birrefringência</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Dureza de Mohs</b><input type="range"><span></span></div><div class="kpi"><div>Elbaíta passa em<b id="k1"></b></div><div>Apatita passa em<b id="k2"></b></div><div class="o">O laudo diz<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const MO=[['talco',1,1],['gipsita',2,2],['calcita',3,14],['fluorita',4,21],['apatita',5,48],['ortoclásio',6,72],['quartzo',7,100],['topázio',8,200],['coríndon',9,400],['diamante',10,1500]];
+const MH=v=>F(v,1).replace(',0','');
+const SD=SL('sd',2.5,3.6,0.01,2.7,()=>draw(),v=>F(v,2)),SBr=SL('sb',0,0.05,0.001,0.01,()=>draw(),v=>F(v,3)),SH=SL('sh',1,10,0.5,3,()=>draw(),v=>MH(v));
+const PR=[['densidade',SD,2.5,3.6,[2.9,3.1],[3.14,3.24],2],['birrefringência',SBr,0,0.05,[0.018,0.04],[0.001,0.005],3],['dureza de Mohs',SH,1,10,[7,8],[4.5,5.5],1]];
+const den=(i,j)=>{const p=PR[i],v=p[1].get(),r=p[4+j];return v>=r[0]-1e-9&&v<=r[1]+1e-9;},nE=()=>[0,1,2].filter(i=>den(i,0)).length,nA=()=>[0,1,2].filter(i=>den(i,1)).length;
+const laudo=()=>nE()==3?'elbaíta':nA()==3?'apatita':'nenhuma das duas';
+MIS.def(()=>[
+ ['Ponha a <b>pedra do Seu Jorge</b>: densidade 3,06, birrefringência 0,020, dureza 7,5.',()=>q(SD.get(),3.06)&&q(SBr.get(),0.02)&&q(SH.get(),7.5),'A elbaíta passa nas três; a apatita, em nenhuma.',()=>'3,06; 0,020; 7,5.'],
+ ['Ponha uma <b>apatita típica</b>: densidade 3,19, birrefringência 0,003, dureza 5.',()=>q(SD.get(),3.19)&&q(SBr.get(),0.003)&&q(SH.get(),5),'Agora é a apatita que passa nas três. Seria o laudo que o comprador queria.',()=>'3,19; 0,003; 5.'],
+ ['Monte uma pedra que passa em <b>duas provas da elbaíta</b> e <b>falha só na dureza</b>.',()=>den(0,0)&&den(1,0)&&!den(2,0),'Basta uma falha: não é elbaíta. Se também não é apatita, o laboratório precisa de outras provas, como os raios X.',()=>!den(0,0)?'A densidade ainda está fora da faixa da elbaíta.':!den(1,0)?'A birrefringência ainda está fora da faixa da elbaíta.':'A dureza ainda passa: tire-a da faixa.']]);
+function draw(){const W=340,H=230,x0=20,x1=320;let g=RC(0,0,W,H,'#fff','rx="10"');
+ PR.forEach((p,i)=>{const y=30+i*62,X=v=>x0+(v-p[2])/(p[3]-p[2])*(x1-x0),v=p[1].get();
+  g+=TX(x0,y,p[0],{fs:11,a:'start',c:NAVY})+RC(x0,y+8,x1-x0,26,'#F3F4F6','rx="4"');
+  g+=RC(X(p[4][0]),y+8,X(p[4][1])-X(p[4][0]),12,den(i,0)?'#2F5FA8':'#93C5FD','')+RC(X(p[5][0]),y+22,X(p[5][1])-X(p[5][0]),12,den(i,1)?APA_E:'#C9E3A5','');
+  g+=LN(X(v),y+4,X(v),y+38,ORANGE,2.5)+TX(X(v),y+50,F(v,p[6]),{fs:10,c:ORANGE});});
+ g+=TX(170,222,'laudo: '+laudo(),{fs:13,c:laudo()=='elbaíta'?'#2F5FA8':laudo()=='apatita'?APA_E:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=nE()+' de 3';$('k2').textContent=nA()+' de 3';$('k3').textContent=laudo();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
