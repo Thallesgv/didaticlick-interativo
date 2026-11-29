@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contar átomos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Contar átomos</h1></header>
+<main>
+<div class="card"><h2>Átomos = fórmulas × células × 54</h2><p class="muted" style="margin-top:0">Cada fórmula da elbaíta tem 54 átomos, 31 deles de oxigênio. Mude quantas fórmulas há por célula e quantas células o bloco tem em cada direção (arraste ou use − e +).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sz"><b>Fórmulas por célula (Z)</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Células no comprimento</b><input type="range"><span></span></div><div class="sl" id="sy"><b>Células na largura</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Células na altura</b><input type="range"><span></span></div><div class="kpi"><div>Células no bloco<b id="k1"></b></div><div>Átomos no bloco<b id="k2"></b></div><div class="o">Átomos de oxigênio<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c=='-'?'⁻':c)).join('');
+const CIENT=(v,d)=>{if(v==0)return '0';const e=Math.floor(Math.log10(Math.abs(v))+1e-9);let m=v/Math.pow(10,e);if(Math.round(m*Math.pow(10,d))>=10*Math.pow(10,d)){m/=10;return F(m,d)+' × 10'+SUP(e+1);}return F(m,d)+' × 10'+SUP(e);};
+const MIL=s=>{const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const SZ=SL('sz',1,6,1,1,()=>draw(),v=>v),SX=SL('sx',1,20,1,2,()=>draw(),v=>v),SY=SL('sy',1,20,1,2,()=>draw(),v=>v),SH=SL('sh',1,20,1,2,()=>draw(),v=>v);
+const nc=()=>SX.get()*SY.get()*SH.get(),at=()=>nc()*SZ.get()*54,ox=()=>nc()*SZ.get()*31;
+MIS.def(()=>[
+ ['Conte os átomos de <b>uma célula</b> da elbaíta (Z = 3).',()=>SZ.get()==3&&nc()==1,'162 átomos: 3 fórmulas de 54. Destes, 93 são de oxigênio.',()=>SZ.get()!=3?'Ponha Z = 3.':'Deixe uma célula só: 1 × 1 × 1.'],
+ ['Monte um bloco de <b>mil células</b> da elbaíta.',()=>SZ.get()==3&&nc()==1000,'162 000 átomos: 1,62 × 10⁵. Um bloco assim teria só uns 16 nm de lado.',()=>SZ.get()!=3?'Ponha Z = 3.':'Agora são '+MIL(String(nc()))+' células. Tente 10 × 10 × 10.'],
+ ['Monte o maior bloco possível (20 × 20 × 20) e conte os <b>oxigênios</b>.',()=>SZ.get()==3&&nc()==8000,'744 000 oxigênios em 8 000 células: 8 000 × 93. Mesmo assim, o bloco teria menos de 0,0001 mm de lado.',()=>SZ.get()!=3?'Ponha Z = 3.':'Leve as três direções ao máximo.']]);
+function draw(){const W=340,H=240;let g=RC(0,0,W,H,'#fff','rx="10"');const nx=SX.get(),ny=SY.get(),nh=SH.get(),s=Math.min(12,150/(nx+ny*0.5+nh)),ox0=40,oy0=210;
+ const cell=(i,j,k)=>{const x=ox0+i*s+j*s*0.5,y=oy0-k*s-j*s*0.4;return PG([[x,y],[x+s,y],[x+s+s*0.5,y-s*0.4],[x+s*0.5,y-s*0.4]],'#2EC4C6','stroke="#12808A" stroke-width="0.4"');};
+ const front=(i,k)=>{const x=ox0+i*s,y=oy0-k*s;return RC(x,y-s,s,s,'#BDF1F2','stroke="#12808A" stroke-width="0.4"');};
+ const side=(j,k)=>{const x=ox0+nx*s+j*s*0.5,y=oy0-k*s-j*s*0.4;return PG([[x,y],[x+s*0.5,y-s*0.4],[x+s*0.5,y-s*1.4],[x,y-s]],'#7FD8D9','stroke="#12808A" stroke-width="0.4"');};
+ for(let i=0;i<nx;i++)for(let k=0;k<nh;k++)g+=front(i,k);for(let j=0;j<ny;j++)for(let k=0;k<nh;k++)g+=side(j,k);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)g+=cell(i,j,nh);
+ g+=TX(330,40,MIL(String(nc()))+' células',{fs:13,a:'end',c:NAVY})+TX(330,62,MIL(String(at()))+' átomos',{fs:13,a:'end',c:ORANGE})+TX(330,84,'= '+CIENT(at(),2),{fs:11,a:'end',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=MIL(String(nc()));$('k2').textContent=MIL(String(at()));$('k3').textContent=MIL(String(ox()));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
