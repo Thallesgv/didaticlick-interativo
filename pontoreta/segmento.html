@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O segmento e o ponto médio · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ponto, Reta e Plano</div><h1 id="title">O segmento e o ponto médio</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-livre" class="on">Medir</button><button id="tab-desafio">Ache o meio</button></div>
+<div class="card" id="pn-livre"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste as pontas A e B sobre a régua. O ponto médio M acompanha.</p>
+<div class="fig" id="fig"></div><div class="big" id="med"></div></div>
+<div class="card hide" id="pn-desafio"><div class="placar" id="placar">Acertos: 0 de 0</div><p style="margin:0">Arraste o ponto <b style="color:var(--orange)">M</b> até o ponto médio do segmento AB e toque em Conferir.</p>
+<div class="fig" id="fig2"></div><div class="row" style="margin-top:8px"><button class="or" id="ok">Conferir</button><button class="alt" id="novo">Outro segmento</button></div><div id="dm"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const W=600,H=170,X0=30,U=27;   // 1 cm = U unidades; régua de 0 a 20 cm
+let a=3,b=13;
+function regua(s,y){G.el('rect',{x:X0-12,y:y,width:20*U+24,height:44,rx:6,fill:'#FFF3C4',stroke:'#E4C76B'},s);
+ for(let k=0;k<=40;k++){const x=X0+k*U/2;G.el('line',{x1:x,y1:y,x2:x,y2:y+(k%2?9:16),stroke:'#6B5A1E','stroke-width':1},s);if(k%2===0){const t=G.el('text',{x,y:y+30,'text-anchor':'middle','font-size':11,fill:'#6B5A1E'},s);t.textContent=k/2;}}}
+function ponto(s,v,y,nome,cor,mov){const g=G.el('g',{},s);G.el('circle',{cx:X0+v*U,cy:y,r:18,fill:'transparent'},g);G.el('circle',{cx:X0+v*U,cy:y,r:8,fill:cor,stroke:'#fff','stroke-width':2},g);
+ const t=G.el('text',{x:X0+v*U,y:y-14,'text-anchor':'middle','font-size':15,'font-weight':700,fill:cor},g);t.textContent=nome;if(mov)G.arrasta(s,g,mov);return g;}
+const snap=x=>Math.round(G.lim((x-X0)/U,0,20)*2)/2;
+function draw(){const s=G.svg($('fig'),W,H);regua(s,95);const y=70,m=(a+b)/2;
+ G.el('line',{x1:X0+a*U,y1:y,x2:X0+b*U,y2:y,stroke:G.C.navy,'stroke-width':4},s);
+ [a,b].forEach(v=>G.el('line',{x1:X0+v*U,y1:y,x2:X0+v*U,y2:95,stroke:G.C.lg,'stroke-dasharray':'3 3'},s));
+ if(a!==b){ponto(s,m,y,'M',G.C.or);const t1=G.el('text',{x:X0+(a+m)/2*U,y:y+22,'text-anchor':'middle','font-size':12,fill:G.C.or,'font-weight':600},s);t1.textContent=G.f1(Math.abs(m-a))+' cm';
+  const t2=G.el('text',{x:X0+(b+m)/2*U,y:y+22,'text-anchor':'middle','font-size':12,fill:G.C.or,'font-weight':600},s);t2.textContent=G.f1(Math.abs(b-m))+' cm';}
+ ponto(s,a,y,'A',G.C.navy,p=>{a=snap(p.x);draw();});ponto(s,b,y,'B',G.C.navy,p=>{b=snap(p.x);draw();});
+ const L=Math.abs(b-a);$('med').innerHTML=`AB = ${G.f1(Math.max(a,b))} − ${G.f1(Math.min(a,b))} = <span class="k">${G.f1(L)} cm</span>`+(L?`<div style="font-size:15px;font-weight:500">M fica na marca ${G.f1(m)}: ${G.f1(L/2)} cm de cada ponta</div>`:'');}
+let da,db,dmv,feito;
+function desafio(){feito=false;msg('dm','');da=rnd(1,8);db=da+rnd(4,11);dmv=rnd(0,20);drawd();}
+function drawd(){const s=G.svg($('fig2'),W,H);const y=70;G.el('rect',{x:X0-12,y:95,width:20*U+24,height:44,rx:6,fill:'#F3F4F6',stroke:G.C.lg},s);
+ G.el('line',{x1:X0+da*U,y1:y,x2:X0+db*U,y2:y,stroke:G.C.navy,'stroke-width':4},s);ponto(s,da,y,'A',G.C.navy);ponto(s,db,y,'B',G.C.navy);
+ if(feito){[da,db].forEach(v=>{const t=G.el('text',{x:X0+v*U,y:122,'text-anchor':'middle','font-size':12,fill:G.C.gy},s);t.textContent=v;});const r=(da+db)/2;G.el('line',{x1:X0+r*U,y1:50,x2:X0+r*U,y2:140,stroke:G.C.gr,'stroke-width':2,'stroke-dasharray':'4 3'},s);}
+ ponto(s,dmv,y,'M',G.C.or,p=>{if(feito)return;dmv=snap(p.x);drawd();});}
+$('ok').onclick=()=>{if(feito)return;feito=true;const r=(da+db)/2,ok=Math.abs(dmv-r)<0.01;placar(ok);drawd();
+ msg('dm',(ok?'Exato! ':`Quase: você deixou M na marca ${G.f1(dmv)}. `)+`A vai de ${da} a ${db}: AB = ${db-da} cm, e o meio fica em ${da} + ${G.f1((db-da)/2)} = <b>${G.f1(r)}</b>.`,ok?'ok':'bad');};
+$('novo').onclick=desafio;tabs(['livre','desafio'],t=>{if(t==='desafio')desafio();});draw();
+
+</script>
+</body>
+</html>
