@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misture dois cafés · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.tres label{font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sistemas de Equações do 1º grau</div><h1 id="title">Misture dois cafés</h1></header>
+<main>
+
+<div class="card"><div class="duas"><div><label class="l" id="lpa"></label><input type="range" id="pa" min="10" max="80" value="40"></div>
+<div><label class="l" id="lpb"></label><input type="range" id="pb" min="10" max="80" value="25"></div></div>
+<div class="duas"><div><label class="l" id="lt"></label><input type="range" id="st" min="5" max="60" value="30"></div>
+<div><label class="l" id="lp"></label><input type="range" id="sp" min="10" max="80" value="30"></div></div>
+<label class="l" id="la"></label><input type="range" id="sa" min="0" max="30" step="0.5" value="15">
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const ng=v=>String(v).replace('-','−');
+const nf=v=>ng(+(+v).toFixed(2)).replace('.',',');
+// frações exatas
+const F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=mdc(n,d)||1;return {n:n/g,d:d/g};};
+const Fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),Fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),Fm=(a,b)=>F(a.n*b.n,a.d*b.d),Fd=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Fv=a=>a.n/a.d,Ft=a=>a.d===1?ng(a.n):ng(a.n)+'/'+a.d;
+// termo ax + by = c em texto
+function eq(a,b,c){let t='';const T=(k,l)=>{if(!k)return;const ab=Math.abs(k),m=(ab===1?'':ab)+l;t+=t?(k<0?' − ':' + ')+m:(k<0?'−':'')+m;};T(a,'x');T(b,'y');return (t||'0')+' = '+ng(c);}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+function plano(s,X0,Y0,W,H,xr,yr,passo){const sx=v=>X0+(v-xr[0])/(xr[1]-xr[0])*W,sy=v=>Y0+H-(v-yr[0])/(yr[1]-yr[0])*H;passo=passo||1;
+ for(let v=Math.ceil(xr[0]/passo)*passo;v<=xr[1];v+=passo)G.el('line',{x1:sx(v),y1:Y0,x2:sx(v),y2:Y0+H,stroke:'#EEF1F6'},s);
+ for(let v=Math.ceil(yr[0]/passo)*passo;v<=yr[1];v+=passo)G.el('line',{x1:X0,y1:sy(v),x2:X0+W,y2:sy(v),stroke:'#EEF1F6'},s);
+ if(yr[0]<=0&&yr[1]>=0)G.el('line',{x1:X0,y1:sy(0),x2:X0+W,y2:sy(0),stroke:'#9CA3AF','stroke-width':1.3},s);
+ if(xr[0]<=0&&xr[1]>=0)G.el('line',{x1:sx(0),y1:Y0,x2:sx(0),y2:Y0+H,stroke:'#9CA3AF','stroke-width':1.3},s);return {sx,sy};}
+// reta ax + by = c recortada na janela
+function retaEq(s,g,a,b,c,xr,yr,cor,o){let P=[];if(b!==0){[xr[0],xr[1]].forEach(x=>P.push([x,(c-a*x)/b]));}else if(a!==0){P=[[c/a,yr[0]],[c/a,yr[1]]];}else return;
+ G.el('line',Object.assign({x1:g.sx(P[0][0]),y1:g.sy(P[0][1]),x2:g.sx(P[1][0]),y2:g.sy(P[1][1]),stroke:cor,'stroke-width':3},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#E4F4E8',VM='#B91C1C',VMC='#FDE2E2',RX='#7A4BB5';
+function lb(id,t){$(id).textContent=t;}
+function clipW(s,X0,Y0,W,H){const id='c'+Math.random().toString(36).slice(2,7);const d=G.el('defs',{},s);const c=G.el('clipPath',{id},d);G.el('rect',{x:X0,y:Y0,width:W,height:H},c);return `url(#${id})`;}
+
+const rs=v=>'R$ '+v.toFixed(2).replace('.',',');
+function draw(){const pa=+$('pa').value,pb=+$('pb').value,T=+$('st').value,pm=+$('sp').value;$('sa').max=T;const a=Math.min(+$('sa').value,T),b=T-a;
+ lb('lpa',`Café A: R$ ${pa}/kg`);lb('lpb',`Café B: R$ ${pb}/kg`);lb('lt',`Mistura: ${T} kg`);lb('lp',`Preço desejado: R$ ${pm}/kg`);lb('la',`Quilos de A: ${nf(a)} (B: ${nf(b)})`);
+ const s=G.svg($('fig'),600,270),H=170,saco=(x,w,kg,max,c,t)=>{re(s,x,40,w,H,'#fff',G.C.navy,{rx:12});const h=H*kg/max;re(s,x,40+H-h,w,h,c,'none',{rx:10});tx(s,x+w/2,30,t,{'font-size':13});tx(s,x+w/2,40+H+20,nf(kg)+' kg',{'font-size':13});};
+ saco(20,110,a,T,'#8B5A2B',`A: R$ ${pa}`);saco(150,110,b,T,'#D2A679',`B: R$ ${pb}`);
+ tx(s,290,130,'→',{'font-size':28});
+ const pr=(pa*a+pb*b)/T;re(s,330,40,120,H,'#fff',G.C.navy,{rx:12});re(s,330,40+H*(1-a/T),120,H*a/T,'#8B5A2B','none');re(s,330,40,120,H*(1-a/T),'#D2A679','none');tx(s,390,30,'mistura',{'font-size':13});
+ // régua de preço
+ const lo=Math.min(pa,pb),hi=Math.max(pa,pb),X0=480,Y0=40,yy=v=>Y0+H-(v-lo)/(hi-lo||1)*H;
+ G.el('line',{x1:X0,y1:Y0,x2:X0,y2:Y0+H,stroke:G.C.navy,'stroke-width':3},s);tx(s,X0+8,yy(hi)+4,'R$ '+hi,{'font-size':11,'text-anchor':'start','font-weight':400});tx(s,X0+8,yy(lo)+4,'R$ '+lo,{'font-size':11,'text-anchor':'start','font-weight':400});
+ if(pm>=lo&&pm<=hi){G.el('line',{x1:X0-12,y1:yy(pm),x2:X0+12,y2:yy(pm),stroke:VE,'stroke-width':4},s);tx(s,X0-16,yy(pm)+4,'meta',{'font-size':11,fill:VE,'text-anchor':'end'});}
+ G.el('polygon',{points:`${X0+14},${yy(pr)} ${X0+28},${yy(pr)-7} ${X0+28},${yy(pr)+7}`,fill:LA},s);tx(s,X0+32,yy(pr)+18,rs(pr),{'font-size':12,fill:LA,'text-anchor':'start'});
+ const ok=Math.abs(pr-pm)<0.005,poss=pm>=lo&&pm<=hi&&pa!==pb,as=pa!==pb?T*(pm-pb)/(pa-pb):null;
+ $('pas').innerHTML=`<div>a + b = ${T}<small>quilos</small></div><div>${pa}a + ${pb}b = ${pm} · ${T} = ${pm*T}<small>dinheiro</small></div>`+(poss?`<div>a = ${nf(as)} kg e b = ${nf(T-as)} kg<small>solução do sistema</small></div>`:'');
+ msg('m',!poss?`Com cafés de R$ ${lo} e R$ ${hi}, a mistura só pode custar entre esses preços. Mude a meta.`:ok?`Na mosca: ${nf(a)} kg de A e ${nf(b)} kg de B dão ${rs(pr)} o quilo.`:`A mistura sai a ${rs(pr)}/kg. ${pr>pm?'Ponha menos do café mais caro.':'Ponha mais do café mais caro.'}`,ok?'ok':poss?'info':'bad');}
+['pa','pb','st','sp','sa'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

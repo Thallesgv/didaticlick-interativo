@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equilibre as balanças de frutas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.tres label{font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sistemas de Equações do 1º grau</div><h1 id="title">Equilibre as balanças de frutas</h1></header>
+<main>
+
+<div class="card"><label class="l">Balança 1: maçãs e laranjas</label><div class="duas"><input type="range" id="p1" min="0" max="4" value="2"><input type="range" id="q1" min="0" max="4" value="1"></div>
+<label class="l">Balança 2: maçãs e laranjas</label><div class="duas"><input type="range" id="p2" min="0" max="4" value="1"><input type="range" id="q2" min="0" max="4" value="2"></div>
+<label class="l" id="lgm"></label><input type="range" id="gm" min="0" max="400" step="10" value="150">
+<label class="l" id="lgl"></label><input type="range" id="gl" min="0" max="400" step="10" value="150">
+<div class="ex"><button id="novo">Novas frutas (pesos secretos)</button></div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div><p class="placar" id="placar"></p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const ng=v=>String(v).replace('-','−');
+const nf=v=>ng(+(+v).toFixed(2)).replace('.',',');
+// frações exatas
+const F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=mdc(n,d)||1;return {n:n/g,d:d/g};};
+const Fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),Fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),Fm=(a,b)=>F(a.n*b.n,a.d*b.d),Fd=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Fv=a=>a.n/a.d,Ft=a=>a.d===1?ng(a.n):ng(a.n)+'/'+a.d;
+// termo ax + by = c em texto
+function eq(a,b,c){let t='';const T=(k,l)=>{if(!k)return;const ab=Math.abs(k),m=(ab===1?'':ab)+l;t+=t?(k<0?' − ':' + ')+m:(k<0?'−':'')+m;};T(a,'x');T(b,'y');return (t||'0')+' = '+ng(c);}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+function plano(s,X0,Y0,W,H,xr,yr,passo){const sx=v=>X0+(v-xr[0])/(xr[1]-xr[0])*W,sy=v=>Y0+H-(v-yr[0])/(yr[1]-yr[0])*H;passo=passo||1;
+ for(let v=Math.ceil(xr[0]/passo)*passo;v<=xr[1];v+=passo)G.el('line',{x1:sx(v),y1:Y0,x2:sx(v),y2:Y0+H,stroke:'#EEF1F6'},s);
+ for(let v=Math.ceil(yr[0]/passo)*passo;v<=yr[1];v+=passo)G.el('line',{x1:X0,y1:sy(v),x2:X0+W,y2:sy(v),stroke:'#EEF1F6'},s);
+ if(yr[0]<=0&&yr[1]>=0)G.el('line',{x1:X0,y1:sy(0),x2:X0+W,y2:sy(0),stroke:'#9CA3AF','stroke-width':1.3},s);
+ if(xr[0]<=0&&xr[1]>=0)G.el('line',{x1:sx(0),y1:Y0,x2:sx(0),y2:Y0+H,stroke:'#9CA3AF','stroke-width':1.3},s);return {sx,sy};}
+// reta ax + by = c recortada na janela
+function retaEq(s,g,a,b,c,xr,yr,cor,o){let P=[];if(b!==0){[xr[0],xr[1]].forEach(x=>P.push([x,(c-a*x)/b]));}else if(a!==0){P=[[c/a,yr[0]],[c/a,yr[1]]];}else return;
+ G.el('line',Object.assign({x1:g.sx(P[0][0]),y1:g.sy(P[0][1]),x2:g.sx(P[1][0]),y2:g.sy(P[1][1]),stroke:cor,'stroke-width':3},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#E4F4E8',VM='#B91C1C',VMC='#FDE2E2',RX='#7A4BB5';
+function lb(id,t){$(id).textContent=t;}
+function clipW(s,X0,Y0,W,H){const id='c'+Math.random().toString(36).slice(2,7);const d=G.el('defs',{},s);const c=G.el('clipPath',{id},d);G.el('rect',{x:X0,y:Y0,width:W,height:H},c);return `url(#${id})`;}
+
+let M=200,La=100,vista=false;
+function novo(){M=10*rnd(8,30);do{La=10*rnd(5,25);}while(La===M);vista=false;draw();}
+function balanca(s,cx,y,nm,nl,peso,palp,rot){const dif=palp-peso,ang=G.lim(dif/40,-12,12);
+ const g=G.el('g',{transform:`rotate(${ang} ${cx} ${y})`},s);
+ G.el('polygon',{points:`${cx-14},${y+90} ${cx+14},${y+90} ${cx},${y+4}`,fill:G.C.navy},s);
+ G.el('line',{x1:cx-100,y1:y,x2:cx+100,y2:y,stroke:G.C.navy,'stroke-width':5},g);
+ G.el('line',{x1:cx-135,y1:y-6,x2:cx-55,y2:y-6,stroke:G.C.navy,'stroke-width':3},g);G.el('line',{x1:cx+65,y1:y-6,x2:cx+125,y2:y-6,stroke:G.C.navy,'stroke-width':3},g);
+ const n=nm+nl,rr=n>4?7:9;let x=cx-95-(n-1)*rr;for(let i=0;i<nm;i++){G.el('circle',{cx:x,cy:y-6-rr,r:rr,fill:'#E23B3B'},g);x+=2*rr;}for(let i=0;i<nl;i++){G.el('circle',{cx:x,cy:y-6-rr,r:rr,fill:LA},g);x+=2*rr;}
+ re(g,cx+70,y-34,50,28,'#C8CDD6',G.C.navy,{rx:4});tx(g,cx+95,y-15,peso+' g',{'font-size':12});
+ tx(s,cx,y+112,rot,{'font-size':13});tx(s,cx,y+130,Math.abs(dif)<1?'equilibrada':dif>0?`pesa ${dif} g a mais`:`faltam ${-dif} g`,{'font-size':12,fill:Math.abs(dif)<1?VE:VM,'font-weight':400});}
+function draw(){const p1=+$('p1').value,q1=+$('q1').value,p2=+$('p2').value,q2=+$('q2').value,gm=+$('gm').value,gl=+$('gl').value;
+ lb('lgm',`Seu palpite para a maçã: ${gm} g`);lb('lgl',`Seu palpite para a laranja: ${gl} g`);
+ const P1=p1*M+q1*La,P2=p2*M+q2*La,s=G.svg($('fig'),600,320);
+ balanca(s,150,120,p1,q1,P1,p1*gm+q1*gl,eq(p1,q1,P1).replace(/x/,'m').replace(/y/,'l'));balanca(s,450,120,p2,q2,P2,p2*gm+q2*gl,eq(p2,q2,P2).replace(/x/,'m').replace(/y/,'l'));
+ tx(s,300,300,'vermelho: maçã · laranja: laranja · a balança pende para o lado mais pesado',{'font-size':11,fill:G.C.gy,'font-weight':400});
+ const ok=p1*gm+q1*gl===P1&&p2*gm+q2*gl===P2,det=p1*q2-p2*q1;
+ if(ok&&!vista){vista=true;placar(true);}
+ $('pas').innerHTML=`<div>${eq(p1,q1,P1).replace(/x/,'m').replace(/y/,'l')}<small>balança 1</small></div><div>${eq(p2,q2,P2).replace(/x/,'m').replace(/y/,'l')}<small>balança 2</small></div>`+(ok?`<div><b>maçã ${gm} g, laranja ${gl} g</b><small>${det?'única resposta':'há outras respostas: as balanças dizem a mesma coisa'}</small></div>`:'');
+ msg('m',ok?(det?'As duas balanças equilibraram com o seu palpite!':'Equilibrou, mas essas balanças não bastam para saber o peso de cada fruta.'):det===0?'Com essas quantidades, as duas balanças dão a mesma informação (ou se contradizem). Mude as frutas.':'Ajuste os palpites até as duas balanças ficarem retas. Dica: monte o sistema e resolva.',ok?'ok':'info');}
+['p1','q1','p2','q2','gm','gl'].forEach(i=>$(i).oninput=draw);$('novo').onclick=novo;novo();
+
+</script>
+</body>
+</html>

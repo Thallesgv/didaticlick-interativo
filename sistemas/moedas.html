@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descubra as moedas do cofrinho · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.tres label{font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Sistemas de Equações do 1º grau</div><h1 id="title">Descubra as moedas do cofrinho</h1></header>
+<main>
+
+<div class="card"><div class="duas"><div><label class="l">Moeda A</label><div class="ex" id="ma"></div></div><div><label class="l">Moeda B</label><div class="ex" id="mb"></div></div></div>
+<label class="l" id="lx"></label><input type="range" id="sx" min="0" max="15" value="5">
+<div class="ex"><button id="novo">Novo cofrinho</button></div>
+<div class="big" id="alvo"></div><div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div><p class="placar" id="placar"></p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const ng=v=>String(v).replace('-','−');
+const nf=v=>ng(+(+v).toFixed(2)).replace('.',',');
+// frações exatas
+const F=(n,d)=>{d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=mdc(n,d)||1;return {n:n/g,d:d/g};};
+const Fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),Fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),Fm=(a,b)=>F(a.n*b.n,a.d*b.d),Fd=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Fv=a=>a.n/a.d,Ft=a=>a.d===1?ng(a.n):ng(a.n)+'/'+a.d;
+// termo ax + by = c em texto
+function eq(a,b,c){let t='';const T=(k,l)=>{if(!k)return;const ab=Math.abs(k),m=(ab===1?'':ab)+l;t+=t?(k<0?' − ':' + ')+m:(k<0?'−':'')+m;};T(a,'x');T(b,'y');return (t||'0')+' = '+ng(c);}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+function plano(s,X0,Y0,W,H,xr,yr,passo){const sx=v=>X0+(v-xr[0])/(xr[1]-xr[0])*W,sy=v=>Y0+H-(v-yr[0])/(yr[1]-yr[0])*H;passo=passo||1;
+ for(let v=Math.ceil(xr[0]/passo)*passo;v<=xr[1];v+=passo)G.el('line',{x1:sx(v),y1:Y0,x2:sx(v),y2:Y0+H,stroke:'#EEF1F6'},s);
+ for(let v=Math.ceil(yr[0]/passo)*passo;v<=yr[1];v+=passo)G.el('line',{x1:X0,y1:sy(v),x2:X0+W,y2:sy(v),stroke:'#EEF1F6'},s);
+ if(yr[0]<=0&&yr[1]>=0)G.el('line',{x1:X0,y1:sy(0),x2:X0+W,y2:sy(0),stroke:'#9CA3AF','stroke-width':1.3},s);
+ if(xr[0]<=0&&xr[1]>=0)G.el('line',{x1:sx(0),y1:Y0,x2:sx(0),y2:Y0+H,stroke:'#9CA3AF','stroke-width':1.3},s);return {sx,sy};}
+// reta ax + by = c recortada na janela
+function retaEq(s,g,a,b,c,xr,yr,cor,o){let P=[];if(b!==0){[xr[0],xr[1]].forEach(x=>P.push([x,(c-a*x)/b]));}else if(a!==0){P=[[c/a,yr[0]],[c/a,yr[1]]];}else return;
+ G.el('line',Object.assign({x1:g.sx(P[0][0]),y1:g.sy(P[0][1]),x2:g.sx(P[1][0]),y2:g.sy(P[1][1]),stroke:cor,'stroke-width':3},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#E4F4E8',VM='#B91C1C',VMC='#FDE2E2',RX='#7A4BB5';
+function lb(id,t){$(id).textContent=t;}
+function clipW(s,X0,Y0,W,H){const id='c'+Math.random().toString(36).slice(2,7);const d=G.el('defs',{},s);const c=G.el('clipPath',{id},d);G.el('rect',{x:X0,y:Y0,width:W,height:H},c);return `url(#${id})`;}
+
+const TIP=[5,10,25,50,100];let A=10,B=25,N=15,xs=7,feito=false;
+function cor(v){return v===5?'#C98B5A':v===100?'#D9D9D9':v===50||v===10||v===25?(v===25?'#E9C46A':'#C8CDD6'):'#ccc';}
+function botoes(){$('ma').innerHTML=TIP.map(v=>`<button class="${v===A?'on':'alt'}" data-v="${v}">${v<100?v+' c':'R$ 1'}</button>`).join('');$('mb').innerHTML=TIP.map(v=>`<button class="${v===B?'on':'alt'}" data-v="${v}">${v<100?v+' c':'R$ 1'}</button>`).join('');
+ [...$('ma').children].forEach(b=>b.onclick=()=>{if(+b.dataset.v!==B){A=+b.dataset.v;novo();}});[...$('mb').children].forEach(b=>b.onclick=()=>{if(+b.dataset.v!==A){B=+b.dataset.v;novo();}});}
+function novo(){N=rnd(8,20);xs=rnd(1,N-1);feito=false;$('sx').max=N;$('sx').value=Math.floor(N/2);botoes();draw();}
+const rs=c=>'R$ '+(c/100).toFixed(2).replace('.',',');
+function draw(){const x=+$('sx').value,y=N-x,V=A*xs+B*(N-xs),v=A*x+B*y;lb('lx',`Moedas de ${A} centavos: ${x} (as outras ${y} são de ${B})`);
+ $('alvo').innerHTML=`${N} moedas que somam ${rs(V)}`;
+ const s=G.svg($('fig'),600,190),r=Math.min(18,560/(2*Math.max(x,y,1))-2);
+ const moeda=(cx,cy,val)=>{G.el('circle',{cx,cy,r,fill:cor(val),stroke:G.C.navy,'stroke-width':1},s);if(r>=10)tx(s,cx,cy+4,val<100?String(val):'1',{'font-size':Math.min(12,r*0.8)});};
+ for(let i=0;i<x;i++)moeda(20+r+i*(2*r+3),40,A);for(let i=0;i<y;i++)moeda(20+r+i*(2*r+3),100,B);
+ const W=420,K=W/Math.max(V,v,1);re(s,20,140,W,16,'#EEF1F6','none');re(s,20,140,v*K,16,v===V?VE:v>V?VM:AZ,'none');G.el('line',{x1:20+V*K,y1:134,x2:20+V*K,y2:162,stroke:G.C.navy,'stroke-width':3},s);
+ tx(s,20+V*K,182,'meta '+rs(V),{'font-size':12});tx(s,560,153,rs(v),{'font-size':14,fill:v===V?VE:G.C.navy,'text-anchor':'end'});
+ const ok=v===V;if(ok&&!feito){feito=true;placar(true);}
+ $('pas').innerHTML=`<div>x + y = ${N}<small>quantidade de moedas</small></div><div>${A}x + ${B}y = ${V}<small>valor em centavos</small></div>`+(ok?`<div><b>${x} de ${A} e ${y} de ${B}</b><small>${A*x} + ${B*y} = ${V} centavos</small></div>`:'');
+ msg('m',ok?'Achou! A quantidade e o valor conferem.':v<V?`Faltam ${V-v} centavos: troque moedas de ${Math.min(A,B)} por de ${Math.max(A,B)}.`:`Passou ${v-V} centavos: troque moedas de ${Math.max(A,B)} por de ${Math.min(A,B)}.`,ok?'ok':'info');}
+$('sx').oninput=draw;$('novo').onclick=novo;novo();
+
+</script>
+</body>
+</html>
