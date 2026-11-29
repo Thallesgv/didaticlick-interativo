@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A escada de lances · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A escada de lances</h1></header>
+<main>
+<div class="card"><h2>L(n) = abertura + incremento × n</h2><p class="muted" style="margin-top:0">Mude a abertura, o incremento até a mudança, o valor em que o incremento muda, o incremento depois dela e o lance procurado (arraste ou use − e +). Cada ponto é um lance; o procurado aparece em vermelho, se for possível.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Abertura</b><input type="range"><span></span></div><div class="sl" id="s1"><b>Incremento 1</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Muda em</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Incremento 2</b><input type="range"><span></span></div><div class="sl" id="st"><b>Lance procurado</b><input type="range"><span></span></div><div class="kpi"><div>Lances até a mudança<b id="k1"></b></div><div>Último lance desenhado<b id="k2"></b></div><div class="o">Número do procurado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const K=v=>MIL(F(v,0)),US=v=>'US$ '+K(v),RS=v=>'R$ '+K(v);
+// Eixos simples: devolve o SVG da grade.
+function GRADE(x0,x1,y0,y1,X,Y,xs,ys,fx,fy){let g='';ys.forEach(v=>{g+=LN(x0,Y(v),x1,Y(v),'#E5E7EB',1)+TX(x0-4,Y(v)+3,fy(v),{fs:8,a:'end',c:'#6B7280'});});
+ xs.forEach(v=>{g+=TX(X(v),y0+13,fx(v),{fs:8,c:'#6B7280'});});return g+LN(x0,y0,x1,y0,NAVY,1)+LN(x0,y0,x0,y1,NAVY,1);}
+const SA=SL('sa',100000,1000000,25000,500000,()=>draw(),US),S1=SL('s1',5000,100000,5000,10000,()=>draw(),US),SC=SL('sc',500000,2000000,50000,1000000,()=>draw(),US),S2=SL('s2',5000,200000,5000,100000,()=>draw(),US),ST=SL('st',500000,2000000,10000,1200000,()=>draw(),US);
+function ESC(){const L=[SA.get()];while(L.length<400&&L[L.length-1]<2000000){const v=L[L.length-1];L.push(v+(v<SC.get()?S1.get():S2.get()));}return L;}
+const NUM=()=>{const L=ESC();const i=L.findIndex(v=>Math.abs(v-ST.get())<1);return i;},hist=()=>q(SA.get(),600000)&&q(S1.get(),25000)&&q(SC.get(),1000000);
+MIS.def(()=>[
+ ['Monte a escada do lote 41 (abertura 600 000; +25 000 até 1 000 000; +50 000 acima) e procure <b>1 350 000</b>.',()=>hist()&&q(S2.get(),50000)&&q(ST.get(),1350000),()=>'É o lance número '+NUM()+': 16 até 1 000 000 e mais 7.',()=>!hist()||!q(S2.get(),50000)?'600 000; 25 000; 1 000 000; 50 000.':'Lance procurado em 1 350 000.'],
+ ['Agora use o mesmo incremento nas duas partes: <b>25 000</b> depois de 1 000 000 também. Quantos lances até 1 350 000?',()=>hist()&&q(S2.get(),25000)&&q(ST.get(),1350000),()=>NUM()+' lances: 7 a mais que com as duas faixas.',()=>!hist()?'600 000; 25 000; 1 000 000.':'Incremento 2 em 25 000 e procurado em 1 350 000.'],
+ ['Volte à escada do lote 41 e procure <b>1 030 000</b>. É um lance possível?',()=>hist()&&q(S2.get(),50000)&&q(ST.get(),1030000),'Não: acima de 1 000 000 a escada anda de 50 000; 1 030 000 cai entre dois degraus.',()=>!hist()||!q(S2.get(),50000)?'600 000; 25 000; 1 000 000; 50 000.':'Procurado em 1 030 000.']]);
+function draw(){const W=340,H=230,L=ESC(),x0=58,x1=325,y0=195,y1=20,nmax=Math.max(10,L.findIndex(v=>v>=Math.max(ST.get(),SC.get()))+3),ylo=Math.floor(SA.get()*0.9/100000)*100000,yhi=Math.max(L[Math.min(nmax,L.length-1)],ST.get(),SC.get())*1.05,X=n=>x0+n/nmax*(x1-x0),Y=v=>y0-(v-ylo)/(yhi-ylo)*(y0-y1);let g=RC(0,0,W,H,'#fff','rx="10"');
+ const stp=(yhi-ylo)>1000000?500000:(yhi-ylo)>400000?200000:100000,ys=[];for(let v=Math.ceil(ylo/stp)*stp;v<=yhi;v+=stp)ys.push(v);
+ g+=GRADE(x0,x1,y0,y1,X,Y,[0,Math.round(nmax/2),nmax],ys,v=>'n = '+v,v=>K(v));
+ const lab=Y(ST.get())<Y(SC.get());g+=LN(x0,Y(SC.get()),x1,Y(SC.get()),'#9CA3AF',1,'4 3')+TX(x0+6,Y(SC.get())+(lab?12:-4),'muda em '+K(SC.get()),{fs:8,a:'start',c:'#6B7280'});
+ const t=NUM();L.forEach((v,n)=>{if(n<=nmax)g+=CIR(X(n),Y(v),n==t?5.5:3,n==t?VERM:(v<=SC.get()&&n>0&&L[n-1]<SC.get()?'#2F5FA8':ORANGE),n==t?'stroke="#fff"':'');});
+ g+=LN(x0,Y(ST.get()),x1,Y(ST.get()),VERM,1,'2 3')+TX(x0+6,Y(ST.get())+(lab?-5:12),t>=0?'lance n = '+t:'nenhum lance cai aqui',{fs:10,a:'start',c:VERM});
+ const nc=L.findIndex(v=>v>=SC.get());
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=nc>=0?String(nc):'—';$('k2').textContent=US(L[Math.min(nmax,L.length-1)]);$('k3').textContent=t>=0?String(t):'impossível';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

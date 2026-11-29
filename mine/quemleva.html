@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quem leva e quanto paga · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Quem leva e quanto paga</h1></header>
+<main>
+<div class="card"><h2>vence o maior valor; paga perto do segundo</h2><p class="muted" style="margin-top:0">Mude o valor máximo de cada comprador, a abertura e o incremento (arraste ou use − e +). A barra cheia é a do vencedor; a linha vermelha é o martelo: o primeiro degrau da escada que alcança o segundo maior valor.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="v1"><b>Museu</b><input type="range"><span></span></div><div class="sl" id="v2"><b>Joalheria</b><input type="range"><span></span></div><div class="sl" id="v3"><b>Colecionador</b><input type="range"><span></span></div><div class="sl" id="v4"><b>Investidora</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Abertura</b><input type="range"><span></span></div><div class="sl" id="si"><b>Incremento</b><input type="range"><span></span></div><div class="kpi"><div>Vencedor<b id="k1"></b></div><div>Segundo maior valor<b id="k2"></b></div><div class="o">Martelo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const K=v=>MIL(F(v,0)),US=v=>'US$ '+K(v),RS=v=>'R$ '+K(v);
+// Eixos simples: devolve o SVG da grade.
+function GRADE(x0,x1,y0,y1,X,Y,xs,ys,fx,fy){let g='';ys.forEach(v=>{g+=LN(x0,Y(v),x1,Y(v),'#E5E7EB',1)+TX(x0-4,Y(v)+3,fy(v),{fs:8,a:'end',c:'#6B7280'});});
+ xs.forEach(v=>{g+=TX(X(v),y0+13,fx(v),{fs:8,c:'#6B7280'});});return g+LN(x0,y0,x1,y0,NAVY,1)+LN(x0,y0,x0,y1,NAVY,1);}
+const VS=[['v1',900000],['v2',1000000],['v3',1100000],['v4',1200000]].map(([id,i])=>SL(id,300000,2000000,10000,i,()=>draw(),US)),SA=SL('sa',100000,1000000,50000,600000,()=>draw(),US),SI=SL('si',1000,100000,1000,50000,()=>draw(),US);
+const NM=['museu','joalheria','colecionador','investidora'],DE=['do museu','da joalheria','do colecionador','da investidora'];
+function RES(){const v=VS.map(s=>s.get()),o=v.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]),seg=o[1][0],a=SA.get(),inc=SI.get();
+ let p=a;if(seg>a)p=a+Math.ceil((seg-a)/inc-1e-9)*inc;if(p>o[0][0])p=Math.max(a,p-inc);const ok=o[0][0]>o[1][0]&&o[0][0]>=a;return {v,w:o[0][1],seg,p,ok};}
+const hist=()=>[990000,1180000,1340000,1420000].every((x,i)=>q(VS[i].get(),x));
+MIS.def(()=>[
+ ['Refaça o modelo da Dra. Débora: <b>990 000</b>, <b>1 180 000</b>, <b>1 340 000</b> e <b>1 420 000</b>, abertura 600 000 e incremento 50 000.',()=>hist()&&q(SA.get(),600000)&&q(SI.get(),50000),()=>'A investidora leva por '+US(RES().p)+', o martelo do lote 41.',()=>'Os quatro valores, abertura 600 000, incremento 50 000.'],
+ ['Sem mexer no valor do colecionador (1 340 000), faça <b>ele</b> vencer.',()=>q(VS[2].get(),1340000)&&RES().w==2&&RES().ok,()=>'O colecionador leva por '+US(RES().p)+': o preço agora segue o valor '+DE[VS.map((s,i)=>[s.get(),i]).filter(x=>x[1]!=2).sort((a,b)=>b[0]-a[0])[0][1]]+'.',()=>!q(VS[2].get(),1340000)?'Colecionador em 1 340 000.':'Baixe quem está acima dele.'],
+ ['Com os valores do modelo, ponha o incremento em <b>1 000</b> ou menos. Quanto o martelo fica acima do segundo maior valor?',()=>hist()&&SI.get()<=1000,()=>'Martelo '+US(RES().p)+': colado no segundo maior valor, 1 340 000. Com incremento pequeno, o leilão de lances dá o mesmo preço do envelope fechado de Vickrey.',()=>!hist()?'Volte os quatro valores do modelo.':'Incremento em 1 000.']]);
+function draw(){const W=340,H=230,r=RES(),y0=190,Y=v=>y0-v/2000000*160;let g=RC(0,0,W,H,'#fff','rx="10"');
+ r.v.forEach((v,i)=>{const x=22+i*62;g+=RC(x,Y(v),44,y0-Y(v),i==r.w?GEMA:GEMA_C,'stroke="'+GEMA_E+'"')+TX(x+22,Y(v)+24,K(v/1000)+' mil',{fs:9,c:NAVY})+TX(x+22,y0+13,NM[i],{fs:9,c:'#6B7280'});});
+ g+=LN(14,Y(SA.get()),270,Y(SA.get()),'#9CA3AF',1,'4 3')+TX(272,Y(SA.get())+3,'abertura',{fs:8,a:'start',c:'#6B7280'});
+ if(r.ok){g+=LN(14,Y(r.p),270,Y(r.p),VERM,1.8,'5 3')+TX(272,Y(r.p)-2,'martelo',{fs:9,a:'start',c:VERM})+TX(272,Y(r.p)+10,K(r.p/1000)+' mil',{fs:9,a:'start',c:VERM});}
+ else g+=TX(170,22,'empate ou nenhum lance acima da abertura',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r.ok?NM[r.w]:'—';$('k2').textContent=US(r.seg);$('k3').textContent=r.ok?US(r.p):'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
