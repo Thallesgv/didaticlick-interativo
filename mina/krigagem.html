@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A ideia da krigagem · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A ideia da krigagem</h1></header>
+<main>
+<div class="card"><h2>Pesos tirados do variograma</h2><p class="muted" style="margin-top:0">Mova o bloco B e mude a pepita C₀ e o alcance a do modelo (arraste ou use − e +; C fica em 540). A krigagem dá um peso a cada um dos 4 furos mais perto: os pesos somam 1 e deixam o erro esperado o menor possível. O círculo de cada furo cresce com o peso; σ² é a variância da krigagem, o tamanho do erro esperado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x do bloco</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y do bloco</b><input type="range"><span></span></div><div class="sl" id="s0"><b>C₀: pepita</b><input type="range"><span></span></div><div class="sl" id="sa"><b>a: alcance</b><input type="range"><span></span></div><div class="kpi"><div>Peso do mais perto<b id="k1"></b></div><div>Teor krigado<b id="k2"></b></div><div class="o">σ² (centésimos²)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const MIL=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const EIXOS=(ox,oy,W,H,hmax,gmax,ph)=>{let g='';const X=h=>ox+h/hmax*W,Y=v=>oy+H-v/gmax*H;
+ for(let v=0;v<=gmax;v+=100){g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,v,{fs:8,c:'#6B7280',a:'end'});}
+ for(let h=0;h<=hmax;h+=(ph||50))g+=TX(X(h),oy+H+11,h,{fs:8,c:'#6B7280'});
+ g+=LN(ox,oy,ox,oy+H,'#6B7280',1)+LN(ox,oy+H,ox+W,oy+H,'#6B7280',1)+TX(ox+W,oy+H+22,'h (m)',{fs:8,c:'#6B7280',a:'end'})+TX(ox,oy-6,'γ(h)',{fs:9,c:'#6B7280',a:'start'});
+ return {g,X,Y};};
+const CURVA=(E,f,hmax,cor)=>{let d='';for(let h=0;h<=hmax;h+=2)d+=(h?'L':'M')+E.X(h).toFixed(1)+' '+E.Y(Math.min(f(h),640)).toFixed(1);return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const VARX=[[50,201.3,113],[100,368.2,134],[150,498.3,133],[200,541.6,164],[250,489.2,73],[300,394.9,53]];
+const SX=SL('sx',0,350,1,230,()=>draw(),v=>'x = '+v+' m'),SY=SL('sy',0,200,1,60,()=>draw(),v=>'y = '+v+' m'),S0=SL('s0',0,300,10,0,()=>draw(),v=>v),SA=SL('sa',50,300,10,200,()=>draw(),v=>v+' m');
+const R=()=>KRIG(SX.get(),SY.get(),S0.get(),540,SA.get(),4),emB=()=>SX.get()==112&&SY.get()==109,CORES=['#F28C28','#2E5FA8','#2E7D4F','#6B7280'];
+MIS.def(()=>[
+ ['Krigue o bloco <b>B (112; 109)</b> com o modelo do livro: C₀ = 0 e a = 200 m.',()=>emB()&&S0.get()==0&&SA.get()==200,'Pesos 0,63, 0,18, 0,13 e 0,05: teor 1,33% e σ² ≈ 85. O PEQ-017 ganhou peso (0,18 contra 0,11 no inverso do quadrado).',()=>emB()?'Ponha C₀ = 0 e a = 200 m.':'Leve o bloco para (112; 109).'],
+ ['Em B, com a = 200 m, qual a <b>menor pepita</b> que deixa o peso do PEQ-012 <b>abaixo de 0,55</b>?',()=>emB()&&SA.get()==200&&S0.get()==70,'C₀ = 70: peso 0,54 (com 60, 0,55). Mais pepita, menos confiança no furo mais perto: os pesos se igualam e σ² sobe para 184.',()=>emB()&&SA.get()==200?'Peso do PEQ-012: '+T2(R().viz[0].w)+'.':'Bloco em (112; 109) e a = 200 m.'],
+ ['Ache um lugar em que a <b>variância da krigagem é zero</b>.',()=>R().s2<0.5,'Em cima de um furo: o bloco recebe o teor do furo, com peso 1, e não há erro a esperar. Longe dos furos, σ² cresce.',()=>'σ² agora: '+MIL(R().s2)+'.']]);
+function draw(){const W=340,H=250,r=R();let g=RC(0,0,W,H,'#fff','rx="10"');g+=MAPA(OX,OY,K,null,{rot:false,hl:r.viz.map(a=>a.n)});
+ r.viz.forEach((a,i)=>{g+=LN(MX(SX.get()),MY(SY.get()),MX(a.x),MY(a.y),CORES[i],1.4,'4 3')+CIR(MX(a.x),MY(a.y),4+20*Math.max(0,a.w),'rgba(242,140,40,0.35)','stroke="'+CORES[i]+'" stroke-width="2"');});
+ g+=RC(MX(SX.get())-5,MY(SY.get())-5,10,10,'#D9452F','stroke="#fff" stroke-width="1.5"')+TX(MX(SX.get())+8,MY(SY.get())-6,'B',{fs:11,c:'#D9452F',a:'start'});
+ let x=20;r.viz.forEach((a,i)=>{const w=300*Math.max(0,a.w);if(w>0.5){g+=RC(x,206,w,22,CORES[i],'stroke="#fff"');if(w>26)g+=TX(x+w/2,221,T2(a.w),{fs:10,c:'#fff'});}x+=w;});g+=TX(170,244,'pesos: a barra soma 1',{fs:10,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=T2(r.viz[0].w);$('k2').textContent=T2(r.v)+'%';$('k3').textContent=MIL(r.s2);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

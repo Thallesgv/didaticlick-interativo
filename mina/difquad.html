@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A diferença ao quadrado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A diferença ao quadrado</h1></header>
+<main>
+<div class="card"><h2>Uma seção de cada vez</h2><p class="muted" style="margin-top:0">Escolha a seção e a distância h (arraste ou use − e +). Os furos da seção aparecem em fila, de y = 0 a y = 200, com o teor em centésimos (1,15% → 115). Para cada par a h metros, a diferença vira um quadrado: a área é a diferença ao quadrado. γ(h) é a soma das áreas dividida por 2 × N.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Seção</b><input type="range"><span></span></div><div class="sl" id="sh"><b>h: distância</b><input type="range"><span></span></div><div class="kpi"><div>N: pares<b id="k1"></b></div><div>Soma dos quadrados<b id="k2"></b></div><div class="o">γ(h)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const MIL=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const EIXOS=(ox,oy,W,H,hmax,gmax,ph)=>{let g='';const X=h=>ox+h/hmax*W,Y=v=>oy+H-v/gmax*H;
+ for(let v=0;v<=gmax;v+=100){g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,v,{fs:8,c:'#6B7280',a:'end'});}
+ for(let h=0;h<=hmax;h+=(ph||50))g+=TX(X(h),oy+H+11,h,{fs:8,c:'#6B7280'});
+ g+=LN(ox,oy,ox,oy+H,'#6B7280',1)+LN(ox,oy+H,ox+W,oy+H,'#6B7280',1)+TX(ox+W,oy+H+22,'h (m)',{fs:8,c:'#6B7280',a:'end'})+TX(ox,oy-6,'γ(h)',{fs:9,c:'#6B7280',a:'start'});
+ return {g,X,Y};};
+const CURVA=(E,f,hmax,cor)=>{let d='';for(let h=0;h<=hmax;h+=2)d+=(h?'L':'M')+E.X(h).toFixed(1)+' '+E.Y(Math.min(f(h),640)).toFixed(1);return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const VARX=[[50,201.3,113],[100,368.2,134],[150,498.3,133],[200,541.6,164],[250,489.2,73],[300,394.9,53]];
+const SS=SL('ss',1,8,1,1,()=>draw(),v=>'S'+v),SH=SL('sh',50,200,50,100,()=>draw(),v=>v+' m');
+const COL=()=>FUR.filter(f=>f[1]==50*(SS.get()-1)),R=()=>{const c=COL(),h=SH.get(),r=[];c.forEach(a=>c.forEach(b=>{if(b[2]-a[2]==h)r.push({a,b,df:CT(b)-CT(a)});}));return r;};
+MIS.def(()=>[
+ ['Calcule γ(50) na seção <b>S4</b>.',()=>SS.get()==4&&SH.get()==50,'Diferenças +23, +14, −5 e −42. Quadrados 529 + 196 + 25 + 1 764 = 2 514. γ(50) = 2 514 ÷ (2 × 4) ≈ 314.',()=>'Agora: S'+SS.get()+', h = '+SH.get()+' m.'],
+ ['Com h = 50 m, ache a seção de <b>menor γ</b>: a dos teores mais parecidos entre vizinhos.',()=>SS.get()==8&&SH.get()==50,'S8: 72, 85, 94, 90, 76. Quadrados 169 + 81 + 16 + 196 = 462. γ(50) = 462 ÷ 8 ≈ 58.',()=>SH.get()!=50?'Ponha h = 50 m.':'γ(50) na S'+SS.get()+': '+MIL(GAM(R().map(p=>({q:p.df*p.df}))))+'.'],
+ ['Na seção <b>S4</b>, que h dá o <b>maior</b> γ?',()=>SS.get()==4&&SH.get()==100,'h = 100 m: 1 369 + 81 + 2 209 = 3 659, e 3 659 ÷ 6 ≈ 610. Com h = 200, só 1 par (115 e 105): γ = 50. Um par só não diz muito.',()=>SS.get()!=4?'Volte para a S4.':'γ('+SH.get()+') = '+MIL(GAM(R().map(p=>({q:p.df*p.df}))))+'.']]);
+function draw(){const W=340,H=200,c=COL(),r=R(),dx=70,x0=30;let g=RC(0,0,W,H,'#fff','rx="10"');const X=f=>x0+f[2]/50*dx;
+ g+=LN(x0,40,x0+4*dx,40,'#C7CCD4',1.5);for(let j=0;j<5;j++)g+=TX(x0+j*dx,22,'y = '+50*j,{fs:9,c:'#6B7280'});
+ c.forEach(f=>{g+=CIR(X(f),40,11,'rgb('+Math.round(237-145*Math.min(1,(f[3]-0.7)/0.85))+','+Math.round(245-87*Math.min(1,(f[3]-0.7)/0.85))+','+Math.round(237-130*Math.min(1,(f[3]-0.7)/0.85))+')','stroke="#1B2A4A"')+TX(X(f),66,CT(f),{fs:11,c:NAVY});});
+ if(c.length<5)g+=TX(170,84,'(um ponto vazio: furo que não existe)',{fs:9,c:'#6B7280'});
+ const kq=0.9;let xx=20;r.forEach((p,i)=>{const s=Math.max(2,Math.abs(p.df)*kq),xc=(X(p.a)+X(p.b))/2,y=100+i%2*0;
+  g+=LN(X(p.a),88+i*3,X(p.b),88+i*3,'#F28C28',1.2);const xs=xx;g+=RC(xs,110,s,s,'rgba(242,140,40,0.35)','stroke="#F28C28"')+TX(xs+s/2,110+s+12,MIL(p.df*p.df),{fs:9,c:NAVY})+TX(xs+s/2,104,(p.df>0?'+':'')+p.df,{fs:9,c:'#F28C28'});xx+=Math.max(s,30)+10;});
+ const gm=GAM(r.map(p=>({q:p.df*p.df})));$('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r.length;$('k2').textContent=MIL(r.reduce((t,p)=>t+p.df*p.df,0));$('k3').textContent=gm==null?'—':MIL(gm);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

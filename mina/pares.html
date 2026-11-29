@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pares a uma distância h · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Pares a uma distância h</h1></header>
+<main>
+<div class="card"><h2>Os pares de furos</h2><p class="muted" style="margin-top:0">Escolha a distância h e a direção (arraste ou use − e +). Cada traço liga dois furos que estão exatamente a h metros um do outro. A cor do traço mostra o quanto os dois teores são diferentes: claro, parecidos; vermelho, bem diferentes. N(h) é o número de pares.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sh"><b>h: distância</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Direção</b><input type="range"><span></span></div><div class="kpi"><div>N(h): pares<b id="k1"></b></div><div>Maior diferença<b id="k2"></b></div><div class="o">Par mais diferente<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const MIL=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const EIXOS=(ox,oy,W,H,hmax,gmax,ph)=>{let g='';const X=h=>ox+h/hmax*W,Y=v=>oy+H-v/gmax*H;
+ for(let v=0;v<=gmax;v+=100){g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,v,{fs:8,c:'#6B7280',a:'end'});}
+ for(let h=0;h<=hmax;h+=(ph||50))g+=TX(X(h),oy+H+11,h,{fs:8,c:'#6B7280'});
+ g+=LN(ox,oy,ox,oy+H,'#6B7280',1)+LN(ox,oy+H,ox+W,oy+H,'#6B7280',1)+TX(ox+W,oy+H+22,'h (m)',{fs:8,c:'#6B7280',a:'end'})+TX(ox,oy-6,'γ(h)',{fs:9,c:'#6B7280',a:'start'});
+ return {g,X,Y};};
+const CURVA=(E,f,hmax,cor)=>{let d='';for(let h=0;h<=hmax;h+=2)d+=(h?'L':'M')+E.X(h).toFixed(1)+' '+E.Y(Math.min(f(h),640)).toFixed(1);return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const VARX=[[50,201.3,113],[100,368.2,134],[150,498.3,133],[200,541.6,164],[250,489.2,73],[300,394.9,53]];
+const SH=SL('sh',50,350,50,150,()=>draw(),v=>v+' m'),SD=SL('sd',0,2,1,2,()=>draw(),v=>['x (de seção em seção)','y (ao longo da seção)','as duas'][v]);
+const R=()=>PARES.filter(p=>{const h=SH.get(),d=SD.get();return (d!=1&&p.dy==0&&Math.abs(p.dx)==h)||(d!=0&&p.dx==0&&Math.abs(p.dy)==h);});
+const NM=f=>'PEQ-'+String(f[0]).padStart(3,'0');
+MIS.def(()=>[
+ ['Conte os pares a <b>h = 50 m</b>, nas <b>duas</b> direções.',()=>SH.get()==50&&SD.get()==2,'31 pares na direção x + 30 na direção y = 61. É o N(50) = 61 do livro.',()=>'Agora: N = '+R().length+'.'],
+ ['Na direção <b>y</b>, qual o <b>maior h</b> que ainda tem pares?',()=>SH.get()==200&&SD.get()==1,'h = 200 m: só o furo de y = 0 e o de y = 200 da mesma seção. As seções S1, S3, S4, S5, S6 e S8 têm os dois: 6 pares. A seção só tem 200 m.',()=>SD.get()!=1?'Escolha a direção y.':'N('+SH.get()+') = '+R().length+'.'],
+ ['Na direção <b>x</b>, quantos pares há a <b>350 m</b>, de uma ponta à outra do alvo?',()=>SH.get()==350&&SD.get()==0,'5 pares: cada furo da S1 com o furo da S8 na mesma linha y. Poucos pares: um γ calculado com eles merece pouca confiança.',()=>SD.get()!=0?'Escolha a direção x.':'N('+SH.get()+') = '+R().length+'.']]);
+function draw(){const W=340,H=210,r=R();let g=RC(0,0,W,H,'#fff','rx="10"');g+=MAPA(OX,OY,K,null,{rot:true});let mx=null;
+ r.forEach(p=>{const f=Math.min(1,Math.sqrt(p.q)/45),c='rgb('+Math.round(242-25*f)+','+Math.round(200-131*f)+','+Math.round(150-103*f)+')';g+=LN(MX(p.a[1]),MY(p.a[2]),MX(p.b[1]),MY(p.b[2]),c,1.5+2.5*f);if(!mx||p.q>mx.q)mx=p;});
+ if(mx)g+=LN(MX(mx.a[1]),MY(mx.a[2]),MX(mx.b[1]),MY(mx.b[2]),'#D9452F',4.5,'6 3');
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r.length;$('k2').textContent=mx?Math.sqrt(mx.q)+' centésimos':'—';$('k3').textContent=mx?NM(mx.a)+' e '+NM(mx.b):'nenhum';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

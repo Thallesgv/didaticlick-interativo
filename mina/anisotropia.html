@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anisotropia · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Anisotropia</h1></header>
+<main>
+<div class="card"><h2>O variograma muda com a direção</h2><p class="muted" style="margin-top:0">Escolha a direção e o passo (arraste ou use − e +). O mapa mostra os pares naquela direção; o gráfico, o variograma só dessa direção, com o ponto escolhido em destaque. Se as curvas mudam com a direção, o depósito é anisotrópico.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Direção</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Passo (1 a 4 malhas)</b><input type="range"><span></span></div><div class="kpi"><div>Distância h<b id="k1"></b></div><div>Pares<b id="k2"></b></div><div class="o">γ(h)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const MIL=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const EIXOS=(ox,oy,W,H,hmax,gmax,ph)=>{let g='';const X=h=>ox+h/hmax*W,Y=v=>oy+H-v/gmax*H;
+ for(let v=0;v<=gmax;v+=100){g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,v,{fs:8,c:'#6B7280',a:'end'});}
+ for(let h=0;h<=hmax;h+=(ph||50))g+=TX(X(h),oy+H+11,h,{fs:8,c:'#6B7280'});
+ g+=LN(ox,oy,ox,oy+H,'#6B7280',1)+LN(ox,oy+H,ox+W,oy+H,'#6B7280',1)+TX(ox+W,oy+H+22,'h (m)',{fs:8,c:'#6B7280',a:'end'})+TX(ox,oy-6,'γ(h)',{fs:9,c:'#6B7280',a:'start'});
+ return {g,X,Y};};
+const CURVA=(E,f,hmax,cor)=>{let d='';for(let h=0;h<=hmax;h+=2)d+=(h?'L':'M')+E.X(h).toFixed(1)+' '+E.Y(Math.min(f(h),640)).toFixed(1);return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const VARX=[[50,201.3,113],[100,368.2,134],[150,498.3,133],[200,541.6,164],[250,489.2,73],[300,394.9,53]];
+const DIR=[[1,0,'0° (x)'],[1,1,'45°'],[0,1,'90° (y)'],[1,-1,'135°']],SD=SL('sd',0,3,1,3,()=>draw(),v=>DIR[v][2]),SK=SL('sk',1,4,1,2,()=>draw(),v=>v);
+const PS=(d,k)=>PARES.filter(p=>{const u=DIR[d];if(u[1]==0)return p.dy==0&&Math.abs(p.dx)==50*k;if(u[0]==0)return p.dx==0&&Math.abs(p.dy)==50*k;return Math.abs(p.dx)==50*k&&p.dy==u[1]*p.dx;});
+const HH=(d,k)=>50*k*Math.hypot(DIR[d][0],DIR[d][1]);
+MIS.def(()=>[
+ ['A 50 m, compare as direções <b>x (0°)</b> e <b>y (90°)</b>. Deixe na tela a de <b>menor γ</b>.',()=>SD.get()==0&&SK.get()==1,'Direção x: γ(50) = 85; direção y: 185. De seção em seção os teores se parecem mais: o corpo é mais contínuo na direção x.',()=>'Agora: γ = '+(GAM(PS(SD.get(),SK.get()))==null?'—':MIL(GAM(PS(SD.get(),SK.get()))))+'.'],
+ ['Na direção <b>y</b>, em que distância γ passa de <b>300</b>?',()=>SD.get()==2&&SK.get()==2,'A 100 m: γ = 312. Na direção x, só a 150 m (428); a 100 m ainda está em 247.',()=>SD.get()!=2?'Escolha 90° (y).':'γ('+SK.get()*50+') = '+MIL(GAM(PS(2,SK.get())))+'.'],
+ ['Nas duas diagonais, a 70,7 m: qual tem <b>menor γ</b>?',()=>SD.get()==3&&SK.get()==1,'135°: γ ≈ 246, contra 314 a 45°. As diagonais também diferem: a parecença entre os furos muda aos poucos com a direção.',()=>SD.get()%2==0?'Escolha uma diagonal (45° ou 135°).':'Agora: γ ≈ '+MIL(GAM(PS(SD.get(),1)))+' na classe de 70,7 m.']]);
+function draw(){const W=340,H=380,d=SD.get(),k=SK.get(),ps=PS(d,k);let g=RC(0,0,W,H,'#fff','rx="10"');g+=MAPA(OX,OY,K,null,{rot:false});
+ ps.forEach(p=>g+=LN(MX(p.a[1]),MY(p.a[2]),MX(p.b[1]),MY(p.b[2]),'#F28C28',2));
+ const E=EIXOS(44,232,200,110,300,700);g+=E.g;let pts=[];for(let j=1;j<=7;j++){const q=PS(d,j);if(q.length)pts.push([HH(d,j),GAM(q),j]);}
+ let pa='';pts.forEach((p,i)=>pa+=(i?'L':'M')+E.X(p[0]).toFixed(1)+' '+E.Y(p[1]).toFixed(1));g+=`<path d="${pa}" fill="none" stroke="#F8C79A" stroke-width="1.5"/>`;
+ pts.forEach(p=>g+=CIR(E.X(p[0]),E.Y(p[1]),p[2]==k?6:3.5,p[2]==k?'#D9452F':'#F28C28','stroke="#fff"'));
+ const cx=300,cy=300,ax=34,ay=22;g+=`<ellipse cx="${cx}" cy="${cy}" rx="${ax}" ry="${ay}" fill="rgba(242,140,40,0.15)" stroke="#F28C28"/>`;
+ const u=DIR[d],nrm=Math.hypot(u[0],u[1]),t=1/Math.sqrt(Math.pow(u[0]/nrm/ax,2)+Math.pow(u[1]/nrm/ay,2));g+=LN(cx-u[0]/nrm*t,cy+u[1]/nrm*t,cx+u[0]/nrm*t,cy-u[1]/nrm*t,'#D9452F',2.5)+TX(cx,cy+ay+14,'elipse de alcances',{fs:8,c:'#6B7280'});
+ const gm=GAM(ps);$('fig').innerHTML=SVG(W,H,g);$('k1').textContent=D1(HH(d,k))+' m';$('k2').textContent=ps.length;$('k3').textContent=gm==null?'sem pares':MIL(gm);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O variograma ponto a ponto · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O variograma ponto a ponto</h1></header>
+<main>
+<div class="card"><h2>Classes de distância</h2><p class="muted" style="margin-top:0">Escolha o passo das classes e a tolerância (arraste ou use − e +). Cada ponto do gráfico junta os pares cuja distância cai na classe (passo ± tolerância) e vale a média das diferenças ao quadrado, dividida por 2. O tamanho do ponto mostra quantos pares ele tem.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sl"><b>Passo das classes</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tolerância (±)</b><input type="range"><span></span></div><div class="kpi"><div>Classes com pares<b id="k1"></b></div><div>Pares na 1ª classe<b id="k2"></b></div><div class="o">γ da 1ª classe<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const MIL=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const EIXOS=(ox,oy,W,H,hmax,gmax,ph)=>{let g='';const X=h=>ox+h/hmax*W,Y=v=>oy+H-v/gmax*H;
+ for(let v=0;v<=gmax;v+=100){g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,v,{fs:8,c:'#6B7280',a:'end'});}
+ for(let h=0;h<=hmax;h+=(ph||50))g+=TX(X(h),oy+H+11,h,{fs:8,c:'#6B7280'});
+ g+=LN(ox,oy,ox,oy+H,'#6B7280',1)+LN(ox,oy+H,ox+W,oy+H,'#6B7280',1)+TX(ox+W,oy+H+22,'h (m)',{fs:8,c:'#6B7280',a:'end'})+TX(ox,oy-6,'γ(h)',{fs:9,c:'#6B7280',a:'start'});
+ return {g,X,Y};};
+const CURVA=(E,f,hmax,cor)=>{let d='';for(let h=0;h<=hmax;h+=2)d+=(h?'L':'M')+E.X(h).toFixed(1)+' '+E.Y(Math.min(f(h),640)).toFixed(1);return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const VARX=[[50,201.3,113],[100,368.2,134],[150,498.3,133],[200,541.6,164],[250,489.2,73],[300,394.9,53]];
+const SLg=SL('sl',25,100,25,75,()=>draw(),v=>v+' m'),ST=SL('st',5,50,5,10,()=>draw(),v=>'± '+v+' m');
+const R=()=>{const l=SLg.get(),t=ST.get(),r=[];for(let k=1;k*l<=360;k++){const c=k*l,ps=PARES.filter(p=>Math.abs(p.d-c)<=t+1e-9);if(ps.length)r.push({h:c,n:ps.length,g:GAM(ps)});}return r;};
+MIS.def(()=>[
+ ['Monte o variograma do livro: passo <b>50 m</b> e tolerância <b>± 25 m</b>.',()=>SLg.get()==50&&ST.get()==25,'A 1ª classe junta os 61 pares a 50 m e os 52 pares nas diagonais (70,7 m): 113 pares, γ ≈ 201. Depois vêm 368, 498 e 542.',()=>'Agora: 1ª classe com '+(R()[0]?R()[0].n:0)+' pares.'],
+ ['Com passo 50 m, deixe na 1ª classe <b>só os pares a exatamente 50 m</b>.',()=>SLg.get()==50&&R()[0]&&R()[0].n==61,'Com tolerância menor que 20,7 m saem as diagonais (70,7 m), e ficam os 61 pares. γ cai para 134. A tolerância muda o gráfico: é uma escolha a declarar.',()=>SLg.get()!=50?'Ponha o passo em 50 m.':'1ª classe: '+(R()[0]?R()[0].n:0)+' pares.'],
+ ['Com tolerância ± 25 m, que passo deixa a 1ª classe com <b>mais pares</b>?',()=>ST.get()==25&&SLg.get()==75,'Passo 75 m: a classe de 50 a 100 m junta os pares a 50 m, 70,7 m e 100 m: 163 pares. Mais pares dão um ponto mais confiável, mas misturam distâncias.',()=>ST.get()!=25?'Ponha a tolerância em ± 25 m.':'Passo '+SLg.get()+': '+(R()[0]?R()[0].n:0)+' pares.']]);
+function draw(){const W=340,H=230,r=R();let g=RC(0,0,W,H,'#fff','rx="10"');const E=EIXOS(44,22,280,170,360,700,50);g+=E.g;
+ let d='';r.forEach((p,i)=>d+=(i?'L':'M')+E.X(p.h).toFixed(1)+' '+E.Y(p.g).toFixed(1));g+=`<path d="${d}" fill="none" stroke="#F8C79A" stroke-width="1.5"/>`;
+ r.forEach(p=>{g+=CIR(E.X(p.h),E.Y(p.g),3+Math.sqrt(p.n)/2,'#F28C28','stroke="#fff" stroke-width="1.2"')+TX(E.X(p.h),E.Y(p.g)-9-Math.sqrt(p.n)/2,MIL(p.g),{fs:8,c:NAVY});});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r.length;$('k2').textContent=r[0]?r[0].n:0;$('k3').textContent=r[0]?MIL(r[0].g):'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

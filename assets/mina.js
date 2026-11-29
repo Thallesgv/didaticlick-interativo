@@ -22,3 +22,12 @@ const EST=(px,py,p,R=1e9,nmax=99,excl=0)=>{let v=FUR.filter(f=>f[0]!=excl).map(f
 const MAPA=(ox,oy,k,cel,op)=>{op=op||{};let g='';if(cel)for(let x=0;x<350;x+=10)for(let y=0;y<200;y+=10){const t=cel(x+5,y+5);if(t!=null){const f=Math.max(0,Math.min(1,(t-0.7)/0.85));g+=RC((ox+x*k).toFixed(1),(oy+(200-y-10)*k).toFixed(1),(10*k+0.3).toFixed(1),(10*k+0.3).toFixed(1),'rgb('+Math.round(237-145*f)+','+Math.round(245-87*f)+','+Math.round(237-130*f)+')');}}
  g+=RC(ox,oy,350*k,200*k,'none','stroke="#C7CCD4"');for(let i=0;i<8;i++)g+=TX(ox+50*i*k,oy-5,'S'+(i+1),{fs:9,c:'#F28C28'});
  FUR.forEach(f=>{const X=ox+f[1]*k,Y=oy+(200-f[2])*k;if(op.fora==f[0])g+=CIR(X,Y,4.5,'#fff','stroke="#D9452F" stroke-width="2"');else g+=CIR(X,Y,(op.hl||[]).includes(f[0])?4.5:3,(op.hl||[]).includes(f[0])?'#F28C28':NAVY,'stroke="#fff" stroke-width="1"');if(op.rot)g+=TX(X+3,Y+10,f[3].toFixed(2).replace('.',','),{fs:8,a:'start'});});return g;};
+// Livro 6: variograma (teores em centésimos) e krigagem ordinária.
+const CT=f=>Math.round(f[3]*100),SPH=(h,c0,c,a)=>h<=0?0:c0+(h<a?c*(1.5*h/a-0.5*Math.pow(h/a,3)):c);
+const PARES=(()=>{const r=[];for(let i=0;i<FUR.length;i++)for(let j=i+1;j<FUR.length;j++){const a=FUR[i],b=FUR[j];r.push({a,b,dx:b[1]-a[1],dy:b[2]-a[2],d:Math.hypot(b[1]-a[1],b[2]-a[2]),q:Math.pow(CT(a)-CT(b),2)});}return r;})();
+const GAM=ps=>ps.length?ps.reduce((s,p)=>s+p.q,0)/(2*ps.length):null;
+const RESOLVE=(M,b)=>{const n=b.length,A=M.map((r,i)=>r.concat([b[i]]));for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+ for(let r=0;r<n;r++)if(r!=c){const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k];}}return A.map((r,i)=>r[n]/r[i]);};
+const KRIG=(px,py,c0,c,a,n=4)=>{const v=FUR.map(f=>({n:f[0],x:f[1],y:f[2],t:f[3],d:Math.hypot(px-f[1],py-f[2])})).sort((p,q)=>p.d-q.d||p.n-q.n).slice(0,n);
+ const g=(h)=>SPH(h,c0,c,a),M=v.map(p=>v.map(q=>g(Math.hypot(p.x-q.x,p.y-q.y))).concat([1])).concat([v.map(()=>1).concat([0])]),b=v.map(p=>g(p.d)).concat([1]);
+ const s=RESOLVE(M,b);v.forEach((p,i)=>p.w=s[i]);return {viz:v,v:v.reduce((t,p)=>t+p.w*p.t,0),s2:s.reduce((t,x,i)=>t+x*b[i],0)};};
