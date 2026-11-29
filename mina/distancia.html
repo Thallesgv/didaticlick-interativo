@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meça a diagonal · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Meça a diagonal</h1></header>
+<main>
+<div class="card"><h2>Pitágoras em 3D</h2><p class="muted" style="margin-top:0">Mude as diferenças Δx, Δy e Δz entre dois pontos A e B (arraste ou use − e +). A caixa de arestas Δx, Δy e Δz muda de forma. A linha laranja é a diagonal da base, √(Δx² + Δy²); a vermelha é a distância no espaço, √(Δx² + Δy² + Δz²).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>Δx</b><input type="range"><span></span></div><div class="sl" id="sy"><b>Δy</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Δz</b><input type="range"><span></span></div><div class="kpi"><div>Diagonal da base<b id="k1"></b></div><div>Soma dos quadrados<b id="k2"></b></div><div class="o">Distância A–B<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SX=SL('sx',0,60,0.1,10,()=>draw(),v=>fmt(v)+' m'),SY=SL('sy',0,60,0.1,10,()=>draw(),v=>fmt(v)+' m'),SZ=SL('sz',0,120,0.1,10,()=>draw(),v=>fmt(v)+' m');
+const eq=(a,b)=>Math.abs(a-b)<0.05,inteiro=v=>Math.abs(v-Math.round(v))<1e-6,Dd=()=>Math.hypot(SX.get(),SY.get(),SZ.get());
+MIS.def(()=>[
+ ['Monte a caixa de <b>20 m × 30 m × 60 m</b> do livro. Qual a distância de A até B?',()=>eq(SX.get(),20)&&eq(SY.get(),30)&&eq(SZ.get(),60),'Base: √(400 + 900) = √1 300 ≈ 36,1. Espaço: √(1 300 + 3 600) = √4 900 = 70 m.',()=>'Agora a caixa é '+fmt(SX.get())+' × '+fmt(SY.get())+' × '+fmt(SZ.get())+'.'],
+ ['Monte as duas amostras de pegmatito: Δx = <b>24,8</b>, Δy = <b>24,8</b> (o sinal não importa) e Δz = <b>22,0</b>.',()=>eq(SX.get(),24.8)&&eq(SY.get(),24.8)&&eq(SZ.get(),22),'√(615 + 615 + 484) = √1 714 ≈ 41,4 m. Lá embaixo, as amostras estão mais perto que os 50 m entre as bocas dos furos.',()=>'Agora d = '+r1(Dd())+' m. Use − e + para o ajuste fino.'],
+ ['Ache uma caixa com diagonal de exatamente <b>9 m</b>, com Δx, Δy e Δz inteiros e pelo menos dois deles diferentes de zero.',()=>[SX.get(),SY.get(),SZ.get()].every(inteiro)&&[SX.get(),SY.get(),SZ.get()].filter(v=>v>0).length>=2&&Math.abs(Dd()-9)<1e-6,()=>fmt(SX.get())+'² + '+fmt(SY.get())+'² + '+fmt(SZ.get())+'² = 81 = 9². Outras: 1, 4, 8 e 4, 4, 7.',()=>'Agora a soma dos quadrados é '+r1(Dd()**2)+'. Ela tem de dar 81.']]);
+function draw(){const W=340,H=290,dx=SX.get(),dy=SY.get(),dz=SZ.get(),k=Math.min(170/Math.max(1,dx+dy*0.55),220/Math.max(1,dz+dy*0.35)),ox=70,oy=262;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const P=(x,y,z)=>[ox+(x+y*0.55)*k,oy-(z+y*0.35)*k];
+ const A=[0,0,0],Bp=[dx,dy,dz],V=[[0,0,0],[dx,0,0],[dx,dy,0],[0,dy,0],[0,0,dz],[dx,0,dz],[dx,dy,dz],[0,dy,dz]];
+ const ar=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+ g+=PG([P(0,0,0),P(dx,0,0),P(dx,dy,0),P(0,dy,0)].map(p=>p.map(v=>v.toFixed(1))),'#EEF3FB');
+ for(const [a,b] of ar){const pa=P(...V[a]),pb=P(...V[b]);g+=LN(...pa,...pb,NAVY,1.5,(a==3||b==3)?'3 3':'');}
+ g+=LN(...P(0,0,0),...P(dx,dy,0),ORANGE,2.5,'6 4')+LN(...P(0,0,0),...P(dx,dy,dz),VERM,4);
+ g+=CIR(...P(0,0,0),6,NAVY)+CIR(...P(dx,dy,dz),6,VERM)+TX(P(0,0,0)[0]-10,P(0,0,0)[1]+4,'A',{fs:13,a:'end'})+TX(P(dx,dy,dz)[0]+8,P(dx,dy,dz)[1],'B',{fs:13,c:VERM,a:'start'});
+ g+=TX(W-10,20,'d = '+r1(Dd())+' m',{fs:15,c:VERM,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r1(Math.hypot(dx,dy))+' m';$('k2').textContent=r1(dx*dx+dy*dy+dz*dz);$('k3').textContent=r1(Dd())+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
