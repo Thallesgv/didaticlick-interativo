@@ -31,3 +31,8 @@ const RESOLVE=(M,b)=>{const n=b.length,A=M.map((r,i)=>r.concat([b[i]]));for(let 
 const KRIG=(px,py,c0,c,a,n=4)=>{const v=FUR.map(f=>({n:f[0],x:f[1],y:f[2],t:f[3],d:Math.hypot(px-f[1],py-f[2])})).sort((p,q)=>p.d-q.d||p.n-q.n).slice(0,n);
  const g=(h)=>SPH(h,c0,c,a),M=v.map(p=>v.map(q=>g(Math.hypot(p.x-q.x,p.y-q.y))).concat([1])).concat([v.map(()=>1).concat([0])]),b=v.map(p=>g(p.d)).concat([1]);
  const s=RESOLVE(M,b);v.forEach((p,i)=>p.w=s[i]);return {viz:v,v:v.reduce((t,p)=>t+p.w*p.t,0),s2:s.reduce((t,x,i)=>t+x*b[i],0)};};
+// Livro 7: as 700 colunas do modelo (krigagem), curvas de corte e mapa colorido.
+let _CEL=null;const CELS=()=>{if(!_CEL){_CEL=[];for(let x=0;x<350;x+=10)for(let y=0;y<200;y+=10){const k=KRIG(x+5,y+5,0,540,200,4);_CEL.push({x,y,t:k.v,s:k.s2});}}return _CEL;};
+const TCOL=4617000/700,CORT=t=>{const f=Math.max(0,Math.min(1,(t-0.7)/0.85));return 'rgb('+Math.round(237-145*f)+','+Math.round(245-87*f)+','+Math.round(237-130*f)+')';};
+const CURVA_C=c=>{const a=CELS().filter(k=>k.t>=c-1e-9),n=a.length,T=n*TCOL,m=n?a.reduce((s,k)=>s+k.t,0)/n:0;return {n,T,m,Q:T*m/100};};
+const MAPAC=(ox,oy,k,cor)=>{let g='';CELS().forEach(e=>{g+=RC((ox+e.x*k).toFixed(1),(oy+(200-e.y-10)*k).toFixed(1),(10*k+0.3).toFixed(1),(10*k+0.3).toFixed(1),cor(e));});return g+MAPA(ox,oy,k,null,{rot:false});};
