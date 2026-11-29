@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A árvore da expressão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="ex.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Expressões Numéricas</div><h1 id="title">A árvore da expressão</h1></header>
+<main>
+
+<div class="card"><label class="l">Digite uma expressão</label><input type="text" id="e" value="3 + 2³ × (5 − 1)" autocomplete="off">
+<div class="ex" id="exs"></div></div>
+<div class="card"><div class="big" id="txt"></div><div class="fig" id="fig"></div><div id="m"></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="alt" id="rec">Recomeçar</button><button class="alt" id="dica">Dica</button></div></div>
+<div class="card"><h2>Como jogar</h2><p style="margin:0">Toque numa bolinha escura de <b>contorno laranja</b>: as duas de baixo dela já são números, então ela pode ser calculada. Vá subindo até o topo. A bolinha do topo é a <b>última operação</b> da expressão.</p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const EXS=['3 + 2³ × (5 − 1)','((5 − 2)² + 1) × 2','(2 + 3)² − 2 × 3²','100 − {4 × [30 − (2 + 3)²]}','30 − 2 × 3² + 12 ÷ 4','√(9 + 16) + √9 + √16'];
+$('exs').innerHTML=EXS.map(x=>`<button class="alt">${x}</button>`).join('');
+[...$('exs').children].forEach(b=>b.onclick=()=>{$('e').value=b.textContent;go();});
+let raiz,ini,passos=0,erros=0;
+function go(){try{ini=EX.parse($('e').value);raiz=ini;passos=erros=0;msg('m','');draw();}catch(err){msg('m',err.message,'bad');}}
+function draw(){const A=EX.arvore(raiz,{W:Math.min(600,innerWidth-70),prontos:true});$('fig').innerHTML=A.svg;$('txt').innerHTML=EX.texto(raiz)+(raiz.t==='n'?'':' = ?');
+ if(raiz.t==='n'){msg('m',`Pronto! A expressão vale <b>${EX.fmt(raiz.v)}</b>. Você fez ${passos} cálculo${passos>1?'s':''}${erros?` e tocou ${erros} vez${erros>1?'es':''} numa bolinha que ainda não estava pronta`:' sem nenhum toque errado'}.`,'ok');return;}
+ document.querySelectorAll('#fig g').forEach(g=>g.onclick=()=>{const no=A.nos[+g.dataset.i].n;if(no.t==='n')return;
+  const pronto=no.a.t==='n'&&(!no.b||no.b.t==='n');
+  if(!pronto){erros++;msg('m','Essa ainda não: antes, as bolinhas de baixo dela precisam virar números.','bad');return;}
+  const v=EX.val(no);const conta=EX.texto(no).replace(/^[\(\[\{]\s?|\s?[\)\]\}]$/g,'');raiz=EX.reduz(raiz,no);passos++;msg('m',`${conta} = <b>${EX.fmt(v)}</b>`,'info');draw();});}
+$('rec').onclick=go;$('dica').onclick=()=>{if(raiz.t==='n')return;const p=EX.proximo(raiz);msg('m',`Pela ordem das operações, a próxima é: <span class="hl">${EX.texto(p)}</span>`,'info');};
+$('e').onchange=go;const qe=q.get('e');if(qe)$('e').value=EX.bonito(qe);go();
+
+</script>
+</body>
+</html>
