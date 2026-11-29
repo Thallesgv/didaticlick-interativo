@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A seção · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A seção</h1></header>
+<main>
+<div class="card"><h2>Interpolação ao longo do muro</h2><p class="muted" style="margin-top:0">Mude a posição x ao longo do muro (de 0 a 30 m) e a profundidade da base (arraste ou use − e +). Os três furos ficam em x = 0, 15 e 30 m, ligados por retas: a de cima é o contato, a de baixo é o impenetrável. A linha vertical laranja mostra as duas profundidades em x, e a base fica verde onde está no residual e vermelha onde entra no colúvio.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>Posição x</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Base do muro</b><input type="range"><span></span></div><div class="kpi"><div>Contato em x<b id="k1"></b></div><div>Impenetrável em x<b id="k2"></b></div><div class="o">Base no residual?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SX=SL('sx',0,30,0.5,3,()=>draw(),v=>vg(v)+' m'),SB=SL('sb',4,6,0.05,4.4,()=>draw(),v=>vg(v)+' m');
+const CT=x=>INTERP(FX,[4.5,4.8,4.2],x),IM=x=>INTERP(FX,[9.45,10.3,8.6],x),eq=(a,b)=>Math.abs(a-b)<1e-6,ok=()=>SB.get()>=4.8-1e-9;
+MIS.def(()=>[
+ ['Ache o contato no ponto <b>x = 7,5 m</b>, entre o SP-01 e o SP-02.',()=>eq(SX.get(),7.5),'Ritmo 0,3 ÷ 15 = 0,02 m por metro; 4,5 + 0,02 × 7,5 = 4,65 m. É a média de 4,5 e 4,8, porque 7,5 é o meio do caminho.',()=>'Agora x = '+vg(SX.get())+' m e o contato está a '+vg(Math.round(CT(SX.get())*1000)/1000)+' m.'],
+ ['Entre o SP-02 e o SP-03, ache o x em que o contato vale <b>4,5 m</b>.',()=>eq(SX.get(),22.5),'4,8 − 0,04(x − 15) = 4,5 → x − 15 = 7,5 → x = 22,5 m.',()=>SX.get()<15?'Vá para depois de x = 15 m.':'Agora o contato está a '+vg(Math.round(CT(SX.get())*1000)/1000)+' m.'],
+ ['Ache a base <b>mais rasa</b> que não entra no colúvio em <b>nenhum ponto</b> dos 30 m.',()=>eq(SB.get(),4.8),'4,8 m, o contato mais fundo (SP-02). Com as retas, o contato nunca passa de 4,8 m; a obra adotou 5,0 m para ter folga.',()=>'Com a base a '+vg(SB.get())+' m, '+(ok()?'ela fica no residual em tudo; dá para subir mais?':'ela entra no colúvio perto do SP-02.')]]);
+function draw(){const W=340,H=260,ox=30,sx=280/30,top=24,sz=20,X=x=>ox+x*sx,Y=p=>top+p*sz,x=SX.get(),b=SB.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const pc=[[X(0),Y(0)],[X(30),Y(0)],[X(30),Y(4.2)],[X(15),Y(4.8)],[X(0),Y(4.5)]],pr=[[X(0),Y(4.5)],[X(15),Y(4.8)],[X(30),Y(4.2)],[X(30),Y(8.6)],[X(15),Y(10.3)],[X(0),Y(9.45)]],pi=[[X(0),Y(9.45)],[X(15),Y(10.3)],[X(30),Y(8.6)],[X(30),Y(11)],[X(0),Y(11)]];
+ s+=PG(pc.map(p=>p.map(v=>v.toFixed(1))),COLU)+PG(pr.map(p=>p.map(v=>v.toFixed(1))),RESI)+PG(pi.map(p=>p.map(v=>v.toFixed(1))),ROCHA_M);
+ for(let p=0;p<=10;p+=2)s+=TX(ox-5,Y(p)+4,p,{fs:9,a:'end',c:'#6B7280',w:400});
+ FX.forEach((fx,i)=>{s+=LN(X(fx),Y(0),X(fx),Y([9.45,10.3,8.6][i]),NAVY,2.5)+TX(X(fx),Y(0)-6,FNOME[i],{fs:9});});
+ for(let q=0;q<30;q+=0.5){const dentro=b>=Math.max(CT(q),CT(q+0.5))-1e-9;s+=LN(X(q),Y(b),X(q+0.5),Y(b),dentro?'#15803D':VERM,3);}
+ s+=LN(X(x),Y(0),X(x),Y(11),ORANGE,1.5,'4 3')+CIR(X(x),Y(CT(x)),6,ORANGE,'stroke="#fff" stroke-width="2"')+CIR(X(x),Y(IM(x)),6,ORANGE,'stroke="#fff" stroke-width="2"');
+ s+=TX(X(x)+(x>20?-8:8),Y(CT(x))-6,vg(Math.round(CT(x)*1000)/1000)+' m',{fs:10,c:ORANGE,a:x>20?'end':'start'});
+ s+=TX(W/2,H-4,'posição ao longo do muro (m)',{fs:10});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(CT(x)*1000)/1000)+' m';$('k2').textContent=vg(Math.round(IM(x)*1000)/1000)+' m';$('k3').textContent=ok()?'sim, nos 30 m':'não em todo o muro';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

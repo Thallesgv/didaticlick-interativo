@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O perfil · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O perfil</h1></header>
+<main>
+<div class="card"><h2>O perfil de um furo</h2><p class="muted" style="margin-top:0">Mude as profundidades do contato (colúvio/residual), do nível d’água e do impenetrável (arraste ou use − e +). A coluna se redesenha; a linha vermelha é a rua, a 4 m, e a linha pontilhada é a base do muro, a 5 m. Os números mostram as espessuras e quanta água fica acima do pé do muro.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Contato</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Nível d’água</b><input type="range"><span></span></div><div class="sl" id="si"><b>Impenetrável</b><input type="range"><span></span></div><div class="kpi"><div>Colúvio / residual<b id="k1"></b></div><div>Água acima do pé<b id="k2"></b></div><div class="o">A base fica no<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SC=SL('sc',2,7,0.1,4,()=>draw(),v=>vg(v)+' m'),SN=SL('sn',1,6,0.1,2.5,()=>draw(),v=>vg(v)+' m'),SI=SL('si',6,12,0.05,9,()=>draw(),v=>vg(v)+' m');
+const c=()=>SC.get(),na=()=>SN.get(),im=()=>SI.get(),agua=()=>Math.max(0,4-na()),eq=(a,b)=>Math.abs(a-b)<1e-6;
+MIS.def(()=>[
+ ['Monte o <b>SP-02</b>: contato a 4,8 m, nível d’água a 3,0 m e impenetrável a 10,30 m.',()=>eq(c(),4.8)&&eq(na(),3)&&eq(im(),10.3),'Colúvio 4,8 m; residual 10,30 − 4,8 = 5,5 m; água acima do pé 4,0 − 3,0 = 1,0 m. A base, a 5,0 m, fica no residual por só 0,2 m.',()=>'Agora: contato '+vg(c())+', NA '+vg(na())+', impenetrável '+vg(im())+'.'],
+ ['Mude o contato até a base do muro (5,0 m) cair no <b>colúvio</b>.',()=>c()>5+1e-9,()=>'Com o contato a '+vg(c())+' m, a base fica '+vg(Math.round((c()-5)*10)/10)+' m dentro do colúvio mole. Seria preciso aprofundar a base ou trocar o solo.',()=>'Agora o contato está a '+vg(c())+' m, acima da base.'],
+ ['Ache o nível d’água <b>mais raso</b> que deixa o pé do muro <b>seco</b>.',()=>eq(na(),4),'NA a 4,0 m, exatamente na altura da rua: água acima do pé = 4,0 − 4,0 = 0. Qualquer NA mais raso já molha o pé do muro.',()=>'Agora o NA está a '+vg(na())+' m: '+(na()<4?vg(Math.round(agua()*10)/10)+' m de água acima do pé.':'seco, mas dá para subir mais.')]]);
+function draw(){const W=340,H=300,top=20,esc=21,Y=d=>top+d*esc,x0=120,cw=80;let s=RC(0,0,W,H,'#fff','rx="10"');
+ for(let d=0;d<=12;d++)s+=TX(x0-8,Y(d)+4,d,{fs:9,a:'end',c:'#6B7280',w:400});
+ const ci=Math.min(c(),im());s+=RC(x0,Y(0),cw,ci*esc,COLU)+RC(x0,Y(ci),cw,(im()-ci)*esc,RESI)+RC(x0,Y(im()),cw,(12.4-im())*esc,ROCHA_M);
+ if(na()<im())s+=RC(x0,Y(na()),cw,(im()-na())*esc,'rgba(91,143,214,.28)');
+ s+=LN(x0-6,Y(na()),x0+cw+6,Y(na()),AGUA,2.5)+TX(x0+cw+10,Y(na())+4,'NA '+vg(na())+' m',{fs:10,c:AGUA,a:'start'});
+ s+=LN(20,Y(4),W-10,Y(4),VERM,2,'6 4')+TX(24,Y(4)-4,'rua (4 m)',{fs:10,c:VERM,a:'start'});
+ s+=LN(20,Y(5),W-10,Y(5),NAVY,1.5,'2 3')+TX(24,Y(5)+13,'base (5 m)',{fs:10,a:'start'});
+ s+=RC(x0+cw-30,Y(0),30,Y(5)-Y(0),'none','stroke="'+NAVY+'" stroke-width="1"');
+ s+=TX(x0+cw+10,Y(c())+4,'contato '+vg(c())+' m',{fs:10,a:'start'})+TX(x0+cw+10,Y(im())+4,'impenetrável '+vg(im())+' m',{fs:10,a:'start',c:'#6B7280'});
+ if(c()>=im())s+=TX(W/2,H-6,'o contato tem de ficar acima do impenetrável',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(ci*100)/100)+' m / '+vg(Math.round((im()-ci)*100)/100)+' m';$('k2').textContent=vg(Math.round(agua()*10)/10)+' m';$('k3').textContent=c()>5+1e-9?'colúvio':'residual';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
