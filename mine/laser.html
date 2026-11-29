@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A poeira do laser · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A poeira do laser</h1></header>
+<main>
+<div class="card"><h2>massa = volume × densidade</h2><p class="muted" style="margin-top:0">Mude o diâmetro e a profundidade da cratera, a densidade da pedra e o teor de cobre (arraste ou use − e +). A cratera é tratada como um cilindro: volume = π × raio² × profundidade.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Diâmetro da cratera</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Profundidade</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Densidade da pedra</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Cobre</b><input type="range"><span></span></div><div class="kpi"><div>Volume da cratera<b id="k1"></b></div><div>Massa arrancada<b id="k2"></b></div><div class="o">Cobre arrancado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c=='-'?'⁻':c)).join('');
+const CIENT=(v,d)=>{if(v==0)return '0';const e=Math.floor(Math.log10(Math.abs(v))+1e-9);let m=v/Math.pow(10,e);if(Math.round(m*Math.pow(10,d))>=10*Math.pow(10,d)){m/=10;return F(m,d)+' × 10'+SUP(e+1);}return F(m,d)+' × 10'+SUP(e);};
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const MASSA=g=>g>=1?F(g,3).replace(/0+$/,'').replace(/,$/,'')+' g':g>=1e-3?F(g*1e3,2)+' mg':g>=1e-6?F(g*1e6,2)+' μg':F(g*1e9,2)+' ng';
+const MIX=(c1,c2,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=h(c1),b=h(c2);return '#'+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,'0')).join('');};
+const SD=SL('sd',10,200,5,50,()=>draw(),v=>v+' μm'),SH=SL('sh',5,100,5,20,()=>draw(),v=>v+' μm'),SR=SL('sr',2.5,3.5,0.01,2.5,()=>draw(),v=>F(v,2)+' g/cm³'),SC=SL('sc',0,20000,100,1000,()=>draw(),v=>MIL(v)+' ppm');
+const vol=()=>Math.PI*(SD.get()/2)**2*SH.get(),mas=()=>vol()*1e-12*SR.get(),cu=(c)=>mas()*(c==null?SC.get():c)/1e6;
+const cr=()=>SD.get()==100&&SH.get()==40&&q(SR.get(),3.06);
+MIS.def(()=>[
+ ['Faça uma cratera de <b>100 μm</b> de diâmetro e <b>40 μm</b> de fundo na pedra (densidade <b>3,06</b>). Quanto de pedra o laser arranca?',()=>cr(),()=>'Cerca de '+MASSA(mas())+': menos de um milionésimo de grama, como disse a Dra. Débora.',()=>'Diâmetro 100 μm, fundo 40 μm, densidade 3,06.'],
+ ['Na mesma cratera, ponha o cobre da pedra, <b>8 400 ppm</b>. Quanto cobre sai junto?',()=>cr()&&SC.get()==8400,()=>'Cerca de '+MASSA(cu())+': 8 400 ppm de '+MASSA(mas())+'. É isso que o espectrômetro conta.',()=>!cr()?'Primeiro, a cratera da missão 1.':'Cobre em 8 400 ppm.'],
+ ['Na mesma cratera, ache o <b>menor teor</b> (de 100 em 100 ppm) que já arranca pelo menos <b>1 nanograma</b> de cobre.',()=>cr()&&cu()>=1e-9&&cu(SC.get()-100)<1e-9,()=>MIL(SC.get())+' ppm: dá '+MASSA(cu())+'. Com 100 ppm a menos, não chega a 1 ng.',()=>!cr()?'Primeiro, a cratera da missão 1.':'Agora: '+MASSA(cu())+' de cobre.']]);
+function draw(){const W=340,H=230,k=0.9,d=SD.get()*k,h=SH.get()*k,cx=170,y0=70;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(10,y0,320,140,GEMA_C,'')+LN(10,y0,330,y0,GEMA_E,1.5);
+ g+=RC(cx-d/2,y0,d,h,'#ffffff','stroke="'+NAVY+'" stroke-dasharray="3 2"');
+ const n=Math.min(60,Math.round(SC.get()/250));let s=7;for(let i=0;i<n;i++){s=(s*9301+49297)%233280;const x=cx-d/2+4+(s/233280)*(d-8);s=(s*9301+49297)%233280;const y=y0+3+(s/233280)*Math.max(1,h-6);g+=CIR(x,y,2,'#2F5FA8','');}
+ g+=LN(cx-d/2,y0-12,cx+d/2,y0-12,ORANGE,1.2)+TX(cx,y0-18,SD.get()+' μm',{fs:11,c:ORANGE});
+ g+=LN(cx+d/2+8,y0,cx+d/2+8,y0+h,ORANGE,1.2)+TX(cx+d/2+12,y0+h/2+4,SH.get()+' μm',{fs:11,a:'start',c:ORANGE});
+ g+=TX(170,24,'o laser arranca '+MASSA(mas())+' de pedra',{fs:13,c:NAVY});
+ g+=TX(170,222,'pontos azuis: o cobre (mais ppm, mais pontos)',{fs:10,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=MIL(Math.round(vol()))+' μm³';$('k2').textContent=MASSA(mas());$('k3').textContent=MASSA(cu());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
