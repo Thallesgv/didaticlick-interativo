@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O refratômetro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O refratômetro</h1></header>
+<main>
+<div class="card"><h2>O ângulo crítico</h2><p class="muted" style="margin-top:0">Embaixo, o vidro do aparelho; em cima, a pedra, com o líquido de contato entre os dois. Mude os índices e o ângulo do raio (arraste ou use − e +). Até o ângulo crítico, a luz entra na pedra; acima dele, reflete toda. Ao lado, a escala que se vê na ocular.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Índice da pedra</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Índice do vidro do aparelho</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Índice do líquido de contato</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Ângulo do raio no vidro</b><input type="range"><span></span></div><div class="kpi"><div>Ângulo crítico<b id="k1"></b></div><div>O raio<b id="k2"></b></div><div class="o">Leitura na escala<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const AZUL_RAIO='#2F5FA8',LUZ='#F2B705';
+const meio=n=>{const t=Math.max(0,Math.min(1,(n-1)/1.5));return `rgb(${Math.round(240-60*t)},${Math.round(246-40*t)},${Math.round(252-30*t)})`;};
+const SP=SL('sp',1.3,2.5,0.005,1.5,()=>draw(),v=>F(v,3)),SV=SL('sv',1.5,2,0.01,1.86,()=>draw(),v=>F(v,2)),SLq=SL('sl',1.6,1.9,0.01,1.81,()=>draw(),v=>F(v,2)),SA=SL('sa',0,89,0.5,40,()=>draw(),v=>vg(v)+'°');
+const lim=()=>Math.min(SV.get(),SLq.get()),le=()=>SP.get()<lim()-1e-9,ac=()=>le()?AS(SP.get()/SV.get()):NaN,refl=()=>le()&&SA.get()>=ac()-1e-9;
+MIS.def(()=>[
+ ['Ponha a pedra em <b>1,620</b> no aparelho de <b>1,86</b> e ache o ângulo em que o raio sai <b>rente</b>.',()=>q(SP.get(),1.62)&&q(SV.get(),1.86)&&le()&&Math.abs(SA.get()-ac())<0.3,'60,6°: é o ângulo crítico. sen 60,6° ≈ 0,871 = 1,620 ÷ 1,86. A escala do aparelho já converte esse ângulo em índice.',()=>!(q(SP.get(),1.62)&&q(SV.get(),1.86))?'Pedra 1,620 e vidro 1,86.':!le()?'O líquido de contato precisa ter índice maior que o da pedra.':'O ângulo crítico agora é '+F(ac(),1)+'°. Ponha o raio aí.'],
+ ['Gire o filtro: leia a <b>outra fronteira</b> da pedra, 1,640, e ache o novo ângulo crítico.',()=>q(SP.get(),1.64)&&q(SV.get(),1.86)&&le()&&Math.abs(SA.get()-ac())<0.3,'61,9°: 0,020 de índice muda o ângulo em 1,3°. Duas fronteiras, dois índices: birrefringência de 0,020.',()=>!(q(SP.get(),1.64)&&q(SV.get(),1.86))?'Pedra 1,640 e vidro 1,86.':'O ângulo crítico agora é '+F(ac(),1)+'°.'],
+ ['Ache uma pedra que o aparelho <b>não lê</b>.',()=>!le(),()=>'Com '+F(SP.get(),3)+', acima de '+F(lim(),2)+', não há fronteira na escala. O diamante (2,42) está nesse caso.',()=>'Suba o índice da pedra até passar do líquido ou do vidro.']]);
+function draw(){const W=340,H=270,cx=120,cy=140,L=105;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(10,40,220,cy-40,'#E6F7F7','')+TX(20,58,'pedra '+F(SP.get(),3),{fs:11,a:'start',c:GEMA_E});
+ g+=RC(10,cy-3,220,6,'#FDE68A','')+TX(225,cy-6,'líquido '+F(SLq.get(),2),{fs:9,a:'end',c:'#92400E'});
+ g+=PG([[10,cy+3],[230,cy+3],[200,250],[40,250]],'#CBD5E1','stroke="'+NAVY+'" stroke-width="1"')+TX(120,240,'vidro '+F(SV.get(),2),{fs:11,c:NAVY});
+ g+=LN(cx,45,cx,250,'#6B7280',1,'4 3');
+ const a=SA.get(),x0=cx-L*S(a),y0=cy+L*Cc(a);g+=LN(x0,y0,cx,cy,LUZ,3)+TX(cx-12,cy+40,F(a,1)+'°',{fs:11,a:'end',c:'#B45309'});
+ if(!le())g+=TX(120,25,'acima do limite: sem fronteira',{fs:12,c:VERM})+LN(cx,cy,cx+L*S(a),cy+L*Cc(a),ORANGE,2.5);
+ else if(refl())g+=LN(cx,cy,cx+L*S(a),cy+L*Cc(a),ORANGE,3)+TX(120,25,'reflexão total',{fs:12,c:VERM});
+ else{const b=AS(SV.get()*S(a)/SP.get());g+=LN(cx,cy,cx+L*S(b),cy-L*Cc(b),ORANGE,3)+TX(120,25,'a luz entra na pedra a '+F(b,1)+'°',{fs:12,c:ORANGE});}
+ const X0=262,Y=v=>60+(v-1.4)/0.5*180;g+=RC(X0,60,52,180,'#F8FAFC','stroke="'+NAVY+'"');
+ if(le()){const yb=Y(Math.max(1.4,Math.min(1.9,SP.get())));g+=RC(X0,60,52,yb-60,'#F8FAFC','')+RC(X0,yb,52,240-yb,'#1F2937','')+LN(X0-4,yb,X0+56,yb,ORANGE,2);}
+ else g+=RC(X0,60,52,180,'#1F2937','');
+ for(let k=0;k<=5;k++){const v=1.4+k*0.1;g+=LN(X0+52,Y(v),X0+58,Y(v),NAVY,1)+TX(X0+60,Y(v)+3,F(v,1),{fs:8,a:'start'});}
+ g+=TX(X0+26,52,'ocular',{fs:10,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=le()?F(ac(),1)+'°':'não há';$('k2').textContent=!le()?'sem leitura':refl()?'reflete todo':'entra na pedra';$('k3').textContent=le()?F(SP.get(),3):'fora da escala';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

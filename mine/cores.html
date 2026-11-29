@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A cor do atraso · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A cor do atraso</h1></header>
+<main>
+<div class="card"><h2>Retardo = espessura × birrefringência</h2><p class="muted" style="margin-top:0">Mude a espessura da lâmina e a birrefringência do grão (arraste ou use − e +). O retardo anda na faixa de cores e o grão, entre filtros cruzados no brilho máximo, ganha a cor correspondente. As cores são calculadas por um modelo simples; a tabela do laboratório tem mais tons.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>Espessura da lâmina</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Birrefringência do grão</b><input type="range"><span></span></div><div class="kpi"><div>Retardo<b id="k1"></b></div><div>Espessura<b id="k2"></b></div><div class="o">Parece com<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,S=a=>Math.sin(a*RAD),Cc=a=>Math.cos(a*RAD),AS=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RAD,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const AZUL_RAIO='#2F5FA8',LUZ='#F2B705';
+const meio=n=>{const t=Math.max(0,Math.min(1,(n-1)/1.5));return `rgb(${Math.round(240-60*t)},${Math.round(246-40*t)},${Math.round(252-30*t)})`;};
+const COR=D=>{let c=[0,0,0],w=[0,0,0];for(let l=400;l<=700;l+=10){const I=Math.pow(Math.sin(Math.PI*D/l),2),k=[Math.exp(-Math.pow((l-600)/50,2)),Math.exp(-Math.pow((l-545)/45,2)),Math.exp(-Math.pow((l-450)/35,2))];for(let j=0;j<3;j++){c[j]+=I*k[j];w[j]+=k[j];}}return c.map((v,j)=>v/w[j]);};
+const RGB=(c,f)=>'rgb('+c.map(v=>Math.round(255*Math.max(0,Math.min(1,v*f)))).join(',')+')';
+const SE=SL('se',5,200,1,20,()=>draw(),v=>v+' μm'),SD=SL('sd',0,0.04,0.001,0.012,()=>draw(),v=>F(v,3));
+const D=()=>SE.get()*1000*SD.get(),pc=()=>{const d=D();return d<1?'vidro (escuro)':Math.abs(d-90)<15?'apatita a 30 μm':Math.abs(d-270)<20?'quartzo a 30 μm':Math.abs(d-600)<30?'a pedra a 30 μm':'—';};
+MIS.def(()=>[
+ ['Confira a lâmina pelo <b>quartzo</b>: 30 μm e birrefringência 0,009.',()=>SE.get()==30&&q(SD.get(),0.009),'270 nm: cinza e branco de primeira ordem. A lâmina está na espessura certa.',()=>'Espessura 30 μm e birrefringência 0,009.'],
+ ['Na mesma lâmina, ponha a <b>pedra do Seu Jorge</b> (0,020).',()=>SE.get()==30&&q(SD.get(),0.02),'600 nm: bem mais alto que o quartzo, cores vivas. Dividindo 600 por 30 000, volta a birrefringência do refratômetro: 0,020.',()=>'Espessura 30 μm e birrefringência 0,020.'],
+ ['Com a birrefringência da <b>apatita</b> (0,003), que espessura daria o mesmo retardo da pedra, <b>600 nm</b>?',()=>q(SD.get(),0.003)&&Math.abs(D()-600)<1,'200 μm: quase 7 vezes mais grossa. Sem conferir a espessura, uma apatita grossa poderia imitar a cor da pedra.',()=>!q(SD.get(),0.003)?'Birrefringência 0,003.':'Agora o retardo é '+F(D(),0)+' nm.']]);
+function draw(){const W=340,H=250;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=20,w=300,y=150,X=d=>x0+Math.min(1200,d)/1200*w;
+ for(let k=0;k<150;k++){const d=k*8;g+=RC(x0+k*2,y,2.2,30,RGB(COR(d),1),'');}
+ g+=RC(x0,y,w,30,'none','stroke="'+NAVY+'"');for(let d=0;d<=1200;d+=200)g+=LN(X(d),y+30,X(d),y+36,NAVY,1)+TX(X(d),y+48,d,{fs:9});
+ g+=TX(x0+w,y+62,'retardo (nm)',{fs:9,a:'end',c:'#6B7280'});
+ const d=D();g+=PG([[X(d),y-2],[X(d)-7,y-14],[X(d)+7,y-14]],ORANGE,'')+(d>1200?TX(x0+w,y-18,'além da faixa',{fs:10,a:'end',c:VERM}):'');
+ const c=D()<1?[0.05,0.05,0.06]:COR(d);g+=CIR(85,70,48,'#111827','stroke="'+NAVY+'" stroke-width="2"')+PG([[60,58],[95,40],[115,72],[92,100],[62,88]],RGB(c,1),'stroke="#374151"');
+ g+=TX(220,50,'Δ = e × δ',{fs:14,c:NAVY})+TX(220,74,vg(SE.get()*1000)+' × '+F(SD.get(),3),{fs:12,c:NAVY})+TX(220,98,'= '+F(d,0)+' nm',{fs:14,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(d,0)+' nm';$('k2').textContent=SE.get()+' μm';$('k3').textContent=pc();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
