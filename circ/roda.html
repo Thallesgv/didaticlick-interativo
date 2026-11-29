@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faça a roda andar · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Circunferência e Círculo</div><h1 id="title">Faça a roda andar</h1></header>
+<main>
+
+<div class="card"><div class="tabs"><button id="tab-roda">Roda</button><button id="tab-bike">Marchas da bicicleta</button></div>
+<div class="fig" id="fig"></div><div id="ctl"></div><div class="ex"><button id="go">Andar</button></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+function arco(s,cx,cy,a1,a2,r,cor,w){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]}`,fill:'none',stroke:cor,'stroke-width':w||5,'stroke-linecap':'round'},s);}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const U=20; // 20 px = 1 cm
+function abas(ids,ini,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};});$('tab-'+ini).click();}
+
+let modo='roda',t=0,tm=null;
+const v=id=>+$(id).value;
+function drawRoda(){const r=v('sr'),n=v('sn'),s=G.svg($('fig'),600,260),y=210,x0=40;$('lr').textContent=`Raio da roda: ${r} cm`;$('ln').textContent=`Voltas: ${n}`;
+ const C=2*Math.PI*r,esc=Math.min(1.2,520/(n*C)),rp=r*esc;G.el('line',{x1:10,y1:y,x2:590,y2:y,stroke:G.C.gy},s);
+ for(let k=0;k<=n;k++){const x=x0+k*C*esc;G.el('line',{x1:x,y1:y,x2:x,y2:y+10,stroke:G.C.or,'stroke-width':2},s);}
+ const vt=t*n,xr=x0+vt*C*esc;G.el('line',{x1:x0,y1:y+4,x2:xr,y2:y+4,stroke:G.C.bl,'stroke-width':5},s);
+ G.el('circle',{cx:xr,cy:y-rp,r:rp,fill:'#EEF3FF',stroke:G.C.navy,'stroke-width':3},s);
+ const a=-90-vt*360,m=[xr+rp*Math.cos(a*R),y-rp-rp*Math.sin(a*R)];
+ for(let k=0;k<6;k++){const b=a+60*k;G.el('line',{x1:xr,y1:y-rp,x2:xr+rp*Math.cos(b*R),y2:y-rp-rp*Math.sin(b*R),stroke:'#B8C4DC','stroke-width':1.5},s);}
+ G.el('circle',{cx:m[0],cy:m[1],r:6,fill:G.C.or},s);
+ const dist=Math.floor(vt+1e-9)*C;
+ $('res').innerHTML=`${Math.floor(vt+1e-9)} × ${br(C,2)} cm = <span class="k">${br(dist/100,2)} m</span>`;
+ msg('m',`C = 2 · π · ${r} ≈ ${br(C,2)} cm. Cada vez que a marca laranja toca o chão, a roda andou mais um contorno.`,'info');}
+function eng(s,cx,cy,r,dentes,cor,rot){const p=[];for(let j=0;j<dentes*2;j++){const rr=j%2?r*0.86:r,a1=rot+360*j/(dentes*2),a2=rot+360*(j+1)/(dentes*2);p.push([cx+rr*Math.cos(a1*R),cy-rr*Math.sin(a1*R)],[cx+rr*Math.cos(a2*R),cy-rr*Math.sin(a2*R)]);}
+ G.el('polygon',{points:pts(p),fill:cor,stroke:G.C.navy,'stroke-width':1.5},s);G.el('line',{x1:cx,y1:cy,x2:cx+r*0.7*Math.cos(rot*R),y2:cy-r*0.7*Math.sin(rot*R),stroke:G.C.navy,'stroke-width':3},s);G.el('circle',{cx,cy,r:4,fill:G.C.navy},s);}
+function drawBike(){const co=v('sc'),ca=v('sa'),cr=v('sk');$('lc').textContent=`Coroa (pedal): ${co} dentes`;$('la').textContent=`Catraca (roda): ${ca} dentes`;$('lk').textContent=`Contorno da roda: ${br(cr,2)} m`;
+ const s=G.svg($('fig'),600,280),rc=co*2.2,ra=ca*2.2,xc=170,xa=420,y=140,vp=co/ca,ped=t*2;
+ G.el('line',{x1:xc,y1:y-rc,x2:xa,y2:y-ra,stroke:G.C.gy,'stroke-width':3,'stroke-dasharray':'6 3'},s);G.el('line',{x1:xc,y1:y+rc,x2:xa,y2:y+ra,stroke:G.C.gy,'stroke-width':3,'stroke-dasharray':'6 3'},s);
+ eng(s,xc,y,rc,co,'#DCE6FB',-ped*360);eng(s,xa,y,ra,ca,'#FDE3CC',-ped*vp*360);
+ tx(s,xc,y+rc+26,'coroa',{'font-size':13});tx(s,xa,y+ra+26,'catraca',{'font-size':13});
+ $('res').innerHTML=`${co} ÷ ${ca} = ${br(vp,2)} voltas por pedalada · <span class="k">${br(vp*cr,2)} m por pedalada</span>`;
+ msg('m',`Em ${br(ped,1)} pedaladas a catraca (e a roda) deu ${br(ped*vp,1)} voltas: ${br(ped*vp*cr,1)} m. Coroa grande e catraca pequena: anda muito, mas pesa mais; para subir, use coroa pequena e catraca grande.`,'info');}
+function draw(){modo==='roda'?drawRoda():drawBike();}
+function controles(){$('ctl').innerHTML=modo==='roda'?'<label class="l" id="lr"></label><input type="range" id="sr" min="10" max="40" value="30"><label class="l" id="ln"></label><input type="range" id="sn" min="1" max="5" value="3">':
+ '<label class="l" id="lc"></label><input type="range" id="sc" min="22" max="52" value="44"><label class="l" id="la"></label><input type="range" id="sa" min="11" max="34" value="11"><label class="l" id="lk"></label><input type="range" id="sk" min="1.5" max="2.3" step="0.05" value="2.1">';
+ [...$('ctl').querySelectorAll('input')].forEach(i=>i.oninput=()=>{clearInterval(tm);t=0;draw();});t=0;draw();}
+$('go').onclick=()=>{clearInterval(tm);t=0;tm=setInterval(()=>{t=Math.min(1,t+0.01);draw();if(t>=1)clearInterval(tm);},30);};
+abas(['roda','bike'],q.get('b')?'bike':'roda',m=>{modo=m;clearInterval(tm);controles();});
+
+</script>
+</body>
+</html>

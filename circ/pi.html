@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descubra o π · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Circunferência e Círculo</div><h1 id="title">Descubra o π</h1></header>
+<main>
+
+<div class="card"><div class="tabs"><button id="tab-rol">Desenrolar a roda</button><button id="tab-arq">Polígonos de Arquimedes</button></div>
+<div class="fig" id="fig"></div><label class="l" id="lb"></label><input type="range" id="sl">
+<div class="ex" id="bts"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+function arco(s,cx,cy,a1,a2,r,cor,w){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]}`,fill:'none',stroke:cor,'stroke-width':w||5,'stroke-linecap':'round'},s);}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const U=20; // 20 px = 1 cm
+function abas(ids,ini,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};});$('tab-'+ini).click();}
+
+let modo='rol',t=0,tm=null;
+function drawRol(){const K=U*1.6,d=+$('sl').value,s=G.svg($('fig'),600,300),r=d*K/2,y=230,x0=30;$('lb').textContent=`Diâmetro: ${br(d)} cm`;
+ const C=Math.PI*d*K;G.el('line',{x1:10,y1:y,x2:590,y2:y,stroke:G.C.gy,'stroke-width':1},s);
+ for(let k=0;k<4;k++){const a=x0+k*d*K,b=Math.min(x0+(k+1)*d*K,590);if(a>590)break;G.el('line',{x1:a+2,y1:y+14,x2:b-2,y2:y+14,stroke:k<3?G.C.or:G.C.gy,'stroke-width':4},s);tx(s,(a+b)/2,y+34,k<3?'d':'',{fill:G.C.or,'font-size':12});}
+ const xr=x0+t*C;G.el('line',{x1:x0,y1:y,x2:xr,y2:y,stroke:G.C.bl,'stroke-width':6},s);
+ const cxw=xr,cyw=y-r;G.el('circle',{cx:cxw,cy:cyw,r,fill:'#EEF3FF',stroke:G.C.navy,'stroke-width':3},s);
+ // contorno restante em azul
+ const ang=-90-t*360;if(t<1)arco(s,cxw,cyw,ang,-90-360+0.01,r,G.C.bl,6);
+ const m=[cxw+r*Math.cos(ang*R),cyw-r*Math.sin(ang*R)];G.el('line',{x1:cxw,y1:cyw,x2:m[0],y2:m[1],stroke:G.C.or,'stroke-width':2},s);G.el('circle',{cx:m[0],cy:m[1],r:6,fill:G.C.or},s);
+ if(t>=1){G.el('line',{x1:x0+3*d*K,y1:y-10,x2:x0+3*d*K,y2:y+40,stroke:G.C.rd,'stroke-width':2,'stroke-dasharray':'3 3'},s);}
+ $('res').innerHTML=t>=1?`C ÷ d = ${br(Math.PI*d,2)} ÷ ${br(d)} = <span class="k">${br(Math.PI,4)}...</span>`:'Clique em Desenrolar';
+ msg('m',t>=1?'O contorno desenrolado (azul) cabe 3 diâmetros e mais um pedacinho, cerca de 0,14 de diâmetro. Mude o diâmetro: a razão é sempre π.':'A roda vai rolar sem escorregar, deixando no chão um traço do tamanho do seu contorno.','info');}
+function drawArq(){const n=+$('sl').value,s=G.svg($('fig'),560,330),cx=280,cy=165,r=130;$('lb').textContent=`Número de lados: ${n}`;
+ const ci=[],co=[],R2=r/Math.cos(Math.PI/n);for(let k=0;k<n;k++){const a=90+360*k/n;ci.push([cx+r*Math.cos(a*R),cy-r*Math.sin(a*R)]);const b=a+180/n;co.push([cx+R2*Math.cos(b*R),cy-R2*Math.sin(b*R)]);}
+ G.el('polygon',{points:pts(co),fill:'rgba(247,130,31,.12)',stroke:G.C.or,'stroke-width':2},s);G.el('circle',{cx,cy,r,fill:'none',stroke:G.C.navy,'stroke-width':3},s);
+ G.el('polygon',{points:pts(ci),fill:'rgba(36,87,214,.12)',stroke:G.C.bl,'stroke-width':2},s);
+ const pin=n*Math.sin(Math.PI/n),pout=n*Math.tan(Math.PI/n);
+ $('res').innerHTML=`<span style="color:#2457D6">${br(pin,5)}</span> &lt; π &lt; <span class="k">${br(pout,5)}</span>`;
+ msg('m',`Com diâmetro 1, o perímetro do polígono de dentro (azul) é menor que π e o de fora (laranja) é maior. Arquimedes chegou a 96 lados: entre 3,1408 e 3,1429.`,n>=96?'ok':'info');}
+function draw(){modo==='rol'?drawRol():drawArq();}
+function rolar(){clearInterval(tm);t=0;tm=setInterval(()=>{t=Math.min(1,t+0.02);draw();if(t>=1)clearInterval(tm);},30);}
+abas(['rol','arq'],q.get('m')==='arq'?'arq':'rol',m=>{modo=m;clearInterval(tm);const sl=$('sl');if(m==='rol'){sl.min=2;sl.max=5;sl.step=0.5;sl.value=4;t=0;$('bts').innerHTML='<button id="go">Desenrolar</button>';$('go').onclick=rolar;}
+ else{sl.min=3;sl.max=96;sl.step=1;sl.value=6;$('bts').innerHTML='<button data-n="6" class="alt">6</button><button data-n="12" class="alt">12</button><button data-n="24" class="alt">24</button><button data-n="48" class="alt">48</button><button data-n="96" class="alt">96</button>';
+  [...$('bts').children].forEach(b=>b.onclick=()=>{$('sl').value=b.dataset.n;draw();});}draw();});
+$('sl').oninput=()=>{if(modo==='rol')t=0;draw();};
+
+</script>
+</body>
+</html>
