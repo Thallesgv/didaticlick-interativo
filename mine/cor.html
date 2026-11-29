@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A cor do cobre · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A cor do cobre</h1></header>
+<main>
+<div class="card"><h2>Algumas centenas de ppm</h2><p class="muted" style="margin-top:0">Mude o cobre, o manganês, o ferro e o zinco (arraste ou use − e +). A cor da gema é um modelo simples: o azul aparece com algumas centenas de ppm de cobre, o manganês puxa para o roxo e muito ferro puxa para o verde. Os números do GIA dão a pista da origem.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Cobre</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Manganês</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ferro</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Zinco</b><input type="range"><span></span></div><div class="kpi"><div>Cobre em %<b id="k1"></b></div><div>Cor de cobre?<b id="k2"></b></div><div class="o">Pista da origem<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6;
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c=='-'?'⁻':c)).join('');
+const CIENT=(v,d)=>{if(v==0)return '0';const e=Math.floor(Math.log10(Math.abs(v))+1e-9);let m=v/Math.pow(10,e);if(Math.round(m*Math.pow(10,d))>=10*Math.pow(10,d)){m/=10;return F(m,d)+' × 10'+SUP(e+1);}return F(m,d)+' × 10'+SUP(e);};
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+const MASSA=g=>g>=1?F(g,3).replace(/0+$/,'').replace(/,$/,'')+' g':g>=1e-3?F(g*1e3,2)+' mg':g>=1e-6?F(g*1e6,2)+' μg':F(g*1e9,2)+' ng';
+const MIX=(c1,c2,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=h(c1),b=h(c2);return '#'+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,'0')).join('');};
+const ppm=v=>MIL(v)+' ppm',SC=SL('sc',0,20000,100,0,()=>draw(),ppm),SM=SL('sm',0,20000,100,0,()=>draw(),ppm),SF=SL('sf',0,15000,50,0,()=>draw(),ppm),SZ=SL('sz',0,5000,100,0,()=>draw(),ppm);
+const cl=(x)=>Math.max(0,Math.min(1,x)),az=()=>SC.get()>=300?0.35+0.65*cl(Math.log10(SC.get()/300)/Math.log10(30)):0;
+const cor=()=>{let c='#EEF3F6';c=MIX(c,'#14D4DC',az());const m=SM.get()>=300?cl(Math.log10(SM.get()/300)/2):0;c=MIX(c,'#B04ACF',m*(az()>0?0.3:0.6));const f=SF.get()>=1000?cl(Math.log10(SF.get()/1000)/1.2):0;c=MIX(c,'#3F8F4F',f*0.75);return c;};
+const par=()=>SC.get()>=300,ori=()=>!par()?'não é Paraíba':SZ.get()>1000?'zinco > 1 000: só nas brasileiras':SC.get()>=2000?'cobre alto: parece brasileira':'Paraíba, mas os traços não decidem a origem';
+const so=()=>SM.get()==0&&SF.get()==0&&SZ.get()==0;
+MIS.def(()=>[
+ ['Monte a <b>pedra do Seu Jorge</b>: Cu 8 400, Mn 9 600, Fe 450 e Zn 1 800 ppm.',()=>SC.get()==8400&&SM.get()==9600&&SF.get()==450&&SZ.get()==1800,'Azul de cobre, um toque de manganês, pouco ferro e zinco acima de 1 000: tudo compatível com uma Paraíba brasileira.',()=>'Cu 8 400, Mn 9 600, Fe 450, Zn 1 800.'],
+ ['Só com cobre (o resto em zero), ache o <b>menor teor</b> em que o azul aparece.',()=>so()&&SC.get()==300,'300 ppm, no modelo: "algumas centenas", segundo o GIA. Com 200 ppm, o modelo já não mostra a cor do cobre.',()=>!so()?'Ponha manganês, ferro e zinco em zero.':SC.get()<300?'Ainda sem azul: suba o cobre.':'Já tem azul: desça até onde ele quase some.'],
+ ['Monte uma <b>Paraíba</b> com cobre de <b>africana</b> (menos de 2 000 ppm) e zinco abaixo de 1 000.',()=>par()&&SC.get()<2000&&SZ.get()<1000,'É Paraíba pela cor, seja qual for a origem. Mas esses traços não apontam o país: o laudo diria só "Paraíba".',()=>!par()?'Sem cobre suficiente, não há azul.':SC.get()>=2000?'Cobre de africana: menos de 2 000 ppm.':'Zinco abaixo de 1 000 ppm.']]);
+function draw(){const W=340,H=230,cx=95,cy=110;let g=RC(0,0,W,H,'#fff','rx="10"');const c=cor();
+ const out=[[0,-70],[55,-35],[55,35],[0,70],[-55,35],[-55,-35]].map(([x,y])=>[cx+x,cy+y]),inn=[[0,-34],[28,-17],[28,17],[0,34],[-28,17],[-28,-17]].map(([x,y])=>[cx+x,cy+y]);
+ g+=PG(out,c,'stroke="'+NAVY+'" stroke-width="1.5"');for(let i=0;i<6;i++){const j=(i+1)%6;g+=PG([out[i],out[j],inn[j],inn[i]],MIX(c,i<3?'#ffffff':'#0B1F3A',i<3?0.25:0.12),'stroke="'+NAVY+'" stroke-width="0.6"');}
+ g+=PG(inn,MIX(c,'#ffffff',0.4),'stroke="'+NAVY+'" stroke-width="0.6"');
+ const B=[['Cu',SC.get(),'#2F5FA8'],['Mn',SM.get(),'#C026D3'],['Fe',SF.get(),VERM],['Zn',SZ.get(),'#6B7280']],x0=195,x1=325,X=v=>x0+Math.log10(Math.max(v,1))/Math.log10(20000)*(x1-x0);
+ g+=TX(x0,26,'ppm (potências de 10)',{fs:9,a:'start',c:'#6B7280'});
+ B.forEach(([el,v,co],i)=>{const y=44+i*34;g+=RC(x0,y,x1-x0,12,'#F3F4F6','')+RC(x0,y,v>0?X(v)-x0:0,12,co,'')+TX(x0-6,y+10,el,{fs:11,a:'end',c:NAVY})+TX(x0,y+26,MIL(v),{fs:9,a:'start',c:NAVY});});
+ g+=LN(X(300),40,X(300),178,'#2F5FA8',1,'3 2')+TX(X(300),188,'300',{fs:8,c:'#2F5FA8'});
+ g+=TX(170,215,ori(),{fs:12,c:par()?GEMA_E:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(SC.get()/1e4,2)+'%';$('k2').textContent=par()?'sim':'não';$('k3').textContent=ori();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
