@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viaje pelas potências de 10 · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+.cf{background:#FDE3CC;border-radius:6px;padding:0 5px}.xp{background:#DCE6FB;border-radius:6px;padding:0 5px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">Viaje pelas potências de 10</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div>
+<label class="l" id="ln"></label><input type="range" id="sn" min="-9" max="12" value="0">
+<div class="ex"><button class="alt" id="menos">Zoom × 10 (aproximar)</button><button class="alt" id="mais">Afastar ÷ 10</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const MENOS='−';
+const br=(v,d)=>(+(+v).toFixed(d===undefined?3:d)).toLocaleString('pt-BR',{maximumFractionDigits:d===undefined?3:d});
+const ex=e=>String(e).replace('-',MENOS);
+const sup=t=>String(t).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^(−?-?[0-9a-z]+)/g,(m,a)=>'<sup>'+ex(a)+'</sup>');
+const pw=(b,e)=>`${b}<sup>${ex(e)}</sup>`;
+// texto SVG com expoentes: 'a × 10^{-3}'
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);
+ String(t).split(/(\^\{[^}]*\}|\^−?-?[0-9a-z]+)/).forEach((pt,i,arr)=>{if(!pt)return;const sp=pt.startsWith('^');const ts=G.el('tspan',sp?{'font-size':'0.66em',dy:'-0.55em'}:(i>0&&arr[i-1]&&arr[i-1].startsWith('^')?{dy:'0.55em'}:{}),e);
+  ts.textContent=sp?ex(pt.replace(/[\^{}]/g,'')):pt;});return e;}
+function sci(v){if(v===0)return {a:0,e:0};let e=Math.floor(Math.log10(Math.abs(v)));let a=+(v/Math.pow(10,e)).toPrecision(4);if(Math.abs(a)>=10){a=+(a/10).toPrecision(4);e++;}return {a,e};}
+const fsci=(a,e)=>`${br(a)} × 10<sup>${ex(e)}</sup>`;
+function seta(s,x1,y1,x2,y2,cor){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':2.5},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function abas(ids,ini,cb){const go=t=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};ids.forEach(t=>$('tab-'+t).onclick=()=>go(t));go(ini);}
+
+const OBJ={'-9':['molécula de DNA (2 nm de largura)',2e-9],'-8':['membrana de uma célula (cerca de 8 nm)',8e-9],'-7':['vírus da gripe (cerca de 100 nm)',1e-7],
+ '-6':['bactéria (cerca de 2 µm)',2e-6],'-5':['hemácia (cerca de 7 µm)',7e-6],'-4':['espessura de um fio de cabelo (cerca de 80 µm)',8e-5],'-3':['grão de areia (cerca de 0,5 mm)',5e-4],
+ '-2':['joaninha (cerca de 7 mm)',7e-3],'-1':['celular (cerca de 15 cm)',0.15],'0':['uma criança (cerca de 1,3 m)',1.3],'1':['ônibus (cerca de 12 m)',12],
+ '2':['campo de futebol (cerca de 105 m)',105],'3':['Cristo Redentor ao Pão de Açúcar? Um bairro: 1 km',1000],'4':['Monte Everest (8,85 km de altura)',8850],
+ '5':['uma cidade grande (cerca de 50 km)',5e4],'6':['distância Rio–São Paulo (cerca de 360 km)',3.6e5],'7':['diâmetro da Terra (12 742 km)',1.27e7],
+ '8':['distância Terra–Lua (384 400 km)',3.84e8],'9':['diâmetro do Sol (1,39 milhão de km)',1.39e9],'10':['órbita da Lua vista de longe… 10 milhões de km',1e10],
+ '11':['distância Terra–Sol (150 milhões de km)',1.5e11],'12':['distância Sol–Saturno (1,4 bilhão de km)',1.43e12]};
+OBJ['3']=['10 quarteirões de cidade (cerca de 1 km)',1000];OBJ['10']=['10 milhões de km: 26 vezes a distância Terra–Lua',1e10];
+const PRE={'-9':'1 nm (nanômetro)','-6':'1 µm (micrômetro)','-3':'1 mm (milímetro)','-2':'1 cm (centímetro)','0':'1 m (metro)','3':'1 km (quilômetro)','6':'1 000 km = 1 Mm (megâmetro)','9':'1 Gm (gigâmetro)','12':'1 Tm (terâmetro)'};
+let n=q.get('n')!==null?+q.get('n'):0;
+function draw(){$('sn').value=n;$('ln').textContent=`Lado do quadrado: 10 elevado a ${ex(n)} metro`;const s=G.svg($('fig'),600,340);
+ const L=280,ox=20,oy=30;G.el('rect',{x:ox,y:oy,width:L,height:L,fill:n<0?'#EEF3FF':n<=3?'#F0FDF4':'#0E2354',stroke:'#0E2354','stroke-width':2},s);
+ G.el('rect',{x:ox+L-L/10,y:oy+L-L/10,width:L/10,height:L/10,fill:'none',stroke:'#F7821F','stroke-width':2},s);
+ tx(s,ox+L/2,oy-8,`10^{${n}} m`,{'font-size':16});tx(s,ox+L-L/20,oy+L+18,`10^{${n-1}} m`,{'font-size':11,fill:G.C.or});
+ const [nm,t]=OBJ[String(n)];const r=Math.max(2,Math.min(L*0.45,t/Math.pow(10,n)*L/2));
+ G.el('circle',{cx:ox+L/2,cy:oy+L/2,r,fill:'#F7821F','fill-opacity':.75,stroke:n>3?'#fff':'#0E2354','stroke-width':1.5},s);
+ // régua logarítmica
+ const x0=340,x1=590,y=60;G.el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:'#0E2354','stroke-width':2},s);
+ for(let k=-9;k<=12;k++){const x=x0+(k+9)*(x1-x0)/21;G.el('line',{x1:x,y1:y-4,x2:x,y2:y+4,stroke:'#0E2354'},s);if(k%3===0)tx(s,x,y+20,`10^{${k}}`,{'font-size':10,'font-weight':400});}
+ const xm=x0+(n+9)*(x1-x0)/21;G.el('circle',{cx:xm,cy:y,r:7,fill:'#F7821F',stroke:'#fff','stroke-width':2},s);
+ tx(s,465,120,'O quadrado tem lado',{'font-size':13,'font-weight':400});tx(s,465,145,`10^{${n}} m`,{'font-size':20,fill:G.C.or});
+ tx(s,465,175,(Math.pow(10,n)).toLocaleString('pt-BR',{maximumFractionDigits:9})+' m',{'font-size':12,'font-weight':400});
+ if(PRE[String(n)])tx(s,465,205,'= '+PRE[String(n)],{'font-size':13});
+ tx(s,465,245,'O quadradinho laranja',{'font-size':12,'font-weight':400,fill:G.C.or});tx(s,465,262,'é 10 vezes menor.',{'font-size':12,'font-weight':400,fill:G.C.or});
+ $('res').innerHTML=`${pw(10,n)} m`;msg('m',`Nesta escala cabe: <b>${nm}</b>. Cada passo do controle multiplica ou divide o lado por 10.`,'info');}
+$('sn').oninput=()=>{n=+$('sn').value;draw();};$('menos').onclick=()=>{if(n>-9){n--;draw();}};$('mais').onclick=()=>{if(n<12){n++;draw();}};draw();
+
+</script>
+</body>
+</html>
