@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O truque do número pensado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th{background:var(--navy);color:#fff;padding:6px}table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opc button{font-size:18px}.dupla3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}@media(max-width:520px){.dupla3{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Expressões Algébricas</div><h1 id="title">O truque do número pensado</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Pense num número e siga as ordens. A caixa roxa é o número pensado; cada bolinha laranja vale 1.</p>
+<div class="dupla3">
+<div><label class="l" id="lx" style="color:#7A4BB5"></label><input type="range" id="sx" min="0" max="50" value="7"></div>
+<div><label class="l" id="lm" style="color:#2457D6"></label><input type="range" id="sm" min="2" max="5" value="2"></div>
+<div><label class="l" id="lk" style="color:#F7821F"></label><input type="range" id="sk" min="2" max="20" value="10" step="2"></div>
+</div>
+<div class="fig" id="fig" style="margin-top:10px"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const par=v=>v<0?'('+br(v)+')':br(v);
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+
+function caixa(s,x,y){G.el('rect',{x,y,width:26,height:26,rx:4,fill:'#E9D5FF',stroke:'#7A4BB5','stroke-width':2},s);tx(s,x+13,y+19,'?',{'font-size':15,fill:'#7A4BB5'});return x+32;}
+function bola(s,x,y){G.el('circle',{cx:x+8,cy:y+13,r:7,fill:'#F7821F'},s);return x+18;}
+function draw(){const x=+$('sx').value,m=+$('sm').value;$('sk').step=m;$('sk').min=m;$('sk').max=m*10;let k=Math.round(+$('sk').value/m)*m;k=Math.max(m,Math.min(10*m,k));$('sk').value=k;
+ $('lx').textContent=`número pensado: ${x} (segredo)`;$('lm').textContent=`multiplique por: ${m}`;$('lk').textContent=`some: ${k}`;
+ const r=k/m,P=[['Pense num número',`x`,x,[[1,0]]],[`Multiplique por ${m}`,`${m}x`,m*x,[[m,0]]],[`Some ${k}`,`${m}x + ${k}`,m*x+k,[[m,k]]],
+  [`Divida por ${m}`,`(${m}x + ${k}) ÷ ${m} = x + ${r}`,x+r,[[1,r]]],['Tire o número que pensou',`x + ${r} − x = ${r}`,r,[[0,r]]]];
+ const s=G.svg($('fig'),400,P.length*62+6);
+ P.forEach(([t,ex,v,[[nb,nu]]],i)=>{const y=6+i*62;G.el('rect',{x:2,y,width:396,height:56,rx:8,fill:i%2?'#F8FAFC':'#fff',stroke:'#E5E7EB'},s);
+  tx(s,10,y+17,`${i+1}. ${t}`,{'font-size':13.5,'text-anchor':'start'});tx(s,392,y+17,ex,{'font-size':13.5,'text-anchor':'end',fill:'#2457D6'});
+  let xx=10;for(let j=0;j<nb;j++)xx=caixa(s,xx,y+24);const cap=Math.floor((nu>Math.floor((300-xx)/18)?235-xx:300-xx)/18),mx=Math.min(nu,cap);for(let j=0;j<mx;j++)xx=bola(s,xx,y+24);if(nu>mx)tx(s,xx+4,y+42,`… (${nu})`,{'font-size':11,'text-anchor':'start',fill:'#C2560C'});
+  tx(s,392,y+45,`com ${x}: ${v}`,{'font-size':14,'text-anchor':'end',fill:'#7A4BB5'});});
+ $('res').innerHTML=`Resultado: <span class="k">${r}</span>, seja qual for o número pensado`;
+ msg('m',`Na divisão por ${m}, a distributiva divide <b>cada parte</b>: (${m}x + ${k}) ÷ ${m} = x + ${k} ÷ ${m} = x + ${r}. Depois, tirar o número pensado tira a caixa x, e sobram só as ${r} bolinhas. Por isso o resultado é sempre ${k} ÷ ${m} = <b>${r}</b>: mude o número pensado e confira.`,'ok');}
+['sx','sm','sk'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

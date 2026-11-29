@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Divida a tábua com a trena · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}.ex button:disabled{opacity:.4}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:16px;color:#9CA3AF}.passos div.feito{color:#0E2354}.passos div.agora{color:#15803D;font-weight:700}
+.passos small{color:#6B7280;display:block;font-size:13px}.info div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:16px}.info small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Construções Geométricas</div><h1 id="title">Divida a tábua com a trena</h1></header>
+<main>
+
+<div class="card"><div class="duas"><div><label class="l" id="lw" style="color:#0E2354"></label><input type="range" id="sw" min="8" max="30" value="17" step="0.5"></div><div><label class="l" id="ln" style="color:#15803D"></label><input type="range" id="sn" min="2" max="6" value="3" step="1"></div></div>
+<div><label class="l" id="lt" style="color:#F7821F"></label><input type="range" id="st" min="8" max="40" value="18" step="1"></div>
+<div class="ex"><button id="bok">Usar um múltiplo das partes</button></div>
+<div class="fig" id="fig"></div><div class="info" id="inf"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=v=>String(+(+v).toFixed(1)).replace('.',',').replace('-','−');
+const R=Math.PI/180,U=40;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF',NV='#0E2354';
+// convenção do livro: dado em azul-escuro, arcos do compasso em laranja tracejado, resultado em verde
+function lb(id,t){$(id).textContent=t;}
+const di=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+const angd=(c,p)=>Math.atan2(p[1]-c[1],p[0]-c[0])/R;
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function retaS(s,p,q,cor,w,tr){const e=G.estende({x:p[0],y:p[1]},{x:q[0],y:q[1]},s.W,s.H);if(e[0])ln(s,[e[0].x,e[0].y],[e[1].x,e[1].y],cor,w,tr);}
+function semi(s,p,q,cor,w,tr){const e=G.estende({x:p[0],y:p[1]},{x:q[0],y:q[1]},s.W,s.H);if(!e[0])return;const f=[e[0],e[1]].sort((a,b)=>((b.x-p[0])*(q[0]-p[0])+(b.y-p[1])*(q[1]-p[1]))-((a.x-p[0])*(q[0]-p[0])+(a.y-p[1])*(q[1]-p[1])))[0];ln(s,p,[f.x,f.y],cor,w,tr);}
+function pto(s,p,cor,nome,dx,dy,r){G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);if(nome)tx(s,p[0]+(dx??14),p[1]+(dy??-10),nome,{fill:cor});}
+// arco do compasso: ângulos em graus (sentido da tela), de a0 a a1
+function arc(s,c,r,a0,a1,cor,w,tr){const n=40;let d='';for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*R;d+=(i?'L':'M')+(c[0]+r*Math.cos(a))+' '+(c[1]+r*Math.sin(a));}
+ return G.el('path',{d,fill:'none',stroke:cor||LA,'stroke-width':w||2.5,'stroke-dasharray':tr===undefined?'7 5':tr},s);}
+function arcEm(s,c,r,p,abre,cor){const a=angd(c,p);return arc(s,c,r,a-(abre||14),a+(abre||14),cor);}
+function circInt(c1,r1,c2,r2){const d=di(c1,c2);if(d<1e-6||d>r1+r2||d<Math.abs(r1-r2))return null;const a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a)),ex=(c2[0]-c1[0])/d,ey=(c2[1]-c1[1])/d,m=[c1[0]+a*ex,c1[1]+a*ey];
+ return [[m[0]-h*ey,m[1]+h*ex],[m[0]+h*ey,m[1]-h*ex]];}
+function lineCirc(p,q,c,r){const dx=q[0]-p[0],dy=q[1]-p[1],fx=p[0]-c[0],fy=p[1]-c[1],a=dx*dx+dy*dy,b=2*(fx*dx+fy*dy),cc=fx*fx+fy*fy-r*r,D=b*b-4*a*cc;if(D<0)return null;const s=Math.sqrt(D);
+ return [(-b-s)/(2*a),(-b+s)/(2*a)].map(t=>[p[0]+t*dx,p[1]+t*dy]);}
+function pe(p,q,r){const dx=r[0]-q[0],dy=r[1]-q[1],t=((p[0]-q[0])*dx+(p[1]-q[1])*dy)/(dx*dx+dy*dy);return [q[0]+t*dx,q[1]+t*dy];}
+function reto(s,Q,P1,P2,cor){const u=(a,b)=>{const n=di(a,b)||1;return [(b[0]-a[0])/n,(b[1]-a[1])/n];},a=u(Q,P1),b=u(Q,P2),k=13;
+ G.el('polyline',{points:`${Q[0]+a[0]*k},${Q[1]+a[1]*k} ${Q[0]+(a[0]+b[0])*k},${Q[1]+(a[1]+b[1])*k} ${Q[0]+b[0]*k},${Q[1]+b[1]*k}`,fill:'none',stroke:cor||NV,'stroke-width':1.8},s);}
+function ang3(V,P,Q){const a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]);let d=Math.abs(a-b);if(d>Math.PI)d=2*Math.PI-d;return d/R;}
+// arrastável
+function arr(s,p,cor,cb,box,r){const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:r||10,fill:cor||NV,stroke:'#fff','stroke-width':2},h);box=box||[15,15,s.W-15,s.H-15];
+ G.arrasta(s,h,q=>cb([G.lim(q.x,box[0],box[2]),G.lim(q.y,box[1],box[3])]));}
+// passo a passo
+let K=0,NP=1;
+function etapas(n,draw){NP=n;$('ant').onclick=()=>{K=Math.max(0,K-1);draw();};$('prox').onclick=()=>{K=Math.min(NP,K+1);draw();};$('tudo').onclick=()=>{K=NP;draw();};$('zero').onclick=()=>{K=0;draw();};}
+function mostraPasso(textos){$('pas').innerHTML=textos.map((t,i)=>`<div class="${i<K?'feito':''}${i===K-1?' agora':''}">${i+1}. ${t}</div>`).join('');$('ant').disabled=K===0;$('prox').disabled=K>=NP;}
+
+function draw(){const w=+$('sw').value,n=+$('sn').value;let T=+$('st').value;if(T<w){T=Math.ceil(w);$('st').value=T;}
+ lb('lw',`largura da tábua: ${nf(w)} cm`);lb('ln',`partes iguais: ${n}`);lb('lt',`número da trena na outra borda: ${T} cm`);
+ const K=Math.min(240/w,9),y0=40,y1=y0+w*K,s=G.svg($('fig'),400,y1+60);
+ // tábua
+ G.el('rect',{x:10,y:y0,width:380,height:w*K,fill:'#F3E2C7',stroke:'#8B5E34','stroke-width':2},s);
+ for(let k=1;k<6;k++)G.el('path',{d:`M10 ${y0+w*K*k/6+((k%2)?3:-3)} Q200 ${y0+w*K*k/6+((k%2)?-6:6)} 390 ${y0+w*K*k/6}`,fill:'none',stroke:'#E3C9A0','stroke-width':1},s);
+ // trena: do ponto P0 (borda de cima) até P1 (borda de baixo), com comprimento T
+ const dx=Math.sqrt(Math.max(0,T*T-w*w))*K,P0=[90,y0],P1=[90+dx,y1];
+ if(P1[0]>380){const f=290/dx;P0[0]=90;P1[0]=90+dx*f;}
+ const L=di(P0,P1),u=[(P1[0]-P0[0])/L,(P1[1]-P0[1])/L],nr=[-u[1],u[0]];
+ G.el('polygon',{points:[[P0[0]-nr[0]*9,P0[1]-nr[1]*9],[P1[0]-nr[0]*9,P1[1]-nr[1]*9],[P1[0]+nr[0]*9,P1[1]+nr[1]*9],[P0[0]+nr[0]*9,P0[1]+nr[1]*9]].map(p=>p.join(',')).join(' '),fill:'#FDE68A',stroke:'#B45309','stroke-width':1.2},s);
+ for(let c=0;c<=T;c++){const p=[P0[0]+u[0]*L*c/T,P0[1]+u[1]*L*c/T],tk=c%5===0?8:4;ln(s,[p[0]-nr[0]*9,p[1]-nr[1]*9],[p[0]-nr[0]*(9-tk),p[1]-nr[1]*(9-tk)],'#78350F',1);}
+ tx(s,P0[0]-14,P0[1]-8,'0',{'font-size':13,fill:'#B45309'});tx(s,P1[0]+16,P1[1]+18,String(T),{'font-size':13,fill:'#B45309'});
+ const marcas=[];for(let k=1;k<n;k++){const c=T*k/n,p=[P0[0]+u[0]*L*k/n,P0[1]+u[1]*L*k/n];marcas.push([c,p]);
+  ln(s,[10,p[1]],[390,p[1]],VE,2,'8 5');pto(s,p,VE,null,0,0,6);tx(s,p[0]-nr[0]*16,p[1]-nr[1]*16+5,nf(c),{'font-size':13,fill:VE,'text-anchor':'start'});}
+ // cotas à esquerda
+ for(let k=0;k<n;k++){const ya=y0+w*K*k/n,yb=y0+w*K*(k+1)/n;ln(s,[24,ya+2],[24,yb-2],NV,1.5);tx(s,34,(ya+yb)/2+5,nf(w/n),{'font-size':12,'text-anchor':'start',fill:NV});}
+ const inteiro=Math.abs(T/n-Math.round(T/n))<1e-9;
+ $('inf').innerHTML=`<div>Marcas na trena: ${marcas.map(m=>nf(m[0])).join(' e ')} cm<small>de ${nf(T/n)} em ${nf(T/n)} cm na trena: ${T} : ${n}</small></div>`+
+  `<div>Faixas da tábua: ${nf(w)} : ${n} ${Math.abs(w/n*10-Math.round(w/n*10))<1e-9?'=':'≈'} <b style="color:#15803D">${nf(w/n)} cm</b> cada<small>as bordas e as linhas pelas marcas são paralelas: Teorema de Tales</small></div>`;
+ msg('m',inteiro?`A trena foi dividida em ${n} pedaços iguais de ${nf(T/n)} cm. As paralelas às bordas que passam pelas marcas dividem a largura na mesma razão: ${n} faixas de ${nf(w/n)} cm, sem fazer a conta ${nf(w)} : ${n}.`:
+  `Funciona também, mas ${T} não é múltiplo de ${n}: as marcas caem em números quebrados. Escolha um múltiplo de ${n} maior que ${nf(w)}.`,inteiro?'ok':'info');}
+['sw','sn','st'].forEach(i=>$(i).oninput=draw);
+$('bok').onclick=()=>{const w=+$('sw').value,n=+$('sn').value;let T=Math.ceil(w/n)*n;if(T<=w)T+=n;if(T>40)T=Math.floor(40/n)*n;$('st').value=T;draw();};draw();
+
+</script>
+</body>
+</html>

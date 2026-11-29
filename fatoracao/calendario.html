@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiplique em cruz no calendário · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Fatoração Algébrica</div><h1 id="title">Multiplique em cruz no calendário</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ld"></label><input type="range" id="sd" min="0" max="6" value="2">
+<label class="l" id="lk"></label><input type="range" id="sk" min="2" max="4" value="2">
+<div style="font-size:13px;color:#6B7280;margin:4px 0">Toque num dia para mudar o quadrado de lugar.</div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const pw=(e,l)=>e===0?'':e===1?(l||'x'):(l||'x')+SUP[e];
+const nf=v=>String(+v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const lin=(a,b)=>{let t=a===0?'':(a===1?'x':a+'x');if(b){t+=t?(b>0?' + '+b:' − '+(-b)):String(b);}return t||'0';};
+const fat=r=>r===0?'x':r>0?`(x − ${r})`:`(x + ${-r})`;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VM='#B91C1C';
+function lb(id,t){$(id).textContent=t;}
+
+const SEM=['dom','seg','ter','qua','qui','sex','sáb'];let n=10;
+function draw(){const d0=+$('sd').value,k=+$('sk').value,a=k-1;lb('ld',`dia 1 do mês: ${['domingo','segunda','terça','quarta','quinta','sexta','sábado'][d0]}`);lb('lk',`quadrado de ${k} por ${k}`);
+ const pos=dia=>{const i=dia-1+d0;return [i%7,Math.floor(i/7)];};
+ const ok=v=>v>=1&&v+8*a<=31&&pos(v)[0]+a<=6;
+ if(!ok(n)){for(let v=1;v<=31;v++)if(ok(v)){n=v;break;}}
+ const c=54,x0=11,y0=30,lin=Math.floor((30+d0)/7)+1,s=G.svg($('fig'),400,y0+lin*c+10);
+ SEM.forEach((t,i)=>tx(s,x0+i*c+c/2,20,t,{'font-size':12,fill:G.C.gy,'font-weight':400}));
+ const A1=[n,n+8*a],A2=[n+a,n+7*a];
+ for(let v=1;v<=31;v++){const [cx,cy]=pos(v),x=x0+cx*c,y=y0+cy*c,dentro=v>=n&&v<=n+8*a&&cx>=pos(n)[0]&&cx<=pos(n)[0]+a&&cy>=pos(n)[1]&&cy<=pos(n)[1]+a;
+  const g=G.el('g',{style:'cursor:pointer'},s);
+  const cor=A1.includes(v)?AZ:A2.includes(v)?LA:null;
+  re(g,x+2,y+2,c-4,c-4,cor?(cor===AZ?AZC:LAC):(dentro?'#F3F6FB':'#fff'),cor||(dentro?G.C.navy:'#D7DEEA'),{rx:6,'stroke-width':cor?3:1.2});
+  tx(g,x+c/2,y+c/2+6,String(v),{'font-size':17,fill:cor||G.C.navy});
+  g.onclick=()=>{if(ok(v)){n=v;}else{const bx=Math.min(pos(v)[0],6-a);let w=v-(pos(v)[0]-bx);while(w+8*a>31)w-=7;if(ok(w))n=w;}draw();};}
+ const p1=A1[0]*A1[1],p2=A2[0]*A2[1],D=p2-p1,dd=7*a*a;
+ const t1=`n(n + ${8*a})`,t2=`(n + ${a})(n + ${7*a})`;
+ $('pas').innerHTML=`<div><span style="color:#2457D6;font-weight:700">${A1[0]} · ${A1[1]} = ${nf(p1)}</span> &nbsp; <span style="color:#F7821F;font-weight:700">${A2[0]} · ${A2[1]} = ${nf(p2)}</span><small>as duas diagonais do quadrado</small></div>`+
+  `<div>diferença: ${nf(p2)} − ${nf(p1)} = <b class="k">${D}</b></div>`+
+  `<div><span style="color:#2457D6">${t1} = n² + ${8*a}n</span><small>diagonal azul, com n = ${n}</small></div>`+
+  `<div><span style="color:#F7821F">${t2} = n² + ${8*a}n + ${dd}</span><small>trinômio com soma ${8*a} e produto ${dd}: ${a} + ${7*a} = ${8*a} e ${a} · ${7*a} = ${dd}</small></div>`;
+ msg('m',`Mude o quadrado de lugar: a diferença é sempre ${dd}. O n² e o ${8*a}n aparecem nas duas contas; só o produto ${a} · ${7*a} = ${dd} sobra.`,'ok');}
+['sd','sk'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

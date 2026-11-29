@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fatias de pizza · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Dízimas Periódicas e Fração Geratriz</div><h1 id="title">Fatias de pizza</h1></header>
+<main>
+<div class="card"><div class="fig" id="fig"></div><div><label class="l" id="ln" style="color:#F7821F"></label><input type="range" id="sn" min="2" max="16" value="7" step="1"></div><div class="big" id="res"></div><div id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nfc=(v,c)=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+function T(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function R(s,x,y,w,h,o){return G.el('rect',Object.assign({x,y,width:w,height:h},o||{}),s);}
+function Ln(s,x1,y1,x2,y2,cor,w,tr){return G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+
+const RD=Math.PI/180,mdc=(a,b)=>b?mdc(b,a%b):a;
+function fatores(n){const f=[];for(let p=2;n>1;p++)while(n%p===0){f.push(p);n/=p;}return f;}
+// decimal de a/b: devolve {int, ante, per}
+function dec(a,b){const I=Math.floor(a/b);let r=a%b;const vis={},dig=[];while(r&&vis[r]===undefined){vis[r]=dig.length;r*=10;dig.push(Math.floor(r/b));r%=b;}
+ if(!r)return {I,ante:dig.join(''),per:''};const k=vis[r];return {I,ante:dig.slice(0,k).join(''),per:dig.slice(k).join('')};}
+function draw(){const n=+$('sn').value;$('ln').textContent=`número de fatias: ${n}`;
+ const g=mdc(360,n),a=360/g,b=n/g,d=dec(360,n),fs=fatores(b),exato=fs.every(p=>p===2||p===5);
+ const s=G.svg($('fig'),400,322),c=[200,148],r=125;
+ G.el('circle',{cx:c[0],cy:c[1],r:r+8,fill:'#E8B26A',stroke:'#C2560C','stroke-width':2},s);G.el('circle',{cx:c[0],cy:c[1],r,fill:'#FBD38D'},s);
+ const P=t=>[c[0]+r*Math.cos(t*RD),c[1]+r*Math.sin(t*RD)];
+ const A=P(-90),B=P(-90+360/n);G.el('path',{d:`M${c[0]} ${c[1]} L${A[0]} ${A[1]} A${r} ${r} 0 ${360/n>180?1:0} 1 ${B[0]} ${B[1]} Z`,fill:exato?'#86D9A2':'#F9A8A8',opacity:.85},s);
+ for(let k=0;k<12;k++){const t=k*137.5,rr=r*0.25+((k*53)%70);G.el('circle',{cx:c[0]+rr*Math.cos(t*RD),cy:c[1]+rr*Math.sin(t*RD),r:9,fill:'#B91C1C',opacity:.75},s);}
+ for(let k=0;k<n;k++){const Q=P(-90+k*360/n);Ln(s,c[0],c[1],Q[0],Q[1],'#7A4BB5',3);}
+ const am=-90+180/n,Rm=Math.min(70,r*0.6);G.el('path',{d:`M${c[0]} ${c[1]} L${c[0]} ${c[1]-40} A40 40 0 ${360/n>180?1:0} 1 ${c[0]+40*Math.cos((-90+360/n)*RD)} ${c[1]+40*Math.sin((-90+360/n)*RD)} Z`,fill:'none',stroke:'#0E2354','stroke-width':2.5},s);
+ const txt=d.I+(d.ante||d.per?',':'')+d.ante+(d.per?d.per+'…':'');
+ T(s,200,314,`cada fatia: ${txt.replace('.',',')}°`,{'font-size':15,fill:exato?'#15803D':'#B91C1C'});
+ $('res').innerHTML=exato?`<span style="color:#15803D">${txt}°: decimal exato</span>`:`<span style="color:#B91C1C">${txt}°: dízima periódica</span>`;
+ $('pas').innerHTML=`<div>360 ÷ ${n} = 360/${n}${g>1?` = ${a}/${b} (simplificando por ${g})`:''}</div><div>denominador ${b}${fs.length>1?' = '+fs.join(' · '):''}: ${b===1?'a divisão dá um número inteiro':exato?'só fatores 2 e 5, a divisão acaba':'tem o fator '+fs.filter(p=>p!==2&&p!==5)[0]+', a divisão não acaba'}</div>${d.per?`<div>período: <b>${d.per}</b>${d.ante?' · antiperíodo: '+d.ante:''}</div>`:''}`;
+ msg('m',exato?(d.ante?`O ângulo acaba, mas tem casa decimal: dá para marcar com cuidado no transferidor.`:`Ângulo inteiro: fácil de marcar no transferidor.`)+' Experimente 7, 11 ou 13 fatias.':`Nenhuma marca do transferidor cai em ${txt}°: o ângulo de cada fatia é uma dízima e nunca termina. Por isso as pizzarias cortam em 4, 6, 8 ou 12. Veja que 9 e 15 fatias dão certo: o 360 simplifica o 3.`,exato?'ok':'bad');}
+$('sn').oninput=draw;draw();
+
+</script>
+</body>
+</html>

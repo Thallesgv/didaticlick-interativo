@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os pinos do boliche · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Triângulos e Quadriláteros</div><h1 id="title">Os pinos do boliche</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Mude as fileiras e a distância entre os pinos. Depois tire um pino do lugar e veja o nome dos triângulos vizinhos mudar.</p>
+<div class="duas">
+<div><label class="l" id="ln" style="color:#2457D6"></label><input type="range" id="sn" min="2" max="6" value="4"></div>
+<div><label class="l" id="ld" style="color:#2457D6"></label><input type="range" id="sd" min="20" max="40" value="30.5" step="0.5"></div>
+<div><label class="l" id="lp" style="color:#B91C1C"></label><input type="range" id="sp" min="1" max="10" value="5"></div>
+<div><label class="l" id="lx" style="color:#B91C1C"></label><input type="range" id="sx" min="-12" max="12" value="0"></div>
+<div><label class="l" id="ly" style="color:#B91C1C"></label><input type="range" id="sy" min="-12" max="12" value="0"></div>
+</div>
+<div class="fig" id="fig" style="margin-top:10px"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const RAD=180/Math.PI;
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// ângulo interno no vértice b (entre ba e bc), em graus
+function angV(a,b,c){const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b.x,y:c.y-b.y};return Math.acos(G.lim((u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)),-1,1))*RAD;}
+// setor do ângulo em b, raio r
+function setor(s,a,b,c,r,cor,fill){const t1=Math.atan2(a.y-b.y,a.x-b.x),t2=Math.atan2(c.y-b.y,c.x-b.x);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ const p={x:b.x+r*Math.cos(t1),y:b.y+r*Math.sin(t1)},q={x:b.x+r*Math.cos(t1+d),y:b.y+r*Math.sin(t1+d)};
+ G.el('path',{d:`M${b.x},${b.y} L${p.x},${p.y} A${r},${r} 0 0 ${d>0?1:0} ${q.x},${q.y} Z`,fill:fill||'none',stroke:cor,'stroke-width':2},s);return t1+d/2;}
+function marcas(s,a,b,k,cor){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+ for(let i=0;i<k;i++){const o=(i-(k-1)/2)*6;G.el('line',{x1:mx+ux*o-uy*8,y1:my+uy*o+ux*8,x2:mx+ux*o+uy*8,y2:my+uy*o-ux*8,stroke:cor||G.C.or,'stroke-width':2.5},s);}}
+function pontoArr(s,p,cor,nome,mover){const g=G.el('g',{},s);G.el('circle',{cx:p.x,cy:p.y,r:10,fill:cor||G.C.or,stroke:'#fff','stroke-width':3},g);if(nome)tx(s,p.x,p.y-16,nome);G.arrasta(s,g,mover);}
+const U=40;const un=v=>G.f1(v/U);
+
+const br=v=>(+v.toFixed(1)).toLocaleString('pt-BR'),CL={eq:['#DCFCE7','#15803D','equilátero'],is:['#FDE9D8','#F7821F','isósceles'],es:['#FEE2E2','#B91C1C','escaleno']};
+function cls(a,b,c){const L=[Math.hypot(a.x-b.x,a.y-b.y),Math.hypot(b.x-c.x,b.y-c.y),Math.hypot(c.x-a.x,c.y-a.y)],ig=(u,v)=>Math.abs(u-v)<0.05;
+ return ig(L[0],L[1])&&ig(L[1],L[2])?'eq':ig(L[0],L[1])||ig(L[1],L[2])||ig(L[0],L[2])?'is':'es';}
+function draw(){const n=+$('sn').value,d=+$('sd').value,N=n*(n+1)/2;$('sp').max=N;const pi=Math.min(+$('sp').value,N);$('sp').value=pi;const ox=+$('sx').value,oy=+$('sy').value;
+ $('ln').textContent=`fileiras: ${n}`;$('ld').textContent=`distância entre pinos vizinhos: ${br(d)} cm`;$('lp').textContent=`pino que sai do lugar: nº ${pi}`;
+ $('lx').textContent=`desvio para o lado: ${ox} cm`;$('ly').textContent=`desvio para a frente (−) ou para trás (+): ${oy} cm`;
+ const P=[];let k=0;for(let r=0;r<n;r++)for(let j=0;j<=r;j++){k++;P.push({x:(j-r/2)*d+(k===pi?ox:0),y:r*d*Math.sqrt(3)/2+(k===pi?oy:0),k,r,j});}
+ const id=(r,j)=>r*(r+1)/2+j,T=[];for(let r=0;r<n-1;r++)for(let j=0;j<=r;j++){T.push([id(r,j),id(r+1,j),id(r+1,j+1)]);if(j<r)T.push([id(r,j),id(r,j+1),id(r+1,j+1)]);}
+ const W=(n-1)*d+30,H=(n-1)*d*0.87+30,sc=Math.min(370/W,270/H),s=G.svg($('fig'),400,320),X=p=>200+p.x*sc,Y=p=>40+(270-(n-1)*d*0.87*sc)/2+p.y*sc;
+ G.el('rect',{x:0,y:0,width:400,height:320,fill:'#F5E6C8'},s);const cnt={eq:0,is:0,es:0};
+ T.forEach(t=>{const c=cls(P[t[0]],P[t[1]],P[t[2]]);cnt[c]++;G.el('polygon',{points:t.map(i=>X(P[i])+','+Y(P[i])).join(' '),fill:CL[c][0],stroke:CL[c][1],'stroke-width':1.5},s);});
+ const a=P[0],b=P[id(n-1,0)],c=P[id(n-1,n-1)];G.el('polygon',{points:[a,b,c].map(p=>X(p)+','+Y(p)).join(' '),fill:'none',stroke:'#2457D6','stroke-width':2,'stroke-dasharray':'6 4'},s);
+ P.forEach(p=>{G.el('circle',{cx:X(p),cy:Y(p),r:Math.max(8,6*sc),fill:p.k===pi&&(ox||oy)?'#FEE2E2':'#fff',stroke:p.k===pi?'#B91C1C':'#0E2354','stroke-width':2},s);
+  tx(s,X(p),Y(p)+4,String(p.k),{'font-size':11});});
+ tx(s,200,22,'jogador ↓',{'font-size':12,fill:'#6B7280'});
+ const lado=(n-1)*d;$('res').innerHTML=`${n} fileiras: ${Array.from({length:n},(_,i)=>i+1).join(' + ')} = <span class="k">${N} pinos</span>`;
+ msg('m',(cnt.eq===T.length?`Todo pino fica a ${br(d)} cm de cada vizinho. Três vizinhos formam um triângulo com os 3 lados iguais: <b>equilátero</b>, com ângulos de 60°. São ${T.length} triângulos pequenos, todos equiláteros.`:
+  `Com o pino ${pi} fora do lugar, os triângulos em volta dele não têm mais os 3 lados iguais: <b style="color:#F7821F">${cnt.is}</b> isósceles e <b style="color:#B91C1C">${cnt.es}</b> escalenos. Os outros ${cnt.eq} continuam equiláteros.`)+
+  ` O triângulo grande tracejado tem lado ${n-1} × ${br(d)} = ${br(lado)} cm e perímetro 3 × ${br(lado)} = <b>${br(3*lado)} cm</b>.`,cnt.eq===T.length?'ok':'info');}
+['sn','sd','sp','sx','sy'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

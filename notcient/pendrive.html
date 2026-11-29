@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O pen drive encolheu? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">O pen drive encolheu?</h1></header>
+<main>
+<div class="card"><div class="fig" id="fig"></div><div class="row" id="un" style="margin-top:8px"><button class="alt" data-k="1">KB</button><button class="alt" data-k="2">MB</button><button data-k="3">GB</button><button class="alt" data-k="4">TB</button></div><div><label class="l" id="ln" style="color:#F7821F"></label><input type="range" id="sn" min="1" max="1000" value="64" step="1"></div><div class="big" id="res"></div><div id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nfc=(v,c)=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+function T(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function R(s,x,y,w,h,o){return G.el('rect',Object.assign({x,y,width:w,height:h},o||{}),s);}
+function Ln(s,x1,y1,x2,y2,cor,w,tr){return G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+
+let k=3;const P=['','K','M','G','T'],nomes=['','quilo','mega','giga','tera'];
+const nf=(v,c)=>(+v.toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c}).replace(/\./g,' ');
+function passo(r){const p=Math.pow(10,Math.floor(Math.log10(r/6))),q=r/6/p;return p*(q<1.5?1:q<3.5?2:5);}
+function regua(s,y,n,fat,cor,rot,fim){const x0=30,x1=370,W=x1-x0,u=W/n; // u = pixels por unidade decimal
+ R(s,x0,y,W,26,{rx:6,fill:cor,opacity:.18,stroke:cor,'stroke-width':2});
+ const tot=n/fat,st=passo(tot);for(let v=0;v<=tot+1e-9;v+=st){const x=x0+v*fat*u;Ln(s,x,y,x,y+26,cor,1.5);T(s,x,y+44,nf(v,st<1?Math.ceil(-Math.log10(st)-1e-9):0),{'font-size':11,'font-weight':400,fill:cor});}
+ T(s,x0,y-8,rot,{'font-size':12,fill:cor,'text-anchor':'start'});T(s,x1,y+18,fim,{'font-size':13,fill:cor,'text-anchor':'end'});}
+function draw(){const n=+$('sn').value,dec=Math.pow(10,3*k),bin=Math.pow(2,10*k),fat=bin/dec,bytes=n*dec,ve=bytes/bin;
+ $('ln').textContent=`capacidade na caixa: ${n} ${P[k]}B`;
+ const s=G.svg($('fig'),400,250);
+ // pen drive
+ R(s,120,14,150,46,{rx:10,fill:'#2457D6'});R(s,270,24,34,26,{rx:3,fill:'#D1D5DB',stroke:'#6B7280','stroke-width':1.5});R(s,280,30,6,6,{fill:'#6B7280'});R(s,290,30,6,6,{fill:'#6B7280'});
+ T(s,195,44,`${n} ${P[k]}B`,{'font-size':18,fill:'#fff'});
+ regua(s,100,n,1,'#F7821F',`fábrica: 1 ${P[k]}B = 10^${3*k} bytes`,`${nf(n,0)} ${P[k]}B`);
+ regua(s,180,n,fat,'#2457D6',`computador: 1 ${P[k]}B = 2^${10*k} bytes`,`${nf(ve,ve<10?2:1)} ${P[k]}B`);
+ s.querySelectorAll('text').forEach(t=>{t.innerHTML=t.textContent.replace(/\^(\d+)/,'<tspan dy="-6" font-size="9">$1</tspan><tspan dy="6"> </tspan>');});
+ $('res').innerHTML=`o computador mostra <span style="color:#2457D6">${nf(ve,ve<10?2:1)} ${P[k]}B</span>`;
+ $('pas').innerHTML=`<div>bytes no pen drive: ${n} × 10<sup>${3*k}</sup> = ${nf(bytes,0)}</div><div>o computador divide por 2<sup>${10*k}</sup> = ${nf(bin,0)}: ${nf(bytes,0)} ÷ ${nf(bin,0)} ≈ <b>${nf(ve,ve<10?2:1)}</b></div><div>2<sup>10</sup> = 1 024 é um pouco mais que 10<sup>3</sup> = 1 000; no prefixo ${nomes[k]}, a diferença já é de ${nf((fat-1)*100,1)}%</div>`;
+ msg('m',`Os bytes são os mesmos nas duas réguas: as barras têm o mesmo tamanho. O que muda é o tamanho da unidade. A fábrica usa ${P[k]}B = 10<sup>${3*k}</sup> bytes; o computador usa 2<sup>${10*k}</sup>, uma unidade ${nf((fat-1)*100,1)}% maior. Unidade maior cabe menos vezes: por isso o número encolhe. Troque KB, MB, GB e TB.`,'info');}
+document.querySelectorAll('#un button').forEach(b=>b.onclick=()=>{k=+b.dataset.k;document.querySelectorAll('#un button').forEach(c=>c.className=c===b?'':'alt');draw();});
+$('sn').oninput=draw;draw();
+
+</script>
+</body>
+</html>
