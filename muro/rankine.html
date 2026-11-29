@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O coeficiente de Rankine · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O coeficiente de Rankine</h1></header>
+<main>
+<div class="card"><h2>O coeficiente de Rankine</h2><p class="muted" style="margin-top:0">Mude o ângulo de atrito φ (arraste ou use − e +). A cunha de solo atrás do muro muda: o plano de ruptura faz 45° + φ/2 com a horizontal. A tela calcula Ka = tg²(45° − φ/2), Kp = tg²(45° + φ/2) e o produto dos dois.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Ângulo de atrito φ</b><input type="range"><span></span></div><div class="kpi"><div>Ka<b id="k1"></b></div><div>Kp<b id="k2"></b></div><div class="o">Ka × Kp<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),KA=f=>Math.pow(tg(45-f/2),2),KP=f=>Math.pow(tg(45+f/2),2);
+const PRES='#FBD3A6',MUROC='#A7ADB7',AG='#A9C9E0',ROXO='#8E5BB0';
+// Muro visto de lado: tardoz vertical em x, base em yb, altura em px hp.
+function MURO(x,yb,hp){return PG([[x-hp*0.4,yb],[x,yb],[x,yb-hp],[x-hp*0.15,yb-hp]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Empuxos de um muro de H m com água presa de hw m (a partir da base): solo (γ acima, γsat − 10 abaixo), água e sobrecarga q.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let Fs=0,Ms=0,Fw=0,Mw=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;Fs+=ka*sv*dz;Ms+=ka*sv*dz*arm;Fw+=u*dz;Mw+=u*dz*arm;}
+ const Fq=q*ka*H,Mq=Fq*H/2;return {Fs,Ms,Fw,Mw,Fq,Mq,R:Fs+Fw+Fq,M:Ms+Mw+Mq};}
+const SF=SL('sf',15,45,0.5,25,()=>draw(),v=>vg(v)+'°');
+MIS.def(()=>[
+ ['O colúvio da Rua da Bica: <b>φ = 30°</b>.',()=>perto(SF.get(),30),'45° − 15° = 30°; tg 30° ≈ 0,577; Ka ≈ 0,333 = 1/3. E Kp = tg² 60° = 3.',()=>'Agora φ = '+vg(SF.get())+'°.'],
+ ['Um solo mais fraco, de <b>φ = 20°</b>.',()=>perto(SF.get(),20),'45° − 10° = 35°; tg 35° ≈ 0,700; Ka ≈ 0,49: quase metade do aperto vira empurrão.',()=>'Agora φ = '+vg(SF.get())+'°.'],
+ ['O solo da média do Rio (UnB): <b>φ = 29°</b>.',()=>perto(SF.get(),29),'45° − 14,5° = 30,5°; Ka ≈ 0,347, um pouco acima do colúvio.',()=>'Agora φ = '+vg(SF.get())+'°.']]);
+function draw(){const W=340,H=250,f=SF.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x=70,yb=220,hp=170,a=(45+f/2)*RAD,lw=hp/Math.tan(a);s+=RC(x,yb-hp,240,hp,COLU_C)+PG([[x,yb],[x,yb-hp],[x+lw,yb-hp]],'#D9A877')+MURO(x,yb,hp);
+ s+=LN(x,yb,x+lw,yb-hp,ORANGE,2.5,'6 3')+TX(x+lw/2+10,yb-hp/2,'plano de ruptura',{fs:9,c:ORANGE,a:'start'});
+ s+=TX(x+40,yb-8,vg(45+f/2)+'°',{fs:10,c:ORANGE,a:'start'})+TX(x+6,yb-hp+18,'cunha',{fs:9,a:'start'});
+ s+=TX(200,40,'Ka = tg²('+vg(45-f/2)+'°) = '+vg(Math.round(KA(f)*1000)/1000),{fs:11,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=(Math.round(KA(f)*1000)/1000).toString().replace('.',',');$('k2').textContent=r2(KP(f));$('k3').textContent=r2(KA(f)*KP(f));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

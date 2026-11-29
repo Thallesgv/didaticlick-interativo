@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O triângulo de pressões · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O triângulo de pressões</h1></header>
+<main>
+<div class="card"><h2>O triângulo de pressões</h2><p class="muted" style="margin-top:0">Mude a altura do muro, o peso específico e o ângulo de atrito (arraste ou use − e +). As setas atrás do muro mostram a pressão σh = Ka × γ × z a cada metro, e as pontas desenham o triângulo.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sh"><b>Altura do muro H</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Peso específico γ</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito φ</b><input type="range"><span></span></div><div class="kpi"><div>Ka<b id="k1"></b></div><div>Cresce por metro<b id="k2"></b></div><div class="o">σh no pé<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),KA=f=>Math.pow(tg(45-f/2),2),KP=f=>Math.pow(tg(45+f/2),2);
+const PRES='#FBD3A6',MUROC='#A7ADB7',AG='#A9C9E0',ROXO='#8E5BB0';
+// Muro visto de lado: tardoz vertical em x, base em yb, altura em px hp.
+function MURO(x,yb,hp){return PG([[x-hp*0.4,yb],[x,yb],[x,yb-hp],[x-hp*0.15,yb-hp]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Empuxos de um muro de H m com água presa de hw m (a partir da base): solo (γ acima, γsat − 10 abaixo), água e sobrecarga q.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let Fs=0,Ms=0,Fw=0,Mw=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;Fs+=ka*sv*dz;Ms+=ka*sv*dz*arm;Fw+=u*dz;Mw+=u*dz*arm;}
+ const Fq=q*ka*H,Mq=Fq*H/2;return {Fs,Ms,Fw,Mw,Fq,Mq,R:Fs+Fw+Fq,M:Ms+Mw+Mq};}
+const SH=SL('sh',2,6,0.5,3,()=>draw(),v=>vg(v)+' m'),SG=SL('sg',15,21,0.1,17,()=>draw(),v=>vg(v)+' kN/m³'),SF=SL('sf',20,40,0.5,25,()=>draw(),v=>vg(v)+'°');
+const PE=()=>KA(SF.get())*SG.get()*SH.get();
+MIS.def(()=>[
+ ['O muro da Rua da Bica: <b>H = 4 m</b>, γ = 18 e φ = 30°.',()=>SH.get()==4&&perto(SG.get(),18)&&perto(SF.get(),30),'Ka × γ = 6 kPa por metro; no pé, 6 × 4 = 24 kPa.',()=>'Agora σh no pé = '+r1(PE())+' kPa.'],
+ ['O mesmo solo num muro de <b>5 m</b>.',()=>SH.get()==5&&perto(SG.get(),18)&&perto(SF.get(),30),'No pé, 6 × 5 = 30 kPa. A inclinação é a mesma; o triângulo só ficou mais alto.',()=>'Agora σh no pé = '+r1(PE())+' kPa.'],
+ ['Muro de 4 m e γ = 18: ache o φ que dá <b>20 kPa</b> no pé (com folga de 0,3).',()=>SH.get()==4&&perto(SG.get(),18)&&perto(PE(),20,0.3),'Ka ≈ 20 ÷ 72 ≈ 0,278; φ ≈ 34,4°. Mais atrito, triângulo mais estreito.',()=>'Agora σh no pé = '+r1(PE())+' kPa.']]);
+function draw(){const W=340,H=260,h=SH.get(),ka=KA(SF.get()),g=SG.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=36,x=80,yb=235,hp=h*k,sc=3;s+=RC(x,yb-hp,230,hp,COLU_C)+MURO(x,yb,hp);
+ s+=PG([[x,yb-hp],[x,yb],[x+ka*g*h*sc,yb]],PRES,'stroke="'+ORANGE+'"');
+ for(let z=1;z<=h+1e-9;z++){const p=ka*g*z,y=yb-hp+z*k;s+=SETA(x+p*sc,y,x+2,y,ORANGE,1.6)+TX(x+p*sc+4,y+4,r1(p),{fs:9,c:ORANGE,a:'start'});}
+ s+=TX(200,30,'σh = '+r2(ka*g)+' × z',{fs:11,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(ka);$('k2').textContent=r2(ka*g)+' kPa';$('k3').textContent=r1(PE())+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

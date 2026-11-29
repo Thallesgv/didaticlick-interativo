@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A área do triângulo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A área do triângulo</h1></header>
+<main>
+<div class="card"><h2>A área do triângulo</h2><p class="muted" style="margin-top:0">Mude a altura do muro, o peso específico, o ângulo de atrito e o número de faixas (arraste ou use − e +). Cada faixa usa a pressão do seu topo, e fica um pouco abaixo do triângulo; a tela compara a soma das faixas com a área exata, Ea = ½ × Ka × γ × H².</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sh"><b>Altura do muro H</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Peso específico γ</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito φ</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Número de faixas</b><input type="range"><span></span></div><div class="kpi"><div>Soma das faixas<b id="k1"></b></div><div>Ea exato<b id="k2"></b></div><div class="o">Erro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),KA=f=>Math.pow(tg(45-f/2),2),KP=f=>Math.pow(tg(45+f/2),2);
+const PRES='#FBD3A6',MUROC='#A7ADB7',AG='#A9C9E0',ROXO='#8E5BB0';
+// Muro visto de lado: tardoz vertical em x, base em yb, altura em px hp.
+function MURO(x,yb,hp){return PG([[x-hp*0.4,yb],[x,yb],[x,yb-hp],[x-hp*0.15,yb-hp]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Empuxos de um muro de H m com água presa de hw m (a partir da base): solo (γ acima, γsat − 10 abaixo), água e sobrecarga q.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let Fs=0,Ms=0,Fw=0,Mw=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;Fs+=ka*sv*dz;Ms+=ka*sv*dz*arm;Fw+=u*dz;Mw+=u*dz*arm;}
+ const Fq=q*ka*H,Mq=Fq*H/2;return {Fs,Ms,Fw,Mw,Fq,Mq,R:Fs+Fw+Fq,M:Ms+Mw+Mq};}
+const SH=SL('sh',2,8,0.5,3,()=>draw(),v=>vg(v)+' m'),SG=SL('sg',15,21,0.1,17,()=>draw(),v=>vg(v)+' kN/m³'),SF=SL('sf',20,40,0.5,25,()=>draw(),v=>vg(v)+'°'),SN=SL('sn',1,20,1,2,()=>draw(),v=>v);
+const EA=()=>0.5*KA(SF.get())*SG.get()*SH.get()*SH.get(),FX=()=>{const n=SN.get(),h=SH.get(),d=h/n,c=KA(SF.get())*SG.get();let t=0;for(let i=0;i<n;i++)t+=c*i*d*d;return t;},base=()=>perto(SG.get(),18)&&perto(SF.get(),30);
+MIS.def(()=>[
+ ['O empuxo do colúvio: H = 4 m, γ = 18, φ = 30°.',()=>base()&&SH.get()==4,'Ea = ½ × (1/3) × 18 × 16 = 48 kN/m.',()=>!base()?'Ponha γ = 18 e φ = 30°.':'Agora Ea = '+r1(EA())+' kN/m.'],
+ ['O muro com o <b>dobro da altura</b>, 8 m.',()=>base()&&SH.get()==8,'Ea = 192 kN/m: quatro vezes 48, por causa do H².',()=>!base()?'Ponha γ = 18 e φ = 30°.':'Agora H = '+vg(SH.get())+' m.'],
+ ['No muro de 4 m, aumente as faixas até o erro ficar <b>menor que 2,5 kN/m</b>.',()=>base()&&SH.get()==4&&EA()-FX()<2.5,'Com 20 faixas, a soma dá 45,6 e o erro, 2,4. Faixas mais finas chegam cada vez mais perto de 48.',()=>!(base()&&SH.get()==4)?'Primeiro, o muro de 4 m do colúvio.':'Agora o erro é '+r1(EA()-FX())+' kN/m.']]);
+function draw(){const W=340,H=260,h=SH.get(),n=SN.get(),c=KA(SF.get())*SG.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x=40,yt=20,hp=220,sx=150/Math.max(c*8,1),d=h/n,ky=hp/h;s+=PG([[x,yt],[x,yt+h*ky],[x+c*h*sx,yt+h*ky]],PRES,'stroke="'+ORANGE+'"');
+ for(let i=0;i<n;i++){const p=c*i*d;s+=RC(x,yt+i*d*ky,p*sx,d*ky,'rgba(31,58,95,0.25)','stroke="'+NAVY+'" stroke-width="0.6"');}
+ s+=LN(x,yt,x,yt+h*ky,NAVY,1.5)+TX(x+c*h*sx/2,yt+h*ky+14,'base '+r1(c*h)+' kPa',{fs:9});
+ const tx=215;s+=TX(tx,50,'faixas: '+r1(FX()),{fs:11,a:'start'})+TX(tx,74,'exato: '+r1(EA()),{fs:11,a:'start',c:ORANGE})+TX(tx,98,'erro: '+r1(EA()-FX()),{fs:11,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(FX())+' kN/m';$('k2').textContent=r1(EA())+' kN/m';$('k3').textContent=r1(EA()-FX())+' kN/m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
