@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reflita o triângulo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Simetria e Transformações no Plano</div><h1 id="title">Reflita o triângulo</h1></header>
+<main>
+
+<div class="card"><div class="ex" id="modos"><button data-m="y">Eixo y</button><button data-m="x">Eixo x</button><button data-m="d">Reta y = x</button><button data-m="k">Reta x = k</button></div>
+<div class="fig" id="fig"></div><div id="ctlk" class="hide"><label class="l" id="lk"></label><input type="range" id="sk" min="-4" max="4" value="2"></div>
+<div id="tb"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':13,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const sn=v=>v<0?'−'+(-v):''+v;
+const cd=p=>`(${sn(+p[0].toFixed(2))}, ${sn(+p[1].toFixed(2))})`.replace(/\./g,',');
+// plano cartesiano: n quadradinhos para cada lado, u px cada
+function plano(s,ox,oy,u,n){for(let i=-n;i<=n;i++){G.el('line',{x1:ox+i*u,y1:oy-n*u,x2:ox+i*u,y2:oy+n*u,stroke:'#DCE3F0'},s);G.el('line',{x1:ox-n*u,y1:oy+i*u,x2:ox+n*u,y2:oy+i*u,stroke:'#DCE3F0'},s);}
+ G.el('line',{x1:ox-n*u,y1:oy,x2:ox+n*u,y2:oy,stroke:G.C.navy,'stroke-width':2},s);G.el('line',{x1:ox,y1:oy-n*u,x2:ox,y2:oy+n*u,stroke:G.C.navy,'stroke-width':2},s);
+ for(let i=-n;i<=n;i+=2)if(i){tx(s,ox+i*u,oy+14,sn(i),{'font-size':10,'font-weight':400,fill:G.C.gy});tx(s,ox-10,oy-i*u+4,sn(i),{'font-size':10,'font-weight':400,fill:G.C.gy});}
+ tx(s,ox+n*u-6,oy-8,'x');tx(s,ox+10,oy-n*u+12,'y');
+ return {P:(x,y)=>[ox+x*u,oy-y*u],V:(px,py)=>[Math.round((px-ox)/u),Math.round((oy-py)/u)],n};}
+function poli(s,T,p,fill,stroke,nomes){G.el('polygon',{points:pts(p.map(q=>T.P(...q))),fill,stroke,'stroke-width':2.5,'stroke-linejoin':'round'},s);
+ if(nomes)p.forEach((q,i)=>{const [x,y]=T.P(...q);tx(s,x+12,y-8,nomes[i],{fill:stroke,'font-size':12});});}
+function vert(s,T,p,i,cb){const g=G.el('g',{},s);const [x,y]=T.P(...p[i]);G.el('circle',{cx:x,cy:y,r:10,fill:G.C.bl,stroke:'#fff','stroke-width':3},g);
+ G.arrasta(s,g,q=>{const v=T.V(q.x,q.y);p[i]=[G.lim(v[0],-T.n,T.n),G.lim(v[1],-T.n,T.n)];cb();});}
+function seta(s,a,b,cor){G.el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:cor,'stroke-width':2},s);const t=Math.atan2(b[1]-a[1],b[0]-a[0]);
+ G.el('polygon',{points:pts([b,[b[0]-10*Math.cos(t-.4),b[1]-10*Math.sin(t-.4)],[b[0]-10*Math.cos(t+.4),b[1]-10*Math.sin(t+.4)]]),fill:cor},s);}
+
+let T,tri=[[1,1],[4,1],[1,3]],modo='y';
+const F={y:([x,y])=>[-x,y],x:([x,y])=>[x,-y],d:([x,y])=>[y,x],k:([x,y])=>[2*(+$('sk').value)-x,y]};
+const REG={y:'(x, y) vira (−x, y)',x:'(x, y) vira (x, −y)',d:'(x, y) vira (y, x)',k:'x vira 2k − x; o y não muda'};
+function draw(){const s=G.svg($('fig'),560,400);T=plano(s,280,200,30,6);const k=+$('sk').value;$('lk').textContent=`k = ${sn(k)}`;
+ const ax={y:[[0,-6],[0,6]],x:[[-6,0],[6,0]],d:[[-6,-6],[6,6]],k:[[k,-6],[k,6]]}[modo];const a=T.P(...ax[0]),b=T.P(...ax[1]);
+ G.el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:G.C.or,'stroke-width':4,'stroke-dasharray':'9 6'},s);
+ const im=tri.map(F[modo]);
+ tri.forEach((p,i)=>{const A=T.P(...p),B=T.P(...im[i]);G.el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:G.C.gy,'stroke-dasharray':'3 4'},s);});
+ poli(s,T,im,'rgba(247,130,31,.25)',G.C.or,["A'","B'","C'"]);poli(s,T,tri,'rgba(36,87,214,.2)',G.C.bl,['A','B','C']);
+ tri.forEach((p,i)=>vert(s,T,tri,i,draw));
+ $('tb').innerHTML='<table class="co"><tr><th></th><th>original</th><th>imagem</th></tr>'+tri.map((p,i)=>`<tr><td><b>${'ABC'[i]}</b></td><td>${cd(p)}</td><td style="color:#C2560C">${cd(im[i])}</td></tr>`).join('')+'</table>';
+ [...$('modos').children].forEach(b=>b.className=b.dataset.m===modo?'on':'alt');$('ctlk').classList.toggle('hide',modo!=='k');
+ msg('m',`<b>${REG[modo]}</b>. Arraste os vértices azuis. O eixo laranja fica no meio de cada ponto e sua imagem, e as linhas cinza são perpendiculares a ele.`,'info');}
+[...$('modos').children].forEach(b=>b.onclick=()=>{modo=b.dataset.m;draw();});$('sk').oninput=draw;draw();
+
+</script>
+</body>
+</html>
