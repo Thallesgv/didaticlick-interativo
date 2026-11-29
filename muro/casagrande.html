@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A concha de Casagrande · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A concha de Casagrande</h1></header>
+<main>
+<div class="card"><h2>O limite de liquidez</h2><p class="muted" style="margin-top:0">Mude dois pontos do ensaio: os golpes N e a umidade w de cada um (arraste ou use − e +). No gráfico, os golpes estão em escala logarítmica, e a reta passa pelos dois pontos. O limite de liquidez é a umidade da reta em 25 golpes: LL = w₁ + (w₂ − w₁) × log(25 ÷ N₁) ÷ log(N₂ ÷ N₁).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="n1"><b>Golpes N₁</b><input type="range"><span></span></div><div class="sl" id="w1"><b>Umidade w₁</b><input type="range"><span></span></div><div class="sl" id="n2"><b>Golpes N₂</b><input type="range"><span></span></div><div class="sl" id="w2"><b>Umidade w₂</b><input type="range"><span></span></div><div class="kpi"><div>LL (em 25 golpes)<b id="k1"></b></div><div>Queda por década<b id="k2"></b></div><div class="o">Faixa do guia (10 a 40)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const L10=Math.log10,vd=v=>v>=0.1?vg(Math.round(v*100)/100):v>=0.01?vg(Math.round(v*1000)/1000):vg(Math.round(v*10000)/10000);
+const FRAC=[[0.001,0.002,'#E9D8F2','argila'],[0.002,0.06,'#DCEAF9','silte'],[0.06,2,'#FBE7C8','areia'],[2,10,'#E2E4E8','pedregulho']];
+// Eixo logarítmico horizontal: devolve a função d → x e o SVG.
+function EIXOLOG(x0,x1,y,dmin,dmax,faixas){const a=L10(dmin),b=L10(dmax),X=v=>x0+(L10(v)-a)/(b-a)*(x1-x0);let s='';
+ if(faixas){let t='';FRAC.forEach(([lo,hi,c,n])=>{const l=Math.max(lo,dmin),h=Math.min(hi,dmax);if(h>l){s+=RC(X(l),y-26,X(h)-X(l),26,c);t+=TX((X(l)+X(h))/2,y-10,n,{fs:9});}});s+=t;}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let k=Math.floor(a);k<=b;k++)for(let m=1;m<10;m++){const v=m*Math.pow(10,k);if(v<dmin-1e-12||v>dmax+1e-9)continue;s+=LN(X(v),y,X(v),y+(m==1?6:3),NAVY,m==1?1:0.6);if(m==1)s+=TX(X(v),y+17,vg(v),{fs:8});}
+ return {X,s};}
+// Curva do colúvio e leitura por interpolação logarítmica.
+const CURVA=[[4.8,100],[2,97],[0.6,90],[0.42,86],[0.25,78],[0.15,69],[0.075,61],[0.04,55],[0.02,50],[0.0103,47],[0.0052,44],[0.0026,43],[0.0018,41],[0.0011,37]];
+function LER(c,d){for(let i=0;i<c.length-1;i++){const [d1,p1]=c[i],[d2,p2]=c[i+1];if(d<=d1+1e-12&&d>=d2-1e-12)return p1+(p2-p1)*L10(d/d1)/L10(d2/d1);}return null;}
+const N1=SL('n1',10,40,1,12,()=>draw(),v=>v),W1=SL('w1',15,40,0.1,28,()=>draw(),v=>vg(v)+'%'),N2=SL('n2',10,40,1,35,()=>draw(),v=>v),W2=SL('w2',15,40,0.1,24,()=>draw(),v=>vg(v)+'%');
+const ok=()=>N1.get()!=N2.get(),LL=()=>W1.get()+(W2.get()-W1.get())*L10(25/N1.get())/L10(N2.get()/N1.get()),B=()=>(W1.get()-W2.get())/L10(N2.get()/N1.get());
+const pt=(n,w)=>(N1.get()==n&&perto(W1.get(),w))||(N2.get()==n&&perto(W2.get(),w));
+MIS.def(()=>[
+ ['Monte o <b>colúvio</b>: (15 golpes; 25,6%) e (38 golpes; 22,7%).',()=>pt(15,25.6)&&pt(38,22.7),'log(25 ÷ 15) ÷ log(38 ÷ 15) ≈ 0,549; 25,6 − 0,549 × 2,9 ≈ 24,0%. LL = 24%.',()=>'Agora: ('+N1.get()+'; '+vg(W1.get())+') e ('+N2.get()+'; '+vg(W2.get())+').'],
+ ['Com o 1º ponto em (15 golpes; 30%) e o 2º em 35 golpes, ache a umidade do 2º que dá <b>LL = 28%</b>.',()=>N1.get()==15&&perto(W1.get(),30)&&N2.get()==35&&perto(LL(),28,0.05),'Fração do caminho: log(25 ÷ 15) ÷ log(35 ÷ 15) ≈ 0,603. 30 − 0,603 × (30 − w₂) = 28 dá w₂ ≈ 26,7%.',()=>!(N1.get()==15&&perto(W1.get(),30)&&N2.get()==35)?'Primeiro: N₁ = 15, w₁ = 30% e N₂ = 35.':'Agora LL = '+r2(LL())+'%.'],
+ ['Ponha um dos pontos <b>exatamente em 25 golpes</b>. O que acontece com o LL?',()=>ok()&&(N1.get()==25||N2.get()==25),()=>'O LL fica igual à umidade desse ponto: '+vg(N1.get()==25?W1.get():W2.get())+'%. Com log(25 ÷ 25) = 0, a conta não precisa do outro ponto.',()=>'Agora N₁ = '+N1.get()+' e N₂ = '+N2.get()+'.']]);
+function draw(){const W=340,H=270;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=40,x1=326,y0=228,y1=24,a=L10(10),b=L10(40),X=n=>x0+(L10(n)-a)/(b-a)*(x1-x0),wm=15,wM=40,Y=w=>y0+(w-wm)/(wM-wm)*(y1-y0);
+ [10,15,20,25,30,40].forEach(n=>{s+=LN(X(n),y0,X(n),y1,'#E3E6EC',0.6)+TX(X(n),y0+14,n,{fs:9});});
+ for(let w=15;w<=40;w+=5)s+=LN(x0,Y(w),x1,Y(w),'#E3E6EC',0.6)+TX(x0-4,Y(w)+3,w,{fs:9,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2)+TX((x0+x1)/2,H-6,'golpes N (escala logarítmica)',{fs:9})+TX(x0+4,y1-6,'w (%)',{fs:9,a:'start'});
+ if(ok()){const f=n=>W1.get()+(W2.get()-W1.get())*L10(n/N1.get())/L10(N2.get()/N1.get()),yy=w=>Y(Math.max(wm,Math.min(wM,w)));s+=LN(X(10),yy(f(10)),X(40),yy(f(40)),'#3F6FB0',2);
+  const ll=LL();if(ll>=wm&&ll<=wM)s+=LN(X(25),y0,X(25),Y(ll),ORANGE,1.4,'4 3')+LN(x0,Y(ll),X(25),Y(ll),ORANGE,1.4,'4 3')+CIR(X(25),Y(ll),5,ORANGE)+TX(X(25)+7,Y(ll)-7,'LL = '+r1(ll)+'%',{fs:11,c:ORANGE,a:'start'});}
+ else s+=TX(W/2,120,'Os dois pontos não podem ter os mesmos golpes.',{fs:11,c:VERM});
+ [[N1.get(),W1.get()],[N2.get(),W2.get()]].forEach(([n,w])=>{s+=CIR(X(n),Y(w),5,NAVY);});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=ok()?r2(LL())+'%':'—';$('k2').textContent=ok()?r2(B())+' pontos':'—';$('k3').textContent='sim';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

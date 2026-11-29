@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A pilha de peneiras · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A pilha de peneiras</h1></header>
+<main>
+<div class="card"><h2>As peneiras</h2><p class="muted" style="margin-top:0">Mude a massa que fica em quatro peneiras (arraste ou use − e +). Aqui a pilha tem só as peneiras de 2,0, 0,6, 0,25 e 0,075 mm; o resto dos 500 g cai no fundo. As pilhas de solo mudam de tamanho, e as barras mostram a porcentagem que passa em cada peneira: (500 − retido acumulado) ÷ 500 × 100.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s1"><b>Retido em 2,0 mm</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Retido em 0,6 mm</b><input type="range"><span></span></div><div class="sl" id="s3"><b>Retido em 0,25 mm</b><input type="range"><span></span></div><div class="sl" id="s4"><b>Retido em 0,075 mm</b><input type="range"><span></span></div><div class="kpi"><div>Fundo<b id="k1"></b></div><div>Passa em 0,6 mm<b id="k2"></b></div><div class="o">Passa em 0,075 mm<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const L10=Math.log10,vd=v=>v>=0.1?vg(Math.round(v*100)/100):v>=0.01?vg(Math.round(v*1000)/1000):vg(Math.round(v*10000)/10000);
+const FRAC=[[0.001,0.002,'#E9D8F2','argila'],[0.002,0.06,'#DCEAF9','silte'],[0.06,2,'#FBE7C8','areia'],[2,10,'#E2E4E8','pedregulho']];
+// Eixo logarítmico horizontal: devolve a função d → x e o SVG.
+function EIXOLOG(x0,x1,y,dmin,dmax,faixas){const a=L10(dmin),b=L10(dmax),X=v=>x0+(L10(v)-a)/(b-a)*(x1-x0);let s='';
+ if(faixas){let t='';FRAC.forEach(([lo,hi,c,n])=>{const l=Math.max(lo,dmin),h=Math.min(hi,dmax);if(h>l){s+=RC(X(l),y-26,X(h)-X(l),26,c);t+=TX((X(l)+X(h))/2,y-10,n,{fs:9});}});s+=t;}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let k=Math.floor(a);k<=b;k++)for(let m=1;m<10;m++){const v=m*Math.pow(10,k);if(v<dmin-1e-12||v>dmax+1e-9)continue;s+=LN(X(v),y,X(v),y+(m==1?6:3),NAVY,m==1?1:0.6);if(m==1)s+=TX(X(v),y+17,vg(v),{fs:8});}
+ return {X,s};}
+// Curva do colúvio e leitura por interpolação logarítmica.
+const CURVA=[[4.8,100],[2,97],[0.6,90],[0.42,86],[0.25,78],[0.15,69],[0.075,61],[0.04,55],[0.02,50],[0.0103,47],[0.0052,44],[0.0026,43],[0.0018,41],[0.0011,37]];
+function LER(c,d){for(let i=0;i<c.length-1;i++){const [d1,p1]=c[i],[d2,p2]=c[i+1];if(d<=d1+1e-12&&d>=d2-1e-12)return p1+(p2-p1)*L10(d/d1)/L10(d2/d1);}return null;}
+const S=[SL('s1',0,200,1,30,()=>draw(),v=>v+' g'),SL('s2',0,200,1,30,()=>draw(),v=>v+' g'),SL('s3',0,200,1,30,()=>draw(),v=>v+' g'),SL('s4',0,200,1,30,()=>draw(),v=>v+' g')];
+const AB=[2,0.6,0.25,0.075],R=()=>S.map(x=>x.get()),FU=()=>500-R().reduce((a,b)=>a+b,0),PA=()=>{let ac=0;return R().map(r=>{ac+=r;return (500-ac)/5;});};
+MIS.def(()=>[
+ ['Refaça o <b>colúvio</b> nesta pilha: 15 g em 2,0 mm, 35 g em 0,6 mm, 60 g em 0,25 mm e 85 g em 0,075 mm.',()=>R().join()=='15,35,60,85','Fundo: 500 − 195 = 305 g. Passa em 0,075 mm: 305 ÷ 500 = 61%, como no livro (as peneiras que faltam aqui só juntam o que ficava nelas).',()=>'Agora: '+R().join(', ')+' g.'],
+ ['Com 15 g e 35 g nas duas de cima, faça passar <b>exatamente metade</b> da amostra na peneira de 0,075 mm.',()=>R()[0]==15&&R()[1]==35&&FU()==250,()=>'Fundo de 250 g: 250 ÷ 500 = 50%. As duas de baixo seguram juntas 500 − 50 − 250 = 200 g, de qualquer jeito: '+R()[2]+' + '+R()[3]+'.',()=>!(R()[0]==15&&R()[1]==35)?'Primeiro, 15 g e 35 g nas duas de cima.':'Agora passam '+vg(FU()/5)+'% na de 0,075 mm.'],
+ ['Monte uma <b>areia limpa</b>: nada em 2,0 mm e menos de 5% passando na peneira de 0,075 mm.',()=>R()[0]==0&&FU()>=0&&FU()<25,()=>'Passam '+vg(FU()/5)+'% na de 0,075 mm: quase nada de silte e argila. Quase todo o solo ficou nas peneiras de areia.',()=>R()[0]!=0?'Nada na peneira de 2,0 mm.':FU()<0?'As peneiras passaram de 500 g.':'Agora passam '+vg(FU()/5)+'%; tem de ser menos de 5% (menos de 25 g no fundo).']]);
+function draw(){const W=340,H=300,r=R(),fu=FU(),pa=PA();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const lab=['2,0 mm','0,6 mm','0,25 mm','0,075 mm','fundo'],m=r.concat([fu]);
+ for(let i=0;i<5;i++){const y=20+i*50;s+=RC(60,y+28,110,12,'#C9CED6','rx="3" stroke="'+NAVY+'"');if(i<4)for(let k=1;k<10;k++)s+=LN(60+k*11,y+30,60+k*11,y+38,'#8C939E',0.6);
+  const h=Math.max(0,Math.min(26,Math.sqrt(Math.max(0,m[i]))*1.8));if(h>0)s+=PG([[72,y+28],[158,y+28],[115+h*0.3,y+28-h],[115-h*0.3,y+28-h]],i==4?'#9C6B3F':COLU);
+  s+=TX(54,y+38,lab[i],{fs:10,a:'end'})+TX(176,y+38,(m[i]<0?'—':m[i]+' g'),{fs:10,a:'start',c:m[i]<0?VERM:NAVY});}
+ const bx=228,bw=100;s+=TX(bx,22,'passa (%)',{fs:10,a:'start'});
+ for(let i=0;i<4;i++){const y=48+i*50,ok=pa[i]>=0;s+=RC(bx,y,bw,14,'#F1F3F7','rx="3"')+(ok?RC(bx,y,bw*pa[i]/100,14,ORANGE,'rx="3"'):'')+TX(bx,y+30,lab[i]+': '+(ok?vg(pa[i])+'%':'—'),{fs:10,a:'start'});}
+ if(fu<0)s+=TX(W/2,H-8,'As peneiras seguram mais que 500 g: impossível.',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fu>=0?fu+' g':'—';$('k2').textContent=fu>=0?vg(pa[1])+'%':'—';$('k3').textContent=fu>=0?vg(pa[3])+'%':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

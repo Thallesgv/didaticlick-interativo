@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duas réguas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Duas réguas</h1></header>
+<main>
+<div class="card"><h2>A escala logarítmica</h2><p class="muted" style="margin-top:0">Escolha dois diâmetros (arraste ou use − e +). Em cima, a régua comum, de 0 até o maior deles; embaixo, a régua logarítmica de 0,001 a 10 mm, com as frações da ABNT. A tela mostra a razão entre os dois (o maior ÷ o menor) e a distância em décadas, que é a diferença dos logaritmos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Diâmetro A</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Diâmetro B</b><input type="range"><span></span></div><div class="kpi"><div>Razão maior ÷ menor<b id="k1"></b></div><div>Distância em décadas<b id="k2"></b></div><div class="o">Frações<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const L10=Math.log10,vd=v=>v>=0.1?vg(Math.round(v*100)/100):v>=0.01?vg(Math.round(v*1000)/1000):vg(Math.round(v*10000)/10000);
+const FRAC=[[0.001,0.002,'#E9D8F2','argila'],[0.002,0.06,'#DCEAF9','silte'],[0.06,2,'#FBE7C8','areia'],[2,10,'#E2E4E8','pedregulho']];
+// Eixo logarítmico horizontal: devolve a função d → x e o SVG.
+function EIXOLOG(x0,x1,y,dmin,dmax,faixas){const a=L10(dmin),b=L10(dmax),X=v=>x0+(L10(v)-a)/(b-a)*(x1-x0);let s='';
+ if(faixas){let t='';FRAC.forEach(([lo,hi,c,n])=>{const l=Math.max(lo,dmin),h=Math.min(hi,dmax);if(h>l){s+=RC(X(l),y-26,X(h)-X(l),26,c);t+=TX((X(l)+X(h))/2,y-10,n,{fs:9});}});s+=t;}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let k=Math.floor(a);k<=b;k++)for(let m=1;m<10;m++){const v=m*Math.pow(10,k);if(v<dmin-1e-12||v>dmax+1e-9)continue;s+=LN(X(v),y,X(v),y+(m==1?6:3),NAVY,m==1?1:0.6);if(m==1)s+=TX(X(v),y+17,vg(v),{fs:8});}
+ return {X,s};}
+// Curva do colúvio e leitura por interpolação logarítmica.
+const CURVA=[[4.8,100],[2,97],[0.6,90],[0.42,86],[0.25,78],[0.15,69],[0.075,61],[0.04,55],[0.02,50],[0.0103,47],[0.0052,44],[0.0026,43],[0.0018,41],[0.0011,37]];
+function LER(c,d){for(let i=0;i<c.length-1;i++){const [d1,p1]=c[i],[d2,p2]=c[i+1];if(d<=d1+1e-12&&d>=d2-1e-12)return p1+(p2-p1)*L10(d/d1)/L10(d2/d1);}return null;}
+const D=[0.001,0.002,0.005,0.01,0.02,0.05,0.06,0.075,0.1,0.15,0.2,0.25,0.42,0.6,1,1.2,2,4.8,6,10];
+const SA=SL('sa',0,D.length-1,1,3,()=>draw(),i=>vg(D[i])+' mm'),SB=SL('sb',0,D.length-1,1,5,()=>draw(),i=>vg(D[i])+' mm');
+const da=()=>D[SA.get()],db=()=>D[SB.get()],lo=()=>Math.min(da(),db()),hi=()=>Math.max(da(),db()),par=(x,y)=>perto(lo(),x)&&perto(hi(),y);
+const fr=v=>v<0.002?'argila':v<0.06?'silte':v<2?'areia':'pedregulho';
+MIS.def(()=>[
+ ['Marque o <b>silte inteiro</b>: os diâmetros 0,002 mm e 0,06 mm.',()=>par(0.002,0.06),'Razão 0,06 ÷ 0,002 = 30. Na régua comum, os dois ficam colados no zero; na logarítmica, o silte ocupa quase uma década e meia.',()=>'Agora: '+vg(lo())+' e '+vg(hi())+' mm.'],
+ ['Ache dois grãos de <b>areia ou maiores</b> (a partir de 0,06 mm) com razão exatamente <b>10</b>.',()=>lo()>=0.06&&perto(hi()/lo(),10),()=>vg(hi())+' ÷ '+vg(lo())+' = 10: distância de 1 década, a mesma de 0,002 a 0,02 na régua logarítmica.',()=>lo()<0.06?'Os dois têm de ser de 0,06 mm para cima.':'Agora a razão é '+vg(Math.round(hi()/lo()*100)/100)+'.'],
+ ['Marque a <b>areia inteira</b>: de 0,06 mm a 2 mm.',()=>par(0.06,2),'Razão 2 ÷ 0,06 ≈ 33,3, quase a mesma do silte (30): na régua logarítmica, areia e silte ocupam quase o mesmo espaço.',()=>'Agora: '+vg(lo())+' e '+vg(hi())+' mm.']]);
+function draw(){const W=340,H=220,a=da(),b=db(),M=hi();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=20,x1=320,XA=v=>x0+v/(M*1.05)*(x1-x0);s+=TX(x0,22,'régua comum (0 a '+vg(Math.round(M*1.05*1000)/1000)+' mm)',{fs:10,a:'start'})+LN(x0,50,x1,50,NAVY,1.2)+TX(x0,66,'0',{fs:8});
+ [[a,ORANGE],[b,'#2457D6']].forEach(([v,c])=>{s+=CIR(XA(v),50,5,c);});
+ const E=EIXOLOG(x0,x1,160,0.001,10,true);s+=TX(x0,108,'régua logarítmica (0,001 a 10 mm)',{fs:10,a:'start'})+E.s;
+ [[a,ORANGE,'A'],[b,'#2457D6','B']].forEach(([v,c,t])=>{s+=CIR(E.X(v),160,5,c)+TX(E.X(v),126,t,{fs:10,c});});
+ s+=LN(E.X(lo()),198,E.X(hi()),198,ORANGE,2)+TX((E.X(lo())+E.X(hi()))/2,212,vg(Math.round((L10(hi())-L10(lo()))*1000)/1000)+' década(s)',{fs:9,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(hi()/lo()*100)/100);$('k2').textContent=vg(Math.round((L10(hi())-L10(lo()))*1000)/1000);$('k3').textContent='A: '+fr(a)+' · B: '+fr(b);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

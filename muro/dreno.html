@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os três diâmetros · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Os três diâmetros</h1></header>
+<main>
+<div class="card"><h2>A areia do dreno</h2><p class="muted" style="margin-top:0">Mude D10, D30 e D60 (arraste ou use − e +): os diâmetros em que passam 10%, 30% e 60% da areia. A curva passa pelos três pontos, numa régua logarítmica, e a tela calcula CNU = D60 ÷ D10 e CC = D30² ÷ (D10 × D60).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s1"><b>D10</b><input type="range"><span></span></div><div class="sl" id="s3"><b>D30</b><input type="range"><span></span></div><div class="sl" id="s6"><b>D60</b><input type="range"><span></span></div><div class="kpi"><div>CNU = D60 ÷ D10<b id="k1"></b></div><div>CC = D30² ÷ (D10 × D60)<b id="k2"></b></div><div class="o">Ordem<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const L10=Math.log10,vd=v=>v>=0.1?vg(Math.round(v*100)/100):v>=0.01?vg(Math.round(v*1000)/1000):vg(Math.round(v*10000)/10000);
+const FRAC=[[0.001,0.002,'#E9D8F2','argila'],[0.002,0.06,'#DCEAF9','silte'],[0.06,2,'#FBE7C8','areia'],[2,10,'#E2E4E8','pedregulho']];
+// Eixo logarítmico horizontal: devolve a função d → x e o SVG.
+function EIXOLOG(x0,x1,y,dmin,dmax,faixas){const a=L10(dmin),b=L10(dmax),X=v=>x0+(L10(v)-a)/(b-a)*(x1-x0);let s='';
+ if(faixas){let t='';FRAC.forEach(([lo,hi,c,n])=>{const l=Math.max(lo,dmin),h=Math.min(hi,dmax);if(h>l){s+=RC(X(l),y-26,X(h)-X(l),26,c);t+=TX((X(l)+X(h))/2,y-10,n,{fs:9});}});s+=t;}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let k=Math.floor(a);k<=b;k++)for(let m=1;m<10;m++){const v=m*Math.pow(10,k);if(v<dmin-1e-12||v>dmax+1e-9)continue;s+=LN(X(v),y,X(v),y+(m==1?6:3),NAVY,m==1?1:0.6);if(m==1)s+=TX(X(v),y+17,vg(v),{fs:8});}
+ return {X,s};}
+// Curva do colúvio e leitura por interpolação logarítmica.
+const CURVA=[[4.8,100],[2,97],[0.6,90],[0.42,86],[0.25,78],[0.15,69],[0.075,61],[0.04,55],[0.02,50],[0.0103,47],[0.0052,44],[0.0026,43],[0.0018,41],[0.0011,37]];
+function LER(c,d){for(let i=0;i<c.length-1;i++){const [d1,p1]=c[i],[d2,p2]=c[i+1];if(d<=d1+1e-12&&d>=d2-1e-12)return p1+(p2-p1)*L10(d/d1)/L10(d2/d1);}return null;}
+const S1=SL('s1',0.05,0.5,0.01,0.1,()=>draw(),v=>vg(v)+' mm'),S3=SL('s3',0.1,1,0.01,0.3,()=>draw(),v=>vg(v)+' mm'),S6=SL('s6',0.2,2,0.01,0.5,()=>draw(),v=>vg(v)+' mm');
+const d1=()=>S1.get(),d3=()=>S3.get(),d6=()=>S6.get(),ok=()=>d1()<d3()&&d3()<d6(),CNU=()=>d6()/d1(),CC=()=>d3()*d3()/(d1()*d6()),tr=(a,b,c)=>perto(d1(),a)&&perto(d3(),b)&&perto(d6(),c);
+MIS.def(()=>[
+ ['Monte a <b>areia do dreno</b>: D10 = 0,15, D30 = 0,25 e D60 = 0,6 mm.',()=>tr(0.15,0.25,0.6),'CNU = 0,6 ÷ 0,15 = 4. CC = 0,0625 ÷ 0,09 ≈ 0,69.',()=>'Agora: '+vg(d1())+', '+vg(d3())+' e '+vg(d6())+' mm.'],
+ ['Monte o <b>exemplo do guia do SGB</b>: D10 = 0,15, D30 = 0,78 e D60 = 0,9 mm.',()=>tr(0.15,0.78,0.9),'CNU = 0,9 ÷ 0,15 = 6,0 e CC = 0,6084 ÷ 0,135 ≈ 4,5, os valores do guia.',()=>'Agora: '+vg(d1())+', '+vg(d3())+' e '+vg(d6())+' mm.'],
+ ['Com D10 = 0,15 e D60 = 0,6 mm, ache o D30 que dá <b>CC = 1</b>.',()=>perto(d1(),0.15)&&perto(d6(),0.6)&&perto(d3(),0.3),'D30² = 0,15 × 0,6 = 0,09, então D30 = 0,3 mm: a média geométrica de D10 e D60, bem no meio deles na régua logarítmica.',()=>!(perto(d1(),0.15)&&perto(d6(),0.6))?'Primeiro, D10 = 0,15 e D60 = 0,6 mm.':'Agora CC = '+r2(CC())+'.']]);
+function draw(){const W=340,H=260;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=34,x1=326,y0=220,y1=24,E=EIXOLOG(x0,x1,y0,0.03,3,false),Y=p=>y0+(p/100)*(y1-y0);
+ for(let p=0;p<=100;p+=20)s+=LN(x0,Y(p),x1,Y(p),'#E3E6EC',0.6)+TX(x0-4,Y(p)+3,p,{fs:8,a:'end'});s+=E.s;
+ if(ok()){const lo=d1()*d1()/d3()>0.03?d1()*d1()/d3():0.03,pts=[[Math.max(0.03,d1()/2),0],[d1(),10],[d3(),30],[d6(),60],[Math.min(3,d6()*d6()/d3()),100]];
+  s+=PL(pts.map(([d,p])=>[E.X(d),Y(p)]),'#3F6FB0',2);
+  [[d1(),10,'D10'],[d3(),30,'D30'],[d6(),60,'D60']].forEach(([d,p,t])=>{s+=LN(x0,Y(p),E.X(d),Y(p),ORANGE,1,'4 3')+LN(E.X(d),Y(p),E.X(d),y0,ORANGE,1,'4 3')+CIR(E.X(d),Y(p),4.5,ORANGE)+TX(E.X(d)+6,Y(p)-6,t,{fs:10,c:ORANGE,a:'start'});});}
+ else s+=TX(W/2,120,'Precisa D10 < D30 < D60.',{fs:12,c:VERM});
+ s+=TX((x0+x1)/2,H-6,'diâmetro (mm), escala logarítmica',{fs:9});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=ok()?r2(CNU()):'—';$('k2').textContent=ok()?r2(CC()):'—';$('k3').textContent=ok()?'ok':'fora de ordem';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

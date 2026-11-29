@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A régua da umidade · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A régua da umidade</h1></header>
+<main>
+<div class="card"><h2>O limite de plasticidade e a ficha</h2><p class="muted" style="margin-top:0">Mude o limite de liquidez, o limite de plasticidade e a umidade do solo (arraste ou use − e +). A régua mostra as faixas: quebradiço abaixo do LP, plástico entre o LP e o LL, líquido acima do LL. O índice de plasticidade é IP = LL − LP; se o LP for maior ou igual ao LL, o solo é NP, não plástico.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sl"><b>Limite de liquidez LL</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Limite de plasticidade LP</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Umidade w</b><input type="range"><span></span></div><div class="kpi"><div>IP = LL − LP<b id="k1"></b></div><div>Estado do solo<b id="k2"></b></div><div class="o">Do LP até w<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const L10=Math.log10,vd=v=>v>=0.1?vg(Math.round(v*100)/100):v>=0.01?vg(Math.round(v*1000)/1000):vg(Math.round(v*10000)/10000);
+const FRAC=[[0.001,0.002,'#E9D8F2','argila'],[0.002,0.06,'#DCEAF9','silte'],[0.06,2,'#FBE7C8','areia'],[2,10,'#E2E4E8','pedregulho']];
+// Eixo logarítmico horizontal: devolve a função d → x e o SVG.
+function EIXOLOG(x0,x1,y,dmin,dmax,faixas){const a=L10(dmin),b=L10(dmax),X=v=>x0+(L10(v)-a)/(b-a)*(x1-x0);let s='';
+ if(faixas){let t='';FRAC.forEach(([lo,hi,c,n])=>{const l=Math.max(lo,dmin),h=Math.min(hi,dmax);if(h>l){s+=RC(X(l),y-26,X(h)-X(l),26,c);t+=TX((X(l)+X(h))/2,y-10,n,{fs:9});}});s+=t;}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let k=Math.floor(a);k<=b;k++)for(let m=1;m<10;m++){const v=m*Math.pow(10,k);if(v<dmin-1e-12||v>dmax+1e-9)continue;s+=LN(X(v),y,X(v),y+(m==1?6:3),NAVY,m==1?1:0.6);if(m==1)s+=TX(X(v),y+17,vg(v),{fs:8});}
+ return {X,s};}
+// Curva do colúvio e leitura por interpolação logarítmica.
+const CURVA=[[4.8,100],[2,97],[0.6,90],[0.42,86],[0.25,78],[0.15,69],[0.075,61],[0.04,55],[0.02,50],[0.0103,47],[0.0052,44],[0.0026,43],[0.0018,41],[0.0011,37]];
+function LER(c,d){for(let i=0;i<c.length-1;i++){const [d1,p1]=c[i],[d2,p2]=c[i+1];if(d<=d1+1e-12&&d>=d2-1e-12)return p1+(p2-p1)*L10(d/d1)/L10(d2/d1);}return null;}
+const SLL=SL('sl',10,60,1,30,()=>draw(),v=>v+'%'),SLP=SL('sp',5,60,1,18,()=>draw(),v=>v+'%'),SW=SL('sw',0,60,0.1,15,()=>draw(),v=>vg(v)+'%');
+const ll=()=>SLL.get(),lp=()=>SLP.get(),w=()=>SW.get(),np=()=>lp()>=ll(),est=()=>np()?(w()<ll()?'quebradiço':'líquido'):w()<lp()?'quebradiço':w()<=ll()?'plástico':'líquido',col=()=>ll()==24&&lp()==14;
+MIS.def(()=>[
+ ['Monte o <b>colúvio natural</b>: LL = 24%, LP = 14% e umidade 20%.',()=>col()&&perto(w(),20),'IP = 24 − 14 = 10. Com 20%, o colúvio está na faixa plástica, a 6 pontos do LP: 60% da faixa.',()=>!col()?'Primeiro, LL = 24% e LP = 14%.':'Agora w = '+vg(w())+'%.'],
+ ['Agora o <b>colúvio saturado</b> do Livro 2: 80 g de água para 270 g de grãos.',()=>col()&&perto(w(),29.6),'w = 80 ÷ 270 ≈ 29,6%: acima do LL de 24%. Na régua, faixa líquida. É por isso que o dreno atrás do muro importa.',()=>!col()?'Primeiro, LL = 24% e LP = 14%.':'Agora w = '+vg(w())+'%; calcule 80 ÷ 270.'],
+ ['Monte um solo <b>não plástico</b> (NP).',()=>np(),()=>'LP = '+lp()+'% e LL = '+ll()+'%: o LP é maior ou igual ao LL. Pela norma do DNER, anota-se NP: não há faixa plástica.',()=>'Agora o IP é '+(ll()-lp())+'. O que precisa acontecer com o LP?']]);
+function draw(){const W=340,H=200;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=20,x1=320,y=110,X=v=>x0+v/60*(x1-x0);
+ if(!np()){s+=RC(X(0),y-34,X(lp())-X(0),34,'#E2E4E8')+RC(X(lp()),y-34,X(ll())-X(lp()),34,'#FBE7C8')+RC(X(ll()),y-34,X(60)-X(ll()),34,AGUA_C);
+  if(X(lp())-X(0)>50)s+=TX((X(0)+X(lp()))/2,y-13,'quebradiço',{fs:10});if(X(ll())-X(lp())>40)s+=TX((X(lp())+X(ll()))/2,y-13,'plástico',{fs:10});if(X(60)-X(ll())>40)s+=TX((X(ll())+X(60))/2,y-13,'líquido',{fs:10});
+  s+=LN(X(lp()),y-58,X(ll()),y-58,ORANGE,2)+TX((X(lp())+X(ll()))/2,y-64,'IP = '+(ll()-lp()),{fs:11,c:ORANGE});}
+ else{s+=RC(X(0),y-34,X(ll())-X(0),34,'#E2E4E8')+RC(X(ll()),y-34,X(60)-X(ll()),34,AGUA_C)+TX(W/2,y-64,'NP: não plástico',{fs:12,c:VERM});}
+ s+=LN(x0,y,x1,y,NAVY,1.2);for(let v=0;v<=60;v+=10)s+=LN(X(v),y,X(v),y+5,NAVY,1)+TX(X(v),y+17,v+'%',{fs:8});
+ s+=LN(X(lp()),y-40,X(lp()),y+2,NAVY,2)+TX(X(lp()),y+32,'LP',{fs:10})+LN(X(ll()),y-40,X(ll()),y+2,NAVY,2)+TX(X(ll()),y+44,'LL',{fs:10});
+ s+=PG([[X(w()),y+52],[X(w())-7,y+64],[X(w())+7,y+64]],ORANGE)+TX(X(w()),y+78,'w = '+vg(w())+'%',{fs:11,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=np()?'NP':(ll()-lp());$('k2').textContent=est();$('k3').textContent=np()?'—':r1((w()-lp())/(ll()-lp())*100)+'% da faixa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
