@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O laudo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O laudo</h1></header>
+<main>
+<div class="card"><h2>O laudo</h2><p class="muted" style="margin-top:0">Mude a altura da água presa sobre a base da fatia 4, a coesão e o ângulo de atrito (arraste ou use − e +). As outras fatias acompanham a fatia 4: a 3 com metade da altura, a 5 com três quartos e a 6 com um quarto. A água entra como u = 10 × hw e tira atrito de cada fatia.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sw"><b>Água presa na fatia 4</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Coesão c'</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito φ'</b><input type="range"><span></span></div><div class="kpi"><div>Σ empurra<b id="k1"></b></div><div>Σ segura<b id="k2"></b></div><div class="o">FS<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD);
+const VERDE='#2E7D4F',ROXO='#8E5BB0',AG='#A9C9E0',CINZA='#6B7280',MUROC='#A7ADB7';
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+function BARRA(x,y,w,v,vmax,m,ok,rot){const f=Math.max(0,Math.min(1,v/vmax));return TX(x,y-4,rot,{fs:9,a:'start'})+RC(x,y,w,12,'#EEF0F3','rx="3"')+RC(x,y,w*f,12,ok?VERDE:VERM,'rx="3"')
+ +LN(x+w*m/vmax,y-3,x+w*m/vmax,y+15,NAVY,1.5,'3 2')+TX(x+w+6,y+10,r2(v),{fs:10,a:'start',c:ok?VERDE:VERM});}
+// O arco de teste: centro O, R = 10; fatias de 2 m com centros em x = −1, 1, …, 9.
+const XS=[-1,1,3,5,7,9],HS=[2.2,4.2,4.5,5,5,3.6],PROP=[0,0,0.5,1,0.75,0.25];
+const SUP=x=>x<=-2?-9.8:x<=0?-9.8+(x+2)*2:x<=2?-5.8:x<=10?-5.8+(x-2)*0.725:0,ARC=x=>-Math.sqrt(Math.max(0,100-x*x));
+function FAT(c,f,g,hw){return XS.map((x,i)=>{const s=x/10,co=Math.sqrt(1-s*s),W=g*2*HS[i],l=2/co,u=10*hw*PROP[i],N=W*co-u*l;return{s,co,W,l,u,emp:W*s,coe:c*l,atr:Math.max(0,N)*tg(f),N};});}
+function FS(fs){const e=fs.reduce((a,v)=>a+v.emp,0),r=fs.reduce((a,v)=>a+v.coe+v.atr,0);return{e,r,fs:r/e};}
+// Desenha o corte: O em (ox, oy), k px por metro.
+function CENA(ox,oy,k,hw,cores){const P=(x,y)=>[ox+x*k,oy-y*k];let s='';
+ s+=PG([P(-4,-11.2),P(-4,-9.8),P(-2,-9.8),P(0,-5.8),P(2,-5.8),P(10,0),P(12,0),P(12,-11.2)],COLU_C);
+ s+=PG([P(-4,-11.2),P(12,-11.2),P(12,-4.5),P(2,-10.3),P(-4,-10.3)],RESI_C);
+ if(cores)XS.forEach((x,i)=>{const pts=[];for(let t=0;t<=8;t++){const xx=x-1+t*0.25;pts.push(P(xx,ARC(xx)));}for(let t=8;t>=0;t--){const xx=x-1+t*0.25;pts.push(P(xx,SUP(xx)));}s+=PG(pts,cores[i],'opacity="0.75"');});
+ if(hw>0){const nv=x=>{const L=[[2,0],[3,0.5],[5,1],[7,0.75],[9,0.25],[10,0]];for(let j=0;j<L.length-1;j++)if(x>=L[j][0]&&x<=L[j+1][0])return hw*(L[j][1]+(L[j+1][1]-L[j][1])*(x-L[j][0])/(L[j+1][0]-L[j][0]));return 0;};
+  const pts=[];for(let t=0;t<=32;t++){const x=2+t*0.25;pts.push(P(x,Math.min(SUP(x),ARC(x)+nv(x))));}for(let t=32;t>=0;t--){const x=2+t*0.25;pts.push(P(x,ARC(x)));}s+=PG(pts,AG,'opacity="0.85"');}
+ s+=PG([P(-2,-9.8),P(0.6,-9.8),P(0.6,-5.8),P(0,-5.8)],MUROC,'stroke="'+NAVY+'"');
+ s+=PL([P(-4,-9.8),P(-2,-9.8),P(0,-5.8),P(2,-5.8),P(10,0),P(12,0)],NAVY,1.2);
+ const ap=[];for(let t=0;t<=48;t++){const x=-2+t*0.25;ap.push(P(x,ARC(x)));}s+=PL(ap,VERM,2.5);
+ for(let x=0;x<=8;x+=2)s+=LN(...P(x,ARC(x)),...P(x,SUP(x)),NAVY,0.8);
+ return s;}
+const SW=SL('sw',0,3,0.1,0.5,()=>draw(),v=>vg(v)+' m'),SC=SL('sc',0,20,1,8,()=>draw(),v=>v+' kPa'),SF=SL('sf',25,40,0.5,32,()=>draw(),v=>vg(v)+'°');
+const R=()=>FS(FAT(SC.get(),SF.get(),18,SW.get())),base=()=>SC.get()==10&&perto(SF.get(),34);
+MIS.def(()=>[
+ ['A encosta drenada: <b>sem água</b>, c\' = 10 e φ\' = 34°.',()=>base()&&perto(SW.get(),0),'FS ≈ 1,67: passa.',()=>!base()?'Ponha c\' = 10 e φ\' = 34°.':'Agora a água está a '+vg(SW.get())+' m.'],
+ ['A água de uma chuva forte presa no solo: <b>2 m</b> na fatia 4.',()=>base()&&perto(SW.get(),2),'Σ segura cai para 557,8; FS ≈ 1,44: não passa. O dreno é condição do laudo.',()=>!base()?'Ponha c\' = 10 e φ\' = 34°.':'Agora a água está a '+vg(SW.get())+' m.'],
+ ['Ache a <b>maior altura de água</b>, de 10 em 10 cm, que ainda passa no mínimo de 1,5.',()=>base()&&perto(SW.get(),1.4),'1,4 m dá FS ≈ 1,505; 1,5 m dá 1,494.',()=>!base()?'Ponha c\' = 10 e φ\' = 34°.':R().fs>=1.5?'Passa, mas cabe mais água?':'FS = '+r2(R().fs)+': não passa.']]);
+function draw(){const W=340,H=260,r=FS(FAT(SC.get(),SF.get(),18,SW.get()));let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=CENA(90,22,15,SW.get(),null);
+ s+=BARRA(30,232,200,r.fs,3,1.5,r.fs>=1.5,'FS do talude (mínimo 1,5)');
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(r.e)+' kN/m';$('k2').textContent=r1(r.r)+' kN/m';$('k3').textContent=r2(r.fs);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
