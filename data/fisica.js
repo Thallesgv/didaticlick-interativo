@@ -18,6 +18,12 @@ window.QUIZ=Object.assign(window.QUIZ||{},{
 {q:"No gráfico s × t de um movimento uniforme, a velocidade é dada pela:",o:["inclinação da reta","área sob a reta","posição inicial","altura do ponto final"],a:0,e:"No MU, o gráfico s × t é uma reta. A inclinação (Δs ÷ Δt) é a velocidade."},
 {q:"Um móvel tem velocidade constante de 8 m/s. No gráfico v × t, a área entre 0 e 5 s vale:",o:["13 m","1,6 m","8 m","40 m"],a:3,e:"A área sob o gráfico v × t é o deslocamento: 8 · 5 = 40 m."},
 {q:"Um trem de 150 m, a 15 m/s, atravessa uma ponte de 300 m. Quanto tempo leva a travessia completa?",o:["10 s","20 s","30 s","45 s"],a:2,e:"O trem só termina a travessia quando o último vagão sai da ponte: percorre 300 + 150 = 450 m. Δt = 450 ÷ 15 = 30 s."}]},
+"movimento-m5":{title:"Movimento · Módulo 5: Queda livre e lançamentos",qs:[
+{q:"Sem resistência do ar, uma bola de ferro de 5 kg e uma de 0,5 kg são soltas da mesma altura. Qual chega primeiro?",o:["A de 5 kg","A de 0,5 kg","Chegam juntas","Depende da altura"],a:2,e:"Sem ar, todos os corpos caem com a mesma aceleração g, qualquer que seja a massa. Chegam juntas."},
+{q:"Uma bola é lançada para cima com 30 m/s. Qual é a altura máxima? (g = 10 m/s²)",o:["30 m","45 m","90 m","15 m"],a:1,e:"H = v₀² ÷ (2g) = 900 ÷ 20 = 45 m."},
+{q:"Uma bola é lançada na horizontal da beira de uma mesa e, ao mesmo tempo, outra é solta da mesma altura. Qual chega primeiro ao chão?",o:["A lançada","A solta","Chegam juntas","Depende da velocidade de lançamento"],a:2,e:"Princípio da independência: a velocidade horizontal não altera a queda. Na vertical, as duas fazem a mesma queda livre."},
+{q:"No ponto mais alto de um lançamento oblíquo (sem ar), a velocidade do projétil é:",o:["zero","igual a vₓ = v₀·cos θ","igual a v₀","igual a v₀·sen θ"],a:1,e:"No topo, só a componente vertical se anula. A horizontal, vₓ = v₀·cos θ, continua a mesma o tempo todo."},
+{q:"Com a mesma velocidade inicial, qual ângulo dá o mesmo alcance que 20°?",o:["40°","70°","160°","45°"],a:1,e:"Ângulos complementares (que somam 90°) têm o mesmo sen 2θ e, portanto, o mesmo alcance: 20° e 70°."}]},
 "movimento-m4":{title:"Movimento · Módulo 4: Movimento uniformemente variado",qs:[
 {q:"Um carro vai de 0 a 20 m/s em 5 s. Sua aceleração média é:",o:["4 m/s²","100 m/s²","0,25 m/s²","15 m/s²"],a:0,e:"a = Δv ÷ Δt = 20 ÷ 5 = 4 m/s². A velocidade aumenta 4 m/s a cada segundo."},
 {q:"Na função v = 10 − 2t (SI), o movimento é:",o:["acelerado, com a = 2 m/s²","retardado, com a = −2 m/s²","uniforme, com v = 10 m/s","retardado, com a = −10 m/s²"],a:1,e:"Comparando com v = v₀ + a·t: v₀ = 10 m/s e a = −2 m/s². Velocidade positiva e aceleração negativa: o movimento é retardado."},
@@ -41,6 +47,19 @@ window.RES=Object.assign(window.RES||{},{
 ["Dividimos por 30.","t = 10 s"],
 ["Substituímos t = 10 s em qualquer uma das funções.","sA = 20 · 10 = 200 m"],
 ["Conferindo com B: sB = 300 − 10 · 10 = 200 m. Confere!",""]],ans:"Resposta: encontram-se em t = 10 s, na posição 200 m"},
+"movimento-q5-3":{title:"Movimento · Módulo 5 · Exercício 3",enun:"Um avião voa na horizontal a 500 m de altura, a 80 m/s, e solta um pacote. Quanto tempo o pacote leva para cair, a que distância horizontal ele cai e onde está o avião nesse momento?",steps:[
+["Separamos os movimentos. Na vertical, o pacote parte com vᵧ = 0: é uma queda livre de 500 m.","h = g·t² ÷ 2"],
+["Substituímos h = 500 m e g = 10 m/s².","500 = 10·t² ÷ 2  →  t² = 100  →  t = 10 s"],
+["Na horizontal, o pacote mantém a velocidade do avião, 80 m/s, e faz MU.","x = vₓ · t"],
+["Distância horizontal até tocar o chão.","x = 80 · 10 = 800 m"],
+["O avião também andou 80 · 10 = 800 m. Sem ar, ele está exatamente acima do pacote quando este toca o chão. Por isso, o piloto precisa soltar o pacote 800 m antes do alvo.",""]],ans:"Resposta: 10 s; 800 m; o avião está bem acima do pacote"},
+"movimento-q5-4":{title:"Movimento · Módulo 5 · Exercício 4",enun:"Um projétil é lançado a 25 m/s, a 37° da horizontal (sen 37° = 0,6 e cos 37° = 0,8). Calcule vₓ, v₀ᵧ, o tempo de subida, a altura máxima e o alcance.",steps:[
+["Decompomos a velocidade inicial.","vₓ = 25 · 0,8 = 20 m/s     v₀ᵧ = 25 · 0,6 = 15 m/s"],
+["No topo, vᵧ = 0. Usamos vᵧ = v₀ᵧ − g·t.","0 = 15 − 10·tₛ  →  tₛ = 1,5 s"],
+["Altura máxima pela equação de Torricelli na vertical.","H = v₀ᵧ² ÷ (2g) = 225 ÷ 20 = 11,25 m"],
+["Sem ar, a descida dura o mesmo que a subida.","T = 2 · 1,5 = 3 s"],
+["Na horizontal o movimento é uniforme.","A = vₓ · T = 20 · 3 = 60 m"],
+["Conferindo pela fórmula do alcance: sen 74° = 2 · sen 37° · cos 37° = 0,96.","A = 25² · 0,96 ÷ 10 = 60 m ✓"]],ans:"Resposta: vₓ = 20 m/s, v₀ᵧ = 15 m/s, tₛ = 1,5 s, H = 11,25 m, A = 60 m"},
 "movimento-q4-3":{title:"Movimento · Módulo 4 · Exercício 3",enun:"Um carro a 72 km/h freia com aceleração constante de −4 m/s² até parar. Quanto tempo leva e que distância percorre até parar?",steps:[
 ["Primeiro, colocamos tudo no SI: 72 km/h ÷ 3,6 = 20 m/s.","v₀ = 20 m/s,  a = −4 m/s²,  v = 0"],
 ["Tempo até parar: usamos v = v₀ + a·t com v = 0.","0 = 20 − 4t  →  t = 5 s"],
@@ -69,5 +88,6 @@ window.APOSTILAS=Object.assign(window.APOSTILAS||{},{
 {t:"Módulo 1 · Referencial, posição e deslocamento",l:[["Simulador: depende do referencial","fisica/referencial.html"],["Quiz do Módulo 1","quiz.html?id=movimento-m1"]]},
 {t:"Módulo 2 · Velocidade média",l:[["Resolução: exercício 5 (desafio)","resolucao.html?id=movimento-q2-5"],["Quiz do Módulo 2","quiz.html?id=movimento-m2"]]},
 {t:"Módulo 3 · Movimento uniforme",l:[["Simulador: carrinho e gráficos (MU)","fisica/movimento.html?modo=mu"],["Resolução: exercício 5","resolucao.html?id=movimento-q3-5"],["Quiz do Módulo 3","quiz.html?id=movimento-m3"]]},
-{t:"Módulo 4 · Movimento uniformemente variado",l:[["PhET: Forças e Movimento (com roteiro)","sim.html?id=movimento-phet-forcas"],["Simulador: carrinho e gráficos (MUV)","fisica/movimento.html?modo=muv"],["Resolução: exercício 3","resolucao.html?id=movimento-q4-3"],["Resolução: exercício 4","resolucao.html?id=movimento-q4-4"],["Quiz do Módulo 4","quiz.html?id=movimento-m4"]]}]}
+{t:"Módulo 4 · Movimento uniformemente variado",l:[["PhET: Forças e Movimento (com roteiro)","sim.html?id=movimento-phet-forcas"],["Simulador: carrinho e gráficos (MUV)","fisica/movimento.html?modo=muv"],["Resolução: exercício 3","resolucao.html?id=movimento-q4-3"],["Resolução: exercício 4","resolucao.html?id=movimento-q4-4"],["Quiz do Módulo 4","quiz.html?id=movimento-m4"]]},
+{t:"Módulo 5 · Queda livre e lançamentos",l:[["Simulador: vetor velocidade","fisica/lancamento.html?modo=vetor"],["Simulador: mesmo v₀, ângulos diferentes","fisica/lancamento.html?modo=angulos"],["Simulador: o alvo que cai","fisica/lancamento.html?modo=alvo"],["Simulador: com ar × sem ar","fisica/lancamento.html?modo=ar"],["Desafios: cesta, muro e alvo","fisica/lancamento.html?modo=desafio"],["Resolução: exercício 3","resolucao.html?id=movimento-q5-3"],["Resolução: exercício 4","resolucao.html?id=movimento-q5-4"],["Quiz do Módulo 5","quiz.html?id=movimento-m5"]]}]}
 });
