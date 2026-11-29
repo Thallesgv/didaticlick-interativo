@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Momento contra momento · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Momento contra momento</h1></header>
+<main>
+<div class="card"><h2>Momento contra momento</h2><p class="muted" style="margin-top:0">Mude a base do muro, o empuxo e a altura em que ele age (arraste ou use − e +). Topo de 0,6 m e concreto de 22 kN/m³. Em torno do pé, o peso segura com Mr e o empuxo tomba com Ms = E × altura. A barra mostra FSt = Mr ÷ Ms, com o mínimo de 2,0 tracejado; abaixo dele, o desenho exagera o giro do muro.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Base B</b><input type="range"><span></span></div><div class="sl" id="se"><b>Empuxo E</b><input type="range"><span></span></div><div class="sl" id="sy"><b>Altura do empuxo</b><input type="range"><span></span></div><div class="kpi"><div>Mr (segura)<b id="k1"></b></div><div>Ms (tomba)<b id="k2"></b></div><div class="o">FSt<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD);
+const MUROC='#A7ADB7',MUROC2='#C9CED6',VERDE='#2E7D4F',PRES='#FBD3A6',ROXO='#8E5BB0',AG='#A9C9E0',CINZA='#6B7280';
+// Seção do muro por metro: triângulo na frente (base B − t) e retângulo atrás (largura t), altura 4 m; braços medidos do pé.
+function SEC(B,t,g){const At=(B-t)*2,Ar=t*4,Wt=At*g,Wr=Ar*g,bt=2*(B-t)/3,br=B-t/2;return{At,Ar,A:At+Ar,Wt,Wr,W:Wt+Wr,bt,br,Mr:Wt*bt+Wr*br};}
+// Desenha o muro com o pé em (x, yb), k px por metro.
+function MURO7(x,yb,k,B,t,partes){const xt=x+(B-t)*k,xr=x+B*k,yt=yb-4*k;
+ if(partes)return PG([[x,yb],[xt,yb],[xt,yt]],MUROC2,'stroke="'+NAVY+'"')+RC(xt,yt,t*k,4*k,MUROC,'stroke="'+NAVY+'"');
+ return PG([[x,yb],[xr,yb],[xr,yt],[xt,yt]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Barra de fator de segurança: valor v numa escala até vmax, com o mínimo m tracejado; ok decide a cor.
+function BARRA(x,y,w,v,vmax,m,ok,rot){const f=Math.max(0,Math.min(1,v/vmax));return TX(x,y-4,rot,{fs:9,a:'start'})+RC(x,y,w,12,'#EEF0F3','rx="3"')+RC(x,y,w*f,12,ok?VERDE:VERM,'rx="3"')
+ +LN(x+w*m/vmax,y-3,x+w*m/vmax,y+15,NAVY,1.5,'3 2')+TX(x+w+6,y+10,r2(v),{fs:10,a:'start',c:ok?VERDE:VERM});}
+// Empuxos do Livro 6 (Ka, γ acima da água, γsat abaixo, água presa hw a partir da base, sobrecarga q), muro de H m.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let F=0,M=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;F+=(ka*sv+u)*dz;M+=(ka*sv+u)*dz*arm;}
+ const Fq=q*ka*H;return {R:F+Fq,M:M+Fq*H/2};}
+const SB=SL('sb',1.4,3.6,0.1,1.8,()=>draw(),v=>vg(v)+' m'),SE=SL('se',30,130,0.1,50,()=>draw(),v=>vg(v)+' kN/m'),SY=SL('sy',0.8,2,0.01,1.2,()=>draw(),v=>vg(v)+' m');
+const Mr=()=>SEC(SB.get(),0.6,22).Mr,Ms=()=>SE.get()*SY.get(),FS=()=>Mr()/Ms(),proj=()=>perto(SE.get(),61.3,0.05)&&perto(SY.get(),1.48);
+MIS.def(()=>[
+ ['A primeira tentativa: base <b>2,0 m</b> contra o empuxo de projeto, <b>61,3 kN/m a 1,48 m</b>.',()=>perto(SB.get(),2)&&proj(),'147,3 ÷ 90,7 ≈ 1,62: abaixo de 2,0, não passa.',()=>!proj()?'Ponha E = 61,3 e altura 1,48 m.':'Agora B = '+vg(SB.get())+' m.'],
+ ['O projeto: base <b>2,6 m</b>, mesmo empuxo.',()=>perto(SB.get(),2.6)&&proj(),'238,8 ÷ 90,7 ≈ 2,63: passa com folga.',()=>!proj()?'Ponha E = 61,3 e altura 1,48 m.':'Agora FSt = '+r2(FS())+'.'],
+ ['Ache a <b>menor base</b>, de 10 em 10 cm, que passa no tombamento com o empuxo de projeto.',()=>perto(SB.get(),2.3)&&proj(),'2,2 m dá 1,93; 2,3 m dá 190,4 ÷ 90,7 ≈ 2,10.',()=>!proj()?'Ponha E = 61,3 e altura 1,48 m.':FS()>=2?'Passa, mas dá para estreitar mais?':'FSt = '+r2(FS())+': ainda não passa.']]);
+function draw(){const W=340,H=260,B=SB.get(),fs=FS(),ok=fs>=2;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=40,x=40,yb=190,ang=ok?0:Math.min(8,(2-fs)*6);let g=MURO7(x,yb,k,B,0.6,false);
+ const xc=x+Mr()/SEC(B,0.6,22).W*k;g+=SETA(xc,yb-3.4*k,xc,yb-1.6*k,NAVY,3)+TX(xc+5,yb-3.1*k,'W',{fs:10,a:'start'});
+ const ye=yb-SY.get()*k,xr=x+B*k,le=Math.min(110,SE.get()*0.9);g+=SETA(xr+le,ye,xr+2,ye,ORANGE,3)+TX(xr+le/2,ye-6,'E = '+r1(SE.get()),{fs:10,c:ORANGE});
+ s+=RC(xr,yb-4*k,W-xr-10,4*k,COLU_C,'opacity="0.6"')+LN(10,yb,W-10,yb,NAVY,1.2)+'<g transform="rotate('+(-ang)+' '+x+' '+yb+')">'+g+'</g>'+CIR(x,yb,5,VERM);
+ s+=BARRA(40,225,200,fs,4,2,ok,'FSt = Mr ÷ Ms (mínimo 2,0)');
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(Mr())+' kN·m/m';$('k2').textContent=r1(Ms())+' kN·m/m';$('k3').textContent=r2(fs);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

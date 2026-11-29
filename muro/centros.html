@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O centro de cada parte · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O centro de cada parte</h1></header>
+<main>
+<div class="card"><h2>O centro de cada parte</h2><p class="muted" style="margin-top:0">Mude a base e o topo do muro (arraste ou use − e +). Concreto de 22 kN/m³ e altura de 4 m. O ponto de cada parte é o seu centro: no triângulo, a 2/3 da base dele contando do pé; no retângulo, no meio da largura. A tela mostra os braços até o pé do muro e o momento que segura, Mr = W1 × b1 + W2 × b2.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Base B</b><input type="range"><span></span></div><div class="sl" id="st"><b>Topo t</b><input type="range"><span></span></div><div class="kpi"><div>Braço do triângulo<b id="k1"></b></div><div>Braço do retângulo<b id="k2"></b></div><div class="o">Momento Mr<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD);
+const MUROC='#A7ADB7',MUROC2='#C9CED6',VERDE='#2E7D4F',PRES='#FBD3A6',ROXO='#8E5BB0',AG='#A9C9E0',CINZA='#6B7280';
+// Seção do muro por metro: triângulo na frente (base B − t) e retângulo atrás (largura t), altura 4 m; braços medidos do pé.
+function SEC(B,t,g){const At=(B-t)*2,Ar=t*4,Wt=At*g,Wr=Ar*g,bt=2*(B-t)/3,br=B-t/2;return{At,Ar,A:At+Ar,Wt,Wr,W:Wt+Wr,bt,br,Mr:Wt*bt+Wr*br};}
+// Desenha o muro com o pé em (x, yb), k px por metro.
+function MURO7(x,yb,k,B,t,partes){const xt=x+(B-t)*k,xr=x+B*k,yt=yb-4*k;
+ if(partes)return PG([[x,yb],[xt,yb],[xt,yt]],MUROC2,'stroke="'+NAVY+'"')+RC(xt,yt,t*k,4*k,MUROC,'stroke="'+NAVY+'"');
+ return PG([[x,yb],[xr,yb],[xr,yt],[xt,yt]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Barra de fator de segurança: valor v numa escala até vmax, com o mínimo m tracejado; ok decide a cor.
+function BARRA(x,y,w,v,vmax,m,ok,rot){const f=Math.max(0,Math.min(1,v/vmax));return TX(x,y-4,rot,{fs:9,a:'start'})+RC(x,y,w,12,'#EEF0F3','rx="3"')+RC(x,y,w*f,12,ok?VERDE:VERM,'rx="3"')
+ +LN(x+w*m/vmax,y-3,x+w*m/vmax,y+15,NAVY,1.5,'3 2')+TX(x+w+6,y+10,r2(v),{fs:10,a:'start',c:ok?VERDE:VERM});}
+// Empuxos do Livro 6 (Ka, γ acima da água, γsat abaixo, água presa hw a partir da base, sobrecarga q), muro de H m.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let F=0,M=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;F+=(ka*sv+u)*dz;M+=(ka*sv+u)*dz*arm;}
+ const Fq=q*ka*H;return {R:F+Fq,M:M+Fq*H/2};}
+const SB=SL('sb',1.4,3.6,0.1,1.8,()=>draw(),v=>vg(v)+' m'),ST=SL('st',0.3,1,0.05,0.8,()=>draw(),v=>vg(v)+' m');
+const S=()=>SEC(SB.get(),ST.get(),22);
+MIS.def(()=>[
+ ['O muro de projeto: base <b>2,6 m</b> e topo <b>0,6 m</b>.',()=>perto(SB.get(),2.6)&&perto(ST.get(),0.6),'88 × 1,333 + 52,8 × 2,3 ≈ 117,3 + 121,4 = 238,8 kN·m/m.',()=>'Agora B = '+vg(SB.get())+' e t = '+vg(ST.get())+'.'],
+ ['A primeira tentativa: base <b>2,0 m</b>, topo 0,6 m.',()=>perto(SB.get(),2)&&perto(ST.get(),0.6),'61,6 × 0,933 + 52,8 × 1,7 ≈ 57,5 + 89,8 = 147,3 kN·m/m: bem menos.',()=>'Agora Mr = '+r1(S().Mr)+'.'],
+ ['Base 2,6 m com um topo mais largo, de <b>1,0 m</b>.',()=>perto(SB.get(),2.6)&&perto(ST.get(),1),'70,4 × 1,067 + 88 × 2,1 ≈ 75,1 + 184,8 = 259,9 kN·m/m: o peso foi para trás e o braço cresceu.',()=>'Agora B = '+vg(SB.get())+' e t = '+vg(ST.get())+'.']]);
+function draw(){const W=340,H=260,B=SB.get(),t=ST.get(),s0=S();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=50,x=50,yb=200;s+=RC(x+B*k,yb-4*k,W-x-B*k-10,4*k,COLU_C)+MURO7(x,yb,k,B,t,true)+LN(10,yb,W-10,yb,NAVY,1.2);
+ const pts=[[s0.bt,4/3,ORANGE,s0.Wt],[s0.br,2,ROXO,s0.Wr]];
+ pts.forEach(([b,y,c,w],i)=>{const px=x+b*k,py=yb-y*k;s+=LN(px,py,px,yb+8+i*18,c,1,'3 2')+CIR(px,py,4,c)+SETA(px,py,px,py+Math.min(50,w*0.5),c,2.5);
+  s+=LN(x,yb+12+i*18,px,yb+12+i*18,c,1.5)+TX(px+4,yb+16+i*18,vg(Math.round(b*1000)/1000)+' m',{fs:9,a:'start',c});});
+ s+=CIR(x,yb,5,VERM)+TX(x-6,yb-6,'pé',{fs:9,a:'end',c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(s0.bt*1000)/1000)+' m';$('k2').textContent=vg(Math.round(s0.br*1000)/1000)+' m';$('k3').textContent=r1(s0.Mr)+' kN·m/m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

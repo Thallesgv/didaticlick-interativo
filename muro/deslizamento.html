@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O atrito na base · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O atrito na base</h1></header>
+<main>
+<div class="card"><h2>O atrito na base</h2><p class="muted" style="margin-top:0">Mude a base do muro, o ângulo de atrito do solo da base e o empuxo (arraste ou use − e +). Topo de 0,6 m e concreto de 22 kN/m³. O atrito que segura é N × tg φ, com N o peso do muro; a barra mostra FSd = atrito ÷ empuxo, com o mínimo de 1,5 tracejado. Abaixo dele, o desenho empurra o muro para a rua.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Base B</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito da base φ</b><input type="range"><span></span></div><div class="sl" id="se"><b>Empuxo E</b><input type="range"><span></span></div><div class="kpi"><div>Peso N<b id="k1"></b></div><div>Atrito N × tg φ<b id="k2"></b></div><div class="o">FSd<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD);
+const MUROC='#A7ADB7',MUROC2='#C9CED6',VERDE='#2E7D4F',PRES='#FBD3A6',ROXO='#8E5BB0',AG='#A9C9E0',CINZA='#6B7280';
+// Seção do muro por metro: triângulo na frente (base B − t) e retângulo atrás (largura t), altura 4 m; braços medidos do pé.
+function SEC(B,t,g){const At=(B-t)*2,Ar=t*4,Wt=At*g,Wr=Ar*g,bt=2*(B-t)/3,br=B-t/2;return{At,Ar,A:At+Ar,Wt,Wr,W:Wt+Wr,bt,br,Mr:Wt*bt+Wr*br};}
+// Desenha o muro com o pé em (x, yb), k px por metro.
+function MURO7(x,yb,k,B,t,partes){const xt=x+(B-t)*k,xr=x+B*k,yt=yb-4*k;
+ if(partes)return PG([[x,yb],[xt,yb],[xt,yt]],MUROC2,'stroke="'+NAVY+'"')+RC(xt,yt,t*k,4*k,MUROC,'stroke="'+NAVY+'"');
+ return PG([[x,yb],[xr,yb],[xr,yt],[xt,yt]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Barra de fator de segurança: valor v numa escala até vmax, com o mínimo m tracejado; ok decide a cor.
+function BARRA(x,y,w,v,vmax,m,ok,rot){const f=Math.max(0,Math.min(1,v/vmax));return TX(x,y-4,rot,{fs:9,a:'start'})+RC(x,y,w,12,'#EEF0F3','rx="3"')+RC(x,y,w*f,12,ok?VERDE:VERM,'rx="3"')
+ +LN(x+w*m/vmax,y-3,x+w*m/vmax,y+15,NAVY,1.5,'3 2')+TX(x+w+6,y+10,r2(v),{fs:10,a:'start',c:ok?VERDE:VERM});}
+// Empuxos do Livro 6 (Ka, γ acima da água, γsat abaixo, água presa hw a partir da base, sobrecarga q), muro de H m.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let F=0,M=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;F+=(ka*sv+u)*dz;M+=(ka*sv+u)*dz*arm;}
+ const Fq=q*ka*H;return {R:F+Fq,M:M+Fq*H/2};}
+const SB=SL('sb',1.4,3.6,0.1,1.8,()=>draw(),v=>vg(v)+' m'),SF=SL('sf',20,40,0.5,28,()=>draw(),v=>vg(v)+'°'),SE=SL('se',30,130,0.1,50,()=>draw(),v=>vg(v)+' kN/m');
+const N=()=>SEC(SB.get(),0.6,22).W,AT=()=>N()*tg(SF.get()),FS=()=>AT()/SE.get();
+MIS.def(()=>[
+ ['O projeto: base <b>2,6 m</b>, solo residual de <b>34°</b> e empuxo de <b>61,3 kN/m</b>.',()=>perto(SB.get(),2.6)&&perto(SF.get(),34)&&perto(SE.get(),61.3,0.05),'140,8 × 0,6745 ≈ 95,0; 95,0 ÷ 61,3 ≈ 1,55: passa, com pouca folga.',()=>'Agora FSd = '+r2(FS())+'.'],
+ ['O mesmo muro com o dreno entupido: empuxo de <b>118,4 kN/m</b>.',()=>perto(SB.get(),2.6)&&perto(SF.get(),34)&&perto(SE.get(),118.4,0.05),'95,0 ÷ 118,4 ≈ 0,80: o atrito nem segura o empuxo.',()=>'Agora E = '+vg(SE.get())+' kN/m.'],
+ ['Num solo de <b>30°</b>, com E = 61,3, ache a <b>menor base</b> (de 10 em 10 cm) que passa.',()=>perto(SB.get(),3.1)&&perto(SF.get(),30)&&perto(SE.get(),61.3,0.05),'3,0 m dá 1,49; 3,1 m dá 162,8 × 0,577 ÷ 61,3 ≈ 1,53.',()=>!perto(SF.get(),30)||!perto(SE.get(),61.3,0.05)?'Ponha φ = 30° e E = 61,3.':FS()>=1.5?'Passa, mas dá para estreitar mais?':'FSd = '+r2(FS())+': ainda não passa.']]);
+function draw(){const W=340,H=260,B=SB.get(),fs=FS(),ok=fs>=1.5;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=40,yb=180,dx=ok?0:Math.min(30,(1.5-fs)*30),x=50-dx,xr=x+B*k;
+ s+=RC(10,yb,W-20,22,RESI,'')+TX(16,yb+15,'solo da base, φ = '+vg(SF.get())+'°',{fs:9,a:'start'})+RC(50+B*k,yb-4*k,W-60-B*k,4*k,COLU_C,'opacity="0.6"');
+ s+=MURO7(x,yb,k,B,0.6,false);
+ const le=Math.min(100,SE.get()*0.8),la=Math.min(100,AT()*0.8),ye=yb-1.5*k;s+=SETA(xr+le,ye,xr+2,ye,ORANGE,3)+TX(xr+le/2,ye-6,'E = '+r1(SE.get()),{fs:10,c:ORANGE});
+ s+=SETA(x+10,yb-6,x+10+la,yb-6,VERDE,3)+TX(x+12,yb-12,'atrito '+r1(AT()),{fs:9,a:'start',c:VERDE});
+ if(!ok)s+=SETA(x+B*k/2,yb-4.4*k,x+B*k/2-25,yb-4.4*k,VERM,2)+TX(x+B*k/2+4,yb-4.3*k,'escorrega',{fs:9,a:'start',c:VERM});
+ s+=BARRA(40,225,200,fs,3,1.5,ok,'FSd = atrito ÷ empuxo (mínimo 1,5)');
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(N())+' kN/m';$('k2').textContent=r1(AT())+' kN/m';$('k3').textContent=r2(fs);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A pressão na base · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A pressão na base</h1></header>
+<main>
+<div class="card"><h2>A pressão na base</h2><p class="muted" style="margin-top:0">Mude o peso do muro, a base e a excentricidade (arraste ou use − e +). A pressão na base vai de σmáx, no pé, a σmín, atrás: σ = (N ÷ B) × (1 ± 6e ÷ B). Se σmín ficar negativo, a parte vermelha mostra o trecho que teria de puxar o muro, e a base levantaria. O fator de capacidade de carga usa qmáx = 18 × 18,40 + 0,5 × 20 × (B − 2e) × 22,40.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Peso N</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Base B</b><input type="range"><span></span></div><div class="sl" id="se"><b>Excentricidade e</b><input type="range"><span></span></div><div class="kpi"><div>σmáx (pé)<b id="k1"></b></div><div>σmín (fundo)<b id="k2"></b></div><div class="o">qmáx ÷ σmáx<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD);
+const MUROC='#A7ADB7',MUROC2='#C9CED6',VERDE='#2E7D4F',PRES='#FBD3A6',ROXO='#8E5BB0',AG='#A9C9E0',CINZA='#6B7280';
+// Seção do muro por metro: triângulo na frente (base B − t) e retângulo atrás (largura t), altura 4 m; braços medidos do pé.
+function SEC(B,t,g){const At=(B-t)*2,Ar=t*4,Wt=At*g,Wr=Ar*g,bt=2*(B-t)/3,br=B-t/2;return{At,Ar,A:At+Ar,Wt,Wr,W:Wt+Wr,bt,br,Mr:Wt*bt+Wr*br};}
+// Desenha o muro com o pé em (x, yb), k px por metro.
+function MURO7(x,yb,k,B,t,partes){const xt=x+(B-t)*k,xr=x+B*k,yt=yb-4*k;
+ if(partes)return PG([[x,yb],[xt,yb],[xt,yt]],MUROC2,'stroke="'+NAVY+'"')+RC(xt,yt,t*k,4*k,MUROC,'stroke="'+NAVY+'"');
+ return PG([[x,yb],[xr,yb],[xr,yt],[xt,yt]],MUROC,'stroke="'+NAVY+'"');}
+function SETA(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),L=8;return LN(x1,y1,x2,y2,c,w||2)+PG([[x2,y2],[x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4)],[x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4)]],c);}
+// Barra de fator de segurança: valor v numa escala até vmax, com o mínimo m tracejado; ok decide a cor.
+function BARRA(x,y,w,v,vmax,m,ok,rot){const f=Math.max(0,Math.min(1,v/vmax));return TX(x,y-4,rot,{fs:9,a:'start'})+RC(x,y,w,12,'#EEF0F3','rx="3"')+RC(x,y,w*f,12,ok?VERDE:VERM,'rx="3"')
+ +LN(x+w*m/vmax,y-3,x+w*m/vmax,y+15,NAVY,1.5,'3 2')+TX(x+w+6,y+10,r2(v),{fs:10,a:'start',c:ok?VERDE:VERM});}
+// Empuxos do Livro 6 (Ka, γ acima da água, γsat abaixo, água presa hw a partir da base, sobrecarga q), muro de H m.
+function EMP(H,ka,g,gs,hw,q){const n=400,dz=H/n,d=H-hw;let F=0,M=0;
+ for(let i=0;i<n;i++){const z=(i+0.5)*dz,sv=z<=d?g*z:g*d+(gs-10)*(z-d),u=z>d?10*(z-d):0,arm=H-z;F+=(ka*sv+u)*dz;M+=(ka*sv+u)*dz*arm;}
+ const Fq=q*ka*H;return {R:F+Fq,M:M+Fq*H/2};}
+const SN=SL('sn',80,200,0.1,120,()=>draw(),v=>vg(v)+' kN/m'),SB=SL('sb',1.5,3.5,0.1,3,()=>draw(),v=>vg(v)+' m'),SE=SL('se',0,0.8,0.002,0.1,()=>draw(),v=>vg(v)+' m');
+const MED=()=>SN.get()/SB.get(),F=()=>6*SE.get()/SB.get(),SMAX=()=>MED()*(1+F()),SMIN=()=>MED()*(1-F()),QM=()=>18*18.4+0.5*20*Math.max(0,SB.get()-2*SE.get())*22.4;
+MIS.def(()=>[
+ ['O projeto: N = <b>140,8</b>, B = <b>2,6 m</b> e e = <b>0,248 m</b>.',()=>perto(SN.get(),140.8,0.05)&&perto(SB.get(),2.6)&&perto(SE.get(),0.248,0.0005),'54,2 × (1 ± 0,572): 85,2 kPa no pé e 23,2 kPa atrás. Fator 802,5 ÷ 85,2 ≈ 9,4.',()=>'Agora σmáx = '+r1(SMAX())+' e σmín = '+r1(SMIN())+' kPa.'],
+ ['O mesmo muro com a resultante no <b>limite do terço central</b>: σmín = 0.',()=>perto(SN.get(),140.8,0.05)&&perto(SB.get(),2.6)&&Math.abs(SMIN())<0.5,'e = B/6 ≈ 0,433 m: o trapézio vira triângulo, com σmáx = 2 × 54,2 ≈ 108,3 kPa.',()=>!perto(SN.get(),140.8,0.05)||!perto(SB.get(),2.6)?'Ponha N = 140,8 e B = 2,6 m.':'Agora σmín = '+r1(SMIN())+' kPa.'],
+ ['A primeira tentativa: N = <b>114,4</b>, B = <b>2,0 m</b> e e = <b>0,506 m</b>.',()=>perto(SN.get(),114.4,0.05)&&perto(SB.get(),2)&&perto(SE.get(),0.506,0.0005),'57,2 × (1 − 1,518) ≈ −29,6 kPa: a base levantaria atrás.',()=>'Agora N = '+vg(SN.get())+', B = '+vg(SB.get())+' e e = '+vg(SE.get())+'.']]);
+function draw(){const W=340,H=260,B=SB.get(),mx=SMAX(),mn=SMIN();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=70,x=50,yb=110,kp=0.6,xr=x+B*k;s+=RC(xr,yb-90,W-xr-10,90,COLU_C,'opacity="0.6"')+PG([[x,yb],[xr,yb],[xr,yb-90],[xr-0.6*k*0.33,yb-90]],MUROC,'stroke="'+NAVY+'"');
+ s+=LN(10,yb,W-10,yb,NAVY,1.2);
+ if(mn>=0){s+=PG([[x,yb],[xr,yb],[xr,yb+mn*kp],[x,yb+mx*kp]],PRES,'stroke="'+ORANGE+'"');}
+ else{const x0=x+B*k*mx/(mx-mn);s+=PG([[x,yb],[x0,yb],[x,yb+mx*kp]],PRES,'stroke="'+ORANGE+'"')+PG([[x0,yb],[xr,yb],[xr,yb+mn*kp]],'#F4B6AE','stroke="'+VERM+'"')+TX((x0+xr)/2,yb+16,'a base levantaria',{fs:9,c:VERM});}
+ s+=TX(x-4,yb+mx*kp,r1(mx),{fs:10,a:'end',c:ORANGE})+TX(xr+4,mn<0?yb+mn*kp+4:yb+mn*kp+4,r1(mn),{fs:10,a:'start',c:mn<0?VERM:ORANGE});
+ s+=LN(x,yb+MED()*kp,xr,yb+MED()*kp,CINZA,1,'4 3')+TX(xr+4,yb+MED()*kp+14,'média '+r1(MED()),{fs:9,a:'start',c:CINZA});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(mx)+' kPa';$('k2').textContent=r1(mn)+' kPa';$('k3').textContent=r1(QM()/mx);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
