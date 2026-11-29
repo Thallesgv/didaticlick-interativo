@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A mistura da usina · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A mistura da usina</h1></header>
+<main>
+<div class="card"><h2>Um sistema de inequações</h2><p class="muted" style="margin-top:0">Mude x, as toneladas de minério rico (1,35%), e y, as de minério pobre (0,95%), por ano (arraste ou use − e +). A usina recebe até 600 mil t por ano, só há 250 mil t de rico por ano e a alimentação precisa ter pelo menos 1,10%. O ponto verde está na região viável.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x: rico (mil t/ano)</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y: pobre (mil t/ano)</b><input type="range"><span></span></div><div class="kpi"><div>Teor da mistura<b id="k1"></b></div><div>Alimentação<b id="k2"></b></div><div class="o">Li₂O por ano<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',',').replace('-','−'),D1=v=>v.toFixed(1).replace('.',',').replace('-','−'),R2=v=>Math.round(v*100)/100;
+const MIL=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+(?!\d))/g,' '),CS=v=>String(R2(v)).replace('.',',');
+const PGN=(pts,f,extra)=>`<polygon points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${f}" ${extra||''}/>`;
+const XIS='#9AA0AA',PEG='#F4E3C3',AR='#EEF4FA',VM='#D9452F',VD2='#2F7A4B',AZC='#2E5FA8',LAR='#F28C28',GR='#6B7280';
+const EIX=(ox,oy,W,H,xr,yr,xt,yt,fx,fy)=>{let g='';const X=v=>ox+(v-xr[0])/(xr[1]-xr[0])*W,Y=v=>oy+H-(v-yr[0])/(yr[1]-yr[0])*H;
+ yt.forEach(v=>g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,fy(v),{fs:8,c:GR,a:'end'}));xt.forEach(v=>g+=TX(X(v),oy+H+12,fx(v),{fs:8,c:GR}));
+ g+=LN(ox,oy,ox,oy+H,GR,1)+LN(ox,oy+H,ox+W,oy+H,GR,1);return {g,X,Y};};
+const LINHA=(E,f,a,b,passo,cor)=>{let d='';for(let v=a;v<=b+1e-9;v+=passo){const y=f(v);if(y==null)continue;d+=(d?'L':'M')+E.X(v).toFixed(1)+' '+E.Y(y).toFixed(1);}return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const TG=a=>Math.tan(a*Math.PI/180),ATG=v=>Math.atan(v)*180/Math.PI;
+const SX=SL('sx',0,350,10,100,()=>draw(),v=>v),SY=SL('sy',0,700,10,200,()=>draw(),v=>v);
+const x=()=>SX.get(),y=()=>SY.get(),tm=()=>x()+y()?(1.35*x()+0.95*y())/(x()+y()):0,li=()=>10*(1.35*x()+0.95*y());
+MIS.def(()=>[
+ ['Teste <b>x = 150</b> e <b>y = 300</b>. Por que a usina recusa?',()=>x()==150&&y()==300,'Teor (202,5 + 285) ÷ 450 ≈ 1,08%: abaixo de 1,10%. Cabe na usina, mas está pobre demais.',()=>'Agora: teor ≈ '+T2(tm())+'%.'],
+ ['Ache o ponto viável que dá o <b>máximo</b> de Li₂O por ano.',()=>x()==250&&y()==350,'x = 250 e y = 350: 600 mil t a 1,117%, 6 700 t de Li₂O. É um canto da região.',()=>'Agora: '+MIL(li())+' t de Li₂O.'],
+ ['Se a usina crescesse, com x = 250, qual o <b>maior</b> y (de 10 em 10) que mantém teor ≥ 1,10%?',()=>x()==250&&y()==410,'y ≤ 5 × 250 ÷ 3 ≈ 416,7: na régua, 410. Com 420, o teor cai para 1,099%.',()=>'Agora: teor ≈ '+T2(tm())+'%.']]);
+function draw(){const W=340,H=240;let g=RC(0,0,W,H,'#fff','rx="10"');const E=EIX(44,20,280,180,[0,350],[0,700],[0,50,100,150,200,250,300,350],[0,100,200,300,400,500,600,700],v=>v,v=>v);
+ g+=PGN([[E.X(0),E.Y(0)],[E.X(250),E.Y(0)],[E.X(250),E.Y(350)],[E.X(225),E.Y(375)]],'rgba(47,122,75,0.2)')+E.g;
+ g+=LN(E.X(0),E.Y(600),E.X(350),E.Y(250),AZC,1.8)+LN(E.X(0),E.Y(0),E.X(350),E.Y(583.3),LAR,1.8)+LN(E.X(250),E.Y(0),E.X(250),E.Y(700),VM,1.8);
+ g+=TX(E.X(10),E.Y(615),'x + y ≤ 600',{fs:8,c:AZC,a:'start'})+TX(E.X(345),E.Y(600),'teor ≥ 1,10%',{fs:8,c:LAR,a:'end'})+TX(E.X(245),E.Y(680),'x ≤ 250',{fs:8,c:VM,a:'end'});
+ const ok=x()+y()<=600&&x()<=250&&3*y()<=5*x();g+=CIR(E.X(x()),E.Y(y()),7,ok?VD2:VM,'stroke="#fff" stroke-width="2"');
+ g+=TX(44,14,'y: pobre (mil t/ano)',{fs:8,c:GR,a:'start'})+TX(324,236,'x: rico (mil t/ano)',{fs:8,c:GR,a:'end'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=x()+y()?T2(tm())+'%':'—';$('k2').textContent=(x()+y())+' mil t';$('k3').textContent=MIL(li())+' t';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

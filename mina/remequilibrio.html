@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A REM de equilíbrio · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A REM de equilíbrio</h1></header>
+<main>
+<div class="card"><h2>REM × cₑ ≤ 90t − 81</h2><p class="muted" style="margin-top:0">Mude o teor t, o custo cₑ de tirar uma tonelada de estéril e a REM da cava (arraste ou use − e +). Cada tonelada de minério dá lucro 90t − 81 (o V(t) do Livro 7). A cava paga se o estéril de cada tonelada custa menos que esse lucro: o ponto tem de ficar na região verde.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>t: teor do minério</b><input type="range"><span></span></div><div class="sl" id="sc"><b>cₑ: custo do estéril</b><input type="range"><span></span></div><div class="sl" id="sr"><b>REM da cava</b><input type="range"><span></span></div><div class="kpi"><div>Lucro do minério (US$/t)<b id="k1"></b></div><div>Custo do estéril (US$/t)<b id="k2"></b></div><div class="o">REM máxima<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',',').replace('-','−'),D1=v=>v.toFixed(1).replace('.',',').replace('-','−'),R2=v=>Math.round(v*100)/100;
+const MIL=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+(?!\d))/g,' '),CS=v=>String(R2(v)).replace('.',',');
+const PGN=(pts,f,extra)=>`<polygon points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${f}" ${extra||''}/>`;
+const XIS='#9AA0AA',PEG='#F4E3C3',AR='#EEF4FA',VM='#D9452F',VD2='#2F7A4B',AZC='#2E5FA8',LAR='#F28C28',GR='#6B7280';
+const EIX=(ox,oy,W,H,xr,yr,xt,yt,fx,fy)=>{let g='';const X=v=>ox+(v-xr[0])/(xr[1]-xr[0])*W,Y=v=>oy+H-(v-yr[0])/(yr[1]-yr[0])*H;
+ yt.forEach(v=>g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,fy(v),{fs:8,c:GR,a:'end'}));xt.forEach(v=>g+=TX(X(v),oy+H+12,fx(v),{fs:8,c:GR}));
+ g+=LN(ox,oy,ox,oy+H,GR,1)+LN(ox,oy+H,ox+W,oy+H,GR,1);return {g,X,Y};};
+const LINHA=(E,f,a,b,passo,cor)=>{let d='';for(let v=a;v<=b+1e-9;v+=passo){const y=f(v);if(y==null)continue;d+=(d?'L':'M')+E.X(v).toFixed(1)+' '+E.Y(y).toFixed(1);}return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const TG=a=>Math.tan(a*Math.PI/180),ATG=v=>Math.atan(v)*180/Math.PI;
+const STT=SL('st',0.8,1.5,0.01,1,()=>draw(),v=>CS(v)+'%'),SC=SL('sc',1.5,4,0.1,2,()=>draw(),v=>'US$ '+CS(v)),SR=SL('sr',0,15,0.5,3,()=>draw(),v=>CS(v));
+const t=()=>R2(STT.get()),ce=()=>R2(SC.get()),rem=()=>R2(SR.get()),lu=x=>90*x-81,RM=x=>Math.max(0,lu(x)/ce());
+MIS.def(()=>[
+ ['Com <b>cₑ = US$ 2,70</b>, ache o teor em que a REM máxima vale <b>10</b>.',()=>ce()==2.7&&t()==1.2,'(90 × 1,20 − 81) ÷ 2,70 = 27 ÷ 2,70 = 10.',()=>'Agora: REM máxima ≈ '+T2(RM(t()))+'.'],
+ ['Com cₑ = US$ 2,70 e <b>REM = 5</b>, qual o <b>menor</b> teor que paga a cava?',()=>ce()==2.7&&rem()==5&&t()==1.05,'5 × 2,70 = 13,5 ≤ 90t − 81 → t ≥ 1,05%.',()=>'Agora: estéril US$ '+T2(rem()*ce())+', lucro US$ '+T2(lu(t()))+'.'],
+ ['Com t = 1,20%, que custo do estéril baixa a REM máxima para <b>9</b>?',()=>t()==1.2&&ce()==3,'27 ÷ cₑ = 9 → cₑ = US$ 3,00. Diesel mais caro, cava mais rasa.',()=>'Agora: REM máxima ≈ '+T2(RM(t()))+'.']]);
+function draw(){const W=340,H=230;let g=RC(0,0,W,H,'#fff','rx="10"');const E=EIX(44,20,280,170,[0.8,1.5],[0,25],[0.8,0.9,1,1.1,1.2,1.3,1.4,1.5],[0,5,10,15,20,25],CS,v=>v);
+ let reg=[[E.X(0.9),E.Y(0)]];for(let x=0.9;x<=1.5+1e-9;x+=0.01)reg.push([E.X(x),E.Y(Math.min(25,RM(x)))]);reg.push([E.X(1.5),E.Y(0)]);
+ g+=PGN(reg,'rgba(47,122,75,0.15)')+E.g+LINHA(E,x=>Math.min(25,RM(x)),0.8,1.5,0.01);const ok=rem()*ce()<=lu(t())+1e-9;
+ g+=CIR(E.X(t()),E.Y(Math.min(25,rem())),6,ok?VD2:VM,'stroke="#fff" stroke-width="1.5"')+TX(44,14,'REM: t de estéril por t de minério',{fs:8,c:GR,a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent='US$ '+T2(lu(t()));$('k2').textContent='US$ '+T2(rem()*ce());$('k3').textContent=T2(RM(t()));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
