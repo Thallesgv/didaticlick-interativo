@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste valores e ache a fronteira · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opc button{font-size:20px}.sim button{font-size:22px;min-width:56px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Inequação do 1º grau</div><h1 id="title">Teste valores e ache a fronteira</h1></header>
+<main>
+
+<div class="card"><div class="big" id="ineq"></div><div class="fig" id="fig"></div>
+<label class="l" id="rx"></label><input type="range" id="sx" min="-6" max="10" step="0.5" value="0"><div id="m"></div></div>
+<div class="card"><h2>Sua resposta</h2><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><b>x</b><span class="row sim" id="sims" style="gap:4px"></span><input type="number" id="rf" style="width:90px" step="any"></div>
+<div class="row" style="margin-top:8px"><button id="conf">Conferir</button><button class="alt" id="ver">Ver a resolução</button><button class="alt" id="outra">Outra</button><span class="placar" id="placar" style="margin-left:auto"></span></div><div id="pm"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const sg=v=>String(v).replace('-','−');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${sg(v)}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=sg(v);cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+// reta numérica de lo a hi; partes: [{a,b,fa,fb,cor}] com a/b = null para infinito; fa/fb: bolinha fechada
+function retaNum(s,y,lo,hi,partes,W){W=W||560;const x0=30,x1=W-30,X=v=>x0+(v-lo)*(x1-x0)/(hi-lo);
+ G.el('line',{x1:x0-15,y1:y,x2:x1+15,y2:y,stroke:G.C.navy,'stroke-width':2},s);G.el('polygon',{points:`${x1+20},${y} ${x1+10},${y-5} ${x1+10},${y+5}`,fill:G.C.navy},s);
+ for(let v=lo;v<=hi;v++){G.el('line',{x1:X(v),y1:y-6,x2:X(v),y2:y+6,stroke:G.C.navy},s);tx(s,X(v),y+24,sg(v),{'font-size':12,'font-weight':400});}
+ partes.forEach(p=>{const xa=p.a===null?x0-15:X(p.a),xb=p.b===null?x1+10:X(p.b);G.el('line',{x1:xa,y1:y,x2:xb,y2:y,stroke:p.cor||G.C.or,'stroke-width':8,'stroke-linecap':'butt',opacity:.85},s);
+  if(p.a!==null)G.el('circle',{cx:X(p.a),cy:y,r:8,fill:p.fa?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);
+  if(p.b!==null)G.el('circle',{cx:X(p.b),cy:y,r:8,fill:p.fb?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);});return X;}
+
+// a x + b  (sm)  c x + d
+const BANCO=[[3,-1,'≥',0,5],[2,1,'<',0,7],[5,4,'<',2,19],[-2,0,'<',0,6],[7,-3,'>',4,9],[-1,6,'≥',0,2],[2,-6,'>',5,3],[3,2,'≤',5,-6],[1,4,'>',0,9],[-3,5,'≤',0,-4]];
+const NOTA=[0.6,1.8,'≥',0,6.0];// (2·4,5 + 3x)/5 ≥ 6  ->  0,6x + 1,8 ≥ 6
+let pb,ms=null,tests=[];
+const val=(p,x)=>[p[0]*x+p[1],p[3]*x+p[4]];
+const ok=(p,x)=>{const [l,r]=val(p,x);return({'<':l<r-1e-9,'≤':l<=r+1e-9,'>':l>r+1e-9,'≥':l>=r-1e-9})[p[2]];};
+const lado=(a,b,v)=>{let s=(a===1?'':a===-1?'−':sg(a))+v;if(b)s+=(b>0?' + ':' − ')+br(Math.abs(b));return s;};
+const tex=p=>p===NOTA?'(2 · 4,5 + 3x) ÷ 5 ≥ 6':`${lado(p[0],p[1],'x')} ${p[2]} ${p[3]?lado(p[3],p[4],'x'):sg(p[4])}`;
+function sol(p){const A=p[0]-p[3],B=p[4]-p[1];const f=B/A;let s=p[2];if(A<0)s={'<':'>','≤':'≥','>':'<','≥':'≤'}[s];return [s,f];}
+function draw(){const x=+$('sx').value;$('rx').textContent='Teste x = '+br(x,1);const [l,r]=val(pb,x),v=ok(pb,x);
+ const s=G.svg($('fig'),560,130),X=retaNum(s,70,-6,10,[]);
+ tests.forEach(t=>G.el('circle',{cx:X(t),cy:70,r:7,fill:ok(pb,t)?G.C.gr:G.C.rd,opacity:.8},s));
+ G.el('polygon',{points:`${X(x)-8},${30} ${X(x)+8},${30} ${X(x)},${44}`,fill:G.C.or},s);
+ msg('m',(pb===NOTA?`Segunda nota ${br(x,1)}: média = ${br((9+3*x)/5)}`:`Lado esquerdo: ${br(l)}  ·  lado direito: ${br(r)}`)+` → <b>${v?'verdadeiro (solução)':'falso'}</b>`.replace('→','·'),v?'ok':'bad');}
+function nova(){pb=q.get('p')==='nota'&&!tests.length&&!pb?NOTA:pick(BANCO);tests=[];$('ineq').textContent=tex(pb);$('rf').value='';ms=null;
+ [...$('sims').children].forEach(c=>c.className='alt');msg('pm','');if(pb===NOTA){$('sx').min=0;$('sx').max=10;}else{$('sx').min=-6;$('sx').max=10;}draw();}
+$('sx').oninput=()=>{const x=+$('sx').value;if(!tests.includes(x))tests.push(x);draw();};
+$('sims').innerHTML=['<','≤','>','≥'].map(c=>`<button class="alt" style="font-size:20px;min-width:48px">${c}</button>`).join('');
+[...$('sims').children].forEach(b=>b.onclick=()=>{ms=b.textContent;[...$('sims').children].forEach(c=>c.className=c===b?'':'alt');});
+$('conf').onclick=()=>{const [s2,f2]=sol(pb),v=num('rf');const certo=ms===s2&&Math.abs(v-f2)<0.01;placar(certo);
+ msg('pm',certo?`Isso! x ${s2} ${br(f2)}.`:(ms===null?'Escolha o sinal.':Math.abs(v-f2)<0.01?'A fronteira está certa; confira o sinal testando um número de cada lado.':'Teste valores com o controle: a fronteira fica onde as bolinhas mudam de cor.'),certo?'ok':'bad');};
+$('ver').onclick=()=>{const [s2,f2]=sol(pb),A=pb[0]-pb[3],B=pb[4]-pb[1];
+ msg('pm',pb===NOTA?'(9 + 3x) ÷ 5 ≥ 6<br>9 + 3x ≥ 30<br>3x ≥ 21<br>x ≥ 7':`${tex(pb)}<br>${lado(A,0,'x')} ${pb[2]} ${br(B)}<br>${A<0?`dividindo por ${sg(A)} (negativo, o sinal vira): `:''}x ${s2} ${br(f2)}`,'info');};
+$('outra').onclick=nova;nova();
+
+</script>
+</body>
+</html>
