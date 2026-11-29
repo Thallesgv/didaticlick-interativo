@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade e parede · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Grade e parede</h1></header>
+<main>
+<div class="card"><h2>A parede na tela</h2><p class="muted" style="margin-top:0">Mude o tamanho do voxel, a espessura da parede e o diâmetro do osso (arraste ou use − e +). Na tela, a parede aparece com um número inteiro de voxels (laranja); o contorno marrom é a parede real. O osso tem 64 mm.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Voxel</b><input type="range"><span></span></div><div class="sl" id="st"><b>Parede real</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Diâmetro</b><input type="range"><span></span></div><div class="kpi"><div>Volume real<b id="k1"></b></div><div>Volume na tela<b id="k2"></b></div><div class="o">Erro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const nf=x=>Math.round(x).toLocaleString('pt-BR'),pts=a=>a.map(p=>p.map(v=>v.toFixed(1))),eq=(a,b)=>Math.abs(a-b)<1e-6,AGUA='#DCEBF7';
+const tubo=(R,t,L)=>Math.PI*(R*R-Math.max(0,R-t)**2)*L;
+const SV=SL('sv',0.1,1.5,0.002,1.2,()=>draw(),v=>vg(Math.round(v*1000)/1000)+' mm'),ST=SL('st',0.2,2,0.01,1.5,()=>draw(),v=>vg(r2(v))+' mm'),SD=SL('sd',4,16,0.1,10,()=>draw(),v=>vg(r1(v))+' mm');
+const R=()=>SD.get()/2,nv=()=>Math.ceil(ST.get()/SV.get()-1e-9),tap=()=>Math.min(R(),nv()*SV.get()),Vr=()=>tubo(R(),ST.get(),64),Va=()=>tubo(R(),tap(),64),er=()=>Va()/Vr()-1;
+MIS.def(()=>[
+ ['Monte o úmero no tomógrafo do hospital: voxel de <b>0,976 mm</b>, parede de <b>0,6 mm</b>, diâmetro de <b>8 mm</b>.',()=>eq(SV.get(),0.976)&&eq(ST.get(),0.6)&&eq(SD.get(),8),'Real 893 mm³; na tela 1 378 mm³: +54%. A parede aparece com 1 voxel inteiro.',()=>!eq(SD.get(),8)?'Diâmetro de 8 mm.':!eq(ST.get(),0.6)?'Parede de 0,6 mm.':'Voxel de 0,976 mm.'],
+ ['Com parede de 0,6 mm e 8 mm, ache um voxel que mede a parede <b>sem erro</b> (menos de 1%).',()=>eq(ST.get(),0.6)&&eq(SD.get(),8)&&Math.abs(er())<0.01,'A parede cabe num número inteiro de voxels: 0,6 mm (1 voxel), 0,3 mm (2), 0,2 mm (3)...',()=>!eq(ST.get(),0.6)||!eq(SD.get(),8)?'Parede 0,6 e diâmetro 8.':'Agora o erro é '+vg(r1(er()*100))+'%.'],
+ ['Volte ao voxel de 0,976 mm e ao diâmetro de 8 mm. Ache a <b>parede mais fina</b> medida com erro <b>abaixo de 10%</b>.',()=>eq(SV.get(),0.976)&&eq(SD.get(),8)&&eq(ST.get(),0.88),'0,88 mm: perto de um voxel inteiro, a sobra fica pequena. Com 0,87 mm, o erro passa de 10%.',()=>!eq(SV.get(),0.976)||!eq(SD.get(),8)?'Voxel 0,976 e diâmetro 8.':'Agora o erro é '+vg(r1(er()*100))+'%.']]);
+function draw(){const W=340,H=240,cx=120,cy=120,e=200/Math.max(16,SD.get()+1)/1.1,v=SV.get();let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=CIR(cx,cy,R()*e,'#FBB57A')+CIR(cx,cy,(R()-tap())*e,AGUA);
+ const n=Math.ceil((R()+1)/v);for(let i=-n;i<=n;i++){g+=LN(cx+i*v*e,cy-(R()+0.5)*e,cx+i*v*e,cy+(R()+0.5)*e,'#9CA3AF',0.4)+LN(cx-(R()+0.5)*e,cy+i*v*e,cx+(R()+0.5)*e,cy+i*v*e,'#9CA3AF',0.4);}
+ g+=CIR(cx,cy,R()*e,'none','stroke="'+OSSO+'" stroke-width="1.5"')+CIR(cx,cy,(R()-ST.get())*e,'none','stroke="'+OSSO+'" stroke-width="1.5"');
+ g+=TX(250,90,'parede na tela:',{fs:10,a:'start'})+TX(250,108,nv()+' voxel'+(nv()>1?'s':''),{fs:12,a:'start',c:ORANGE})+TX(250,126,vg(r2(tap()))+' mm',{fs:10,a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=nf(Vr())+' mm³';$('k2').textContent=nf(Va())+' mm³';$('k3').textContent=(er()>=0?'+':'')+vg(r1(er()*100))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
