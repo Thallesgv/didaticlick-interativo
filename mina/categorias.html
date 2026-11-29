@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medido, indicado, inferido · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Medido, indicado, inferido</h1></header>
+<main>
+<div class="card"><h2>As categorias pela variância</h2><p class="muted" style="margin-top:0">Mude os dois limites da variância da krigagem σ² (arraste ou use − e +). Coluna com σ² até o 1º limite é <b>medida</b> (verde-escuro); até o 2º, <b>indicada</b> (verde-claro); acima, <b>inferida</b> (laranja).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s1"><b>Limite do medido</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Limite do indicado</b><input type="range"><span></span></div><div class="kpi"><div>Medido<b id="k1"></b></div><div>Indicado<b id="k2"></b></div><div class="o">Inferido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',',').replace('-','−'),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350;
+const MIL=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+(?!\d))/g,' '),MT=v=>(v/1e6).toFixed(2).replace('.',',')+' Mt',C2=v=>T2(v);
+const EIX=(ox,oy,W,H,xr,yr,xt,yt,fx,fy)=>{let g='';const X=v=>ox+(v-xr[0])/(xr[1]-xr[0])*W,Y=v=>oy+H-(v-yr[0])/(yr[1]-yr[0])*H;
+ yt.forEach(v=>g+=LN(ox,Y(v),ox+W,Y(v),'#EEF0F3',1)+TX(ox-4,Y(v)+3,fy(v),{fs:8,c:'#6B7280',a:'end'}));xt.forEach(v=>g+=TX(X(v),oy+H+12,fx(v),{fs:8,c:'#6B7280'}));
+ g+=LN(ox,oy,ox,oy+H,'#6B7280',1)+LN(ox,oy+H,ox+W,oy+H,'#6B7280',1);return {g,X,Y};};
+const LINHA=(E,f,a,b,passo,cor)=>{let d='';for(let v=a;v<=b+1e-9;v+=passo){const y=f(v);if(y==null)continue;d+=(d?'L':'M')+E.X(v).toFixed(1)+' '+E.Y(y).toFixed(1);}return `<path d="${d}" fill="none" stroke="${cor||NAVY}" stroke-width="2.2"/>`;};
+const CS=v=>String(Math.round(v*100)/100).replace('.',',');
+const S1=SL('s1',50,150,5,80,()=>draw(),v=>'σ² ≤ '+v),S2=SL('s2',60,200,5,150,()=>draw(),v=>'σ² ≤ '+v);
+const CAT=e=>e.s<=S1.get()?0:(e.s<=Math.max(S1.get(),S2.get())?1:2),TOT=()=>{const t=[0,0,0];CELS().forEach(e=>t[CAT(e)]+=TCOL);return t;};
+MIS.def(()=>[
+ ['Use os limites do livro: medido <b>σ² ≤ 100</b>, indicado <b>σ² ≤ 120</b>.',()=>S1.get()==100&&S2.get()==120,'Medido 2,08 Mt, indicado 2,30 Mt, inferido 0,24 Mt. As colunas inferidas ficam onde faltam os furos da S2 e da S7.',()=>'Agora: '+TOT().map(MT).join(' · ')+'.'],
+ ['Com o medido em 100, qual o <b>menor</b> limite do indicado que <b>zera</b> o inferido?',()=>S1.get()==100&&S2.get()==180,'σ² ≤ 180: a maior variância do modelo é 179. Mas aí blocos longe dos furos passam por indicados: um auditor desconfiaria.',()=>S1.get()!=100?'Ponha o limite do medido em 100.':'Inferido agora: '+MT(TOT()[2])+'.'],
+ ['Qual o <b>menor</b> limite do medido que deixa <b>mais da metade</b> do alvo como medido?',()=>S1.get()==105,'σ² ≤ 105: 528 colunas, 3,48 Mt. Com 100, são 316 colunas (2,08 Mt). Os limites mudam a classificação: por isso a pessoa competente justifica cada um.',()=>'Medido agora: '+MT(TOT()[0])+'.']]);
+function draw(){const W=340,H=210,t=TOT();let g=RC(0,0,W,H,'#fff','rx="10"');const cor=['#2F7A4B','#8FC3A0','#F3C58F'];g+=MAPAC(OX,OY,K,e=>cor[CAT(e)]);
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=MT(t[0]);$('k2').textContent=MT(t[1]);$('k3').textContent=MT(t[2]);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
