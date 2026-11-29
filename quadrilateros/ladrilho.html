@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cubra o chão com um quadrilátero · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+.fam{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fam span{padding:5px 10px;border-radius:14px;border:2px solid #D7DEEA;font-size:14px;color:#6B7280}.fam span.on{background:#0E2354;color:#fff;border-color:#0E2354}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:14px;background:#F3F4F6;font-size:13px}.chips span.ok{background:#DCFCE7;color:#15803D;font-weight:700}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Quadriláteros Notáveis</div><h1 id="title">Cubra o chão com um quadrilátero</h1></header>
+<main>
+
+<div class="card"><div class="ex"><button id="bc">Cores por ângulo</button></div><div class="fig" id="fig"></div><p class="dica">Arraste os vértices da peça destacada no centro. Deixe-a bem torta.</p>
+<div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=v=>String(+(+v).toFixed(1)).replace('.',',').replace('-','−');
+const R=Math.PI/180,U=40;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+function lb(id,t){$(id).textContent=t;}
+const di=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function pto(s,p,cor,nome,dx,dy,r){G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);if(nome)tx(s,p[0]+(dx??14),p[1]+(dy??-10),nome,{fill:cor});}
+function poly(s,P,o){o=o||{};return G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:o.fill||AZC,stroke:o.cor||G.C.navy,'stroke-width':o.w??3,'stroke-linejoin':'round',opacity:o.op||1},s);}
+function malha(s){for(let x=0;x<=s.W;x+=U)G.el('line',{x1:x,y1:0,x2:x,y2:s.H,stroke:'#EEF1F6'},s);for(let y=0;y<=s.H;y+=U)G.el('line',{x1:0,y1:y,x2:s.W,y2:y,stroke:'#EEF1F6'},s);}
+function ang(V,P,Q){const a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]);let d=Math.abs(a-b);if(d>Math.PI)d=2*Math.PI-d;return d/R;}
+const cruz=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+function area(P){let a=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1];});return a/2;}
+// ângulos internos de um quadrilátero simples (funciona também para côncavo)
+function internos(P){const sg=Math.sign(area(P));return P.map((p,i)=>{const a=P[(i+3)%4],b=P[(i+1)%4],g=ang(p,a,b);return sg*cruz(p,b,a)<0?360-g:g;});}
+function simples(P){const x=(a,b,c,d)=>cruz(a,b,c)*cruz(a,b,d)<0&&cruz(c,d,a)*cruz(c,d,b)<0;return !x(P[0],P[1],P[2],P[3])&&!x(P[1],P[2],P[3],P[0]);}
+function arcoS(s,V,P,Q,r,cor,txt){const a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]);let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ G.el('path',{d:`M${V[0]+r*Math.cos(a)} ${V[1]+r*Math.sin(a)} A ${r} ${r} 0 0 ${d>0?1:0} ${V[0]+r*Math.cos(a+d)} ${V[1]+r*Math.sin(a+d)}`,fill:'none',stroke:cor||RX,'stroke-width':2.5},s);
+ if(txt)tx(s,V[0]+(r+20)*Math.cos(a+d/2),V[1]+(r+20)*Math.sin(a+d/2)+5,txt,{'font-size':13,fill:cor||RX});}
+function reto(s,Q,P1,P2,cor){const u=(a,b)=>{const n=di(a,b)||1;return [(b[0]-a[0])/n,(b[1]-a[1])/n];},a=u(Q,P1),b=u(Q,P2),k=12;
+ G.el('polyline',{points:`${Q[0]+a[0]*k},${Q[1]+a[1]*k} ${Q[0]+(a[0]+b[0])*k},${Q[1]+(a[1]+b[1])*k} ${Q[0]+b[0]*k},${Q[1]+b[1]*k}`,fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+// classificação: tolerâncias de 2° e 3%
+function classe(P){const lad=[0,1,2,3].map(i=>di(P[i],P[(i+1)%4])),dir=[0,1,2,3].map(i=>Math.atan2(P[(i+1)%4][1]-P[i][1],P[(i+1)%4][0]-P[i][0]));
+ const par=(i,j)=>{let d=Math.abs(dir[i]-dir[j])%Math.PI;return Math.min(d,Math.PI-d)<2*R;};
+ const ig=(x,y)=>Math.abs(x-y)<0.03*Math.max(x,y);
+ if(!simples(P))return {nome:'cruzado (não é polígono simples)',k:-1,lad};
+ const p1=par(0,2),p2=par(1,3),A=internos(P),reto=A.every(a=>Math.abs(a-90)<2),lados=lad.every(l=>ig(l,lad[0]));
+ const pipa=(ig(lad[0],lad[1])&&ig(lad[2],lad[3]))||(ig(lad[1],lad[2])&&ig(lad[3],lad[0]));
+ let nome,k;if(p1&&p2){if(reto&&lados){nome='quadrado';k=5;}else if(reto){nome='retângulo';k=3;}else if(lados){nome='losango';k=4;}else{nome='paralelogramo';k=2;}}
+ else if(p1||p2){nome=((p1&&ig(lad[1],lad[3]))||(p2&&ig(lad[0],lad[2])))?'trapézio isósceles':'trapézio';k=1;}
+ else{nome=pipa?'pipa (deltoide)':'quadrilátero qualquer';k=0;}
+ return {nome,k,lad,A,p1,p2,reto,lados,pipa};}
+function vertices(s,V,nomes,cb,cor,snap,box){box=box||[15,15,s.W-15,s.H-15];const c=[(V[0][0]+V[1][0]+V[2][0]+V[3][0])/4,(V[0][1]+V[1][1]+V[2][1]+V[3][1])/4];
+ V.forEach((p,i)=>{const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:10,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},h);
+  if(nomes){const dx=p[0]-c[0],dy=p[1]-c[1],n=Math.hypot(dx,dy)||1;tx(s,p[0]+dx/n*22,p[1]+dy/n*22+5,nomes[i]);}
+  G.arrasta(s,h,q=>{let x=G.lim(q.x,box[0],box[2]),y=G.lim(q.y,box[1],box[3]);if(snap){x=Math.round(x/snap)*snap;y=Math.round(y/snap)*snap;}V[i]=[x,y];cb();});});}
+const md=(p,q)=>nf(di(p,q)/U);
+
+let Q=[[0,0],[90,10],[70,75],[5,55]],bc=false;const CA=[AZ,LA,VE,RX];
+function draw(){$('bc').className=bc?'on':'alt';const s=G.svg($('fig'),600,420);const ok=simples(Q);
+ const v1=[Q[2][0]-Q[0][0],Q[2][1]-Q[0][1]],v2=[Q[3][0]-Q[1][0],Q[3][1]-Q[1][1]],M0=mid(Q[1],Q[2]),Rq=Q.map(p=>[2*M0[0]-p[0],2*M0[1]-p[1]]),o=[260,190];
+ if(ok){const den=v1[0]*v2[1]-v1[1]*v2[0];if(Math.abs(den)>50)for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){const d=[o[0]+i*v1[0]+j*v2[0],o[1]+i*v1[1]+j*v2[1]];if(d[0]<-200||d[0]>800||d[1]<-200||d[1]>620)continue;
+  [[Q,AZC],[Rq,LAC]].forEach(([X,c])=>{const P=X.map(p=>[p[0]+d[0],p[1]+d[1]]);poly(s,P,{fill:i===0&&j===0&&X===Q?'#93C5FD':c,w:1.5});
+   if(bc)P.forEach((p,m)=>{const id=X===Q?m:m;G.el('circle',{cx:p[0]+(P[(m+2)%4][0]-p[0])*0.12,cy:p[1]+(P[(m+2)%4][1]-p[1])*0.12,r:4,fill:CA[id]},s);});});}}
+ const P0=Q.map(p=>[p[0]+o[0],p[1]+o[1]]);poly(s,P0,{fill:ok?'#93C5FD':'#FDE2E2',cor:G.C.navy,w:4});
+ P0.forEach((p,i)=>{const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:9,fill:CA[i],stroke:'#fff','stroke-width':2},h);G.arrasta(s,h,q=>{Q[i]=[G.lim(q.x-o[0],-200,250),G.lim(q.y-o[1],-170,200)];draw();});});
+ const A=ok?internos(Q):[0,0,0,0];
+ $('pas').innerHTML=ok?`<div>Ângulos da peça: ${A.map(a=>nf(a)+'°').join(' + ')} = ${nf(A.reduce((a,b)=>a+b,0))}°<small>${bc?'em cada encontro da malha aparecem as quatro cores':'ligue as cores para ver os quatro ângulos em cada vértice'}</small></div>`:'';
+ msg('m',ok?'Cada cópia laranja é a peça girada meia volta. Em todo vértice da malha encostam os quatro ângulos da peça, que somam 360°: não sobra buraco.':'Os lados se cruzaram. Desfaça o cruzamento.',ok?'ok':'bad');}
+$('bc').onclick=()=>{bc=!bc;draw();};draw();
+
+</script>
+</body>
+</html>
