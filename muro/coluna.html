@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A coluna de solo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A coluna de solo</h1></header>
+<main>
+<div class="card"><h2>O peso de uma coluna</h2><p class="muted" style="margin-top:0">Mude a profundidade z, o peso específico γ e o lado da base da coluna (arraste ou use − e +). A coluna cresce na tela, e a conta mostra o volume, o peso e a tensão σ no fundo, que é o peso dividido pela área da base.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sz"><b>Profundidade z</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Peso específico γ</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Lado da base</b><input type="range"><span></span></div><div class="kpi"><div>Volume<b id="k1"></b></div><div>Peso<b id="k2"></b></div><div class="o">σ no fundo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+// σ, u e σ' a z metros: acima do NA usa γn; abaixo, γsat da camada (colúvio até o contato, residual depois).
+function TENS(z,na,cont,gn,gs,gr){if(cont===undefined)cont=4.5;if(gn===undefined)gn=18;if(gs===undefined)gs=19.4;if(gr===undefined)gr=20;
+ const c=[0,z];[na,cont].forEach(v=>{if(v>0&&v<z)c.push(v);});c.sort((a,b)=>a-b);let s=0;
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1],m=(a+b)/2,g=m<na?gn:(m<cont?gs:gr);s+=g*(b-a);}
+ const u=10*Math.max(0,z-na);return [s,u,s-u];}
+const AG='#A9C9E0';
+const SZ=SL('sz',0.5,5,0.1,1,()=>draw(),v=>vg(v)+' m'),SG=SL('sg',15,21,0.1,17,()=>draw(),v=>vg(v)+' kN/m³'),SB=SL('sb',0.5,3,0.5,1,()=>draw(),v=>vg(v)+' m');
+const VOL=()=>SB.get()*SB.get()*SZ.get(),PESO=()=>VOL()*SG.get(),SIG=()=>PESO()/(SB.get()*SB.get());
+MIS.def(()=>[
+ ['A coluna de colúvio (γ = 18) com base de <b>1 m</b>, até o nível d’água, a <b>3,2 m</b>.',()=>perto(SG.get(),18)&&perto(SZ.get(),3.2)&&SB.get()==1,'Volume 3,2 m³; peso 3,2 × 18 = 57,6 kN; σ = 57,6 ÷ 1 = 57,6 kPa.',()=>!perto(SG.get(),18)?'Ponha γ = 18 kN/m³.':'Agora σ = '+r1(SIG())+' kPa.'],
+ ['A mesma coluna (γ = 18; 3,2 m) com base de <b>2 m × 2 m</b>.',()=>perto(SG.get(),18)&&perto(SZ.get(),3.2)&&SB.get()==2,'Peso 4 × 3,2 × 18 = 230,4 kN, espalhado em 4 m²: σ = 57,6 kPa, o mesmo. A área some da conta.',()=>'Agora o lado é '+vg(SB.get())+' m e σ = '+r1(SIG())+' kPa.'],
+ ['Com o colúvio (γ = 18), ache a profundidade que dá <b>σ = 45 kPa</b>.',()=>perto(SG.get(),18)&&perto(SIG(),45,0.01),'z = 45 ÷ 18 = 2,5 m.',()=>!perto(SG.get(),18)?'Ponha γ = 18 kN/m³.':(SIG()<45?'Ainda falta: σ = '+r1(SIG())+' kPa.':'Passou: σ = '+r1(SIG())+' kPa.')]]);
+function draw(){const W=340,H=260,z=SZ.get(),b=SB.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=40,w=24+b*26,d=w*0.45,x=40,yb=235,yt=yb-z*k;
+ s+=PG([[x,yt],[x+d,yt-d*0.6],[x+w+d,yt-d*0.6],[x+w,yt]],'#EED2AE','stroke="'+NAVY+'"')+PG([[x+w,yt],[x+w+d,yt-d*0.6],[x+w+d,yb-d*0.6],[x+w,yb]],'#B98F5F','stroke="'+NAVY+'"');
+ s+=RC(x,yt,w,yb-yt,COLU_C,'stroke="'+NAVY+'"');for(let m=1;m<z;m++)s+=LN(x,yb-m*k,x+w,yb-m*k,'#C9A274',0.8,'2 2');
+ s+=RC(x,yb,w,4,ORANGE)+LN(x-10,yt,x-10,yb,NAVY,1.2)+TX(x-14,(yt+yb)/2,vg(z)+' m',{fs:10,a:'end'})+TX(x+w/2,yb+16,vg(b)+' m',{fs:9});
+ if(z>0.8)s+=LN(x+w/2,yt+8,x+w/2,yb-10,NAVY,2)+PG([[x+w/2,yb-4],[x+w/2-5,yb-13],[x+w/2+5,yb-13]],NAVY);
+ const tx=190;s+=TX(tx,50,'V = '+vg(b)+' × '+vg(b)+' × '+vg(z)+' = '+r2(VOL())+' m³',{fs:10,a:'start'});
+ s+=TX(tx,80,'Peso = '+r2(VOL())+' × '+vg(SG.get()),{fs:10,a:'start'})+TX(tx,96,'= '+r1(PESO())+' kN',{fs:11,a:'start'});
+ s+=TX(tx,126,'Área = '+r2(b*b)+' m²',{fs:10,a:'start'})+TX(tx,160,'σ = '+r1(PESO())+' ÷ '+r2(b*b),{fs:10,a:'start'})+TX(tx,180,'= '+r1(SIG())+' kPa',{fs:14,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(VOL())+' m³';$('k2').textContent=r1(PESO())+' kN';$('k3').textContent=r1(SIG())+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

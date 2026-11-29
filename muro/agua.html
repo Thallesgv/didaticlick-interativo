@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A pressão da água · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A pressão da água</h1></header>
+<main>
+<div class="card"><h2>A pressão da água</h2><p class="muted" style="margin-top:0">Mude a profundidade do nível d’água e a do ponto (arraste ou use − e +). A água sobe no tubo até o nível d’água; a altura hw de água acima do ponto aparece ao lado, e a tela calcula u = γw × hw, com γw = 10 kN/m³.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Nível d’água</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Profundidade do ponto</b><input type="range"><span></span></div><div class="kpi"><div>hw<b id="k1"></b></div><div>u = 10 × hw<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+// σ, u e σ' a z metros: acima do NA usa γn; abaixo, γsat da camada (colúvio até o contato, residual depois).
+function TENS(z,na,cont,gn,gs,gr){if(cont===undefined)cont=4.5;if(gn===undefined)gn=18;if(gs===undefined)gs=19.4;if(gr===undefined)gr=20;
+ const c=[0,z];[na,cont].forEach(v=>{if(v>0&&v<z)c.push(v);});c.sort((a,b)=>a-b);let s=0;
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1],m=(a+b)/2,g=m<na?gn:(m<cont?gs:gr);s+=g*(b-a);}
+ const u=10*Math.max(0,z-na);return [s,u,s-u];}
+const AG='#A9C9E0';
+const SN=SL('sn',0,5,0.1,1.5,()=>draw(),v=>vg(v)+' m'),SZ=SL('sz',0,6,0.1,2.5,()=>draw(),v=>vg(v)+' m');
+const HW=()=>Math.max(0,SZ.get()-SN.get()),U=()=>10*HW();
+MIS.def(()=>[
+ ['O nível d’água do SP-01 (<b>3,2 m</b>) e o ponto no pé do muro, a <b>4 m</b>.',()=>perto(SN.get(),3.2)&&perto(SZ.get(),4),'hw = 4 − 3,2 = 0,8 m; u = 10 × 0,8 = 8 kPa.',()=>!perto(SN.get(),3.2)?'Ponha o nível d’água em 3,2 m.':'Agora u = '+r1(U())+' kPa.'],
+ ['O mesmo nível d’água e o ponto na base do muro, a <b>5 m</b>.',()=>perto(SN.get(),3.2)&&perto(SZ.get(),5),'hw = 1,8 m; u = 18 kPa. A pressão cresce 10 kPa a cada metro abaixo do nível d’água.',()=>!perto(SN.get(),3.2)?'Ponha o nível d’água em 3,2 m.':'Agora u = '+r1(U())+' kPa.'],
+ ['Depois da chuva, o nível d’água sobe para <b>2,0 m</b>. Qual o u no pé do muro (4 m)?',()=>perto(SN.get(),2)&&perto(SZ.get(),4),'hw = 2 m; u = 20 kPa, duas vezes e meia os 8 do tempo seco.',()=>'Agora NA a '+vg(SN.get())+' m e ponto a '+vg(SZ.get())+' m.']]);
+function draw(){const W=340,H=260,na=SN.get(),z=SZ.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=36,x=20,w=170,top=24,Y=v=>top+v*k;
+ s+=RC(x,top,w,6*k,COLU_C,'stroke="'+NAVY+'"')+RC(x,Y(na),w,Y(6)-Y(na),AG,'opacity="0.75"');for(let m=1;m<6;m++)s+=TX(x-3,Y(m)+3,m,{fs:8,a:'end'});
+ s+=LN(x,Y(na),x+w,Y(na),AGUA,2,'6 3')+TX(x+w-4,Y(na)-4,'NA',{fs:9,c:AGUA,a:'end'});
+ const tb=x+30;s+=RC(tb,top-10,12,6*k+10,'#fff','stroke="'+NAVY+'"')+RC(tb+2,Y(na),8,Y(6)-Y(na),AGUA)+TX(tb+6,top-14,'tubo',{fs:8});
+ const px=x+110,py=Y(z);s+=CIR(px,py,5,ORANGE)+TX(px+8,py+4,'z = '+vg(z),{fs:9,c:ORANGE,a:'start'});
+ if(HW()>0)s+=LN(px-14,Y(na),px-14,py,ORANGE,2)+TX(px-18,(Y(na)+py)/2+4,'hw',{fs:9,c:ORANGE,a:'end'});
+ const tx=210;s+=TX(tx,60,'hw = '+(HW()>0?vg(z)+' − '+vg(na)+' = '+r2(HW()):'0')+' m',{fs:10,a:'start'})+TX(tx,90,'u = 10 × '+r2(HW()),{fs:11,a:'start'})+TX(tx,112,'= '+r1(U())+' kPa',{fs:14,a:'start',c:ORANGE});
+ s+=TX(tx,150,HW()>0?'ponto abaixo do NA':'ponto acima do NA: u = 0',{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(HW())+' m';$('k2').textContent=r1(U())+' kPa';$('k3').textContent=HW()>0?'debaixo d’água':'seco';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
