@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colaterais internos formam um raso? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Retas Paralelas e Transversais</div><h1 id="title">Colaterais internos formam um raso?</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste a bolinha azul para inclinar a reta s.</p><div class="fig" id="fig"></div>
+<label class="l">Os ângulos 4 e 5 juntos, lado a lado</label><div class="fig" id="fig2"></div>
+<label class="l" id="la"></label><input type="range" id="sa" min="25" max="155" value="60"><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// setor de ângulo em SVG (y para baixo): ângulos matemáticos em graus, anti-horário
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+
+function geo(ang,incl,ya,yb,xb){const t=ang*R,si=incl*R,Pa=[xb+(yb-ya)/Math.tan(t),ya];let Ps=[xb,yb];
+ const den=Math.cos(t)*Math.sin(si)-Math.sin(t)*Math.cos(si);if(Math.abs(den)>1e-6){const dx=xb-Pa[0],dy=-(yb-Pa[1]);const u=(dx*Math.sin(si)-dy*Math.cos(si))/den;Ps=[Pa[0]+u*Math.cos(t),Pa[1]-u*Math.sin(t)];}
+ const SA=[[0,ang],[ang,180],[180,180+ang],[180+ang,360]],SB=[[incl,ang],[ang,incl+180],[incl+180,ang+180],[ang+180,incl+360]];
+ const sec=k=>k<=4?SA[k-1]:SB[k-5],cen=k=>k<=4?Pa:Ps,med=k=>{const [a,b]=sec(k);return ((b-a)%360+360)%360;};return {t,si,Pa,Ps,sec,cen,med,xb,yb,ya};}
+function retas(s,g,W,o){o=o||{};G.el('line',{x1:10,y1:g.ya,x2:W-10,y2:g.ya,stroke:G.C.navy,'stroke-width':3},s);
+ G.el('line',{x1:g.xb-600*Math.cos(g.si),y1:g.yb+600*Math.sin(g.si),x2:g.xb+600*Math.cos(g.si),y2:g.yb-600*Math.sin(g.si),stroke:G.C.navy,'stroke-width':3},s);
+ G.el('line',{x1:g.Pa[0]-400*Math.cos(g.t),y1:g.Pa[1]+400*Math.sin(g.t),x2:g.Pa[0]+400*Math.cos(g.t),y2:g.Pa[1]-400*Math.sin(g.t),stroke:G.C.bl,'stroke-width':3},s);
+ tx(s,W-16,g.ya-8,'r');if(!o.semS)tx(s,W-16,g.yb-(W-16-g.xb)*Math.tan(g.si)-8,'s');}
+function rotulo(s,g,k,o){const [a,b]=g.sec(k),c=g.cen(k),m=(a+b)/2*R;tx(s,c[0]+54*Math.cos(m),c[1]-54*Math.sin(m)+5,o&&o.med?Math.round(g.med(k))+'°':k,Object.assign({'font-size':13},o||{}));}
+
+let incl=0;
+function draw(){const W=600,ang=+$('sa').value,s=G.svg($('fig'),W,300),g=geo(ang,incl,90,220,200);$('la').textContent=`Inclinação da transversal: ${ang}°`;
+ retas(s,g,W);const m4=g.med(4),m5=g.med(5);
+ setor(s,g.Pa[0],g.Pa[1],...g.sec(4),40,'rgba(36,87,214,.5)','#fff');setor(s,g.Ps[0],g.Ps[1],...g.sec(5),40,'rgba(247,130,31,.6)','#fff');rotulo(s,g,4);rotulo(s,g,5);
+ const h=[g.xb+300*Math.cos(g.si),g.yb-300*Math.sin(g.si)];const gh=G.el('g',{},s);G.el('circle',{cx:h[0],cy:h[1],r:11,fill:G.C.bl,stroke:'#fff','stroke-width':3},gh);
+ G.arrasta(s,gh,p=>{let v=Math.atan2(g.yb-p.y,p.x-g.xb)/R;incl=Math.round(G.lim(v,-15,15));if(Math.abs(incl)<=1)incl=0;draw();});
+ // juntando os dois ângulos sobre uma reta
+ const cx=300,cy=110,r=90;const s1=s;{const s=G.svg($('fig2'),600,130);G.el('line',{x1:cx-110,y1:cy,x2:cx+110,y2:cy,stroke:G.C.gy,'stroke-width':2,'stroke-dasharray':'6 4'},s);
+ setor(s,cx,cy,0,m4,r,'rgba(36,87,214,.5)','#fff');setor(s,cx,cy,m4,m4+m5,r,'rgba(247,130,31,.6)','#fff');tx(s,cx+r*.6*Math.cos(m4/2*R),cy-r*.6*Math.sin(m4/2*R)+5,'4',{'font-size':12});
+ tx(s,cx+r*.6*Math.cos((m4+m5/2)*R),cy-r*.6*Math.sin((m4+m5/2)*R)+5,'5',{'font-size':12});tx(s,cx+120,cy+5,'180°',{'font-size':12,fill:G.C.gy});}
+ const tot=Math.round(m4+m5);$('res').innerHTML=`4 + 5 = ${Math.round(m4)}° + ${Math.round(m5)}° = <span class="k">${tot}°</span>`;
+ msg('m',tot===180?'Juntando os colaterais internos 4 e 5 lado a lado, eles cobrem exatamente meia volta: formam um ângulo raso. Com r // s, colaterais somam 180°.':
+  `Agora r e s não são paralelas: juntos, 4 e 5 ${tot<180?'não chegam':'passam'} de 180° (${tot}°). ${tot<180?'As retas vão se encontrar do lado direito, onde a soma é menor.':'As retas se encontram do lado esquerdo.'}`,tot===180?'ok':'bad');}
+$('sa').oninput=draw;draw();
+
+</script>
+</body>
+</html>
