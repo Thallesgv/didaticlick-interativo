@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste o ponto · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Teste o ponto</h1></header>
+<main>
+<div class="card"><h2>Quantos desvios da reta?</h2><p class="muted" style="margin-top:0">Mude o úmero e o crânio de uma peça e o limite de desvios padrão aceito (arraste ou use − e +). O gráfico mostra os resíduos da coleção, a faixa do limite e o resíduo da peça (vermelho). z = resíduo ÷ 1,87 mm.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Úmero</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Crânio</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Limite (desvios)</b><input type="range"><span></span></div><div class="kpi"><div>Resíduo<b id="k1"></b></div><div>z<b id="k2"></b></div><div class="o">Dentro do limite?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const UM=[18,24,27,31,36,42,47,53,61,71],CR=[64,71,80,84,97,104,116,123,142,156],RA=30.588549618320613,RB=1.783206106870229,SR=1.8697879211902624;
+const media=a=>a.reduce((s,v)=>s+v,0)/a.length,mediana=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;},dp=a=>{const m=media(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+const SU=SL('su',10,90,1,40,()=>draw(),v=>v+' mm'),SC=SL('sc',40,220,0.1,120,()=>draw(),v=>vg(r1(v))+' mm'),SK=SL('sk',1,4,0.5,3,()=>draw(),v=>vg(v));
+const res=()=>SC.get()-(RA+RB*SU.get()),z=()=>res()/SR,dentro=()=>Math.abs(z())<=SK.get()+1e-9;
+MIS.def(()=>[
+ ['Teste o <b>fóssil</b> do Seu Cícero (64; 180).',()=>SU.get()==64&&Math.abs(SC.get()-180)<1e-6,'Resíduo +35,3 mm, z ≈ 18,9: fora de qualquer limite razoável.',()=>SU.get()!=64?'Ponha o úmero em 64.':'Ponha o crânio em 180.'],
+ ['Com limite de <b>2 desvios</b> e úmero 64, ache o <b>maior crânio</b> que ainda fica dentro.',()=>SK.get()==2&&SU.get()==64&&dentro()&&Math.abs((SC.get()+0.1-(RA+RB*64))/SR)>2,'148,4 mm: z ≈ 1,97. Com 148,5, já passa de 2. O fóssil tem 31,6 mm a mais que isso.',()=>SK.get()!=2?'Ponha o limite em 2.':(SU.get()!=64?'Úmero em 64.':(dentro()?'Ainda dentro: aumente o crânio.':'Passou: diminua o crânio.'))],
+ ['Ache um <b>filhote</b> (úmero até 25 mm) dentro de 2 desvios.',()=>SK.get()==2&&SU.get()<=25&&dentro(),()=>'('+SU.get()+'; '+vg(r1(SC.get()))+'): z = '+vg(r2(z()))+'. Um filhote da espécie do museu fica na reta; o fóssil, não.',()=>SK.get()!=2?'Limite em 2.':(SU.get()>25?'Úmero de no máximo 25 mm.':'Ajuste o crânio: a reta espera '+vg(r1(RA+RB*SU.get()))+' mm.')]]);
+function draw(){const W=340,H=240,x0=40,y0=200,gw=280,gh=170,k=SK.get(),r=res(),rm=Math.max(10,Math.abs(r)+3,k*SR+2),X=u=>x0+(u-10)/80*gw,Y=v=>y0-gh/2-v/rm*gh/2;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(x0,Y(k*SR),gw,Y(-k*SR)-Y(k*SR),'#FFF4E8')+LN(x0,Y(0),x0+gw,Y(0),ORANGE,1.2)+LN(x0,y0,x0,y0-gh,NAVY,1);
+ for(const v of [-rm,-rm/2,0,rm/2,rm])g+=TX(x0-5,Y(v)+3,vg(r1(v)),{fs:9,a:'end'});
+ UM.forEach((u,i)=>{const rr=CR[i]-(RA+RB*u);g+=LN(X(u),Y(0),X(u),Y(rr),NAVY,1.2)+CIR(X(u),Y(rr),3.5,NAVY);});
+ g+=LN(X(SU.get()),Y(0),X(SU.get()),Y(r),VERM,2)+CIR(X(SU.get()),Y(r),6,VERM,'stroke="#fff" stroke-width="1.5"');
+ g+=TX(x0+4,Y(k*SR)-4,'± '+vg(k)+' desvios',{fs:9,a:'start',c:ORANGE})+TX(x0+gw,y0+20,'úmero (mm), de 10 a 90',{fs:9,a:'end'})+TX(x0+4,18,'resíduo (mm)',{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=(r>=0?'+':'')+vg(r1(r))+' mm';$('k2').textContent=vg(r1(z()));$('k3').textContent=dentro()?'sim':'não';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

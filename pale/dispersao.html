@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ponha um ponto na nuvem · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Ponha um ponto na nuvem</h1></header>
+<main>
+<div class="card"><h2>Crânio × úmero</h2><p class="muted" style="margin-top:0">Mude o úmero e o crânio de uma peça nova (arraste ou use − e +). Os pontos azuis são as 10 peças da coleção; a peça nova é o ponto vermelho. A faixa laranja clara mostra onde ficam peças que seguem a tendência da coleção.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Úmero</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Crânio</b><input type="range"><span></span></div><div class="kpi"><div>Crânio ÷ úmero<b id="k1"></b></div><div>A coleção esperaria<b id="k2"></b></div><div class="o">Na nuvem?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const UM=[18,24,27,31,36,42,47,53,61,71],CR=[64,71,80,84,97,104,116,123,142,156],RA=30.588549618320613,RB=1.783206106870229,SR=1.8697879211902624;
+const media=a=>a.reduce((s,v)=>s+v,0)/a.length,mediana=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;},dp=a=>{const m=media(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+const GX=40,GY=210,GW=280,GH=180,XU=u=>GX+(u-10)/80*GW,YC=c=>GY-(c-40)/180*GH;
+function eixos(){let g='';for(let u=10;u<=90;u+=10)g+=LN(XU(u),GY,XU(u),GY-GH,'#E5E9F0',0.8)+TX(XU(u),GY+14,u,{fs:9});
+ for(let c=40;c<=220;c+=40)g+=LN(GX,YC(c),GX+GW,YC(c),'#E5E9F0',0.8)+TX(GX-5,YC(c)+3,c,{fs:9,a:'end'});
+ g+=LN(GX,GY,GX+GW,GY,NAVY,1.2)+LN(GX,GY,GX,GY-GH,NAVY,1.2)+TX(GX+GW,GY+28,'úmero (mm)',{fs:9,a:'end'})+TX(GX+4,GY-GH-6,'crânio (mm)',{fs:9,a:'start'});return g;}
+const SU=SL('su',10,90,1,30,()=>draw(),v=>v+' mm'),SC=SL('sc',40,220,1,150,()=>draw(),v=>v+' mm');
+const esp=u=>RA+RB*u,dentro=()=>Math.abs(SC.get()-esp(SU.get()))<=2*SR;
+MIS.def(()=>[
+ ['Ponha o <b>fóssil</b> do Seu Cícero: úmero <b>64</b>, crânio <b>180</b>.',()=>SU.get()==64&&SC.get()==180,'O ponto fica bem acima da fila: a coleção esperaria uns 145 mm.',()=>SU.get()!=64?'Ponha o úmero em 64.':'Ponha o crânio em 180.'],
+ ['Com úmero 64, ache um crânio que deixe a peça <b>dentro da nuvem</b>.',()=>SU.get()==64&&dentro(),()=>SC.get()+' mm: na fila da coleção. O fóssil tem uns 35 mm a mais.',()=>SU.get()!=64?'Volte o úmero para 64.':(SC.get()>esp(64)?'Ainda acima: diminua o crânio.':'Abaixo da fila: aumente o crânio.')],
+ ['Ponha um <b>filhote</b> de úmero <b>20 mm</b> dentro da nuvem.',()=>SU.get()==20&&dentro(),()=>'Crânio de '+SC.get()+' mm: razão '+vg(r2(SC.get()/20))+'. Os filhotes da coleção têm cabeça proporcionalmente grande, mas ficam na fila.',()=>SU.get()!=20?'Ponha o úmero em 20.':(SC.get()>esp(20)?'Diminua o crânio.':'Aumente o crânio.')]]);
+function draw(){const W=340,H=250,u=SU.get(),c=SC.get();let g=RC(0,0,W,H,'#fff','rx="10"')+eixos();
+ g+=PG([[XU(10),YC(esp(10)+2*SR)],[XU(90),YC(esp(90)+2*SR)],[XU(90),YC(esp(90)-2*SR)],[XU(10),YC(esp(10)-2*SR)]].map(p=>p.map(v=>v.toFixed(1))),'rgba(247,130,31,0.18)');
+ UM.forEach((x,i)=>g+=CIR(XU(x),YC(CR[i]),4,NAVY));g+=CIR(XU(u),YC(c),6,VERM,'stroke="#fff" stroke-width="1.5"')+TX(XU(u)+(u>70?-9:9),YC(c)-8,'('+u+'; '+c+')',{fs:10,a:u>70?'end':'start',c:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(c/u));$('k2').textContent='≈ '+vg(r1(esp(u)))+' mm';$('k3').textContent=dentro()?'sim':'não';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
