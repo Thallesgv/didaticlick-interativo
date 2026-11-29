@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retângulos com a mesma cerca · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Perímetro e Área</div><h1 id="title">Retângulos com a mesma cerca</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-cerca" class="on">Mesma cerca</button><button id="tab-parede">A parede do pintor</button></div>
+<div class="card" id="pn-cerca"><div class="row" style="align-items:center;gap:10px"><b>Cerca (perímetro):</b><span class="step3" id="sp"></span></div>
+<div class="fig" id="fig" style="margin-top:8px"></div><label class="l" id="rb"></label><input type="range" id="sb" min="0.5" step="0.5" value="3">
+<div class="big" id="res"></div><div class="fig" id="graf"></div><div id="m"></div></div>
+<div class="card hide" id="pn-parede"><div class="fig" id="fig2"></div>
+<div class="dupla"><div><label class="l" id="rw"></label><input type="range" id="sw" min="2" max="8" step="0.1" value="6"></div><div><label class="l" id="rh"></label><input type="range" id="sh" min="2.2" max="3.5" step="0.1" value="2.8"></div></div>
+<div class="row" style="gap:12px;margin-top:6px"><label><input type="checkbox" id="cp" checked> porta 0,8 × 2,1</label><label><input type="checkbox" id="cj" checked> janela 1,5 × 1,2</label></div>
+<div class="row" style="align-items:center;gap:10px;margin-top:6px"><b>Demãos:</b><span class="step3" id="sd"></span></div>
+<div id="m2"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+const pstr=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+
+let Pm=20,dem=2;
+function draw(){const b=+$('sb').value,h=Pm/2-b,A=b*h;$('sb').max=Pm/2-0.5;$('rb').textContent=`Base: ${br(b,1)} m · altura: ${br(h,1)} m`;
+ const s=G.svg($('fig'),560,220),k=Math.min(500/(Pm/2),40);G.el('rect',{x:280-b*k/2,y:110-h*k/2,width:b*k,height:h*k,fill:'#DCE6FB',stroke:G.C.or,'stroke-width':4},s);
+ tx(s,280,110-h*k/2-8,br(b,1)+' m',{'font-size':12});tx(s,280+b*k/2+24,114,br(h,1)+' m',{'font-size':12});
+ $('res').innerHTML=`P = 2 · ${br(b,1)} + 2 · ${br(h,1)} = ${Pm} m · A = <span class="k">${br(A)} m²</span>`;
+ const g=G.svg($('graf'),520,200),ox=40,oy=170,W=450,Hh=150,mx=Pm*Pm/16,X=v=>ox+v/(Pm/2)*W,Y=v=>oy-v/mx*Hh;
+ G.el('line',{x1:ox,y1:oy,x2:ox+W,y2:oy,stroke:G.C.navy,'stroke-width':2},g);G.el('line',{x1:ox,y1:oy,x2:ox,y2:oy-Hh-5,stroke:G.C.navy,'stroke-width':2},g);
+ let pts=[];for(let v=0;v<=Pm/2;v+=Pm/200)pts.push([X(v),Y(v*(Pm/2-v))]);G.el('polyline',{points:pstr(pts),fill:'none',stroke:G.C.bl,'stroke-width':3},g);
+ G.el('circle',{cx:X(b),cy:Y(A),r:7,fill:G.C.or},g);tx(g,ox+W/2,oy+22,'base (m)',{'font-size':11,fill:G.C.gy});tx(g,ox+6,oy-Hh-8,'área (m²)',{'font-size':11,fill:G.C.gy,'text-anchor':'start'});
+ tx(g,X(Pm/4),Y(mx)-6,'máx '+br(mx),{'font-size':11,fill:G.C.gr});
+ msg('m',Math.abs(b-Pm/4)<0.01?`Quadrado ${br(b,1)} × ${br(b,1)}: a maior área possível com ${Pm} m de cerca!`:`Com a mesma cerca, a área muda. Procure o ponto mais alto do gráfico.`,Math.abs(b-Pm/4)<0.01?'ok':'info');}
+stepper('sp',Pm,8,40,v=>{Pm=v%2?v+1:v;$('sb').value=Math.min(+$('sb').value,Pm/2-0.5);draw();});$('sb').oninput=draw;
+function draw2(){const w=+$('sw').value,h=+$('sh').value,s=G.svg($('fig2'),560,280),k=Math.min(500/w,220/h),x0=280-w*k/2,y0=250-h*k;
+ $('rw').textContent=`Largura: ${br(w,1)} m`;$('rh').textContent=`Altura: ${br(h,1)} m`;
+ G.el('rect',{x:x0,y:y0,width:w*k,height:h*k,fill:'#DCE6FB',stroke:G.C.navy,'stroke-width':3},s);let desc=0;
+ if($('cp').checked){G.el('rect',{x:x0+0.5*k,y:250-2.1*k,width:0.8*k,height:2.1*k,fill:'#fff',stroke:G.C.or,'stroke-width':2},s);desc+=1.68;}
+ if($('cj').checked&&w>=3.2){G.el('rect',{x:x0+w*k-2.2*k,y:250-2.2*k,width:1.5*k,height:1.2*k,fill:'#fff',stroke:G.C.or,'stroke-width':2},s);desc+=1.8;}
+ const A=w*h,liq=A-desc,tot=liq*dem,latas=Math.ceil(tot/40);
+ msg('m2',`Parede: ${br(w,1)} × ${br(h,1)} = ${br(A)} m²<br>Aberturas: ${br(desc)} m²<br>A pintar: ${br(liq)} m² × ${dem} demão(s) = <b>${br(tot)} m²</b><br>Lata de 40 m² por demão: <b>${latas} lata(s)</b>`,'info');}
+['sw','sh','cp','cj'].forEach(i=>$(i).oninput=draw2);stepper('sd',dem,1,3,v=>{dem=v;draw2();});
+['cerca','parede'].forEach(t=>{$('tab-'+t).onclick=()=>{['cerca','parede'].forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});t==='cerca'?draw():draw2();};});
+if(q.get('p')==='parede')$('tab-parede').click();else draw();
+
+</script>
+</body>
+</html>
