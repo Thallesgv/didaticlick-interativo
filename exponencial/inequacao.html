@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare as potências · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:14px;background:#F3F4F6;font-size:13px}.chips span.ok{background:#DCFCE7;color:#15803D;font-weight:700}
+.az{color:#2457D6;font-weight:700}.la{color:#F7821F;font-weight:700}.ve{color:#15803D;font-weight:700}.vm{color:#B91C1C;font-weight:700}.rx{color:#7A4BB5;font-weight:700}
+.big{font-size:22px;font-weight:700;color:#0E2354;margin:8px 0}
+@media(max-width:520px){.tres{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Função Exponencial</div><h1 id="title">Compare as potências</h1></header>
+<main>
+<div class="card"><div class="duas"><div><label class="l" id="la" style="color:#7A4BB5"></label><input type="range" id="sa" min="0.2" max="4" value="2" step="0.1"></div><div><label class="l" id="le" style="color:#F7821F"></label><input type="range" id="se" min="-3" max="3" value="1.5" step="0.5"></div></div><div class="ex" id="ops"><b style="margin-right:6px">aˣ  ⋯  aᵉ</b><button data-o="<">&lt;</button><button data-o="≤">≤</button><button data-o=">">&gt;</button><button data-o="≥">≥</button></div><div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=(v,c)=>{c=c??2;if(Math.abs(v)<1e-9)v=0;return (+(+v).toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c}).replace('-','−');};
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+function lb(id,t){$(id).innerHTML=t;}
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function pt(s,p,cor,r){return G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);}
+// plano cartesiano: devolve {X,Y}
+function plano(s,xr,yr,o){o=o||{};const x0=o.x0??30,y0=o.y0??15,W=o.W??(s.W-45),H=o.H??(s.H-35);
+ const X=x=>x0+(x-xr[0])/(xr[1]-xr[0])*W,Y=y=>y0+H-(y-yr[0])/(yr[1]-yr[0])*H;const st=o.passo||1;
+ for(let x=Math.ceil(xr[0]/st)*st;x<=xr[1];x+=st){ln(s,[X(x),y0],[X(x),y0+H],'#EEF1F6',1);if(x)tx(s,X(x),Math.min(Math.max(Y(0)+16,y0+12),y0+H+14),nf(x),{'font-size':11,fill:CZ,'font-weight':400});}
+ const sy=o.passoy||st;for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1];y+=sy){ln(s,[x0,Y(y)],[x0+W,Y(y)],'#EEF1F6',1);if(y)tx(s,Math.min(Math.max(X(0)-6,x0+14),x0+W),Y(y)+4,nf(y),{'font-size':11,fill:CZ,'font-weight':400,'text-anchor':'end'});}
+ if(yr[0]<=0&&yr[1]>=0)ln(s,[x0,Y(0)],[x0+W,Y(0)],'#6B7280',1.5);if(xr[0]<=0&&xr[1]>=0)ln(s,[X(0),y0],[X(0),y0+H],'#6B7280',1.5);return {X,Y,xr,yr};}
+function curva(s,P,f,cor,w,tr){let d='',on=false;const [a,b]=P.xr;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400,y=f(x);
+ if(!isFinite(y)||y<P.yr[0]-50||y>P.yr[1]+50){on=false;continue;}d+=(on?'L':'M')+P.X(x).toFixed(1)+' '+P.Y(Math.max(P.yr[0]-5,Math.min(P.yr[1]+5,y))).toFixed(1);on=true;}
+ return G.el('path',{d,fill:'none',stroke:cor,'stroke-width':w||3,'stroke-dasharray':tr||''},s);}
+function raizes2(a,b,c){if(Math.abs(a)<1e-12)return Math.abs(b)<1e-12?[]:[-c/b];const D=b*b-4*a*c;if(D<-1e-9)return [];if(Math.abs(D)<1e-9)return [-b/(2*a)];const r=Math.sqrt(D);return [(-b-r)/(2*a),(-b+r)/(2*a)].sort((u,v)=>u-v);}
+const sg=v=>v<0?' − '+nf(-v):' + '+nf(v);
+
+const d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],md=(p,q)=>lp(p,q,.5);
+function rot(s,p,t,cor,dx,dy,o){return tx(s,p[0]+(dx||0),p[1]+(dy||0),t,Object.assign({fill:cor||G.C.navy,'font-size':13},o||{}));}
+function arr(s,p,f,cor,r){const g=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:r||9,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},g);G.arrasta(s,g,f);return g;}
+function poly(s,P,cor,fill,w){return G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:fill||'none',stroke:cor,'stroke-width':w||2.5,'stroke-linejoin':'round'},s);}
+function reto(s,v,p,q,r,cor){const u=[(p[0]-v[0])/d2(v,p),(p[1]-v[1])/d2(v,p)],w=[(q[0]-v[0])/d2(v,q),(q[1]-v[1])/d2(v,q)];r=r||12;
+ G.el('polyline',{points:[[v[0]+u[0]*r,v[1]+u[1]*r],[v[0]+u[0]*r+w[0]*r,v[1]+u[1]*r+w[1]*r],[v[0]+w[0]*r,v[1]+w[1]*r]].map(p=>p.join(',')).join(' '),fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+function quad(s,P_,Q_,X,cor,fill){const v=[Q_[0]-P_[0],Q_[1]-P_[1]];let nr=[-v[1],v[0]];const mid=md(P_,Q_);if((X[0]-mid[0])*nr[0]+(X[1]-mid[1])*nr[1]>0)nr=[-nr[0],-nr[1]];
+ const R_=[Q_[0]+nr[0],Q_[1]+nr[1]],S_=[P_[0]+nr[0],P_[1]+nr[1]];poly(s,[P_,Q_,R_,S_],cor,fill,2);return md(P_,R_);}
+const VC='#DCFCE7';
+
+const NV='#0E2354',GR='#9CA3AF';
+const okv=(v,op)=>op==='>'?v>1e-9:op==='≥'?v>-1e-9:op==='<'?v<-1e-9:v<1e-9;
+function grupo(id,ini,cb){let v=ini;const bs=[...document.querySelectorAll('#'+id+' button')];const mk=()=>bs.forEach(b=>b.className=b.dataset.o===v?'on':'');bs.forEach(b=>b.onclick=()=>{v=b.dataset.o;mk();cb();});mk();return ()=>v;}
+function solve(f,op,crit,proib){proib=proib||[];const P=[...new Set(crit.map(c=>+(+c).toFixed(9)))].sort((a,b)=>a-b),n=P.length,at=[];
+ for(let i=0;i<=n;i++){const a=i?P[i-1]:-Infinity,b=i<n?P[i]:Infinity,m=i===0?(n?P[0]-1:0):i===n?P[n-1]+1:(a+b)/2;at.push({t:'I',a,b,in:okv(f(m),op)});
+  if(i<n){const c=P[i];at.push({t:'P',a:c,b:c,in:!proib.some(q=>Math.abs(q-c)<1e-9)&&okv(f(c),op)});}}
+ const R=[];let cur=null;at.forEach(x=>{if(x.in){if(!cur)cur={a:x.a,b:x.b,fa:x.t==='P',fb:x.t==='P'};else{cur.b=x.b;cur.fb=x.t==='P';}}else if(cur){R.push(cur);cur=null;}});if(cur)R.push(cur);return R;}
+function inter(A,B){const R=[];A.forEach(I=>B.forEach(J=>{let a,fa,b,fb;if(I.a>J.a){a=I.a;fa=I.fa;}else if(J.a>I.a){a=J.a;fa=J.fa;}else{a=I.a;fa=I.fa&&J.fa;}
+ if(I.b<J.b){b=I.b;fb=I.fb;}else if(J.b<I.b){b=J.b;fb=J.fb;}else{b=I.b;fb=I.fb&&J.fb;}if(a<b||(a===b&&fa&&fb))R.push({a,b,fa,fb});}));return R;}
+function fmtS(S){if(!S.length)return '∅';if(S.length===1&&S[0].a===-Infinity&&S[0].b===Infinity)return 'ℝ';
+ const dec=S.some(I=>(isFinite(I.a)&&I.a%1)||(isFinite(I.b)&&I.b%1)),sp=dec?'; ':', ';
+ return S.map(I=>I.a===I.b?'{'+nf(I.a,2)+'}':(I.a===-Infinity?']−∞':(I.fa?'[':']')+nf(I.a,2))+sp+(I.b===Infinity?'+∞[':nf(I.b,2)+(I.fb?']':'['))).join(' ∪ ');}
+function bola(s,x,y,cor,cheio,r){return G.el('circle',{cx:x,cy:y,r:r||6,fill:cheio?cor:'#fff',stroke:cor,'stroke-width':2.5},s);}
+function reta(s,X,y,xr,S,cor,w){ln(s,[X(xr[0]),y],[X(xr[1]),y],GR,1.5);
+ S.forEach(I=>{if(I.a===I.b){if(I.a>=xr[0]&&I.a<=xr[1])bola(s,X(I.a),y,cor,true);return;}const a=Math.max(I.a,xr[0]),b=Math.min(I.b,xr[1]);
+  if(b>a)G.el('line',{x1:X(a),y1:y,x2:X(b),y2:y,stroke:cor,'stroke-width':w||6},s);if(isFinite(I.a)&&I.a>=xr[0]&&I.a<=xr[1])bola(s,X(I.a),y,cor,I.fa);if(isFinite(I.b)&&I.b>=xr[0]&&I.b<=xr[1])bola(s,X(I.b),y,cor,I.fb);});}
+function sinal(s,Pl,f,w){const g=x=>{const y=f(x);return y<Pl.yr[0]||y>Pl.yr[1]?NaN:y;};curva(s,Pl,x=>g(x)>=0?g(x):NaN,AZ,w||3);curva(s,Pl,x=>g(x)<=0?g(x):NaN,VM,w||3);}
+function passo(r){const p=Math.pow(10,Math.floor(Math.log10(r/5))),q=r/5/p;return p*(q<1.5?1:q<3.5?2:5);}
+function poli(a,b,c,v){v=v||'x';const t=(k,s,first)=>{if(Math.abs(k)<1e-9)return '';const ab=Math.abs(k),sn=k<0?(first?'−':' − '):(first?'':' + ');return sn+(s&&ab===1?'':nf(ab,2))+s;};
+ let r=t(a,v+'²',true);r+=t(b,v,!r);r+=t(c,'',!r);return r||'0';}
+const fat=r=>Math.abs(r)<1e-9?'x':'x'+sg(-r);
+
+const pw=(a,x)=>Math.pow(a,x),R1=v=>Math.round(v);
+const expo=(b,e)=>`${nf(b,2)}<sup>${e}</sup>`;
+
+const OP=grupo('ops','>',draw);
+function draw(){let a=+$('sa').value;if(Math.abs(a-1)<1e-9){a=1.1;$('sa').value=a;}const e=+$('se').value,K=pw(a,e),op=OP();lb('la',`base a = ${nf(a,1)}`);lb('le',`valor: ${nf(a,1)}<sup>${nf(e,1)}</sup> = ${nf(K,3)}`);
+ const Sol=solve(x=>pw(a,x)-K,op,[e]),ym=Math.max(4,K*1.5),s=G.svg($('fig'),600,360),Pl=plano(s,[-5,5],[-0.5,ym],{passo:1,passoy:passo(ym)});
+ curva(s,Pl,x=>pw(a,x),AZ,3.5);ln(s,[Pl.X(-5),Pl.Y(K)],[Pl.X(5),Pl.Y(K)],LA,2.5,'8 5');reta(s,Pl.X,Pl.Y(0),[-5,5],Sol,VE);
+ ln(s,[Pl.X(e),Pl.Y(0)],[Pl.X(e),Pl.Y(K)],GR,1,'3 3');pt(s,[Pl.X(e),Pl.Y(K)],LA,6);
+ const inv=a<1,mp={'>':'<','<':'>','≥':'≤','≤':'≥'},o2=inv?mp[op]:op,h=t=>t==='>'?'&gt;':t==='<'?'&lt;':t;
+ $('pas').innerHTML=`<div>${nf(a,1)}<sup>x</sup> ${h(op)} ${nf(a,1)}<sup>${nf(e,1)}</sup></div><div><span class="rx">${inv?'base entre 0 e 1: inverte o sinal':'base maior que 1: mantém o sinal'}</span> · x ${h(o2)} ${nf(e,1)}</div><div><span class="ve">S = ${fmtS(Sol)}</span></div>`;
+ msg('m',inv?'A curva desce: a parte acima da reta laranja fica à esquerda.':'A curva sobe: a parte acima da reta laranja fica à direita.','info');}
+['sa','se'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>
