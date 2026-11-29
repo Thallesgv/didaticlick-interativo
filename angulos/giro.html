@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O ângulo é um giro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos</div><h1 id="title">O ângulo é um giro</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">O lado OA fica parado. Arraste o ponto <b style="color:var(--orange)">B</b> e gire o outro lado em volta do vértice O.</p>
+<div class="fig" id="fig"></div><div class="big" id="med"></div><div id="m"></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="alt" id="menos">− 1°</button><button class="alt" id="mais">+ 1°</button><button class="alt" id="zero">Voltar a 0°</button></div></div>
+<div class="card"><h2>Missões</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Deixe o ângulo exatamente com cada medida.</p><div class="chips" id="mis"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const R=Math.PI/180;
+function pt(cx,cy,r,g){return {x:cx+r*Math.cos(g*R),y:cy-r*Math.sin(g*R)};}
+function arco(s,cx,cy,r,a0,a1,cor,fill){let d=a1-a0;if(d<=0)return;if(d>=359.99){G.el('circle',{cx,cy,r,fill:fill||'none',stroke:cor,'stroke-width':2.5},s);return;}
+ const p=pt(cx,cy,r,a0),q=pt(cx,cy,r,a1);const big=d>180?1:0;
+ G.el('path',{d:(fill?`M${cx},${cy} L${p.x},${p.y} `:`M${p.x},${p.y} `)+`A${r},${r} 0 ${big} 0 ${q.x},${q.y}`+(fill?' Z':''),fill:fill||'none',stroke:cor,'stroke-width':2.5},s);}
+function raio(s,cx,cy,r,g,cor,w){const p=pt(cx,cy,r,g);G.el('line',{x1:cx,y1:cy,x2:p.x,y2:p.y,stroke:cor,'stroke-width':w||4,'stroke-linecap':'round'},s);return p;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function nome(g){g=Math.round(g);if(g===0)return 'nulo';if(g<90)return 'agudo';if(g===90)return 'reto';if(g<180)return 'obtuso';if(g===180)return 'raso';if(g<360)return 'maior que o raso';return 'volta inteira';}
+function grausDe(cx,cy,p){let g=Math.atan2(cy-p.y,p.x-cx)/R;return (g+360)%360;}
+
+const W=460,H=420,cx=230,cy=210,r=150;let g=+q.get('a')||40,ult=g;const alvos=[30,45,90,135,180,270,360],feitas=new Set();
+function draw(){const s=G.svg($('fig'),W,H);
+ G.el('circle',{cx,cy,r,fill:'none',stroke:G.C.lg,'stroke-dasharray':'4 5'},s);
+ for(let k=0;k<360;k+=30){const a=pt(cx,cy,r-6,k),b=pt(cx,cy,r+6,k);G.el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:G.C.lg,'stroke-width':2},s);}
+ arco(s,cx,cy,52,0,g,G.C.or,'rgba(247,130,31,.18)');
+ if(Math.round(g)===90){G.el('rect',{x:cx,y:cy-22,width:22,height:22,fill:'none',stroke:G.C.or,'stroke-width':2},s);}
+ raio(s,cx,cy,r+20,0,G.C.navy);const b=raio(s,cx,cy,r,g,G.C.or);
+ G.el('circle',{cx,cy,r:6,fill:G.C.navy},s);tx(s,cx-14,cy+22,'O');tx(s,cx+r+30,cy-8,'A');
+ const lb=pt(cx,cy,72,g/2);tx(s,lb.x,lb.y+5,Math.round(g)+'°',{fill:G.C.or,'font-size':17});
+ const gb=G.el('g',{},s);G.el('circle',{cx:b.x,cy:b.y,r:12,fill:G.C.or,stroke:'#fff','stroke-width':3},gb);
+ const lB=pt(cx,cy,r+24,g);tx(s,lB.x,lB.y+5,'B',{fill:G.C.or});
+ G.arrasta(s,gb,p=>{let n=grausDe(cx,cy,p);// continua o giro sem pular de 359 para 0
+  let d=n-(ult%360);if(d>180)d-=360;if(d<-180)d+=360;g=G.lim(ult+d,0,360);ult=g;if(Math.abs(g-Math.round(g))<0.6)g=Math.round(g);draw();});
+ const fr={90:'um quarto de volta',180:'meia volta',270:'três quartos de volta',360:'uma volta inteira'}[Math.round(g)];
+ $('med').innerHTML=`ângulo AÔB = <span class="k">${Math.round(g)}°</span>`;
+ msg('m',`Ângulo <b>${nome(g)}</b>`+(fr?` · ${fr}`:'')+` · ${G.f1(g/360*100)}% de uma volta`,'info');
+ alvos.forEach(a=>{if(Math.round(g)===a)feitas.add(a);});$('mis').innerHTML=alvos.map(a=>`<span class="${feitas.has(a)?'g':''}">${a}°${feitas.has(a)?' ✓':''}</span>`).join('');}
+const passo=d=>{g=G.lim(Math.round(g)+d,0,360);ult=g;draw();};$('menos').onclick=()=>passo(-1);$('mais').onclick=()=>passo(1);$('zero').onclick=()=>{g=0;ult=0;draw();};draw();
+
+</script>
+</body>
+</html>

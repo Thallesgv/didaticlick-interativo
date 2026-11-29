@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comande o robô · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos</div><h1 id="title">Comande o robô</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-band" class="on">Chegar à bandeira</button><button id="tab-quad">Desenhar um quadrado</button></div>
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px" id="inst"></p>
+<div class="fig" id="fig"></div>
+<div class="row" style="justify-content:center;margin-top:8px;align-items:center;gap:6px"><b>Ande</b><button class="alt" data-c="A1">1</button><button class="alt" data-c="A2">2</button><button class="alt" data-c="A3">3</button><button class="alt" data-c="A5">5</button></div>
+<div class="row" style="justify-content:center;margin-top:6px;gap:6px"><button class="alt" data-c="E90">↺ 90° esquerda</button><button class="alt" data-c="D90">↻ 90° direita</button><button class="alt" data-c="D180">Meia-volta 180°</button></div>
+<div class="card" style="background:#F6F8FC;margin-top:10px;padding:10px"><b>Programa:</b> <span id="prog" class="muted">vazio</span><div class="big" id="giros" style="font-size:16px"></div></div>
+<div class="row" style="justify-content:center;gap:6px"><button class="or" id="run">▶ Executar</button><button class="alt" id="apaga">Apagar último</button><button class="alt" id="limpa">Limpar</button><button class="alt" id="nova">Nova fase</button></div>
+<div id="m"></div></div>
+<div class="hide" id="pn-band"></div><div class="hide" id="pn-quad"></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const R=Math.PI/180;
+function pt(cx,cy,r,g){return {x:cx+r*Math.cos(g*R),y:cy-r*Math.sin(g*R)};}
+function arco(s,cx,cy,r,a0,a1,cor,fill){let d=a1-a0;if(d<=0)return;if(d>=359.99){G.el('circle',{cx,cy,r,fill:fill||'none',stroke:cor,'stroke-width':2.5},s);return;}
+ const p=pt(cx,cy,r,a0),q=pt(cx,cy,r,a1);const big=d>180?1:0;
+ G.el('path',{d:(fill?`M${cx},${cy} L${p.x},${p.y} `:`M${p.x},${p.y} `)+`A${r},${r} 0 ${big} 0 ${q.x},${q.y}`+(fill?' Z':''),fill:fill||'none',stroke:cor,'stroke-width':2.5},s);}
+function raio(s,cx,cy,r,g,cor,w){const p=pt(cx,cy,r,g);G.el('line',{x1:cx,y1:cy,x2:p.x,y2:p.y,stroke:cor,'stroke-width':w||4,'stroke-linecap':'round'},s);return p;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function nome(g){g=Math.round(g);if(g===0)return 'nulo';if(g<90)return 'agudo';if(g===90)return 'reto';if(g<180)return 'obtuso';if(g===180)return 'raso';if(g<360)return 'maior que o raso';return 'volta inteira';}
+function grausDe(cx,cy,p){let g=Math.atan2(cy-p.y,p.x-cx)/R;return (g+360)%360;}
+
+const N=8,U=52,W=N*U+20,H=N*U+20;const DX=[1,0,-1,0],DY=[0,-1,0,1],NOMES=['leste','norte','oeste','sul'];
+let modo=q.get('quadrado')?'quad':'band',ini,band,prog=[],rob,rastro=[],rodando=false;
+function fase(){prog=[];if(modo==='quad'){ini={x:1,y:6,d:0};band=null;}
+ else{do{ini={x:rnd(0,N-1),y:rnd(0,N-1),d:rnd(0,3)};band={x:rnd(0,N-1),y:rnd(0,N-1)};}while(Math.abs(ini.x-band.x)<2||Math.abs(ini.y-band.y)<2);}
+ rob=Object.assign({},ini);rastro=[];msg('m','');draw();}
+function draw(){const s=G.svg($('fig'),W,H);
+ for(let i=0;i<=N;i++){G.el('line',{x1:10+i*U,y1:10,x2:10+i*U,y2:10+N*U,stroke:G.C.lg},s);G.el('line',{x1:10,y1:10+i*U,x2:10+N*U,y2:10+i*U,stroke:G.C.lg},s);}
+ const c=p=>({x:10+p.x*U+U/2,y:10+p.y*U+U/2});
+ rastro.forEach(([a,b])=>{const A=c(a),B=c(b);G.el('line',{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:G.C.bl,'stroke-width':5,'stroke-linecap':'round'},s);});
+ if(band){const B=c(band);G.el('line',{x1:B.x-8,y1:B.y+16,x2:B.x-8,y2:B.y-16,stroke:G.C.navy,'stroke-width':3},s);G.el('path',{d:`M${B.x-8},${B.y-16} L${B.x+14},${B.y-9} L${B.x-8},${B.y-2} Z`,fill:G.C.or},s);}
+ const R0=c(rob),ang=[0,-90,180,90][rob.d];const g=G.el('g',{transform:`translate(${R0.x},${R0.y}) rotate(${ang})`},s);
+ G.el('rect',{x:-16,y:-16,width:32,height:32,rx:8,fill:G.C.navy},g);G.el('path',{d:'M4,-9 L16,0 L4,9 Z',fill:G.C.or},g);G.el('circle',{cx:-5,cy:-6,r:3,fill:'#fff'},g);G.el('circle',{cx:-5,cy:6,r:3,fill:'#fff'},g);
+ $('prog').innerHTML=prog.length?prog.map(p=>p[0]==='A'?`ande ${p.slice(1)}`:p[0]==='E'?`gire ${p.slice(1)}° ↺`:`gire ${p.slice(1)}° ↻`).join(' · '):'vazio';
+ const gd=prog.reduce((t,p)=>t+(p[0]==='D'?+p.slice(1):p[0]==='E'?-p.slice(1):0),0);
+ $('giros').innerHTML=prog.some(p=>p[0]!=='A')?`Soma dos giros: <span class="k">${gd>0?gd+'° para a direita':gd<0?(-gd)+'° para a esquerda':'0°'}</span>`+(Math.abs(gd)%360===0&&gd?` = ${Math.abs(gd)/360} volta(s) inteira(s)`:''):'';
+ $('inst').innerHTML=modo==='quad'?'Monte um programa para o robô desenhar um <b>quadrado de lado 5</b> e terminar no ponto de partida, virado para o mesmo lado em que começou.':`O robô está virado para o <b>${NOMES[ini.d]}</b>. Monte um programa para ele chegar à <b style="color:var(--orange)">bandeira</b>.`;}
+async function run(){if(rodando||!prog.length)return;rodando=true;rob=Object.assign({},ini);rastro=[];draw();let bateu=false;
+ for(const p of prog){await new Promise(r=>setTimeout(r,380));
+  if(p[0]==='A'){for(let k=0;k<+p.slice(1);k++){const nx=rob.x+DX[rob.d],ny=rob.y+DY[rob.d];if(nx<0||ny<0||nx>=N||ny>=N){bateu=true;break;}rastro.push([{x:rob.x,y:rob.y},{x:nx,y:ny}]);rob.x=nx;rob.y=ny;draw();await new Promise(r=>setTimeout(r,160));}}
+  else{const v=+p.slice(1)/90;rob.d=((rob.d+(p[0]==='E'?v:-v))%4+4)%4;draw();}
+  if(bateu)break;}
+ rodando=false;
+ if(bateu)return msg('m','O robô bateu na borda! Confira os giros: para que lado ele estava virado?','bad');
+ if(modo==='band'){if(rob.x===band.x&&rob.y===band.y)msg('m',`Chegou! Seu programa usou ${prog.filter(p=>p[0]!=='A').length} giro(s).`,'ok');else msg('m','Ainda não chegou. Toque em Limpar ou Apagar último e ajuste.','bad');}
+ else{const lados=new Set(rastro.map(([a,b])=>[a.x,a.y,b.x,b.y].join()));const volta=rob.x===ini.x&&rob.y===ini.y&&rob.d===ini.d;
+  const pts=rastro.flatMap(([a,b])=>[a,b]);const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const ok=volta&&rastro.length===20&&Math.max(...xs)-Math.min(...xs)===5&&Math.max(...ys)-Math.min(...ys)===5;
+  const gd=prog.reduce((t,p)=>t+(p[0]==='D'?+p.slice(1):p[0]==='E'?-p.slice(1):0),0);
+  msg('m',ok?`Quadrado perfeito! Repare: os giros somam <b>${Math.abs(gd)}°</b>, uma volta inteira.`:(volta?'Voltou ao início, mas o desenho não é um quadrado de lado 5.':'O robô não terminou onde começou, virado para o mesmo lado. Tente: ande 5, gire 90°, quatro vezes.'),ok?'ok':'bad');}}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(rodando)return;prog.push(b.dataset.c);rob=Object.assign({},ini);rastro=[];msg('m','');draw();});
+$('run').onclick=run;$('apaga').onclick=()=>{if(!rodando){prog.pop();draw();}};$('limpa').onclick=()=>{if(!rodando){prog=[];rob=Object.assign({},ini);rastro=[];msg('m','');draw();}};$('nova').onclick=()=>{if(!rodando)fase();};
+['band','quad'].forEach(t=>{$('tab-'+t).onclick=()=>{if(rodando)return;modo=t;['band','quad'].forEach(u=>$('tab-'+u).classList.toggle('on',u===t));fase();};});
+$('tab-band').classList.toggle('on',modo==='band');$('tab-quad').classList.toggle('on',modo==='quad');fase();
+
+</script>
+</body>
+</html>

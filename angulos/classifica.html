@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classifique o ângulo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos</div><h1 id="title">Classifique o ângulo</h1></header>
+<main>
+
+<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div class="placar" id="placar" style="text-align:left">Acertos: 0 de 0</div><div class="placar" id="seq">Sequência: 0</div></div>
+<div class="fig" id="fig"></div>
+<div class="row" style="justify-content:center;margin-top:8px" id="bts"><button data-t="agudo">Agudo</button><button data-t="reto">Reto</button><button data-t="obtuso">Obtuso</button><button data-t="raso">Raso</button></div>
+<div id="m"></div><div class="row" style="justify-content:center;margin-top:6px"><button class="alt" id="prox">Próximo ângulo</button></div></div>
+<div class="card"><h2>Dica</h2><p style="margin:0">Compare com o canto de uma folha (90°). Menor que ele: <b>agudo</b>. Igual: <b>reto</b>. Maior, mas sem chegar a uma reta: <b>obtuso</b>. Os lados formando uma reta: <b>raso</b>.</p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const R=Math.PI/180;
+function pt(cx,cy,r,g){return {x:cx+r*Math.cos(g*R),y:cy-r*Math.sin(g*R)};}
+function arco(s,cx,cy,r,a0,a1,cor,fill){let d=a1-a0;if(d<=0)return;if(d>=359.99){G.el('circle',{cx,cy,r,fill:fill||'none',stroke:cor,'stroke-width':2.5},s);return;}
+ const p=pt(cx,cy,r,a0),q=pt(cx,cy,r,a1);const big=d>180?1:0;
+ G.el('path',{d:(fill?`M${cx},${cy} L${p.x},${p.y} `:`M${p.x},${p.y} `)+`A${r},${r} 0 ${big} 0 ${q.x},${q.y}`+(fill?' Z':''),fill:fill||'none',stroke:cor,'stroke-width':2.5},s);}
+function raio(s,cx,cy,r,g,cor,w){const p=pt(cx,cy,r,g);G.el('line',{x1:cx,y1:cy,x2:p.x,y2:p.y,stroke:cor,'stroke-width':w||4,'stroke-linecap':'round'},s);return p;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function nome(g){g=Math.round(g);if(g===0)return 'nulo';if(g<90)return 'agudo';if(g===90)return 'reto';if(g<180)return 'obtuso';if(g===180)return 'raso';if(g<360)return 'maior que o raso';return 'volta inteira';}
+function grausDe(cx,cy,p){let g=Math.atan2(cy-p.y,p.x-cx)/R;return (g+360)%360;}
+
+const W=420,H=300,cx=210,cy=170;let g,rot,feito,seq=0;
+function novo(){feito=false;msg('m','');const t=pick(['agudo','agudo','reto','obtuso','obtuso','raso']);
+ g=t==='agudo'?rnd(10,80):t==='reto'?90:t==='obtuso'?rnd(100,170):180;rot=rnd(0,11)*30+rnd(-10,10);draw();}
+function draw(){const s=G.svg($('fig'),W,H);const r=120;
+ arco(s,cx,cy,36,rot,rot+g,G.C.or,'rgba(247,130,31,.2)');
+ if(g===90){const a=pt(cx,cy,22,rot),b=pt(cx,cy,22*Math.SQRT2,rot+45),c=pt(cx,cy,22,rot+90);G.el('path',{d:`M${a.x},${a.y} L${b.x},${b.y} L${c.x},${c.y}`,fill:'none',stroke:G.C.or,'stroke-width':2},s);}
+ raio(s,cx,cy,r,rot,G.C.navy);raio(s,cx,cy,r,rot+g,G.C.navy);G.el('circle',{cx,cy,r:5,fill:G.C.navy},s);
+ if(feito){const p=pt(cx,cy,60,rot+g/2);tx(s,p.x,p.y+5,g+'°',{fill:G.C.or,'font-size':17});}}
+document.querySelectorAll('#bts button').forEach(b=>b.onclick=()=>{if(feito)return;feito=true;const ok=b.dataset.t===nome(g);placar(ok);seq=ok?seq+1:0;$('seq').textContent='Sequência: '+seq;draw();
+ msg('m',(ok?'Certo! ':'Não foi dessa vez. ')+`Ele mede <b>${g}°</b>: é <b>${nome(g)}</b>.`,ok?'ok':'bad');});
+$('prox').onclick=novo;novo();
+
+</script>
+</body>
+</html>
