@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chegue perto de 1 · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center}.lin input[type=number]{width:80px;font-size:17px;padding:4px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Dízimas Periódicas e Fração Geratriz</div><h1 id="title">Chegue perto de 1</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ln"></label><input type="range" id="sn" min="1" max="12" value="1">
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="mais">Mais um nove (zoom × 10)</button><button class="alt" id="inf">Infinitos noves</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+// divisão longa de n por d: parte inteira, algarismos, restos, início e tamanho do período
+function divide(n,d,lim){lim=lim||60;const I=Math.floor(n/d);let r=n%d;const dig=[],rest=[],visto={};
+ while(r!==0&&!(r in visto)&&dig.length<lim){visto[r]=dig.length;rest.push(r);r*=10;dig.push(Math.floor(r/d));r%=d;}
+ const ini=r===0?-1:visto[r];return {I,dig,rest,ini,per:ini<0?0:dig.length-ini,ante:ini<0?dig.length:ini,fim:r};}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':16,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||16)*0.36,t,{'font-size':fs||16,fill:fc||G.C.navy});}
+function seta(s,x1,y1,x2,y2,cor,w){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':w||2.2},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function fatores(n){const f=[];let p=2;while(n>1&&p*p<=n){while(n%p===0){f.push(p);n/=p;}p++;}if(n>1)f.push(n);return f;}
+// texto da dízima: 2,35181818...
+function escreve(o,rep){let t=o.I+',';if(o.ini<0)return o.dig.length?t+o.dig.join(''):String(o.I);
+ t+=o.dig.slice(0,o.ini).join('');const p=o.dig.slice(o.ini).join('');let k=0;while(t.length<14||k<(rep||2)){t+=p;k++;if(k>6)break;}return t+'…';}
+
+let n=1,inf=false;
+function draw(){$('sn').value=n;$('ln').textContent=inf?'Noves: infinitos':'Noves depois da vírgula: '+n;const s=G.svg($('fig'),600,260);
+ // reta de 0 a 1 em cima; lupa embaixo mostra o trecho final ampliado
+ G.el('line',{x1:40,y1:60,x2:560,y2:60,stroke:G.C.navy,'stroke-width':2},s);[0,1].forEach(v=>{const x=40+520*v;G.el('line',{x1:x,y1:52,x2:x,y2:68,stroke:G.C.navy,'stroke-width':2},s);tx(s,x,40,v);});
+ const gap=inf?0:Math.pow(10,-n),xp=40+520*(1-gap);G.el('line',{x1:40,y1:60,x2:xp,y2:60,stroke:G.C.or,'stroke-width':6},s);
+ if(!inf){G.el('circle',{cx:xp,cy:60,r:6,fill:G.C.or},s);G.el('rect',{x:Math.max(40,xp-26),y:46,width:Math.min(52,560-Math.max(40,xp-26)+4),height:28,fill:'none',stroke:G.C.bl,'stroke-width':1.5,'stroke-dasharray':'3 3'},s);}
+ tx(s,300,98,'a lupa amplia o finalzinho da reta:',{'font-size':12,fill:G.C.bl,'font-weight':400});
+ G.el('rect',{x:30,y:110,width:540,height:110,rx:12,fill:'#F4F7FD',stroke:G.C.bl,'stroke-width':1.5},s);
+ G.el('line',{x1:60,y1:170,x2:540,y2:170,stroke:G.C.navy,'stroke-width':2},s);
+ if(!inf){// janela de largura 3*gap terminando em 1 (com folga)
+  const a=1-3*gap,X=v=>60+480*(v-a)/(3.2*gap);G.el('line',{x1:60,y1:170,x2:X(1-gap),y2:170,stroke:G.C.or,'stroke-width':6},s);
+  G.el('line',{x1:X(1-gap),y1:150,x2:X(1-gap),y2:190,stroke:G.C.or,'stroke-width':2},s);G.el('line',{x1:X(1),y1:150,x2:X(1),y2:190,stroke:G.C.navy,'stroke-width':2},s);
+  tx(s,X(1),140,'1');tx(s,X(1-gap),140,'0,'+'9'.repeat(Math.min(n,8))+(n>8?'…9':''),{'font-size':13,fill:G.C.or});
+  G.el('rect',{x:X(1-gap),y:178,width:X(1)-X(1-gap),height:12,fill:'#FDE2E2'},s);tx(s,(X(1-gap)+X(1))/2,210,'falta 0,'+'0'.repeat(Math.min(n-1,8))+(n>9?'…':'')+'1',{'font-size':12,fill:G.C.rd});}
+ else{G.el('line',{x1:60,y1:170,x2:500,y2:170,stroke:G.C.or,'stroke-width':6},s);G.el('circle',{cx:500,cy:170,r:7,fill:G.C.or},s);tx(s,500,145,'0,999… = 1');tx(s,300,205,'não sobra distância nenhuma: os dois pontos são o mesmo',{'font-size':13,fill:G.C.gr});}
+ tx(s,300,248,inf?'falta: 0':`a cada nove a falta fica 10 vezes menor`,{'font-size':13,fill:G.C.gy,'font-weight':400});
+ $('res').innerHTML=inf?'0,999… = <span class="k">1</span>':`0,${'9'.repeat(n)} + 0,${'0'.repeat(n-1)}1 = <span class="k">1</span>`;
+ msg('m',inf?'Com infinitos noves não existe nenhum número entre 0,999… e 1. Pela geratriz: 9/9 = 1.':`Com ${n} nove${n>1?'s':''}, ainda falta 1/${Math.pow(10,n).toLocaleString('pt-BR')}. Aumente os noves: a falta encolhe sem parar.`,inf?'ok':'info');}
+$('mais').onclick=()=>{inf=false;n=Math.min(12,n+1);draw();};$('inf').onclick=()=>{inf=true;draw();};$('sn').oninput=()=>{inf=false;n=+$('sn').value;draw();};draw();
+
+</script>
+</body>
+</html>
