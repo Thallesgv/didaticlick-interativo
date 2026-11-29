@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deslize um cruzamento sobre o outro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Retas Paralelas e Transversais</div><h1 id="title">Deslize um cruzamento sobre o outro</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div><label class="l">Deslizar a reta s pela transversal</label><input type="range" id="sl" min="0" max="100" value="0">
+<label class="l" id="ra"></label><input type="range" id="sa" min="20" max="160" value="60"><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const R=Math.PI/180;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+// setor de ângulo em SVG (y para baixo): ângulos matemáticos em graus, anti-horário
+function setor(s,cx,cy,a1,a2,r,fill,stroke){const p1=[cx+r*Math.cos(a1*R),cy-r*Math.sin(a1*R)],p2=[cx+r*Math.cos(a2*R),cy-r*Math.sin(a2*R)];const big=((a2-a1)%360+360)%360>180?1:0;
+ return G.el('path',{d:`M${cx},${cy} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} 0 ${p2[0]},${p2[1]} Z`,fill:fill||'none',stroke:stroke||'none','stroke-width':2},s);}
+
+function draw(){const u=+$('sl').value/100,ang=+$('sa').value,t=ang*R,s=G.svg($('fig'),560,340),ya=110,yb0=260,yb=yb0-(yb0-ya)*u,X0=250;
+ $('ra').textContent=`Inclinação da transversal: ${ang}°`;
+ const xa=X0+(yb0-ya)/Math.tan(t),xb=xa-(yb-ya)/Math.tan(t);
+ G.el('line',{x1:xa-300*Math.cos(t),y1:ya+300*Math.sin(t),x2:xa+300*Math.cos(t),y2:ya-300*Math.sin(t),stroke:G.C.bl,'stroke-width':3},s);
+ G.el('line',{x1:10,y1:ya,x2:550,y2:ya,stroke:G.C.navy,'stroke-width':3},s);
+ const C=['rgba(247,130,31,.6)','rgba(36,87,214,.45)','rgba(21,128,61,.45)','rgba(122,75,181,.45)'],SE=[[0,ang],[ang,180],[180,180+ang],[180+ang,360]];
+ SE.forEach(([a,b],i)=>setor(s,xa,ya,a,b,34,C[i],'#fff'));
+ G.el('line',{x1:10,y1:yb,x2:550,y2:yb,stroke:G.C.or,'stroke-width':3,opacity:.9},s);SE.forEach(([a,b],i)=>setor(s,xb,yb,a,b,48,'none',C[i].replace(/,[.\d]+\)/,',1)')).setAttribute('stroke-width',3));
+ tx(s,540,ya-8,'r');tx(s,540,yb+20,'s',{fill:G.C.or});
+ msg('m',u>0.98?`Encaixou! Cada ângulo de s caiu sobre o ângulo de r da mesma posição: são os correspondentes. Medidas: ${ang}° e ${180-ang}°.`:'Deslize a reta s (laranja) pela transversal até ela cair sobre r. Os contornos coloridos vão parar exatamente sobre os setores da mesma cor.','info');}
+$('sl').oninput=draw;$('sa').oninput=draw;draw();
+
+</script>
+</body>
+</html>
