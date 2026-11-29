@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cabe no cristal? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Cabe no cristal?</h1></header>
+<main>
+<div class="card"><h2>L(y) = 30 − 2y ÷ tg 60°</h2><p class="muted" style="margin-top:0">Mude a largura e a altura da caixa da gema e o corte dos cantos do cristal (arraste ou use − e +). A caixa fica apoiada no lado de baixo da seção, um triângulo de 30 mm de lado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sw"><b>Largura da caixa</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Altura da caixa</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Corte dos cantos</b><input type="range"><span></span></div><div class="kpi"><div>Largura livre no topo<b id="k1"></b></div><div>Lado reto da base<b id="k2"></b></div><div class="o">Cabe?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6,TG=a=>Math.tan(a*RAD);
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+// Raio vertical que entra em x0 num pavilhão de ângulo P (meia-largura 1). Devolve pontos (unidades da gema) e o fim: 'sobe' ou 'vaza'.
+function TRACA(P,n,x0){const h=TG(P),C=Math.asin(1/n)/RAD,fa=[[[-1,0],[0,-h]],[[0,-h],[1,0]]];let p=[x0,0],d=[0,-1];const pts=[[x0,0.45],[x0,0]],inc=[];
+ for(let k=0;k<6;k++){let best=null;for(const [a,b] of fa){const ex=b[0]-a[0],ey=b[1]-a[1],den=d[0]*ey-d[1]*ex;if(Math.abs(den)<1e-12)continue;
+   const t=((a[0]-p[0])*ey-(a[1]-p[1])*ex)/den,u=((a[0]-p[0])*d[1]-(a[1]-p[1])*d[0])/den;if(t>1e-9&&u>=-1e-9&&u<=1+1e-9&&(!best||t<best[0]))best=[t,a,b];}
+  if(!best){if(d[1]>0){const qx=p[0]+d[0]*(-p[1])/d[1];pts.push([qx,0],[qx+d[0]/d[1]*0.45,0.45]);return {pts,fim:'sobe',inc};}return {pts,fim:'preso',inc};}
+  const [t,a,b]=best,qq=[p[0]+d[0]*t,p[1]+d[1]*t];pts.push(qq);const ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey);let nx=-ey/L,ny=ex/L;if(nx*d[0]+ny*d[1]>0){nx=-nx;ny=-ny;}
+  const ci=-(nx*d[0]+ny*d[1]),ang=Math.acos(Math.max(-1,Math.min(1,ci)))/RAD;inc.push(ang);if(ang<C)return {pts,fim:'vaza',inc,sai:[qq,[d[0],d[1]]]};
+  d=[d[0]+2*ci*nx,d[1]+2*ci*ny];p=qq;}
+ return {pts,fim:'preso',inc};}
+function GEMAPAV(P,n,x0,cx,yg,k){const h=TG(P);let g=PG([[cx-k,yg],[cx+k,yg],[cx,yg+h*k]],GEMA_C,'stroke="'+GEMA_E+'" stroke-width="1.5"')+LN(cx-k-10,yg,cx+k+10,yg,'#9CA3AF',1,'3 3');
+ const r=TRACA(P,n,x0);g+=PL(r.pts.map(([x,y])=>[cx+x*k,yg-y*k]),r.fim=='sobe'?'#F2B705':VERM,2.5);
+ if(r.fim=='vaza'){const [qq]=r.sai;g+=LN(cx+qq[0]*k,yg-qq[1]*k,cx+qq[0]*k+(qq[0]>0?14:-14),yg-qq[1]*k+30,VERM,2,'4 3');}
+ return {g,r};}
+const SW=SL('sw',2,28,0.1,20,()=>draw(),v=>F(v,1)+' mm'),SD=SL('sd',1,24,0.1,12,()=>draw(),v=>F(v,1)+' mm'),SC=SL('sc',0,10,0.5,3,()=>draw(),v=>F(v,1)+' mm');
+const L=y=>30-2*y/TG(60),base=()=>30-2*SC.get(),cabe=(w,d)=>w<=Math.min(L(d),base())+0.06;
+MIS.def(()=>[
+ ['Encaixe a caixa do Seu Benedito: <b>17,0 × 11,3 mm</b>, cristal com cantos cortados a <b>6 mm</b>.',()=>q(SW.get(),17)&&q(SD.get(),11.3)&&q(SC.get(),6)&&cabe(17,11.3),'Passa raspando: L(11,3) ≈ 16,95 mm; a coroa, mais estreita no alto, resolve.',()=>'17,0 × 11,3 e cantos de 6 mm.'],
+ ['Com largura <b>17,0</b>, ache a <b>maior altura</b> (de 0,1 em 0,1 mm) que ainda cabe.',()=>q(SW.get(),17)&&cabe(17,SD.get())&&!cabe(17,SD.get()+0.1),()=>F(SD.get(),1)+' mm: (30 − 17) ÷ 1,155 ≈ 11,26; com a folga de 0,06 mm do simulador, 11,3 ainda passa.',()=>!q(SW.get(),17)?'Largura 17,0.':cabe(17,SD.get())?'Cabe: suba.':'Não cabe: desça.'],
+ ['Com cantos de 6 mm, ache a <b>maior largura</b> de uma gema baixa, de <b>6,0 mm</b> de altura.',()=>q(SD.get(),6)&&q(SC.get(),6)&&cabe(SW.get(),6)&&!cabe(SW.get()+0.1,6),()=>F(SW.get(),1)+' mm: agora quem limita é o lado reto da base (18 mm), e não a inclinação.',()=>!q(SD.get(),6)||!q(SC.get(),6)?'Altura 6,0 e cantos de 6 mm.':cabe(SW.get(),6)?'Cabe: alargue.':'Não cabe: estreite.']]);
+function draw(){const W=340,H=240,k=9,x0=35,y0=215,c=SC.get(),s=30,h=s*Math.sqrt(3)/2;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const A=[0,0],B=[s,0],Cc=[s/2,h],pt=(p,q2,t)=>[p[0]+(q2[0]-p[0])*t,p[1]+(q2[1]-p[1])*t],T=([x,y])=>[x0+x*k,y0-y*k];
+ g+=PG([A,B,Cc].map(T),'none','stroke="#CBD5E1" stroke-dasharray="3 3"');
+ const poly=[pt(A,B,c/s),pt(A,B,1-c/s),pt(B,Cc,c/s),pt(B,Cc,1-c/s),pt(Cc,A,c/s),pt(Cc,A,1-c/s)];g+=PG(poly.map(T),GEMA_C,'stroke="'+GEMA_E+'" stroke-width="1.5"');
+ const w=SW.get(),d=SD.get(),ok=cabe(w,d);g+=RC(x0+(s-w)/2*k,y0-d*k,w*k,d*k,ok?'rgba(232,93,4,0.15)':'rgba(217,69,47,0.25)','stroke="'+(ok?ORANGE:VERM)+'" stroke-width="2"');
+ g+=TX(170,22,ok?'cabe':'não cabe',{fs:14,c:ok?GEMA_E:VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(Math.max(L(d),0),2)+' mm';$('k2').textContent=F(base(),1)+' mm';$('k3').textContent=ok?'sim':'não';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
