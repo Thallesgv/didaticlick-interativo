@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arraste os vértices e siga o incentro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Pontos Notáveis do Triângulo</div><h1 id="title">Arraste os vértices e siga o incentro</h1></header>
+<main>
+
+<div class="card"><div class="ex"><button id="bc">Circunferência inscrita</button><button id="bb">Bissetrizes</button><button class="alt" id="bo">Comparar com O</button></div>
+<div class="fig" id="fig"></div><p class="dica">Arraste os vértices (bolinhas). 1 unidade = 1 quadradinho da malha.</p><div class="passos" id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=v=>String(+(+v).toFixed(1)).replace('.',',').replace('-','−');
+const R=Math.PI/180,U=40;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',VE='#15803D',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+// mesma cor = mesmo ponto em todo o livro: O azul, I verde, G laranja, H roxo
+const CO=AZ,CI=VE,CG=LA,CH=RX;
+function lb(id,t){$(id).textContent=t;}
+const di=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+function circ(P){const[[ax,ay],[bx,by],[cx,cy]]=P,d=2*(ax*(by-cy)+bx*(cy-ay)+cx*(ay-by));if(Math.abs(d)<1e-6)return null;
+ return [((ax*ax+ay*ay)*(by-cy)+(bx*bx+by*by)*(cy-ay)+(cx*cx+cy*cy)*(ay-by))/d,((ax*ax+ay*ay)*(cx-bx)+(bx*bx+by*by)*(ax-cx)+(cx*cx+cy*cy)*(bx-ax))/d];}
+function inc(P){const a=di(P[1],P[2]),b=di(P[0],P[2]),c=di(P[0],P[1]),s=a+b+c;return [(a*P[0][0]+b*P[1][0]+c*P[2][0])/s,(a*P[0][1]+b*P[1][1]+c*P[2][1])/s];}
+const bar=P=>[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+function ort(P){const O=circ(P),g=bar(P);return O?[3*g[0]-2*O[0],3*g[1]-2*O[1]]:null;}
+function pe(p,q,r){const dx=r[0]-q[0],dy=r[1]-q[1],t=((p[0]-q[0])*dx+(p[1]-q[1])*dy)/(dx*dx+dy*dy);return [q[0]+t*dx,q[1]+t*dy];}
+function ang(V,P,Q){const a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]);let d=Math.abs(a-b);if(d>Math.PI)d=2*Math.PI-d;return d/R;}
+function ln(s,p,q,cor,w,tr,op){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round',opacity:op||1},s);}
+function retaS(s,p,q,cor,w,tr){const e=G.estende({x:p[0],y:p[1]},{x:q[0],y:q[1]},s.W,s.H);if(e[0])ln(s,[e[0].x,e[0].y],[e[1].x,e[1].y],cor,w,tr);}
+function pto(s,p,cor,nome,dx,dy,r){G.el('circle',{cx:p[0],cy:p[1],r:r||7,fill:cor,stroke:'#fff','stroke-width':2},s);if(nome)tx(s,p[0]+(dx??14),p[1]+(dy??-10),nome,{fill:cor});}
+function reto(s,Q,P1,P2,cor){const u=(a,b)=>{const n=di(a,b)||1;return [(b[0]-a[0])/n,(b[1]-a[1])/n];},a=u(Q,P1),b=u(Q,P2),k=11;
+ G.el('polyline',{points:`${Q[0]+a[0]*k},${Q[1]+a[1]*k} ${Q[0]+(a[0]+b[0])*k},${Q[1]+(a[1]+b[1])*k} ${Q[0]+b[0]*k},${Q[1]+b[1]*k}`,fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+function triS(s,P,o){o=o||{};G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:o.fill||AZC,stroke:o.cor||G.C.navy,'stroke-width':o.w||3,'stroke-linejoin':'round'},s);}
+// vértices arrastáveis: V é um vetor de pontos; nomes nas pontas
+function vertices(s,V,nomes,cb,cor,box){box=box||[20,20,s.W-20,s.H-20];const g=bar(V.length===3?V:[V[0],V[1],V[1]]);
+ V.forEach((p,i)=>{const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:10,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},h);
+  if(nomes){const dx=p[0]-g[0],dy=p[1]-g[1],n=Math.hypot(dx,dy)||1;tx(s,p[0]+dx/n*22,p[1]+dy/n*22+5,nomes[i]);}
+  G.arrasta(s,h,q=>{V[i]=[G.lim(q.x,box[0],box[2]),G.lim(q.y,box[1],box[3])];cb();});});}
+function tipo(P){const a=[ang(P[0],P[1],P[2]),ang(P[1],P[0],P[2]),ang(P[2],P[0],P[1])],m=Math.max(...a);return m>90.8?'obtusângulo':m>89.2?'retângulo':'acutângulo';}
+function dentro(P,p){const s=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const d1=s(P[0],P[1],p),d2=s(P[1],P[2],p),d3=s(P[2],P[0],p);return !((d1<-1||d2<-1||d3<-1)&&(d1>1||d2>1||d3>1));}
+const md=(p,q)=>nf(di(p,q)/U);
+
+let V=[[120,340],[500,340],[220,110]],vc=true,vb=true,vo=false;
+function draw(){$('bc').className=vc?'on':'alt';$('bb').className=vb?'on':'alt';$('bo').className=vo?'on':'alt';const s=G.svg($('fig'),600,420);for(let x=0;x<=600;x+=U)G.el('line',{x1:x,y1:0,x2:x,y2:s.H,stroke:'#EEF1F6'},s);for(let y=0;y<=s.H;y+=U)G.el('line',{x1:0,y1:y,x2:600,y2:y,stroke:'#EEF1F6'},s);
+ triS(s,V);const I=inc(V),Q=[[1,2],[2,0],[0,1]].map(([i,j])=>pe(I,V[i],V[j])),r=di(I,Q[0]);
+ if(vb)V.forEach(p=>ln(s,p,I,CI,2));
+ if(vc)G.el('circle',{cx:I[0],cy:I[1],r,fill:'rgba(21,128,61,0.08)',stroke:CI,'stroke-width':2.5},s);
+ Q.forEach((q,k)=>{ln(s,I,q,LA,2,'5 4');reto(s,q,I,V[(k+1)%3],LA);});
+ if(vo){const O=circ(V);if(O){G.el('circle',{cx:O[0],cy:O[1],r:di(O,V[0]),fill:'none',stroke:CO,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);pto(s,O,CO,'O',14,-10,6);}}
+ pto(s,I,CI,'I',14,-10,8);vertices(s,V,'ABC',draw);
+ const a=[ang(V[0],V[1],V[2]),ang(V[1],V[0],V[2]),ang(V[2],V[0],V[1])];
+ $('pas').innerHTML=`<div>Distâncias de I aos lados: ${Q.map(q=>md(I,q)).join(' · ')}<small>sempre iguais: o raio r da circunferência inscrita</small></div><div>Metades dos ângulos: ${a.map(x=>nf(x/2)+'°').join(', ')}</div>`;
+ msg('m',tipo(V)==='obtusângulo'?'Mesmo com um ângulo obtuso, o incentro continua dentro do triângulo.':'As três bissetrizes se cruzam em I. Tente levar I para fora: não dá.','ok');}
+$('bc').onclick=()=>{vc=!vc;draw();};$('bb').onclick=()=>{vb=!vb;draw();};$('bo').onclick=()=>{vo=!vo;draw();};draw();
+
+</script>
+</body>
+</html>
