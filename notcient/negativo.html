@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desça a escada das potências · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+.cf{background:#FDE3CC;border-radius:6px;padding:0 5px}.xp{background:#DCE6FB;border-radius:6px;padding:0 5px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">Desça a escada das potências</h1></header>
+<main>
+
+<div class="card"><label class="l">Base</label><div class="ex"><button id="b10">10</button><button id="b2">2</button></div>
+<div class="fig" id="fig"></div>
+<label class="l" id="ln"></label><input type="range" id="sn" min="-6" max="4" value="0">
+<div class="ex"><button class="alt" id="desce">Descer (÷ base)</button><button class="alt" id="sobe">Subir (× base)</button></div>
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const MENOS='−';
+const br=(v,d)=>(+(+v).toFixed(d===undefined?3:d)).toLocaleString('pt-BR',{maximumFractionDigits:d===undefined?3:d});
+const ex=e=>String(e).replace('-',MENOS);
+const sup=t=>String(t).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^(−?-?[0-9a-z]+)/g,(m,a)=>'<sup>'+ex(a)+'</sup>');
+const pw=(b,e)=>`${b}<sup>${ex(e)}</sup>`;
+// texto SVG com expoentes: 'a × 10^{-3}'
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);
+ String(t).split(/(\^\{[^}]*\}|\^−?-?[0-9a-z]+)/).forEach((pt,i,arr)=>{if(!pt)return;const sp=pt.startsWith('^');const ts=G.el('tspan',sp?{'font-size':'0.66em',dy:'-0.55em'}:(i>0&&arr[i-1]&&arr[i-1].startsWith('^')?{dy:'0.55em'}:{}),e);
+  ts.textContent=sp?ex(pt.replace(/[\^{}]/g,'')):pt;});return e;}
+function sci(v){if(v===0)return {a:0,e:0};let e=Math.floor(Math.log10(Math.abs(v)));let a=+(v/Math.pow(10,e)).toPrecision(4);if(Math.abs(a)>=10){a=+(a/10).toPrecision(4);e++;}return {a,e};}
+const fsci=(a,e)=>`${br(a)} × 10<sup>${ex(e)}</sup>`;
+function seta(s,x1,y1,x2,y2,cor){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':2.5},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function abas(ids,ini,cb){const go=t=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};ids.forEach(t=>$('tab-'+t).onclick=()=>go(t));go(ini);}
+
+let b=q.get('b')==='2'?2:10,n=b===2?-1:0;
+const frac=k=>k>=0?Math.pow(b,k).toLocaleString('pt-BR'):(b===10?(Math.pow(10,k)).toLocaleString('pt-BR',{maximumFractionDigits:8}):'1/'+Math.pow(2,-k));
+function draw(){$('b10').className=b===10?'on':'alt';$('b2').className=b===2?'on':'alt';$('sn').min=b===2?-6:-4;$('sn').max=b===2?4:3;n=G.lim(n,+$('sn').min,+$('sn').max);$('sn').value=n;
+ $('ln').textContent=`Expoente: ${ex(n)}`;const s=G.svg($('fig'),600,330);
+ // escada
+ const ks=[];for(let k=+$('sn').max;k>=+$('sn').min;k--)ks.push(k);const w=600/ks.length;
+ ks.forEach((k,i)=>{const x=i*w+4,on=k===n;G.el('rect',{x,y:10,width:w-8,height:50,rx:8,fill:on?'#F7821F':k<0?'#FDE2E2':k===0?'#FDE3CC':'#DCE6FB',stroke:'#0E2354','stroke-width':on?2.5:1},s);
+  tx(s,x+(w-8)/2,32,`${b}^{${k}}`,{'font-size':w>60?15:12,fill:on?'#fff':G.C.navy});tx(s,x+(w-8)/2,52,frac(k),{'font-size':w>60?11:9,'font-weight':400,fill:on?'#fff':G.C.gy});});
+ // figura: quadrado unidade
+ const L=200,ox=200,oy=100;
+ if(n>=0){const v=Math.pow(b,n),cols=Math.min(v,b===2?8:10),rows=Math.ceil(Math.min(v,100)/cols),u=Math.min(L/rows,560/cols,40);
+  if(v<=100){for(let i=0;i<v;i++)G.el('rect',{x:300-cols*u/2+(i%cols)*u,y:oy+Math.floor(i/cols)*u,width:u-2,height:u-2,fill:'#8FA9E8',stroke:'#0E2354'},s);}
+  else{tx(s,300,200,`${v.toLocaleString('pt-BR')} quadrados unidade`,{'font-size':18});}
+  tx(s,300,322,n===0?'o inteiro: 1':`${b}^{${n}} = ${v.toLocaleString('pt-BR')} inteiros`,{'font-size':14});}
+ else{G.el('rect',{x:ox,y:oy,width:L,height:L,fill:'#fff',stroke:'#0E2354','stroke-width':2},s);
+  if(b===2){let w2=L,h2=L;for(let j=0;j<-n;j++){if(j%2===0)w2/=2;else h2/=2;}
+   G.el('rect',{x:ox,y:oy+L-h2,width:w2,height:h2,fill:'#F2A766',stroke:'#0E2354'},s);
+   let ww=L,hh=L;for(let j=0;j<-n;j++){if(j%2===0){ww/=2;G.el('line',{x1:ox+ww,y1:oy+L-hh,x2:ox+ww,y2:oy+L,stroke:'#0E2354','stroke-dasharray':'4 3'},s);}else{hh/=2;G.el('line',{x1:ox,y1:oy+L-hh,x2:ox+ww,y2:oy+L-hh,stroke:'#0E2354','stroke-dasharray':'4 3'},s);}}}
+  else{const k=-n;if(k===1){for(let i=1;i<10;i++)G.el('line',{x1:ox+i*L/10,y1:oy,x2:ox+i*L/10,y2:oy+L,stroke:'#B7C8F2'},s);G.el('rect',{x:ox,y:oy,width:L/10,height:L,fill:'#F2A766',stroke:'#0E2354'},s);}
+   else{for(let i=1;i<10;i++){G.el('line',{x1:ox+i*L/10,y1:oy,x2:ox+i*L/10,y2:oy+L,stroke:'#B7C8F2'},s);G.el('line',{x1:ox,y1:oy+i*L/10,x2:ox+L,y2:oy+i*L/10,stroke:'#B7C8F2'},s);}
+    G.el('rect',{x:ox,y:oy+L-L/10,width:L/10,height:L/10,fill:'#F2A766',stroke:'#0E2354'},s);
+    if(k>=3){G.el('rect',{x:ox+L+30,y:oy+40,width:120,height:120,fill:'#fff',stroke:'#F7821F','stroke-width':2},s);G.el('line',{x1:ox+L/10,y1:oy+L-L/10,x2:ox+L+30,y2:oy+40,stroke:'#F7821F','stroke-dasharray':'4 3'},s);
+     G.el('line',{x1:ox+L/10,y1:oy+L,x2:ox+L+30,y2:oy+160,stroke:'#F7821F','stroke-dasharray':'4 3'},s);
+     if(k===3){for(let i=1;i<10;i++)G.el('line',{x1:ox+L+30+i*12,y1:oy+40,x2:ox+L+30+i*12,y2:oy+160,stroke:'#FDE3CC'},s);G.el('rect',{x:ox+L+30,y:oy+40,width:12,height:120,fill:'#F7821F'},s);}
+     else{G.el('rect',{x:ox+L+30,y:oy+148,width:12,height:12,fill:'#F7821F'},s);tx(s,ox+L+90,oy+185,'zoom ×10',{'font-size':12});if(k>4)tx(s,ox+L+90,oy+202,'e mais zoom…',{'font-size':12});}}}}
+  tx(s,300,322,`${b}^{${n}} = ${frac(n)} do inteiro`,{'font-size':14});}
+ $('res').innerHTML=`${pw(b,n)} = ${n<0?`1/${pw(b,-n)} = `:''}<span class="k">${frac(n)}</span>`;
+ msg('m',n>0?`Cada degrau para cima multiplica por ${b}.`:n===0?`${pw(b,0)} = 1: é o inteiro. Desça mais um degrau e divida por ${b}.`:
+  `Descendo ${-n} degrau${-n>1?'s':''} abaixo do zero, dividimos o inteiro por ${b} ${-n} vez${-n>1?'es':''}: ${pw(b,n)} = 1/${pw(b,-n)}. O número continua positivo, só fica menor que 1.`,n<0?'ok':'info');}
+$('sn').oninput=()=>{n=+$('sn').value;draw();};$('desce').onclick=()=>{n--;draw();};$('sobe').onclick=()=>{n++;draw();};
+$('b10').onclick=()=>{b=10;draw();};$('b2').onclick=()=>{b=2;draw();};draw();
+
+</script>
+</body>
+</html>

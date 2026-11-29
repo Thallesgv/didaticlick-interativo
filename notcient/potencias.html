@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte potências com quadradinhos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+.cf{background:#FDE3CC;border-radius:6px;padding:0 5px}.xp{background:#DCE6FB;border-radius:6px;padding:0 5px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">Monte potências com quadradinhos</h1></header>
+<main>
+
+<div class="card"><label class="l">Base</label><div class="ex" id="bs"></div>
+<div class="fig" id="fig"></div>
+<label class="l" id="ln"></label><input type="range" id="sn" min="0" max="10" value="4">
+<div class="ex"><button class="alt" id="desce">Descer um degrau</button><button class="alt" id="sobe">Subir um degrau</button></div>
+<div class="big" id="res"></div><div id="esc"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const MENOS='−';
+const br=(v,d)=>(+(+v).toFixed(d===undefined?3:d)).toLocaleString('pt-BR',{maximumFractionDigits:d===undefined?3:d});
+const ex=e=>String(e).replace('-',MENOS);
+const sup=t=>String(t).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^(−?-?[0-9a-z]+)/g,(m,a)=>'<sup>'+ex(a)+'</sup>');
+const pw=(b,e)=>`${b}<sup>${ex(e)}</sup>`;
+// texto SVG com expoentes: 'a × 10^{-3}'
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);
+ String(t).split(/(\^\{[^}]*\}|\^−?-?[0-9a-z]+)/).forEach((pt,i,arr)=>{if(!pt)return;const sp=pt.startsWith('^');const ts=G.el('tspan',sp?{'font-size':'0.66em',dy:'-0.55em'}:(i>0&&arr[i-1]&&arr[i-1].startsWith('^')?{dy:'0.55em'}:{}),e);
+  ts.textContent=sp?ex(pt.replace(/[\^{}]/g,'')):pt;});return e;}
+function sci(v){if(v===0)return {a:0,e:0};let e=Math.floor(Math.log10(Math.abs(v)));let a=+(v/Math.pow(10,e)).toPrecision(4);if(Math.abs(a)>=10){a=+(a/10).toPrecision(4);e++;}return {a,e};}
+const fsci=(a,e)=>`${br(a)} × 10<sup>${ex(e)}</sup>`;
+function seta(s,x1,y1,x2,y2,cor){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':2.5},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function abas(ids,ini,cb){const go=t=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};ids.forEach(t=>$('tab-'+t).onclick=()=>go(t));go(ini);}
+
+const MAX={2:10,3:6,5:4,10:3};let b=2,n=q.get('z')?3:4;
+$('bs').innerHTML=[2,3,5,10].map(v=>`<button data-b="${v}">${v}</button>`).join('');
+[...$('bs').children].forEach(x=>x.onclick=()=>{b=+x.dataset.b;n=Math.min(n,MAX[b]);draw();});
+function draw(){$('sn').max=MAX[b];$('sn').value=n;[...$('bs').children].forEach(x=>x.className=+x.dataset.b===b?'on':'alt');
+ const c=Math.pow(b,Math.ceil(n/2)),l=Math.pow(b,Math.floor(n/2)),u=Math.min(46,520/c,300/l),s=G.svg($('fig'),560,330),ox=(560-c*u)/2,oy=(320-l*u)/2;
+ const pc=n?Math.pow(b,Math.ceil((n-1)/2)):1,pr=n?Math.pow(b,Math.floor((n-1)/2)):1;const CS=['#FDE3CC','#DCE6FB','#DCFCE7','#EBDDF7','#FDE2E2','#E0F2FE','#FEF3C7','#E5E7EB','#FCE7F3','#CCFBF1'];
+ for(let i=0;i<c;i++)for(let j=0;j<l;j++){const g=Math.floor(i/pc)+Math.floor(j/pr);G.el('rect',{x:ox+i*u,y:oy+j*u,width:u,height:u,fill:n?CS[g%CS.length]:'#F7821F',stroke:'#0F2557','stroke-width':u>6?1:.3},s);}
+ const v=Math.pow(b,n);$('ln').textContent=`Expoente: ${n}`;
+ $('res').innerHTML=`${pw(b,n)} = ${n>=2?Array(n).fill(b).join(' · ')+' = ':''}<span class="k">${v.toLocaleString('pt-BR')}</span>`;
+ $('esc').innerHTML='<table class="co"><tr>'+[...Array(MAX[b]+1).keys()].map(k=>`<th style="${k===n?'background:#F7821F;color:#fff':''}">${pw(b,k)}</th>`).join('')+'</tr><tr>'+[...Array(MAX[b]+1).keys()].map(k=>`<td style="${k===n?'font-weight:700':''}">${Math.pow(b,k).toLocaleString('pt-BR')}</td>`).join('')+'</tr></table>';
+ msg('m',n===0?`Expoente 0: descendo da escada (${b} ÷ ${b}) sobra <b>1</b> quadradinho. Por isso ${pw(b,0)} = 1.`:
+  n===1?`Expoente 1: a base aparece uma vez só. ${pw(b,1)} = ${b}.`:`Cada cor é uma cópia de ${pw(b,n-1)} = ${Math.pow(b,n-1).toLocaleString('pt-BR')}: são ${b} cópias, então ${pw(b,n)} = ${b} · ${Math.pow(b,n-1).toLocaleString('pt-BR')}.`,n===0?'ok':'info');}
+$('sn').oninput=()=>{n=+$('sn').value;draw();};$('desce').onclick=()=>{if(n>0){n--;draw();}};$('sobe').onclick=()=>{if(n<MAX[b]){n++;draw();}};draw();
+
+</script>
+</body>
+</html>
