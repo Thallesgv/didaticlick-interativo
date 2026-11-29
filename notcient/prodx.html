@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Potência de um produto · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.tabs{display:none!important}
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:center}
+.cf{background:#FDE3CC;border-radius:6px;padding:0 5px}.xp{background:#DCE6FB;border-radius:6px;padding:0 5px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Potências e Notação Científica</div><h1 id="title">Potência de um produto</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-prod">a<sup>m</sup> · a<sup>n</sup></button><button id="tab-quoc">a<sup>m</sup> ÷ a<sup>n</sup></button><button id="tab-pot">(a<sup>m</sup>)<sup>n</sup></button>
+<button id="tab-prodx">(a · b)<sup>n</sup></button><button id="tab-quox">(a ÷ b)<sup>n</sup></button></div>
+<div class="card"><div class="fig" id="fig"></div>
+<label class="l" id="lm"></label><input type="range" id="sm" min="1" max="6" value="3">
+<label class="l" id="lnn"></label><input type="range" id="sn" min="1" max="5" value="2">
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>window.FIXO='prodx';</script>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const MENOS='−';
+const br=(v,d)=>(+(+v).toFixed(d===undefined?3:d)).toLocaleString('pt-BR',{maximumFractionDigits:d===undefined?3:d});
+const ex=e=>String(e).replace('-',MENOS);
+const sup=t=>String(t).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^(−?-?[0-9a-z]+)/g,(m,a)=>'<sup>'+ex(a)+'</sup>');
+const pw=(b,e)=>`${b}<sup>${ex(e)}</sup>`;
+// texto SVG com expoentes: 'a × 10^{-3}'
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);
+ String(t).split(/(\^\{[^}]*\}|\^−?-?[0-9a-z]+)/).forEach((pt,i,arr)=>{if(!pt)return;const sp=pt.startsWith('^');const ts=G.el('tspan',sp?{'font-size':'0.66em',dy:'-0.55em'}:(i>0&&arr[i-1]&&arr[i-1].startsWith('^')?{dy:'0.55em'}:{}),e);
+  ts.textContent=sp?ex(pt.replace(/[\^{}]/g,'')):pt;});return e;}
+function sci(v){if(v===0)return {a:0,e:0};let e=Math.floor(Math.log10(Math.abs(v)));let a=+(v/Math.pow(10,e)).toPrecision(4);if(Math.abs(a)>=10){a=+(a/10).toPrecision(4);e++;}return {a,e};}
+const fsci=(a,e)=>`${br(a)} × 10<sup>${ex(e)}</sup>`;
+function seta(s,x1,y1,x2,y2,cor){G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':2.5},s);const a=Math.atan2(y2-y1,x2-x1),L=9;
+ G.el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-.4)},${y2-L*Math.sin(a-.4)} ${x2-L*Math.cos(a+.4)},${y2-L*Math.sin(a+.4)}`,fill:cor},s);}
+function abas(ids,ini,cb){const go=t=>{ids.forEach(u=>$('tab-'+u).classList.toggle('on',u===t));cb(t);};ids.forEach(t=>$('tab-'+t).onclick=()=>go(t));go(ini);}
+
+let modo='prod';const a=2,bb=5,bq=3;
+function tile(s,x,y,t,cor,risca){G.el('rect',{x,y,width:30,height:30,rx:6,fill:cor,stroke:'#0E2354','stroke-width':1.5},s);tx(s,x+15,y+21,t,{'font-size':15});
+ if(risca)G.el('line',{x1:x+3,y1:y+27,x2:x+27,y2:y+3,stroke:'#B91C1C','stroke-width':3},s);}
+const OR='#FDE3CC',BL='#DCE6FB',GR='#DCFCE7',PU='#EBDDF7';
+function fila(s,x,y,k,cor,t,risca){for(let i=0;i<k;i++)tile(s,x+i*34,y,t||a,cor,i<(risca||0));return x+k*34;}
+function draw(){const m=+$('sm').value,n=+$('sn').value;const s=G.svg($('fig'),600,250);let res='',ms='';
+ $('lm').parentNode;$('lm').style.display=(modo==='prodx'||modo==='quox')?'none':'';$('sm').style.display=$('lm').style.display;
+ $('lm').textContent=`m = ${m}`;$('lnn').textContent=`n = ${n}`;
+ if(modo==='prod'){let x=fila(s,10,40,m,OR);tx(s,x+8,62,'·');x=fila(s,x+20,40,n,BL);tx(s,40,110,`${a}^{${m}} · ${a}^{${n}}`,{'text-anchor':'start'});
+  let x2=fila(s,10,150,m,OR);fila(s,x2,150,n,BL);tx(s,10,220,`= ${a}^{${m}+${n}} = ${a}^{${m+n}}`,{'text-anchor':'start',fill:G.C.or});
+  res=`${pw(a,m)} · ${pw(a,n)} = ${pw(a,m+n)} = <span class="k">${Math.pow(a,m+n).toLocaleString('pt-BR')}</span>`;ms=`${m} fatores mais ${n} fatores: ${m+n} fatores. Os expoentes se <b>somam</b>.`;}
+ if(modo==='quoc'){const c=Math.min(m,n);fila(s,10,30,m,OR,null,c);G.el('line',{x1:10,y1:68,x2:10+Math.max(m,n)*34,y2:68,stroke:G.C.navy,'stroke-width':2.5},s);fila(s,10,76,n,BL,null,c);
+  const r=m-n;if(r>0){fila(s,10,160,r,OR);}else if(r<0){tx(s,25,176,'1');G.el('line',{x1:10,y1:186,x2:10+(-r)*34,y2:186,stroke:G.C.navy,'stroke-width':2.5},s);fila(s,10,192,-r,BL);}else tx(s,25,190,'1',{'font-size':22});
+  tx(s,300,120,`${a}^{${m}} ÷ ${a}^{${n}} = ${a}^{${ex(m-n)}}`,{'text-anchor':'start',fill:G.C.or,'font-size':20});
+  res=`${pw(a,m)} ÷ ${pw(a,n)} = ${pw(a,m-n)} = <span class="k">${r>=0?Math.pow(a,r).toLocaleString('pt-BR'):'1/'+Math.pow(a,-r)}</span>`;
+  ms=`Cada fator de baixo cancela um de cima (riscados). ${r>0?`Sobram ${r} em cima: ${m} − ${n} = ${r}.`:r===0?'Não sobra nenhum: o resultado é 1 = '+pw(a,0)+'.':`Sobram ${-r} embaixo: ${m} − ${n} = ${r}, e ${pw(a,r)} = 1/${pw(a,-r)}. Expoente negativo!`}`;}
+ if(modo==='pot'){const CS=[OR,BL,GR,PU,'#FDE2E2'];let x=10;for(let g=0;g<n;g++){tx(s,x+4,62,'(');x=fila(s,x+12,40,m,CS[g])+4;tx(s,x,62,')');x+=14;if(x>520&&g<n-1){break;}}
+  tx(s,10,115,`(${a}^{${m}})^{${n}} = ${n} grupos de ${m} fatores`,{'text-anchor':'start','font-size':14});
+  let y=140,xx=10;for(let g=0;g<n;g++)for(let i=0;i<m;i++){tile(s,xx,y,a,CS[g]);xx+=34;if(xx>560){xx=10;y+=36;}}
+  tx(s,10,y+70>245?245:y+66,`= ${a}^{${m}·${n}} = ${a}^{${m*n}}`,{'text-anchor':'start',fill:G.C.or});
+  res=`(${pw(a,m)})<sup>${n}</sup> = ${pw(a,m*n)} = <span class="k">${Math.pow(a,m*n).toLocaleString('pt-BR')}</span>`;ms=`${n} grupos iguais de ${m} fatores: ${m} · ${n} = ${m*n} fatores. Os expoentes se <b>multiplicam</b>.`;}
+ if(modo==='prodx'){let x=10;for(let g=0;g<n;g++){tx(s,x+4,62,'(');tile(s,x+12,40,a,OR);tile(s,x+46,40,bb,GR);tx(s,x+84,62,')');x+=96;}
+  let x2=fila(s,10,150,n,OR,a);tx(s,x2+8,172,'·');fila(s,x2+20,150,n,GR,bb);
+  res=`(${a} · ${bb})<sup>${n}</sup> = ${pw(a,n)} · ${pw(bb,n)} = <span class="k">${Math.pow(10,n).toLocaleString('pt-BR')}</span>`;
+  ms=`Trocando a ordem dos fatores, os ${n} fatores ${a} ficam juntos e os ${n} fatores ${bb} também. Confira: ${pw(10,n)} = ${Math.pow(10,n).toLocaleString('pt-BR')}.`;}
+ if(modo==='quox'){let x=10;for(let g=0;g<n;g++){tile(s,x,30,a,OR);G.el('line',{x1:x,y1:66,x2:x+30,y2:66,stroke:G.C.navy,'stroke-width':2.5},s);tile(s,x,72,bq,PU);x+=48;}
+  fila(s,10,150,n,OR,a);G.el('line',{x1:10,y1:186,x2:10+n*34,y2:186,stroke:G.C.navy,'stroke-width':2.5},s);fila(s,10,192,n,PU,bq);
+  res=`(${a}/${bq})<sup>${n}</sup> = ${pw(a,n)}/${pw(bq,n)} = <span class="k">${Math.pow(a,n)}/${Math.pow(bq,n)}</span>`;ms=`Multiplicando ${n} frações iguais, os numeradores formam ${pw(a,n)} e os denominadores ${pw(bq,n)}.`;}
+ $('res').innerHTML=res;msg('m',ms,'info');}
+['sm','sn'].forEach(i=>$(i).oninput=draw);
+const P0=window.FIXO||q.get('p');abas(['prod','quoc','pot','prodx','quox'],['prod','quoc','pot','prodx','quox'].includes(P0)?P0:'prod',t=>{modo=t;draw();});
+
+</script>
+</body>
+</html>
