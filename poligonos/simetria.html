@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caça aos eixos de simetria · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Polígonos</div><h1 id="title">Caça aos eixos de simetria</h1></header>
+<main>
+
+<div class="card"><div class="row" style="justify-content:center;gap:6px" id="figs"></div>
+<p class="muted" style="margin:8px 0 6px;font-size:13px">Arraste o ponto laranja para girar a linha de dobra em volta do centro. Quando ela for um eixo de simetria, a metade dobrada cai exatamente sobre a outra.</p>
+<div class="fig" id="fig"></div><div class="big" id="ac"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const NOMES={3:'triângulo',4:'quadrilátero',5:'pentágono',6:'hexágono',7:'heptágono',8:'octógono',9:'eneágono',10:'decágono',11:'undecágono',12:'dodecágono'};
+const nomeP=n=>NOMES[n]||(n+' lados');
+function reg(cx,cy,r,n,rot){rot=rot===undefined?-90:rot;const a=[];for(let k=0;k<n;k++){const t=(rot+360*k/n)*Math.PI/180;a.push({x:cx+r*Math.cos(t),y:cy+r*Math.sin(t)});}return a;}
+const pstr=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+function cruza(a,b,c,d){const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0;}
+function simples(P){const n=P.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(j===i+1||(i===0&&j===n-1))continue;if(cruza(P[i],P[(i+1)%n],P[j],P[(j+1)%n]))return false;}return true;}
+function convexo(P){const n=P.length;let s=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],c=P[(i+2)%n];const z=Math.sign((b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x));if(z){if(s&&z!==s)return false;s=z;}}return true;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+
+const W=440,H=440,cx=220,cy=220;let fig='hex',th=20,achados=new Set();
+const F={tri:{n:'triângulo equilátero',P:()=>reg(cx,cy,150,3),e:3},qua:{n:'quadrado',P:()=>reg(cx,cy,150,4,-45),e:4},pen:{n:'pentágono regular',P:()=>reg(cx,cy,150,5),e:5},
+ hex:{n:'hexágono regular',P:()=>reg(cx,cy,150,6),e:6},ret:{n:'retângulo',P:()=>[{x:cx-150,y:cy-80},{x:cx+150,y:cy-80},{x:cx+150,y:cy+80},{x:cx-150,y:cy+80}],e:2},
+ los:{n:'losango',P:()=>[{x:cx,y:cy-150},{x:cx+90,y:cy},{x:cx,y:cy+150},{x:cx-90,y:cy}],e:2},par:{n:'paralelogramo',P:()=>[{x:cx-120,y:cy-80},{x:cx+160,y:cy-80},{x:cx+120,y:cy+80},{x:cx-160,y:cy+80}],e:0}};
+$('figs').innerHTML=Object.keys(F).map(k=>`<button class="alt" data-f="${k}">${F[k].n}</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fig=b.dataset.f;achados=new Set();th=20;draw();});
+function refl(p,t){const c=Math.cos(2*t),s=Math.sin(2*t),x=p.x-cx,y=p.y-cy;return {x:cx+c*x+s*y,y:cy+s*x-c*y};}
+function eixo(P,t){const R=P.map(p=>refl(p,t));return R.every(r=>P.some(p=>G.dist(p,r)<3));}
+function draw(){const s=G.svg($('fig'),W,H);const P=F[fig].P();const t=th*Math.PI/180;
+ G.el('polygon',{points:pstr(P),fill:'rgba(36,87,214,.14)',stroke:G.C.navy,'stroke-width':3},s);
+ const ok=eixo(P,t);
+ G.el('polygon',{points:pstr(P.map(p=>refl(p,t))),fill:ok?'rgba(21,128,61,.12)':'rgba(247,130,31,.18)',stroke:ok?G.C.gr:G.C.or,'stroke-width':2,'stroke-dasharray':'6 4'},s);
+ [...achados].forEach(a=>{const r=a*Math.PI/180;G.el('line',{x1:cx-210*Math.cos(r),y1:cy-210*Math.sin(r),x2:cx+210*Math.cos(r),y2:cy+210*Math.sin(r),stroke:G.C.gr,'stroke-width':1.5,opacity:.6},s);});
+ const e={x:cx+200*Math.cos(t),y:cy+200*Math.sin(t)};G.el('line',{x1:cx-200*Math.cos(t),y1:cy-200*Math.sin(t),x2:e.x,y2:e.y,stroke:ok?G.C.gr:G.C.or,'stroke-width':3},s);
+ const g=G.el('g',{},s);G.el('circle',{cx:e.x,cy:e.y,r:11,fill:G.C.or,stroke:'#fff','stroke-width':3},g);
+ G.arrasta(s,g,p=>{let a=Math.atan2(p.y-cy,p.x-cx)*180/Math.PI;a=((a%180)+180)%180;
+  // ímã: se estiver perto de um eixo, encaixa
+  const Pp=F[fig].P();for(let d=-4;d<=4;d+=0.5){const b=a+d;if(eixo(Pp,b*Math.PI/180)){a=b;break;}}th=a;draw();});
+ if(ok)achados.add(Math.round(((th%180)+180)%180)%180);
+ $('ac').innerHTML=`Eixos achados: <span class="k">${achados.size}</span> de ${F[fig].e}`;
+ msg('m',ok?'É um eixo de simetria! A figura dobrada (verde) cai em cima da original.':(F[fig].e?'Não é eixo: a figura dobrada (laranja) não coincide. Continue girando.':'O paralelogramo comum não tem nenhum eixo de simetria! Gire à vontade.'),ok?'ok':'info');
+ if(achados.size===F[fig].e&&F[fig].e)msg('m',`Todos os ${F[fig].e} eixos do ${F[fig].n}!`+(['tri','qua','pen','hex'].includes(fig)?' Num polígono regular, há tantos eixos quanto lados.':''),'ok');}
+draw();
+
+</script>
+</body>
+</html>
