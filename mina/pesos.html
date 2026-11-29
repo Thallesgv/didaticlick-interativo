@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pesos que somam 1 · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Pesos que somam 1</h1></header>
+<main>
+<div class="card"><h2>A barra dos pesos</h2><p class="muted" style="margin-top:0">Mova o bloco B e mude o expoente (arraste ou use − e +). A barra mostra os pesos dos 4 furos mais perto, lado a lado: ela tem sempre o mesmo comprimento, 1. Por isso o teor do bloco fica sempre entre o menor e o maior teor dos vizinhos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x do bloco</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y do bloco</b><input type="range"><span></span></div><div class="sl" id="sp"><b>p: expoente</b><input type="range"><span></span></div><div class="kpi"><div>Soma dos pesos<b id="k1"></b></div><div>Faixa dos vizinhos<b id="k2"></b></div><div class="o">Teor do bloco<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const BLOCO=(x,y)=>RC(MX(x)-5,MY(y)-5,10,10,'#D9452F','stroke="#fff" stroke-width="1.5"')+TX(MX(x)+8,MY(y)-6,'B',{fs:11,c:'#D9452F',a:'start'});
+const LIG=(x,y,v,cor)=>v.map(a=>LN(MX(x),MY(y),MX(a.x),MY(a.y),cor||'#F28C28',1.4,'4 3')).join('');
+const SX=SL('sx',0,350,1,130,()=>draw(),v=>'x = '+v+' m'),SY=SL('sy',0,200,1,60,()=>draw(),v=>'y = '+v+' m');const SP=SL('sp',0,6,0.5,1,()=>draw(),v=>String(v).replace('.',','));
+const R=()=>EST(SX.get(),SY.get(),SP.get(),1e9,4),CORES=['#F28C28','#2E5FA8','#2E7D4F','#6B7280'];
+MIS.def(()=>[
+ ['Monte o bloco B do livro: <b>(112; 109)</b> e <b>p = 2</b>. Leia os pesos.',()=>SX.get()==112&&SY.get()==109&&SP.get()==2,'Arredondados, 0,74 + 0,11 + 0,09 + 0,05 dão 0,99; sem arredondar, a soma é exatamente 1. O teor 1,31% fica entre 1,25 e 1,52, como sempre.',()=>'Agora: '+R().viz.map(a=>T2(a.w)).join(' + ')+'.'],
+ ['Com p = 2, ache um ponto em que PEQ-012 (100; 100) e PEQ-017 (150; 100) tenham <b>o mesmo peso</b>, com os dois entre os 4 vizinhos.',()=>{const v=R().viz,a=v.find(z=>z.n==12),b=v.find(z=>z.n==17);return SP.get()==2&&a&&b&&Math.abs(a.d-b.d)<1e-9;},'Pesos iguais pedem distâncias iguais: qualquer ponto da reta x = 125 serve.',()=>SP.get()!=2?'Ponha p = 2.':'Distâncias agora: '+R().viz.map(a=>D1(a.d)).join(' · ')+' m.'],
+ ['Ponha o bloco <b>em cima</b> do PEQ-017 (150; 100). Quanto vale o peso dele?',()=>SX.get()==150&&SY.get()==100,'Peso 1, e os outros 0: o bloco recebe o próprio 1,52%. Na fórmula, 1 ÷ 0 não existe; por isso, em cima de um furo, usa-se o valor do furo.',()=>'O PEQ-017 está em (150; 100).']]);
+function draw(){const W=340,H=250,r=R();let g=RC(0,0,W,H,'#fff','rx="10"');g+=MAPA(OX,OY,K,null,{rot:false,hl:r.viz.map(a=>a.n)});
+ g+=LIG(SX.get(),SY.get(),r.viz)+BLOCO(SX.get(),SY.get());let x=20;r.viz.forEach((a,i)=>{const w=300*a.w;if(w>0.5){g+=RC(x,206,w,22,CORES[i],'stroke="#fff"');if(w>26)g+=TX(x+w/2,221,T2(a.w),{fs:10,c:'#fff'});}x+=w;});
+ r.viz.forEach((a,i)=>g+=CIR(MX(a.x),MY(a.y),6,'none','stroke="'+CORES[i]+'" stroke-width="2.5"'));g+=TX(170,244,'barra = 1',{fs:10,c:'#6B7280'});
+ const ts=r.viz.map(a=>a.t);$('fig').innerHTML=SVG(W,H,g);$('k1').textContent=T2(r.viz.reduce((a,b)=>a+b.w,0));$('k2').textContent=T2(Math.min(...ts))+' a '+T2(Math.max(...ts));$('k3').textContent=T2(r.v)+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
