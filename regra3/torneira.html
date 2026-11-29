@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A torneira pingando · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th{background:var(--navy);color:#fff;padding:6px}table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+table.t tr.on td{background:#FDE9D8;font-weight:700}input[type=range]{width:100%}input[type=range]{width:100%}.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:15px}.passos small{color:#6B7280;display:block;font-size:12px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Grandezas Proporcionais e Regra de Três</div><h1 id="title">A torneira pingando</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px;font-size:13px">Mude a velocidade das gotas, o tamanho delas e o tempo. Cada balde do desenho tem 10 litros.</p>
+<div class="duas">
+<div><label class="l" id="lg" style="color:#2457D6"></label><input type="range" id="sg" min="6" max="120" value="60" step="6"></div>
+<div><label class="l" id="lm" style="color:#7A4BB5"></label><input type="range" id="sm" min="15" max="25" value="20"></div>
+<div><label class="l" id="ld" style="color:#F7821F"></label><input type="range" id="sd" min="1" max="30" value="30"></div>
+</div>
+<div class="fig" id="fig" style="margin-top:10px"></div><div class="big" id="res"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+v.toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+function seta(s,x,y1,y2,cor){G.el('line',{x1:x,y1:y1,x2:x,y2:y2,stroke:cor,'stroke-width':5,'stroke-linecap':'round'},s);
+ const d=y2>y1?1:-1;G.el('polygon',{points:`${x-11},${y2-14*d} ${x+11},${y2-14*d} ${x},${y2+4*d}`,fill:cor},s);}
+
+function draw(){const g=+$('sg').value,m=+$('sm').value,d=+$('sd').value;
+ $('lg').textContent=`gotas por minuto: ${g}`;$('lm').textContent=`gotas para encher 1 mL: ${m}`;$('ld').textContent=`tempo: ${d} ${d>1?'dias':'dia'}`;
+ const gh=g*60,mlh=gh/m,ld=mlh*24/1000,tot=ld*d;
+ const s=G.svg($('fig'),400,300);
+ G.el('rect',{x:20,y:30,width:70,height:14,rx:4,fill:'#9CA3AF'},s);G.el('rect',{x:78,y:30,width:14,height:40,rx:3,fill:'#9CA3AF'},s);G.el('rect',{x:46,y:14,width:14,height:18,rx:3,fill:'#6B7280'},s);
+ const gota=G.el('path',{d:'M85,74 q-6,10 0,14 q6,-4 0,-14 z',fill:'#2457D6'},s);
+ const dur=(60/g).toFixed(3)+'s';G.el('animateTransform',{attributeName:'transform',type:'translate',from:'0 0',to:'0 150',dur,repeatCount:'indefinite'},gota);
+ G.el('rect',{x:55,y:235,width:60,height:50,rx:6,fill:'#DCE6FB',stroke:'#2457D6','stroke-width':2},s);
+ const cheios=Math.floor(tot/10),frac=tot/10-cheios,nb=Math.min(cheios+(frac>0.001?1:0),40);
+ tx(s,85,228,'balde',{'font-size':11,fill:'#6B7280','font-weight':400});
+ for(let i=0;i<nb;i++){const c=i%8,r=Math.floor(i/8),x=140+c*31,y=40+r*50,f=i<cheios?1:frac;
+  G.el('path',{d:`M${x},${y} L${x+24},${y} L${x+21},${y+34} L${x+3},${y+34} Z`,fill:'#fff',stroke:'#0E2354','stroke-width':1.5},s);
+  const h=34*f;G.el('path',{d:`M${x+3+3*(1-f)*0},${y+34-h} L${x+24-3*(34-h)/34*0-3*(1-(34-h)/34)},${y+34-h} L${x+21},${y+34} L${x+3},${y+34} Z`,fill:'#2457D6',opacity:.8},s);}
+ if(cheios>40)tx(s,270,295,'(e mais baldes…)',{'font-size':12,fill:'#6B7280'});
+ const br2=v=>br(v,v<10?1:0);
+ $('res').innerHTML=`em ${d} ${d>1?'dias':'dia'}: <span class="k">${br2(tot)} litros</span> = ${br(tot/10,1)} baldes`;
+ $('pas').innerHTML=`<div>1 hora = 60 minutos: ${g} × 60 = <b>${gh}</b> gotas<small>multiplique as gotas de 1 minuto</small></div>`+
+  `<div>${m} gotas ⟶ 1 mL &nbsp; ${gh} gotas ⟶ x &nbsp; x = ${gh} ÷ ${m} = <b>${br(mlh,1)} mL</b> por hora<small>regra de três direta: mais gotas, mais água</small></div>`+
+  `<div>1 dia = 24 horas: 24 × ${br(mlh,1)} mL = <b>${br(ld,2)} L</b> por dia<small>1 L = 1 000 mL</small></div>`+
+  `<div>${d} ${d>1?'dias':'dia'}: ${d} × ${br(ld,2)} L ≈ <b>${br2(tot)} L</b></div>`;
+ msg('m',`Uma gota parece nada, mas o tempo e a quantidade de gotas são diretamente proporcionais à água perdida: dobre o tempo e a água dobra. A ${g} gotas por minuto, a torneira enche ${br(tot/10,1)} baldes de 10 L em ${d} ${d>1?'dias':'dia'}.`,'info');}
+['sg','sm','sd'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

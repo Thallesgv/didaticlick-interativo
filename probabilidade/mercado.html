@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escolha a fila do mercado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Probabilidade</div><h1 id="title">Escolha a fila do mercado</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ln"></label><input type="range" id="sn" min="2" max="8" value="3" step="1">
+<div class="dica" style="font-size:13px;color:#6B7280;margin:4px 0">Toque numa fila para escolher a sua.</div>
+<div class="fig" id="fig"></div>
+<div class="ex"><button id="ir">Ir ao mercado</button><button class="alt" id="cem">Ir 100 vezes</button><button class="alt" id="zera">Zerar</button></div>
+<div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const fr=(a,b)=>{const g=mdc(a,b)||1;return b===0?'—':(a===0?'0':(g>1?`${a}/${b} = ${a/g}/${b/g}`:`${a}/${b}`));};
+const pc=(a,b)=>(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function dado(s,x,y,w,n,cor,borda,pip){const g=G.el('g',{},s);G.el('rect',{x,y,width:w,height:w,rx:w*0.18,fill:cor||'#fff',stroke:borda||G.C.navy,'stroke-width':2},g);
+ PIPS[n].forEach(([a,b])=>G.el('circle',{cx:x+w/2+a*w*0.27,cy:y+w/2+b*w*0.27,r:w*0.085,fill:pip||G.C.navy},g));return g;}
+const C3=n=>n*(n-1)*(n-2)/6;
+function comb(n,k){let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+
+let n=3,minha=0,tempo=null,anim=0,t0=0,vez=0,ganhei=0,perdi=0;const nfm=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1});
+function sorteia(){tempo=Array.from({length:n},()=>2+Math.random()*6);}
+function draw(t){n=+$('sn').value;if(minha>=n)minha=0;$('ln').textContent=`caixas abertos: ${n}`;
+ const H=Math.max(52,Math.min(70,300/n)),s=G.svg($('fig'),400,n*H+40),x0=70,x1=370;
+ tx(s,x0-8,22,'caixa',{'font-size':12,fill:G.C.gy,'text-anchor':'end','font-weight':400});tx(s,x1,22,'saída',{'font-size':12,fill:G.C.gy,'text-anchor':'end','font-weight':400});
+ const best=tempo?tempo.indexOf(Math.min(...tempo)):-1;
+ for(let i=0;i<n;i++){const y=32+i*H,eu=i===minha,fim=tempo&&t!==undefined?Math.min(1,t/tempo[i]):0;
+  const g=G.el('g',{style:'cursor:pointer'},s);
+  G.el('rect',{x:4,y:y+4,width:x1-4,height:H-8,rx:10,fill:eu?'#FDE3CC':'#F3F6FB',stroke:eu?'#F7821F':'#D7DEEA','stroke-width':eu?2.5:1.5},g);
+  G.el('rect',{x:14,y:y+H/2-14,width:40,height:28,rx:5,fill:'#0E2354'},g);tx(g,34,y+H/2+5,String(i+1),{'font-size':14,fill:'#fff'});
+  // barra de andamento e 5 clientes: os atendidos ficam verdes
+  G.el('rect',{x:x0,y:y+H-16,width:(x1-10-x0)*fim,height:5,rx:2,fill:eu?'#F7821F':'#2457D6'},g);
+  for(let k=0;k<5;k++){const ok=fim*5>=k+1-1e-9;G.el('circle',{cx:x0+14+k*30,cy:y+H/2-4,r:10,fill:ok?'#86D9A2':(eu?'#F7821F':'#2457D6'),stroke:'#fff','stroke-width':2},g);}
+  if(tempo&&t!==undefined)tx(g,x1-8,y+H/2+1,fim>=1?nfm(tempo[i])+' min':'…',{'font-size':13,fill:i===best&&fim>=1?'#15803D':G.C.navy,'text-anchor':'end'});
+  if(tempo&&t!==undefined&&t>=Math.max(...tempo)&&i===best)tx(g,x1-8,y+H/2+15,'a mais rápida',{'font-size':11,fill:'#15803D','text-anchor':'end'});
+  if(eu)tx(g,34,y+H/2+22,'sua',{'font-size':11,fill:'#C2560C'});
+  g.onclick=()=>{if(anim)return;minha=i;tempo=null;draw();};}
+ const tot=ganhei+perdi;
+ $('pas').innerHTML=`<div>Sua fila ser a mais rápida: <span class="k">1/${n}</span> = ${pc(1,n)}<small>${n} filas, todas com a mesma chance</small></div>`+
+  `<div>Alguma outra ser mais rápida: 1 − 1/${n} = <b style="color:#2457D6">${n-1}/${n}</b> = ${pc(n-1,n)}<small>evento complementar</small></div>`+
+  (tot?`<div>Suas idas: ${tot} · a sua ganhou ${ganhei} (${pc(ganhei,tot)}) · outra ganhou ${perdi} (${pc(perdi,tot)})<small>a frequência fica perto de ${pc(n-1,n)} quando são muitas idas</small></div>`:'');
+ if(!tempo)msg('m',`Escolha sua fila e vá ao mercado. Com ${n} caixas, a sua só é a mais rápida em 1 de cada ${n} idas, em média.`);
+ else if(t!==undefined&&t>=Math.max(...tempo))msg('m',best===minha?'Desta vez a sua fila foi a mais rápida. Isso acontece só 1 vez em cada '+n+', em média.':`A fila ${best+1} passou na frente. Não é azar: isso acontece em ${n-1} de cada ${n} idas.`,best===minha?'ok':'info');}
+function ir(){if(anim)return;sorteia();const best=tempo.indexOf(Math.min(...tempo));if(best===minha)ganhei++;else perdi++;t0=performance.now();
+ const T=Math.max(...tempo);anim=1;const pass=()=>{const t=(performance.now()-t0)/1000*4;draw(Math.min(t,T));if(t<T)requestAnimationFrame(pass);else anim=0;};pass();}
+$('ir').onclick=ir;
+$('cem').onclick=()=>{if(anim)return;for(let k=0;k<100;k++){sorteia();if(tempo.indexOf(Math.min(...tempo))===minha)ganhei++;else perdi++;}draw(99);};
+$('zera').onclick=()=>{ganhei=perdi=0;tempo=null;draw();};
+$('sn').oninput=()=>{ganhei=perdi=0;tempo=null;draw();};draw();
+
+</script>
+</body>
+</html>

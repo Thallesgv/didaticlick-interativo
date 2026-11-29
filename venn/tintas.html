@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misture tintas e luzes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:14px;background:#F3F4F6;font-size:13px}.chips span.ok{background:#DCFCE7;color:#15803D;font-weight:700}
+.az{color:#2457D6;font-weight:700}.la{color:#F7821F;font-weight:700}.ve{color:#15803D;font-weight:700}.vm{color:#B91C1C;font-weight:700}.rx{color:#7A4BB5;font-weight:700}
+.big{font-size:22px;font-weight:700;color:#0E2354;margin:8px 0}
+@media(max-width:520px){.tres{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Conjuntos e Intervalos</div><h1 id="title">Misture tintas e luzes</h1></header>
+<main>
+<div class="card"><div class="ex" id="md"><button data-o="t">tintas: interseção</button><button data-o="l">luzes: união</button></div><div class="ex"><button id="c0"></button><button id="c1"></button><button id="c2"></button></div><div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=(v,c)=>{c=c??2;if(Math.abs(v)<1e-9)v=0;return (+(+v).toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c}).replace('-','−');};
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+function lb(id,t){$(id).innerHTML=t;}
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function pt(s,p,cor,r){return G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);}
+// plano cartesiano: devolve {X,Y}
+function plano(s,xr,yr,o){o=o||{};const x0=o.x0??30,y0=o.y0??15,W=o.W??(s.W-45),H=o.H??(s.H-35);
+ const X=x=>x0+(x-xr[0])/(xr[1]-xr[0])*W,Y=y=>y0+H-(y-yr[0])/(yr[1]-yr[0])*H;const st=o.passo||1;
+ for(let x=Math.ceil(xr[0]/st)*st;x<=xr[1];x+=st){ln(s,[X(x),y0],[X(x),y0+H],'#EEF1F6',1);if(x)tx(s,X(x),Math.min(Math.max(Y(0)+16,y0+12),y0+H+14),nf(x),{'font-size':11,fill:CZ,'font-weight':400});}
+ const sy=o.passoy||st;for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1];y+=sy){ln(s,[x0,Y(y)],[x0+W,Y(y)],'#EEF1F6',1);if(y)tx(s,Math.min(Math.max(X(0)-6,x0+14),x0+W),Y(y)+4,nf(y),{'font-size':11,fill:CZ,'font-weight':400,'text-anchor':'end'});}
+ if(yr[0]<=0&&yr[1]>=0)ln(s,[x0,Y(0)],[x0+W,Y(0)],'#6B7280',1.5);if(xr[0]<=0&&xr[1]>=0)ln(s,[X(0),y0],[X(0),y0+H],'#6B7280',1.5);return {X,Y,xr,yr};}
+function curva(s,P,f,cor,w,tr){let d='',on=false;const [a,b]=P.xr;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400,y=f(x);
+ if(!isFinite(y)||y<P.yr[0]-50||y>P.yr[1]+50){on=false;continue;}d+=(on?'L':'M')+P.X(x).toFixed(1)+' '+P.Y(Math.max(P.yr[0]-5,Math.min(P.yr[1]+5,y))).toFixed(1);on=true;}
+ return G.el('path',{d,fill:'none',stroke:cor,'stroke-width':w||3,'stroke-dasharray':tr||''},s);}
+function raizes2(a,b,c){if(Math.abs(a)<1e-12)return Math.abs(b)<1e-12?[]:[-c/b];const D=b*b-4*a*c;if(D<-1e-9)return [];if(Math.abs(D)<1e-9)return [-b/(2*a)];const r=Math.sqrt(D);return [(-b-r)/(2*a),(-b+r)/(2*a)].sort((u,v)=>u-v);}
+const sg=v=>v<0?' − '+nf(-v):' + '+nf(v);
+
+const d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],md=(p,q)=>lp(p,q,.5);
+function rot(s,p,t,cor,dx,dy,o){return tx(s,p[0]+(dx||0),p[1]+(dy||0),t,Object.assign({fill:cor||G.C.navy,'font-size':13},o||{}));}
+function arr(s,p,f,cor,r){const g=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:r||9,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},g);G.arrasta(s,g,f);return g;}
+function poly(s,P,cor,fill,w){return G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:fill||'none',stroke:cor,'stroke-width':w||2.5,'stroke-linejoin':'round'},s);}
+function reto(s,v,p,q,r,cor){const u=[(p[0]-v[0])/d2(v,p),(p[1]-v[1])/d2(v,p)],w=[(q[0]-v[0])/d2(v,q),(q[1]-v[1])/d2(v,q)];r=r||12;
+ G.el('polyline',{points:[[v[0]+u[0]*r,v[1]+u[1]*r],[v[0]+u[0]*r+w[0]*r,v[1]+u[1]*r+w[1]*r],[v[0]+w[0]*r,v[1]+w[1]*r]].map(p=>p.join(',')).join(' '),fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+function quad(s,P_,Q_,X,cor,fill){const v=[Q_[0]-P_[0],Q_[1]-P_[1]];let nr=[-v[1],v[0]];const mid=md(P_,Q_);if((X[0]-mid[0])*nr[0]+(X[1]-mid[1])*nr[1]>0)nr=[-nr[0],-nr[1]];
+ const R_=[Q_[0]+nr[0],Q_[1]+nr[1]],S_=[P_[0]+nr[0],P_[1]+nr[1]];poly(s,[P_,Q_,R_,S_],cor,fill,2);return md(P_,R_);}
+const VC='#DCFCE7';
+
+const NV='#0E2354',GR='#9CA3AF',CL='#E5E7EB',VS='#BBF7D0';let _id=0;
+function V2(s,ca,cb,r,modo,nomes){const k=++_id,df=G.el('defs',{},s);
+ const cpA=G.el('clipPath',{id:'cA'+k},df);G.el('circle',{cx:ca[0],cy:ca[1],r},cpA);
+ const mkB=G.el('mask',{id:'mB'+k},df);G.el('rect',{x:0,y:0,width:2000,height:2000,fill:'#fff'},mkB);G.el('circle',{cx:cb[0],cy:cb[1],r,fill:'#000'},mkB);
+ const mkA=G.el('mask',{id:'mA'+k},df);G.el('rect',{x:0,y:0,width:2000,height:2000,fill:'#fff'},mkA);G.el('circle',{cx:ca[0],cy:ca[1],r,fill:'#000'},mkA);
+ const x0=ca[0]-r-24,y0=ca[1]-r-34,x1=cb[0]+r+24,y1=ca[1]+r+24;
+ G.el('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:modo==='comp'?CL:'#fff',stroke:GR,'stroke-width':1.5,rx:6},s);
+ if(modo==='comp')G.el('circle',{cx:ca[0],cy:ca[1],r,fill:'#fff'},s);
+ if(modo==='uniao'){G.el('circle',{cx:ca[0],cy:ca[1],r,fill:VS},s);G.el('circle',{cx:cb[0],cy:cb[1],r,fill:VS},s);}
+ if(modo==='inter')G.el('circle',{cx:cb[0],cy:cb[1],r,fill:VS,'clip-path':`url(#cA${k})`},s);
+ if(modo==='AmB')G.el('circle',{cx:ca[0],cy:ca[1],r,fill:VS,mask:`url(#mB${k})`},s);
+ if(modo==='BmA')G.el('circle',{cx:cb[0],cy:cb[1],r,fill:VS,mask:`url(#mA${k})`},s);
+ G.el('circle',{cx:ca[0],cy:ca[1],r,fill:'none',stroke:AZ,'stroke-width':3},s);G.el('circle',{cx:cb[0],cy:cb[1],r,fill:'none',stroke:LA,'stroke-width':3},s);
+ nomes=nomes||['A','B'];rot(s,[ca[0]-r*0.4,ca[1]-r-10],nomes[0],AZ,0,0,{'font-size':15});rot(s,[cb[0]+r*0.4,cb[1]-r-10],nomes[1],LA,0,0,{'font-size':15});rot(s,[x1-14,y1-10],'U',GR,0,0,{'font-size':13});
+ return [x0,y0,x1,y1];}
+function V3(s,c,r,d,hl){const A=[c[0]-d/2,c[1]-d*0.29],B=[c[0]+d/2,c[1]-d*0.29],C=[c[0],c[1]+d*0.58];
+ [[A,'rgba(36,87,214,.12)'],[B,'rgba(247,130,31,.14)'],[C,'rgba(122,75,181,.13)']].forEach(([o,f])=>G.el('circle',{cx:o[0],cy:o[1],r,fill:f},s));
+ [[A,AZ],[B,LA],[C,RX]].forEach(([o,cor])=>G.el('circle',{cx:o[0],cy:o[1],r,fill:'none',stroke:cor,'stroke-width':3},s));
+ const P={A:[A[0]-r*0.42,A[1]-r*0.2],B:[B[0]+r*0.42,B[1]-r*0.2],C:[C[0],C[1]+r*0.45],AB:[c[0],A[1]-r*0.42],AC:[c[0]-d*0.5,c[1]+d*0.32],BC:[c[0]+d*0.5,c[1]+d*0.32],ABC:[c[0],c[1]+d*0.02]};
+ return {A,B,C,P};}
+
+const CO={R:'vermelho',G:'verde',B:'azul'};
+const TI=[['ciano',['G','B'],'#22D3EE'],['magenta',['R','B'],'#E11D9A'],['amarelo',['R','G'],'#FACC15']],LU=[['luz vermelha',['R'],'#FF0000'],['luz verde',['G'],'#00FF00'],['luz azul',['B'],'#0000FF']];
+let modo='t',on=[true,false,true];
+const bs=[...document.querySelectorAll('#md button')];bs.forEach(b=>b.onclick=()=>{modo=b.dataset.o;draw();});
+[0,1,2].forEach(i=>$('c'+i).onclick=()=>{on[i]=!on[i];draw();});
+const nome=S=>{const k=['R','G','B'].filter(c=>S.includes(c)).join('');return {'':modo==='t'?'preto (quase)':'preto (escuro)','R':'vermelho','G':'verde','B':'azul','RG':'amarelo','GB':'ciano','RB':'magenta','RGB':'branco'}[k];};
+const rgb=S=>{const r=S.includes('R'),g=S.includes('G'),b=S.includes('B');return `rgb(${r?255:20},${g?(r&&b?255:r?210:190):20},${b?255:20})`;};
+function draw(){bs.forEach(b=>b.className=b.dataset.o===modo?'on':'alt');const L=modo==='t'?TI:LU;
+ [0,1,2].forEach(i=>{$('c'+i).textContent=(on[i]?'✓ ':'')+L[i][0];$('c'+i).className=on[i]?'on':'alt';});
+ const s=G.svg($('fig'),420,360),c=[210,175],r=88,d=96,P=[[c[0]-d/2,c[1]-d*0.29],[c[0]+d/2,c[1]-d*0.29],[c[0],c[1]+d*0.58]];
+ G.el('rect',{x:5,y:5,width:410,height:350,rx:10,fill:modo==='t'?'#FFFFFF':'#0B0F1A',stroke:GR},s);
+ const g=G.el('g',{style:'isolation:isolate'},s);
+ P.forEach((p,i)=>{if(on[i])G.el('circle',{cx:p[0],cy:p[1],r,fill:L[i][2],style:`mix-blend-mode:${modo==='t'?'multiply':'screen'}`},g);
+  else G.el('circle',{cx:p[0],cy:p[1],r,fill:'none',stroke:GR,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);});
+ const lab=[[c[0]-d/2-20,c[1]-d*0.29-r-10],[c[0]+d/2+20,c[1]-d*0.29-r-10],[c[0],c[1]+d*0.58+r+18]];
+ P.forEach((p,i)=>{const t=L[i][0]+' {'+L[i][1].map(k=>CO[k]).join(', ')+'}';tx(s,lab[i][0],lab[i][1],t,{fill:modo==='t'?NV:'#F3F4F6','font-size':12,'font-weight':on[i]?700:400});});
+ const sel=L.filter((_,i)=>on[i]);let R;
+ if(modo==='t'){R=['R','G','B'];sel.forEach(x=>R=R.filter(k=>x[1].includes(k)));}else{R=[];sel.forEach(x=>x[1].forEach(k=>{if(!R.includes(k))R.push(k);}));}
+ const st=sel.map(x=>'{'+x[1].map(k=>CO[k]).join(', ')+'}').join(modo==='t'?' ∩ ':' ∪ '),res='{'+R.map(k=>CO[k]).join(', ')+'}';
+ $('pas').innerHTML=`<div>${sel.length?st:(modo==='t'?'nenhuma tinta: o papel branco devolve {vermelho, verde, azul}':'nenhuma luz acesa: ∅')}${sel.length?' = <b>'+(R.length?res:'∅')+'</b>':''}</div>`+
+  `<div style="display:flex;align-items:center;gap:10px">resultado: <span style="display:inline-block;width:46px;height:28px;border-radius:6px;border:1px solid #9CA3AF;background:${R.length?rgb(R):'#111'}"></span><b>${sel.length||modo==='l'?nome(R):'branco'}</b></div>`;
+ msg('m',modo==='t'?'Cada tinta absorve uma parte da luz. Misturar tintas é ficar só com o que TODAS devolvem: interseção. Por isso tinta misturada escurece.':'Luzes se somam: basta uma delas mandar a cor. Misturar luzes é união. Por isso luz misturada clareia, até chegar ao branco.','info');}
+draw();
+
+</script>
+</body>
+</html>

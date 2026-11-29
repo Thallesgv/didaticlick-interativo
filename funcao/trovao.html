@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conte até o trovão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:14px;background:#F3F4F6;font-size:13px}.chips span.ok{background:#DCFCE7;color:#15803D;font-weight:700}
+.az{color:#2457D6;font-weight:700}.la{color:#F7821F;font-weight:700}.ve{color:#15803D;font-weight:700}.vm{color:#B91C1C;font-weight:700}.rx{color:#7A4BB5;font-weight:700}
+.big{font-size:22px;font-weight:700;color:#0E2354;margin:8px 0}
+@media(max-width:520px){.tres{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Noção de Função</div><h1 id="title">Conte até o trovão</h1></header>
+<main>
+
+<div class="card"><div class="duas"><div><label class="l" id="lt" style="color:#2457D6"></label><input type="range" id="st" min="0.5" max="20" value="6" step="0.5"></div><div><label class="l" id="lv" style="color:#7A4BB5"></label><input type="range" id="sv" min="300" max="360" value="340" step="5"></div></div>
+<div class="ex"><button id="br">Soltar o raio</button></div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=(v,c)=>{c=c??2;if(Math.abs(v)<1e-9)v=0;return (+(+v).toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c}).replace('-','−');};
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+function lb(id,t){$(id).innerHTML=t;}
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function pt(s,p,cor,r){return G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);}
+// plano cartesiano: devolve {X,Y}
+function plano(s,xr,yr,o){o=o||{};const x0=o.x0??30,y0=o.y0??15,W=o.W??(s.W-45),H=o.H??(s.H-35);
+ const X=x=>x0+(x-xr[0])/(xr[1]-xr[0])*W,Y=y=>y0+H-(y-yr[0])/(yr[1]-yr[0])*H;const st=o.passo||1;
+ for(let x=Math.ceil(xr[0]/st)*st;x<=xr[1];x+=st){ln(s,[X(x),y0],[X(x),y0+H],'#EEF1F6',1);if(x)tx(s,X(x),Math.min(Math.max(Y(0)+16,y0+12),y0+H+14),nf(x),{'font-size':11,fill:CZ,'font-weight':400});}
+ const sy=o.passoy||st;for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1];y+=sy){ln(s,[x0,Y(y)],[x0+W,Y(y)],'#EEF1F6',1);if(y)tx(s,Math.min(Math.max(X(0)-6,x0+14),x0+W),Y(y)+4,nf(y),{'font-size':11,fill:CZ,'font-weight':400,'text-anchor':'end'});}
+ if(yr[0]<=0&&yr[1]>=0)ln(s,[x0,Y(0)],[x0+W,Y(0)],'#6B7280',1.5);if(xr[0]<=0&&xr[1]>=0)ln(s,[X(0),y0],[X(0),y0+H],'#6B7280',1.5);return {X,Y,xr,yr};}
+function curva(s,P,f,cor,w,tr){let d='',on=false;const [a,b]=P.xr;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400,y=f(x);
+ if(!isFinite(y)||y<P.yr[0]-50||y>P.yr[1]+50){on=false;continue;}d+=(on?'L':'M')+P.X(x).toFixed(1)+' '+P.Y(Math.max(P.yr[0]-5,Math.min(P.yr[1]+5,y))).toFixed(1);on=true;}
+ return G.el('path',{d,fill:'none',stroke:cor,'stroke-width':w||3,'stroke-dasharray':tr||''},s);}
+function raizes2(a,b,c){if(Math.abs(a)<1e-12)return Math.abs(b)<1e-12?[]:[-c/b];const D=b*b-4*a*c;if(D<-1e-9)return [];if(Math.abs(D)<1e-9)return [-b/(2*a)];const r=Math.sqrt(D);return [(-b-r)/(2*a),(-b+r)/(2*a)].sort((u,v)=>u-v);}
+const sg=v=>v<0?' − '+nf(-v):' + '+nf(v);
+
+let anim=null,el=-1;
+function draw(){const t=+$('st').value,v=+$('sv').value,d=v*t;lb('lt',`tempo do clarão ao trovão: ${nf(t,1)} s`);lb('lv',`velocidade do som: ${v} m/s`);
+ const s=G.svg($('fig'),400,395),dm=v*20,X=q=>40+q/dm*340,gy=170;
+ G.el('rect',{x:0,y:0,width:400,height:gy,fill:el>=0&&el<0.25?'#FEF9C3':'#EEF2FF'},s);G.el('rect',{x:0,y:gy,width:400,height:14,fill:'#D9F99D'},s);
+ // pessoa
+ const px=26;G.el('circle',{cx:px,cy:gy-44,r:7,fill:AZ},s);ln(s,[px,gy-37],[px,gy-16],AZ,3);ln(s,[px,gy-16],[px-6,gy],AZ,3);ln(s,[px,gy-16],[px+6,gy],AZ,3);
+ // nuvem e raio
+ const rx=X(d);[[-18,32,16],[0,26,20],[18,32,15]].forEach(([dx,y,r])=>G.el('circle',{cx:rx+dx,cy:y,r,fill:'#6B7280'},s));
+ G.el('polygon',{points:[[rx-2,40],[rx-12,95],[rx-2,93],[rx-10,gy],[rx+12,82],[rx+2,84],[rx+10,40]].map(p=>p.join(',')).join(' '),fill:'#FACC15',stroke:'#CA8A04','stroke-width':1.5,opacity:el<0||el<0.25?1:.35},s);
+ // onda de som
+ if(el>=0){const r=Math.min(v*el,d),cp=G.el('clipPath',{id:'cp'},G.el('defs',{},s));G.el('rect',{x:0,y:0,width:400,height:gy},cp);G.el('circle',{cx:rx,cy:gy-20,r:r/dm*340,fill:'none',stroke:RX,'stroke-width':3,'stroke-dasharray':'8 5','clip-path':'url(#cp)'},s);}
+ ln(s,[px+12,gy+30],[rx,gy+30],LA,3);ln(s,[px+12,gy+24],[px+12,gy+36],LA,3);ln(s,[rx,gy+24],[rx,gy+36],LA,3);
+ tx(s,Math.max((px+12+rx)/2,90),gy+52,`d = ${nf(d,0)} m (${nf(d/1000,2)} km)`,{fill:LA,'font-size':14});
+ if(el>=0)tx(s,388,24,`${nf(Math.min(el,t),1)} s`,{'font-size':18,fill:RX,'text-anchor':'end'});
+ // gráfico d × t
+ const P=plano(s,[0,20],[0,7],{x0:44,y0:252,W:330,H:110,passo:5});
+ curva(s,P,q=>v*q/1000,RX,3);ln(s,[P.X(t),P.Y(0)],[P.X(t),P.Y(d/1000)],AZ,2,'5 4');ln(s,[P.X(0),P.Y(d/1000)],[P.X(t),P.Y(d/1000)],LA,2,'5 4');pt(s,[P.X(t),P.Y(d/1000)],G.C.navy,7);
+ tx(s,48,246,'d (km)',{'text-anchor':'start','font-size':11,fill:LA});tx(s,376,392,'t (s)',{'text-anchor':'end','font-size':11,fill:AZ});
+ $('pas').innerHTML=`<div>d = ${v} · <span class="az">${nf(t,1)}</span> = <span class="la">${nf(d,0)} m</span></div><div>regra dos 3 segundos: ${nf(t,1)} : 3 ≈ ${nf(t/3,1)} km<small>a conta exata dá ${nf(d/1000,2)} km</small></div>`;
+ msg('m',el>=0&&el<t?'O clarão já chegou. Agora o som vem andando, a '+v+' metros por segundo...':`Para cada tempo contado há uma única distância: a distância é função do tempo. ${d<1000?'Menos de 1 km: o raio caiu muito perto, fique abrigado!':''}`,'info');}
+$('br').onclick=()=>{cancelAnimationFrame(anim);const t=+$('st').value,t0=performance.now(),k=Math.max(1,t/4);
+ const go=n=>{el=(n-t0)/1000*k;draw();if(el<t+0.5)anim=requestAnimationFrame(go);else{el=-1;draw();}};anim=requestAnimationFrame(go);};
+['st','sv'].forEach(i=>$(i).oninput=()=>{el=-1;cancelAnimationFrame(anim);draw();});draw();
+
+</script>
+</body>
+</html>

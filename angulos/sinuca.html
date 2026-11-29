@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A tabela da sinuca · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos</div><h1 id="title">A tabela da sinuca</h1></header>
+<main>
+
+<div class="card"><p class="muted" style="margin:0 0 6px">Escolha onde está a bola, o ângulo da tacada com a tabela de baixo e quantas vezes ela bate nas tabelas.</p>
+<div class="duas">
+<div><label class="l" id="la" style="color:#F7821F"></label><input type="range" id="sa" min="10" max="80" value="35"></div>
+<div><label class="l" id="lx" style="color:#2457D6"></label><input type="range" id="sx" min="40" max="300" value="70"></div>
+<div><label class="l" id="ly" style="color:#2457D6"></label><input type="range" id="sy" min="0" max="100" value="30"></div>
+<div><label class="l" id="lk" style="color:#7A4BB5"></label><input type="range" id="sk" min="1" max="6" value="1"></div>
+</div>
+<div class="fig" id="fig" style="margin-top:10px"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const R=Math.PI/180;
+function pt(cx,cy,r,g){return {x:cx+r*Math.cos(g*R),y:cy-r*Math.sin(g*R)};}
+function arco(s,cx,cy,r,a0,a1,cor,fill){let d=a1-a0;if(d<=0)return;if(d>=359.99){G.el('circle',{cx,cy,r,fill:fill||'none',stroke:cor,'stroke-width':2.5},s);return;}
+ const p=pt(cx,cy,r,a0),q=pt(cx,cy,r,a1);const big=d>180?1:0;
+ G.el('path',{d:(fill?`M${cx},${cy} L${p.x},${p.y} `:`M${p.x},${p.y} `)+`A${r},${r} 0 ${big} 0 ${q.x},${q.y}`+(fill?' Z':''),fill:fill||'none',stroke:cor,'stroke-width':2.5},s);}
+function raio(s,cx,cy,r,g,cor,w){const p=pt(cx,cy,r,g);G.el('line',{x1:cx,y1:cy,x2:p.x,y2:p.y,stroke:cor,'stroke-width':w||4,'stroke-linecap':'round'},s);return p;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function nome(g){g=Math.round(g);if(g===0)return 'nulo';if(g<90)return 'agudo';if(g===90)return 'reto';if(g<180)return 'obtuso';if(g===180)return 'raso';if(g<360)return 'maior que o raso';return 'volta inteira';}
+function grausDe(cx,cy,p){let g=Math.atan2(cy-p.y,p.x-cx)/R;return (g+360)%360;}
+
+const X1=30,X2=370,Y1=30,Y2=200,BOL=[[X1,Y1],[200,Y1-4],[X2,Y1],[X1,Y2],[200,Y2+4],[X2,Y2]];
+function arc2(s,p,a1,a2,r,cor){let d=((a2-a1)%360+360)%360;if(d>180){[a1,a2]=[a2,a1];d=360-d;}const q1=pt(p.x,p.y,r,a1),q2=pt(p.x,p.y,r,a2);
+ G.el('path',{d:`M${p.x},${p.y} L${q1.x},${q1.y} A${r},${r} 0 0 0 ${q2.x},${q2.y} Z`,fill:cor,'fill-opacity':.25,stroke:cor,'stroke-width':2},s);const m=pt(p.x,p.y,r+13,a1+d/2);return m;}
+function draw(){const a=+$('sa').value,bx=+$('sx').value,by=Y1+12+(+$('sy').value)/100*(Y2-Y1-24),k=+$('sk').value;
+ $('la').textContent=`ângulo da tacada com a tabela: ${a}°`;$('lx').textContent=`bola: ${Math.round((bx-X1)/(X2-X1)*100)}% da largura`;$('ly').textContent=`bola: ${$('sy').value}% da altura`;$('lk').textContent=`tabelas: ${k}`;
+ const s=G.svg($('fig'),400,232);G.el('rect',{x:X1-18,y:Y1-18,width:X2-X1+36,height:Y2-Y1+36,rx:14,fill:'#7C4A22'},s);G.el('rect',{x:X1,y:Y1,width:X2-X1,height:Y2-Y1,fill:'#15803D'},s);
+ BOL.forEach(([x,y])=>G.el('circle',{cx:x,cy:y,r:11,fill:'#111827'},s));
+ let p={x:bx,y:by},v={x:Math.cos(a*R),y:Math.sin(a*R)};const pts=[p],hits=[];let cac=false;
+ for(let i=0;i<k;i++){const tx_=v.x>0?(X2-p.x)/v.x:(X1-p.x)/v.x,ty=v.y>0?(Y2-p.y)/v.y:(Y1-p.y)/v.y,t=Math.min(tx_,ty);
+  const q={x:p.x+v.x*t,y:p.y+v.y*t},hor=ty<tx_;pts.push(q);
+  if(BOL.some(([x,y])=>Math.hypot(x-q.x,y-q.y)<14)){cac=true;break;}
+  const vin=v;v=hor?{x:v.x,y:-v.y}:{x:-v.x,y:v.y};hits.push({q,hor,vin,vout:v});p=q;}
+ if(!cac){const tx_=v.x>0?(X2-p.x)/v.x:(X1-p.x)/v.x,ty=v.y>0?(Y2-p.y)/v.y:(Y1-p.y)/v.y;const t=Math.min(tx_,ty)*0.35;pts.push({x:p.x+v.x*t,y:p.y+v.y*t});}
+ G.el('polyline',{points:pts.map(q=>q.x.toFixed(1)+','+q.y.toFixed(1)).join(' '),fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-dasharray':'7 5'},s);
+ const L=pts[pts.length-1],P0=pts[pts.length-2],ang=Math.atan2(L.y-P0.y,L.x-P0.x);
+ if(!cac)G.el('polygon',{points:`${L.x},${L.y} ${L.x-12*Math.cos(ang-0.4)},${L.y-12*Math.sin(ang-0.4)} ${L.x-12*Math.cos(ang+0.4)},${L.y-12*Math.sin(ang+0.4)}`,fill:'#fff'},s);
+ hits.forEach((h,i)=>{const g1=Math.atan2(-(-h.vin.y),-h.vin.x)/R,g2=Math.atan2(-h.vout.y,h.vout.x)/R;// ângulos em graus (y para cima)
+  const rail=h.hor?[0,180]:[90,270];const r1=rail.reduce((b,c)=>Math.abs(((g1-c+540)%360)-180)<Math.abs(((g1-b+540)%360)-180)?c:b),r2=rail.find(c=>c!==r1);
+  const m1=arc2(s,h.q,r1,g1,26,'#F7821F'),m2=arc2(s,h.q,g2,r2,26,'#F7821F'),m3=arc2(s,h.q,g1,g2,18,'#FDE047');
+  const ai=h.hor?a:90-a;if(i===0||k<=3){tx(s,m1.x,m1.y+5,ai+'°',{fill:'#fff','font-size':12});tx(s,m2.x,m2.y+5,ai+'°',{fill:'#fff','font-size':12});}});
+ G.el('circle',{cx:bx,cy:by,r:8,fill:'#fff',stroke:'#111827','stroke-width':1.5},s);
+ const h0=hits[0];$('res').innerHTML=h0?`chegou a <span class="k">${h0.hor?a:90-a}°</span>, saiu a <span class="k">${h0.hor?a:90-a}°</span>; entre os caminhos: 180° − ${2*(h0.hor?a:90-a)}° = <b>${180-2*(h0.hor?a:90-a)}°</b>`:'';
+ let t=cac?'<b>Caçapa!</b> ':'';
+ t+=h0?`Na tabela, a bola sai com o mesmo ângulo com que chegou. Os três ângulos marcados sobre a tabela formam um ângulo raso: ${h0.hor?a:90-a}° + ${180-2*(h0.hor?a:90-a)}° + ${h0.hor?a:90-a}° = 180°.`:'A bola caiu antes de bater na tabela.';
+ if(hits.some(h=>!h.hor))t+=` Nas tabelas laterais, que são perpendiculares às de baixo e de cima, o ângulo vira o complemento: 90° − ${a}° = ${90-a}°.`;
+ msg('m',t,cac?'ok':'info');}
+['sa','sx','sy','sk'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

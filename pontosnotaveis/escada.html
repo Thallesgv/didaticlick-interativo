@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deixe a escada escorregar · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Pontos Notáveis do Triângulo</div><h1 id="title">Deixe a escada escorregar</h1></header>
+<main>
+
+<div class="card"><label class="l" id="ll"></label><input type="range" id="sl" min="2" max="6" value="4" step="0.5">
+<label class="l" id="lx"></label><input type="range" id="sx" min="3" max="97" value="40" step="1">
+<label class="l" id="lt" style="color:#F7821F"></label><input type="range" id="st" min="0" max="100" value="50" step="5">
+<div class="ex"><button id="bg">Escorregar</button><button class="alt" id="bz">Apagar o rastro</button></div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=v=>String(+(+v).toFixed(1)).replace('.',',').replace('-','−');
+const R=Math.PI/180,U=40;
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',VE='#15803D',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+// mesma cor = mesmo ponto em todo o livro: O azul, I verde, G laranja, H roxo
+const CO=AZ,CI=VE,CG=LA,CH=RX;
+function lb(id,t){$(id).textContent=t;}
+const di=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+function circ(P){const[[ax,ay],[bx,by],[cx,cy]]=P,d=2*(ax*(by-cy)+bx*(cy-ay)+cx*(ay-by));if(Math.abs(d)<1e-6)return null;
+ return [((ax*ax+ay*ay)*(by-cy)+(bx*bx+by*by)*(cy-ay)+(cx*cx+cy*cy)*(ay-by))/d,((ax*ax+ay*ay)*(cx-bx)+(bx*bx+by*by)*(ax-cx)+(cx*cx+cy*cy)*(bx-ax))/d];}
+function inc(P){const a=di(P[1],P[2]),b=di(P[0],P[2]),c=di(P[0],P[1]),s=a+b+c;return [(a*P[0][0]+b*P[1][0]+c*P[2][0])/s,(a*P[0][1]+b*P[1][1]+c*P[2][1])/s];}
+const bar=P=>[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+function ort(P){const O=circ(P),g=bar(P);return O?[3*g[0]-2*O[0],3*g[1]-2*O[1]]:null;}
+function pe(p,q,r){const dx=r[0]-q[0],dy=r[1]-q[1],t=((p[0]-q[0])*dx+(p[1]-q[1])*dy)/(dx*dx+dy*dy);return [q[0]+t*dx,q[1]+t*dy];}
+function ang(V,P,Q){const a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]);let d=Math.abs(a-b);if(d>Math.PI)d=2*Math.PI-d;return d/R;}
+function ln(s,p,q,cor,w,tr,op){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round',opacity:op||1},s);}
+function retaS(s,p,q,cor,w,tr){const e=G.estende({x:p[0],y:p[1]},{x:q[0],y:q[1]},s.W,s.H);if(e[0])ln(s,[e[0].x,e[0].y],[e[1].x,e[1].y],cor,w,tr);}
+function pto(s,p,cor,nome,dx,dy,r){G.el('circle',{cx:p[0],cy:p[1],r:r||7,fill:cor,stroke:'#fff','stroke-width':2},s);if(nome)tx(s,p[0]+(dx??14),p[1]+(dy??-10),nome,{fill:cor});}
+function reto(s,Q,P1,P2,cor){const u=(a,b)=>{const n=di(a,b)||1;return [(b[0]-a[0])/n,(b[1]-a[1])/n];},a=u(Q,P1),b=u(Q,P2),k=11;
+ G.el('polyline',{points:`${Q[0]+a[0]*k},${Q[1]+a[1]*k} ${Q[0]+(a[0]+b[0])*k},${Q[1]+(a[1]+b[1])*k} ${Q[0]+b[0]*k},${Q[1]+b[1]*k}`,fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+function triS(s,P,o){o=o||{};G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:o.fill||AZC,stroke:o.cor||G.C.navy,'stroke-width':o.w||3,'stroke-linejoin':'round'},s);}
+// vértices arrastáveis: V é um vetor de pontos; nomes nas pontas
+function vertices(s,V,nomes,cb,cor,box){box=box||[20,20,s.W-20,s.H-20];const g=bar(V.length===3?V:[V[0],V[1],V[1]]);
+ V.forEach((p,i)=>{const h=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:10,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},h);
+  if(nomes){const dx=p[0]-g[0],dy=p[1]-g[1],n=Math.hypot(dx,dy)||1;tx(s,p[0]+dx/n*22,p[1]+dy/n*22+5,nomes[i]);}
+  G.arrasta(s,h,q=>{V[i]=[G.lim(q.x,box[0],box[2]),G.lim(q.y,box[1],box[3])];cb();});});}
+function tipo(P){const a=[ang(P[0],P[1],P[2]),ang(P[1],P[0],P[2]),ang(P[2],P[0],P[1])],m=Math.max(...a);return m>90.8?'obtusângulo':m>89.2?'retângulo':'acutângulo';}
+function dentro(P,p){const s=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const d1=s(P[0],P[1],p),d2=s(P[1],P[2],p),d3=s(P[2],P[0],p);return !((d1<-1||d2<-1||d3<-1)&&(d1>1||d2>1||d3>1));}
+const md=(p,q)=>nf(di(p,q)/U);
+
+let rastro=[],anim=0;
+function draw(){const Lm=+$('sl').value,f=+$('sx').value/100,t=+$('st').value/100,K=300/6.2;
+ lb('ll',`comprimento da escada: ${nf(Lm)} m`);const xm=Lm*Math.sin(f*Math.PI/2),ym=Math.sqrt(Math.max(0,Lm*Lm-xm*xm));
+ lb('lx',`pé da escada a ${nf(xm)} m da parede`);lb('lt',`ponto marcado: a ${$('st').value}% da escada, a partir do topo`);
+ const s=G.svg($('fig'),400,340),Cx=60,Cy=320,C=[Cx,Cy],B=[Cx+xm*K,Cy],A=[Cx,Cy-ym*K],M=mid(A,B),Pt=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];
+ G.el('rect',{x:Cx-14,y:10,width:14,height:Cy-10,fill:'#E5E7EB'},s);G.el('rect',{x:Cx-14,y:Cy,width:400-Cx+14,height:14,fill:'#E5E7EB'},s);
+ ln(s,[Cx,10],[Cx,Cy],G.C.navy,2.5);ln(s,[Cx,Cy],[392,Cy],G.C.navy,2.5);
+ // quarto de circunferência de raio L/2 e circunferência circunscrita
+ const r=Lm/2*K;G.el('path',{d:`M${Cx} ${Cy-r} A${r} ${r} 0 0 1 ${Cx+r} ${Cy}`,fill:'none',stroke:CO,'stroke-width':1.5,'stroke-dasharray':'6 4'},s);
+ G.el('circle',{cx:M[0],cy:M[1],r:r,fill:'none',stroke:CO,'stroke-width':1,opacity:0.35},s);
+ if(rastro.length>1)G.el('polyline',{points:rastro.map(p=>p.join(',')).join(' '),fill:'none',stroke:LA,'stroke-width':3,opacity:0.8},s);
+ triS(s,[A,B,C],{fill:'rgba(220,230,251,0.5)',cor:'#9CA3AF',w:1});
+ ln(s,A,B,'#8B5E34',7);reto(s,C,A,B);ln(s,C,M,CO,2,'5 4');
+ pto(s,C,G.C.navy,'C',-16,18,5);pto(s,A,G.C.navy,'A',-22,6,5);pto(s,B,G.C.navy,'B',4,-12,5);
+ pto(s,Pt,LA,null,0,0,7);pto(s,M,CO,'M',14,-8,7);
+ const dCM=di(C,M)/K,dCP=di(C,Pt)/K;
+ $('pas').innerHTML=`<div>CM = <b style="color:#2457D6">${nf(dCM)} m</b> = ${nf(Lm)} : 2<small>M é o ponto médio da hipotenusa AB: é o circuncentro do triângulo retângulo ABC</small></div>`+
+  `<div>MA = MB = MC = <b style="color:#2457D6">${nf(Lm/2)} m</b><small>a circunferência de centro M passa pelos três vértices</small></div>`+
+  `<div>ponto laranja até o canto: ${nf(dCP)} m<small>${Math.abs(t-0.5)<0.01?'é o próprio meio da escada':'muda quando a escada escorrega'}</small></div>`;
+ msg('m',Math.abs(t-0.5)<0.01?`O meio da escada fica sempre a ${nf(Lm/2)} m do canto C, por isso desenha um arco de circunferência (tracejado azul).`:'Fora do meio, o ponto não fica a uma distância fixa do canto: o rastro laranja sai do arco e vira uma curva achatada. Volte para 50%.',Math.abs(t-0.5)<0.01?'ok':'info');
+ return Pt;}
+function marca(){const p=draw();rastro.push(p);}
+$('bg').onclick=()=>{if(anim)return;rastro=[];$('sx').value=3;anim=1;const go=()=>{const v=+$('sx').value+1;$('sx').value=v;marca();if(v<97)requestAnimationFrame(go);else{anim=0;draw();}};go();};
+$('bz').onclick=()=>{rastro=[];draw();};$('sl').oninput=()=>{rastro=[];draw();};$('st').oninput=()=>{rastro=[];draw();};$('sx').oninput=marca;draw();
+
+</script>
+</body>
+</html>

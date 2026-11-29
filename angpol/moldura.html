@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte a moldura · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos Internos e Externos dos Polígonos</div><h1 id="title">Monte a moldura</h1></header>
+<main>
+<div class="card"><div class="fig" id="fig"></div><div class="duas"><div><label class="l" id="ln" style="color:#0E2354"></label><input type="range" id="sn" min="3" max="12" value="4" step="1"></div><div><label class="l" id="lw" style="color:#C2560C"></label><input type="range" id="sw" min="12" max="40" value="26" step="1"></div></div><div class="row" style="margin-top:8px"><button class="alt" id="bs">Encaixar a ripa</button></div><div class="big" id="res"></div><div id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nfc=(v,c)=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+function T(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function R(s,x,y,w,h,o){return G.el('rect',Object.assign({x,y,width:w,height:h},o||{}),s);}
+function Ln(s,x1,y1,x2,y2,cor,w,tr){return G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+
+const RD=Math.PI/180;let solta=true;
+const nomes={3:'triângulo',4:'quadrado',5:'pentágono',6:'hexágono',7:'heptágono',8:'octógono',9:'eneágono',10:'decágono',11:'undecágono',12:'dodecágono'};
+function arco(s,c,a1,a2,r,cor){let d=a2-a1;while(d>180)d-=360;while(d<-180)d+=360;const p=t=>[c[0]+r*Math.cos(t*RD),c[1]+r*Math.sin(t*RD)],P1=p(a1),P2=p(a1+d);
+ G.el('path',{d:`M${c[0]} ${c[1]} L${P1[0]} ${P1[1]} A${r} ${r} 0 0 ${d>0?1:0} ${P2[0]} ${P2[1]} Z`,fill:cor,opacity:.5,stroke:cor,'stroke-width':1.5},s);return a1+d/2;}
+const ang=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])/RD;
+function draw(){const n=+$('sn').value,w=+$('sw').value,int=(n-2)*180/n,cut=int/2;
+ $('ln').textContent=`lados da moldura: ${n} (${nomes[n]})`;$('lw').textContent=`largura da ripa: ${w}`;$('bs').textContent=solta?'Encaixar a ripa':'Separar uma ripa';
+ const s=G.svg($('fig'),400,360),c=[200,165],Ro=n===3?150:135,Ri=Ro-w/Math.cos(Math.PI/n);
+ const V=[],I=[];for(let k=0;k<n;k++){const t=(90-180/n+360*k/n)*RD;V.push([c[0]+Ro*Math.cos(t),c[1]+Ro*Math.sin(t)]);I.push([c[0]+Ri*Math.cos(t),c[1]+Ri*Math.sin(t)]);}
+ const dy=solta?40:0;
+ for(let k=0;k<n;k++){const q=(k+1)%n,o=k===0?dy:0,pts=[V[k],V[q],I[q],I[k]].map(p=>[p[0],p[1]+o]);
+  G.el('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:k===0?'#F7C58B':(k%2?'#E8C9A0':'#D9B07E'),stroke:'#8B5E34','stroke-width':2,'stroke-linejoin':'round'},s);}
+ // ângulo interno no vértice de cima da moldura (inteira)
+ if(n>=3){const k=Math.round(n/2)%n,a1=ang(V[k],V[(k+1)%n]),a2=ang(V[k],V[(k-1+n)%n]);const m=arco(s,V[k],a1,a2,22,'#2457D6');
+  T(s,V[k][0]+40*Math.cos(m*RD),V[k][1]+40*Math.sin(m*RD)+5,nf0(int)+'°',{'font-size':13,fill:'#2457D6'});}
+ // corte das pontas da ripa de baixo
+ const A=[V[0][0],V[0][1]+dy],B=[V[1][0],V[1][1]+dy],IA=[I[0][0],I[0][1]+dy],IB=[I[1][0],I[1][1]+dy];
+ Ln(s,A[0],A[1],IA[0],IA[1],'#B91C1C',3);Ln(s,B[0],B[1],IB[0],IB[1],'#B91C1C',3);
+ const m1=arco(s,A,ang(A,B),ang(A,IA),26,'#F7821F'),m2=arco(s,B,ang(B,A),ang(B,IB),26,'#F7821F');
+ T(s,A[0]+44*Math.cos(m1*RD),A[1]+44*Math.sin(m1*RD)+5,nf0(cut)+'°',{'font-size':13,fill:'#C2560C'});T(s,B[0]+44*Math.cos(m2*RD),B[1]+44*Math.sin(m2*RD)+5,nf0(cut)+'°',{'font-size':13,fill:'#C2560C'});
+ T(s,200,350,'em azul: ângulo interno · em laranja: corte da ponta da ripa',{'font-size':11,fill:G.C.gy,'font-weight':400});
+ $('res').innerHTML=`corte de <span style="color:#C2560C">${nf0(cut)}°</span> em cada ponta`;
+ $('pas').innerHTML=`<div>ângulo interno do ${n===4?'quadrado':nomes[n]+' regular'}: (${n} − 2) · 180° ÷ ${n} = <b>${nf0(int)}°</b></div><div>duas ripas dividem esse canto ao meio: ${nf0(int)}° ÷ 2 = <b>${nf0(cut)}°</b> em cada ponta</div>`;
+ msg('m',`Cada canto da moldura é um ângulo interno do polígono. As duas ripas que se encontram ali dividem esse ângulo em duas partes iguais, por isso cada ponta é cortada com a metade do interno. Mude o número de lados e veja o corte mudar. Mudar a largura da ripa não muda o ângulo.`,'info');}
+const nf0=v=>(+v.toFixed(2)).toLocaleString('pt-BR');
+['sn','sw'].forEach(q=>$(q).oninput=draw);$('bs').onclick=()=>{solta=!solta;draw();};draw();
+
+</script>
+</body>
+</html>

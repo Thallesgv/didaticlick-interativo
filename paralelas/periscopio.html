@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O periscópio · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Retas Paralelas e Transversais</div><h1 id="title">O periscópio</h1></header>
+<main>
+<div class="card"><div class="fig" id="fig"></div><div class="duas"><div><label class="l" id="la" style="color:#F7821F"></label><input type="range" id="sa" min="30" max="60" value="45" step="1"></div><div><label class="l" id="lb" style="color:#2457D6"></label><input type="range" id="sb" min="30" max="60" value="45" step="1"></div><div><label class="l" id="lh" style="color:#0E2354"></label><input type="range" id="sh" min="120" max="220" value="170" step="5"></div></div><div class="row" style="margin-top:8px"><button class="alt" id="bp">Espelhos paralelos</button></div><div class="big" id="res"></div><div id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nfc=(v,c)=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+function T(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function R(s,x,y,w,h,o){return G.el('rect',Object.assign({x,y,width:w,height:h},o||{}),s);}
+function Ln(s,x1,y1,x2,y2,cor,w,tr){return G.el('line',{x1,y1,x2,y2,stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+
+const RD=Math.PI/180;
+function arco(s,c,a1,a2,r,cor){const p=t=>[c[0]+r*Math.cos(t*RD),c[1]+r*Math.sin(t*RD)],P1=p(a1),P2=p(a2),big=Math.abs(a2-a1)>180?1:0,sw=a2>a1?1:0;
+ G.el('path',{d:`M${c[0]} ${c[1]} L${P1[0]} ${P1[1]} A${r} ${r} 0 ${big} ${sw} ${P2[0]} ${P2[1]} Z`,fill:cor,opacity:.45,stroke:cor,'stroke-width':1.5},s);}
+function seta(s,p,ang,cor){const t=ang*RD,q=(k,dx)=>[p[0]-12*Math.cos(t)+dx*Math.sin(t),p[1]-12*Math.sin(t)-dx*Math.cos(t)];const A=q(0,6),B=q(0,-6);
+ G.el('polygon',{points:`${p[0]},${p[1]} ${A[0]},${A[1]} ${B[0]},${B[1]}`,fill:cor},s);}
+function draw(){const a=+$('sa').value,b=+$('sb').value,h=+$('sh').value;
+ $('la').textContent=`espelho de cima: ${a}° com a horizontal`;$('lb').textContent=`espelho de baixo: ${b}° com a horizontal`;$('lh').textContent=`altura do tubo: ${h}`;
+ const s=G.svg($('fig'),400,h+130),Ct=[200,60],Cb=[200,60+h],L=46,ua=[Math.cos(a*RD),Math.sin(a*RD)],ub=[Math.cos(b*RD),Math.sin(b*RD)];
+ // tubo
+ R(s,166,22,68,h+76,{rx:8,fill:'#EEF2F8',stroke:'#9CA3AF','stroke-width':3});R(s,160,34,12,52,{fill:'#fff'});R(s,228,h+34,12,52,{fill:'#fff'});
+ // paisagem: barco à esquerda, na altura do raio
+ G.el('polygon',{points:'18,74 70,74 62,86 26,86',fill:'#0E2354'},s);G.el('polygon',{points:'44,30 44,72 68,72',fill:'#F7821F'},s);Ln(s,44,28,44,74,'#0E2354',2);
+ // espelhos
+ Ln(s,Ct[0]-L*ua[0],Ct[1]-L*ua[1],Ct[0]+L*ua[0],Ct[1]+L*ua[1],'#F7821F',6);Ln(s,Cb[0]-L*ub[0],Cb[1]-L*ub[1],Cb[0]+L*ub[0],Cb[1]+L*ub[1],'#2457D6',6);
+ // raio que entra
+ Ln(s,72,60,Ct[0],60,'#15803D',3);seta(s,[130,60],0,'#15803D');
+ const d1=2*a;const v=[Math.cos(d1*RD),Math.sin(d1*RD)];
+ // interseção do raio do meio com a reta do espelho de baixo: Ct + t v = Cb + u ub
+ const det=v[0]*(-ub[1])-v[1]*(-ub[0]),dx=Cb[0]-Ct[0],dy=Cb[1]-Ct[1],t=(dx*(-ub[1])-dy*(-ub[0]))/det,u=(v[0]*dy-v[1]*dx)/det,H=[Ct[0]+t*v[0],Ct[1]+t*v[1]];
+ const acerta=Math.abs(u)<=L&&t>0;let sai=null;
+ if(acerta){Ln(s,Ct[0],Ct[1],H[0],H[1],'#15803D',3);seta(s,[(Ct[0]+H[0])/2+6*v[0],(Ct[1]+H[1])/2+6*v[1]],d1,'#15803D');
+  sai=2*b-d1;const w=[Math.cos(sai*RD),Math.sin(sai*RD)],E=[H[0]+220*w[0],H[1]+220*w[1]];Ln(s,H[0],H[1],E[0],E[1],'#15803D',3);seta(s,[H[0]+110*w[0],H[1]+110*w[1]],sai,'#15803D');
+  Ln(s,H[0],H[1],H[0]+230,H[1],'#9CA3AF',1.5,'5 5');
+  arco(s,Ct,a,d1,30,'#F7821F');arco(s,H,b+180,d1+180,30,'#F7821F');
+  T(s,Ct[0]+40*Math.cos((a+d1)/2*RD),Ct[1]+40*Math.sin((a+d1)/2*RD)+5,a+'°',{'font-size':13,fill:'#C2560C'});
+  T(s,H[0]+42*Math.cos((b+d1)/2*RD+Math.PI),H[1]+42*Math.sin((b+d1)/2*RD+Math.PI)+5,(d1-b)+'°',{'font-size':13,fill:'#C2560C'});
+  // olho
+  const ex=Math.min(380,H[0]+150),ey=H[1]+(ex-H[0])*Math.tan(sai*RD);if(Math.abs(sai)<1e-9){G.el('ellipse',{cx:372,cy:H[1],rx:16,ry:10,fill:'#fff',stroke:'#0E2354','stroke-width':2.5},s);G.el('circle',{cx:366,cy:H[1],r:5,fill:'#0E2354'},s);}
+ }else{Ln(s,Ct[0],Ct[1],Ct[0]+400*v[0],Ct[1]+400*v[1],'#15803D',3,'6 5');}
+ const par=a===b;
+ $('res').innerHTML=!acerta?'<span style="color:#B91C1C">a luz não chega ao espelho de baixo</span>':par?'<span style="color:#15803D">a luz sai paralela à que entrou</span>':`<span style="color:#B91C1C">a luz sai torta: ${Math.abs(sai)}° com a horizontal</span>`;
+ $('pas').innerHTML=acerta?`<div>entre os espelhos, o raio é uma transversal. Ângulos laranja (alternos internos): <b>${a}°</b> e <b>${d1-b}°</b></div><div>${par?'espelhos paralelos: os alternos internos são iguais, e o raio de saída fica paralelo ao de entrada':'espelhos não paralelos: os alternos internos ficam diferentes, e a saída se inclina '+Math.abs(sai)+'°'}</div>`:'';
+ msg('m','No espelho, a luz sai com o mesmo ângulo com que chegou. Com os espelhos paralelos, o raio do meio é uma transversal e os ângulos alternos internos são iguais: por isso a luz sai na mesma direção em que entrou e você vê o barco reto. Desalinhe um espelho e veja o que acontece.',par&&acerta?'ok':'info');}
+['sa','sb','sh'].forEach(q=>$(q).oninput=draw);$('bp').onclick=()=>{$('sb').value=$('sa').value;draw();};draw();
+
+</script>
+</body>
+</html>
