@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O perfil da gema · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mine.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O perfil da gema</h1></header>
+<main>
+<div class="card"><h2>altura = distância × tg do ângulo</h2><p class="muted" style="margin-top:0">Mude a largura, a mesa (em % da largura), o ângulo da coroa e o do pavilhão (arraste ou use − e +). A cinta tem 0,6 mm. O perfil e as alturas são recalculados.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sw"><b>Largura</b><input type="range"><span></span></div><div class="sl" id="st"><b>Mesa</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Ângulo da coroa</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Ângulo do pavilhão</b><input type="range"><span></span></div><div class="kpi"><div>Coroa<b id="k1"></b></div><div>Pavilhão<b id="k2"></b></div><div class="o">Altura total<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const RAD=Math.PI/180,F=(v,d)=>v.toFixed(d).replace('.',','),q=(a,b)=>Math.abs(a-b)<1e-6,TG=a=>Math.tan(a*RAD);
+const MIL=s=>{s=String(s);const [i,f]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:'');};
+// Raio vertical que entra em x0 num pavilhão de ângulo P (meia-largura 1). Devolve pontos (unidades da gema) e o fim: 'sobe' ou 'vaza'.
+function TRACA(P,n,x0){const h=TG(P),C=Math.asin(1/n)/RAD,fa=[[[-1,0],[0,-h]],[[0,-h],[1,0]]];let p=[x0,0],d=[0,-1];const pts=[[x0,0.45],[x0,0]],inc=[];
+ for(let k=0;k<6;k++){let best=null;for(const [a,b] of fa){const ex=b[0]-a[0],ey=b[1]-a[1],den=d[0]*ey-d[1]*ex;if(Math.abs(den)<1e-12)continue;
+   const t=((a[0]-p[0])*ey-(a[1]-p[1])*ex)/den,u=((a[0]-p[0])*d[1]-(a[1]-p[1])*d[0])/den;if(t>1e-9&&u>=-1e-9&&u<=1+1e-9&&(!best||t<best[0]))best=[t,a,b];}
+  if(!best){if(d[1]>0){const qx=p[0]+d[0]*(-p[1])/d[1];pts.push([qx,0],[qx+d[0]/d[1]*0.45,0.45]);return {pts,fim:'sobe',inc};}return {pts,fim:'preso',inc};}
+  const [t,a,b]=best,qq=[p[0]+d[0]*t,p[1]+d[1]*t];pts.push(qq);const ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey);let nx=-ey/L,ny=ex/L;if(nx*d[0]+ny*d[1]>0){nx=-nx;ny=-ny;}
+  const ci=-(nx*d[0]+ny*d[1]),ang=Math.acos(Math.max(-1,Math.min(1,ci)))/RAD;inc.push(ang);if(ang<C)return {pts,fim:'vaza',inc,sai:[qq,[d[0],d[1]]]};
+  d=[d[0]+2*ci*nx,d[1]+2*ci*ny];p=qq;}
+ return {pts,fim:'preso',inc};}
+function GEMAPAV(P,n,x0,cx,yg,k){const h=TG(P);let g=PG([[cx-k,yg],[cx+k,yg],[cx,yg+h*k]],GEMA_C,'stroke="'+GEMA_E+'" stroke-width="1.5"')+LN(cx-k-10,yg,cx+k+10,yg,'#9CA3AF',1,'3 3');
+ const r=TRACA(P,n,x0);g+=PL(r.pts.map(([x,y])=>[cx+x*k,yg-y*k]),r.fim=='sobe'?'#F2B705':VERM,2.5);
+ if(r.fim=='vaza'){const [qq]=r.sai;g+=LN(cx+qq[0]*k,yg-qq[1]*k,cx+qq[0]*k+(qq[0]>0?14:-14),yg-qq[1]*k+30,VERM,2,'4 3');}
+ return {g,r};}
+const SW=SL('sw',5,25,0.1,10,()=>draw(),v=>F(v,1)+' mm'),ST=SL('st',40,75,1,50,()=>draw(),v=>v+'%'),SC=SL('sc',20,50,0.5,30,()=>draw(),v=>F(v,1)+'°'),SP=SL('sp',30,55,0.5,40,()=>draw(),v=>F(v,1)+'°');
+const hc=()=>(SW.get()*(1-ST.get()/100))/2*TG(SC.get()),hp=()=>SW.get()/2*TG(SP.get()),tot=()=>hc()+0.6+hp();
+const bb=()=>q(SW.get(),17)&&ST.get()==60;
+MIS.def(()=>[
+ ['Monte a gema do Seu Benedito: largura <b>17,0</b>, mesa <b>60%</b>, coroa <b>39°</b>, pavilhão <b>43°</b>.',()=>bb()&&q(SC.get(),39)&&q(SP.get(),43),()=>'Coroa '+F(hc(),2)+' mm, pavilhão '+F(hp(),2)+' mm, total '+F(tot(),2)+' mm.',()=>'17,0; 60%; 39°; 43°.'],
+ ['Na mesma gema, ponha a coroa <b>mais alta da tabela</b> da turmalina (44°). Quanto a altura sobe?',()=>bb()&&q(SC.get(),44)&&q(SP.get(),43),()=>'Coroa de '+F(hc(),2)+' mm: uns 0,53 mm a mais que com 39°.',()=>!bb()?'Largura 17,0 e mesa 60%.':'Coroa em 44° e pavilhão em 43°.'],
+ ['Com largura 17,0, mesa 60% e coroa 39°, ache o pavilhão que deixa a altura total em <b>70% da largura</b> (até 0,1 mm).',()=>bb()&&q(SC.get(),39)&&Math.abs(tot()-11.9)<=0.1,()=>'Pavilhão de '+F(SP.get(),1)+'°: ainda dentro da faixa de 37,6° a 47,5°.',()=>!bb()||!q(SC.get(),39)?'Largura 17,0, mesa 60%, coroa 39°.':'Agora a altura é '+F(tot(),2)+' mm; a meta é 11,9.']]);
+function draw(){const W=340,H=230,w=SW.get(),t=w*ST.get()/100,k=Math.min(170/w,170/Math.max(tot(),1)),cx=120,yg=30+hc()*k;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const pts=[[cx-w/2*k,yg],[cx-t/2*k,yg-hc()*k],[cx+t/2*k,yg-hc()*k],[cx+w/2*k,yg],[cx+w/2*k,yg+0.6*k],[cx,yg+(0.6+hp())*k],[cx-w/2*k,yg+0.6*k]];
+ g+=PG(pts,GEMA_C,'stroke="'+GEMA_E+'" stroke-width="1.5"');
+ const xr=cx+w/2*k+12;[[yg-hc()*k,yg,'coroa '+F(hc(),2)],[yg+0.6*k,yg+(0.6+hp())*k,'pavilhão '+F(hp(),2)]].forEach(([a,b,s])=>{g+=LN(xr,a,xr,b,ORANGE,1.5)+TX(xr+5,(a+b)/2+4,s+' mm',{fs:10,a:'start',c:ORANGE});});
+ g+=TX(170,222,'altura '+F(tot(),2)+' mm = '+F(tot()/w*100,0)+'% da largura',{fs:12,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=F(hc(),2)+' mm';$('k2').textContent=F(hp(),2)+' mm';$('k3').textContent=F(tot(),2)+' mm';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
