@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adjacentes e bissetriz · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Ângulos</div><h1 id="title">Adjacentes e bissetriz</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-adj" class="on">Adjacentes</button><button id="tab-bis">Bissetriz</button></div>
+<div class="card" id="pn-adj"><p class="muted" style="margin:0 0 6px;font-size:13px">O lado OA fica parado. Arraste <b style="color:var(--orange)">B</b> e <b style="color:#15803D">C</b>. Escolha o par de ângulos que quer comparar.</p>
+<div class="ex"><button id="p1">AÔB e BÔC</button><button id="p2" class="alt">AÔB e AÔC</button></div>
+<div class="fig" id="fa"></div><div class="big" id="ra"></div><div id="ma"></div></div>
+<div class="card hide" id="pn-bis"><p class="muted" style="margin:0 0 6px;font-size:13px">Arraste <b style="color:var(--orange)">B</b> para mudar o ângulo. Depois arraste a semirreta <b style="color:#B91C1C">OD</b> até dividir o ângulo em duas partes iguais.</p>
+<div class="fig" id="fb"></div><div class="big" id="rb"></div>
+<div class="ex"><button class="alt" id="mostra">Mostrar a bissetriz</button><button class="alt" id="dobra">Dobrar o papel</button><button class="alt" id="novo">Ângulo sorteado</button></div><div id="mb"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const R=Math.PI/180;
+function pt(cx,cy,r,g){return {x:cx+r*Math.cos(g*R),y:cy-r*Math.sin(g*R)};}
+function arco(s,cx,cy,r,a0,a1,cor,fill){let d=a1-a0;if(d<=0)return;if(d>=359.99){G.el('circle',{cx,cy,r,fill:fill||'none',stroke:cor,'stroke-width':2.5},s);return;}
+ const p=pt(cx,cy,r,a0),q=pt(cx,cy,r,a1);const big=d>180?1:0;
+ G.el('path',{d:(fill?`M${cx},${cy} L${p.x},${p.y} `:`M${p.x},${p.y} `)+`A${r},${r} 0 ${big} 0 ${q.x},${q.y}`+(fill?' Z':''),fill:fill||'none',stroke:cor,'stroke-width':2.5},s);}
+function raio(s,cx,cy,r,g,cor,w){const p=pt(cx,cy,r,g);G.el('line',{x1:cx,y1:cy,x2:p.x,y2:p.y,stroke:cor,'stroke-width':w||4,'stroke-linecap':'round'},s);return p;}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function nome(g){g=Math.round(g);if(g===0)return 'nulo';if(g<90)return 'agudo';if(g===90)return 'reto';if(g<180)return 'obtuso';if(g===180)return 'raso';if(g<360)return 'maior que o raso';return 'volta inteira';}
+function grausDe(cx,cy,p){let g=Math.atan2(cy-p.y,p.x-cx)/R;return (g+360)%360;}
+
+const W=460,H=380,cx=110,cy=300,r=230;
+// ---- adjacentes
+let b=35,c=80,par=1;
+function drawA(){const s=G.svg($('fa'),W,H);
+ const cores={AB:G.C.or,BC:G.C.gr,AC:G.C.bl};
+ if(par===1){arco(s,cx,cy,70,0,b,G.C.or,'rgba(247,130,31,.22)');if(c>b)arco(s,cx,cy,92,b,c,G.C.gr,'rgba(21,128,61,.18)');else arco(s,cx,cy,92,c,b,G.C.gr,'rgba(21,128,61,.18)');}
+ else{arco(s,cx,cy,70,0,b,G.C.or,'rgba(247,130,31,.22)');arco(s,cx,cy,96,0,c,G.C.gr,'rgba(21,128,61,.14)');}
+ raio(s,cx,cy,r,0,G.C.navy);const pb=raio(s,cx,cy,r-20,b,G.C.or);const pc=raio(s,cx,cy,r-20,c,G.C.gr);
+ G.el('circle',{cx,cy,r:6,fill:G.C.navy},s);tx(s,cx-14,cy+22,'O');tx(s,cx+r+14,cy+5,'A');
+ const lb=pt(cx,cy,r,b),lc=pt(cx,cy,r,c);tx(s,lb.x,lb.y,'B',{fill:G.C.or});tx(s,lc.x,lc.y,'C',{fill:G.C.gr});
+ const gb=G.el('g',{},s);G.el('circle',{cx:pb.x,cy:pb.y,r:12,fill:G.C.or,stroke:'#fff','stroke-width':3},gb);
+ const gc=G.el('g',{},s);G.el('circle',{cx:pc.x,cy:pc.y,r:12,fill:G.C.gr,stroke:'#fff','stroke-width':3},gc);
+ G.arrasta(s,gb,p=>{b=Math.round(G.lim(grausDe(cx,cy,p),1,179));if(grausDe(cx,cy,p)>270)b=1;drawA();});
+ G.arrasta(s,gc,p=>{c=Math.round(G.lim(grausDe(cx,cy,p),1,179));if(grausDe(cx,cy,p)>270)c=1;drawA();});
+ $('p1').className=par===1?'on':'alt';$('p2').className=par===2?'on':'alt';
+ if(par===1){const bc=Math.abs(c-b);$('ra').innerHTML=`AÔB = <span class="k">${b}°</span> · BÔC = <span class="k" style="color:#15803D">${bc}°</span>`;
+  if(c>b)msg('ma',`Mesmo vértice O e o lado OB em comum, um ao lado do outro, sem se sobrepor: são <b>adjacentes</b>. Por isso AÔC = AÔB + BÔC = ${b}° + ${bc}° = ${c}°.`,'ok');
+  else if(c===b)msg('ma','B e C estão na mesma semirreta: o ângulo BÔC é nulo.','info');
+  else msg('ma',`Agora C está entre A e B: o ângulo BÔC fica por cima do AÔB. Eles têm o lado OB em comum, então são <b>consecutivos</b>, mas <b>não são adjacentes</b>.`,'info');}
+ else{$('ra').innerHTML=`AÔB = <span class="k">${b}°</span> · AÔC = <span class="k" style="color:#15803D">${c}°</span>`;
+  msg('ma',`AÔB e AÔC têm o mesmo vértice e o lado OA em comum: são <b>consecutivos</b>. Mas um fica dentro do outro (eles se sobrepõem), então <b>não são adjacentes</b>.`,'info');}}
+$('p1').onclick=()=>{par=1;drawA();};$('p2').onclick=()=>{par=2;drawA();};
+// ---- bissetriz
+let g=+q.get('a')||80,dd=25,ver=false,anim=null,fold=0;
+function drawB(){const s=G.svg($('fb'),W,H);
+ arco(s,cx,cy,66,0,Math.min(dd,g),G.C.or,'rgba(247,130,31,.22)');if(dd<g)arco(s,cx,cy,84,dd,g,G.C.gr,'rgba(21,128,61,.18)');
+ if(ver){const m=pt(cx,cy,r+10,g/2);G.el('line',{x1:cx,y1:cy,x2:m.x,y2:m.y,stroke:G.C.rd,'stroke-width':2,'stroke-dasharray':'7 5'},s);tx(s,m.x+4,m.y-8,'bissetriz',{fill:G.C.rd,'font-size':13});}
+ raio(s,cx,cy,r,0,G.C.navy);
+ if(fold>0){raio(s,cx,cy,r,g*fold,'rgba(14,35,84,.45)',3);}
+ const pb=raio(s,cx,cy,r,g,G.C.or);const pd=raio(s,cx,cy,r-40,dd,G.C.rd,3);
+ G.el('circle',{cx,cy,r:6,fill:G.C.navy},s);tx(s,cx-14,cy+22,'O');tx(s,cx+r+14,cy+5,'A');
+ const lb=pt(cx,cy,r+18,g);tx(s,lb.x,lb.y+5,'B',{fill:G.C.or});const ld=pt(cx,cy,r-16,dd);tx(s,ld.x,ld.y,'D',{fill:G.C.rd});
+ const gb=G.el('g',{},s);G.el('circle',{cx:pb.x,cy:pb.y,r:12,fill:G.C.or,stroke:'#fff','stroke-width':3},gb);
+ const gd=G.el('g',{},s);G.el('circle',{cx:pd.x,cy:pd.y,r:11,fill:G.C.rd,stroke:'#fff','stroke-width':3},gd);
+ G.arrasta(s,gb,p=>{let n=grausDe(cx,cy,p);if(n>270)n=10;g=Math.round(G.lim(n,10,180));if(g%2)g++;dd=Math.min(dd,g);fold=0;drawB();});
+ G.arrasta(s,gd,p=>{let n=grausDe(cx,cy,p);if(n>270)n=0;dd=Math.round(G.lim(n,0,g));drawB();});
+ const a1=dd,a2=g-dd;$('rb').innerHTML=`AÔD = <span class="k">${a1}°</span> · DÔB = <span class="k" style="color:#15803D">${a2}°</span>`;
+ if(a1===a2)msg('mb',`Isso! OD divide AÔB (${g}°) em dois ângulos de ${a1}°: OD é a <b>bissetriz</b>. Cada metade é ${g}° ÷ 2.`,'ok');
+ else msg('mb',`As partes ainda são diferentes (${a1}° e ${a2}°). A bissetriz de ${g}° faz duas metades de ${g/2}°.`,'info');}
+$('mostra').onclick=()=>{ver=!ver;$('mostra').textContent=ver?'Esconder a bissetriz':'Mostrar a bissetriz';drawB();};
+$('dobra').onclick=()=>{if(anim)return;fold=0;const t0=performance.now();anim=setInterval(()=>{fold=Math.min(1,(performance.now()-t0)/1400);drawB();
+ if(fold>=1){clearInterval(anim);anim=null;ver=true;$('mostra').textContent='Esconder a bissetriz';drawB();msg('mb',`Dobrando o papel, o lado OA cai em cima de OB. O vinco é a bissetriz: divide ${g}° em duas metades de ${g/2}°.`,'ok');}},30);};
+$('novo').onclick=()=>{g=pick([40,50,60,70,90,100,110,120,130,140,150,160]);dd=pick([10,15,20,25,30]);ver=false;fold=0;$('mostra').textContent='Mostrar a bissetriz';drawB();};
+tabs(['adj','bis']);drawA();drawB();if(q.get('t')==='bis')$('tab-bis').onclick();
+
+</script>
+</body>
+</html>
