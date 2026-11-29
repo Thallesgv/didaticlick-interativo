@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tire um furo e adivinhe · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Tire um furo e adivinhe</h1></header>
+<main>
+<div class="card"><h2>Validação cruzada</h2><p class="muted" style="margin-top:0">Escolha um furo para tirar e o raio de busca (arraste ou use − e +). O furo some do mapa e o teor dele é estimado pela média dos vizinhos que caem no círculo. Comparando com o valor medido, sai o erro.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Furo tirado</b><input type="range"><span></span></div><div class="sl" id="sr"><b>R: raio de busca</b><input type="range"><span></span></div><div class="kpi"><div>Estimado<b id="k1"></b></div><div>Medido<b id="k2"></b></div><div class="o">Erro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const BLOCO=(x,y)=>RC(MX(x)-5,MY(y)-5,10,10,'#D9452F','stroke="#fff" stroke-width="1.5"')+TX(MX(x)+8,MY(y)-6,'B',{fs:11,c:'#D9452F',a:'start'});
+const LIG=(x,y,v,cor)=>v.map(a=>LN(MX(x),MY(y),MX(a.x),MY(a.y),cor||'#F28C28',1.4,'4 3')).join('');
+const SF=SL('sf',1,38,1,1,()=>draw(),v=>'PEQ-'+String(v).padStart(3,'0')),SR=SL('sr',50,120,10,100,()=>draw(),v=>v+' m');
+const F=()=>FUR[SF.get()-1],R=()=>EST(F()[1],F()[2],0,SR.get(),99,SF.get()),err=()=>R().v-F()[3];
+MIS.def(()=>[
+ ['Tire o <b>PEQ-012</b> e estime com os vizinhos a até <b>60 m</b>.',()=>SF.get()==12&&SR.get()==60,'Os 4 vizinhos a 50 m: (1,32 + 1,41 + 1,21 + 1,52) ÷ 4 ≈ 1,37%. O medido é 1,25%: erro de +0,12 (estimou a mais).',()=>'Agora: '+T2(R().v)+'% estimado.'],
+ ['Com R = 60 m, ache o furo com o <b>maior erro</b>.',()=>SF.get()==14&&SR.get()==60,'PEQ-014: estimado 1,23%, medido 0,98%, erro +0,25. Fica na borda da malha e só tem 2 vizinhos a 50 m (o furo da S2 ao lado caiu na nascente), os dois mais ricos que ele.',()=>SR.get()!=60?'Ponha R = 60 m.':'Erro agora: '+(err()>0?'+':'')+T2(err())+'.'],
+ ['Com R = 60 m, ache um furo cujo erro fica <b>menor que 0,01</b> (para mais ou para menos).',()=>SR.get()==60&&Math.abs(err())<0.01,'Aqui os vizinhos "adivinharam" o furo. Somando os 38 erros sem sinal, a média com R = 60 m fica em 0,08; usando todos os furos do alvo, sobe para 0,17.',()=>SR.get()!=60?'Ponha R = 60 m.':'Erro agora: '+(err()>0?'+':'')+T2(err())+'.']]);
+function draw(){const W=340,H=210,r=R(),f=F();let g=RC(0,0,W,H,'#fff','rx="10"');g+=MAPA(OX,OY,K,null,{rot:false,hl:r.viz.map(a=>a.n),fora:f[0]});
+ g+=`<circle cx="${MX(f[1])}" cy="${MY(f[2])}" r="${SR.get()*K}" fill="rgba(242,140,40,0.08)" stroke="#F28C28" stroke-width="1.2" stroke-dasharray="5 3"/>`+LIG(f[1],f[2],r.viz);
+ const e=err();$('fig').innerHTML=SVG(W,H,g);$('k1').textContent=T2(r.v)+'%';$('k2').textContent=T2(f[3])+'%';$('k3').textContent=(e>0?'+':'')+T2(e);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

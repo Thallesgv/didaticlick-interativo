@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O raio de busca · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O raio de busca</h1></header>
+<main>
+<div class="card"><h2>Até onde procurar furos</h2><p class="muted" style="margin-top:0">Mova o bloco B, mude o raio de busca R e o número máximo de furos (arraste ou use − e +). Só entram os furos dentro do círculo, até o máximo; os pesos são 1 ÷ d². Sem nenhum furo no círculo, o bloco fica sem teor.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x do bloco</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y do bloco</b><input type="range"><span></span></div><div class="sl" id="sr"><b>R: raio de busca</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Máximo de furos</b><input type="range"><span></span></div><div class="kpi"><div>Furos no círculo<b id="k1"></b></div><div>Furos usados<b id="k2"></b></div><div class="o">Teor do bloco<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T2=v=>v==null?'—':v.toFixed(2).replace('.',','),D1=v=>v.toFixed(1).replace('.',','),OX=20,OY=22,K=300/350,MX=x=>OX+x*K,MY=y=>OY+(200-y)*K;
+const BLOCO=(x,y)=>RC(MX(x)-5,MY(y)-5,10,10,'#D9452F','stroke="#fff" stroke-width="1.5"')+TX(MX(x)+8,MY(y)-6,'B',{fs:11,c:'#D9452F',a:'start'});
+const LIG=(x,y,v,cor)=>v.map(a=>LN(MX(x),MY(y),MX(a.x),MY(a.y),cor||'#F28C28',1.4,'4 3')).join('');
+const SX=SL('sx',0,350,1,112,()=>draw(),v=>'x = '+v+' m'),SY=SL('sy',0,200,1,109,()=>draw(),v=>'y = '+v+' m');const SR=SL('sr',0,120,5,100,()=>draw(),v=>v+' m'),SN=SL('sn',1,12,1,12,()=>draw(),v=>v);
+const R=()=>EST(SX.get(),SY.get(),2,SR.get(),SN.get()),dentro=()=>FUR.filter(f=>Math.hypot(SX.get()-f[1],SY.get()-f[2])<=SR.get()+1e-9).length,emB=()=>SX.get()==112&&SY.get()==109;
+MIS.def(()=>[
+ ['Em B = (112; 109), use um raio de <b>50 m</b>. Quantos furos entram?',()=>emB()&&SR.get()==50&&SN.get()>=3,'3 furos: PEQ-012 (15 m), 017 (39,1 m) e 013 (42,7 m). O 018, a 55,9 m, fica de fora. Teor 1,30%.',()=>emB()?'Agora: '+dentro()+' furos no círculo.':'Volte B para (112; 109).'],
+ ['Qual o <b>menor raio</b> que ainda dá teor ao bloco B?',()=>emB()&&SR.get()==15,'R = 15 m: o círculo alcança exatamente o PEQ-012 e o bloco recebe 1,25%. Com R = 10 m não há furo, e o bloco fica sem teor.',()=>emB()?(R().v==null?'Sem furo no círculo: aumente R.':'Tem teor; tente um raio menor.'):'Volte B para (112; 109).'],
+ ['Com R = <b>70 m</b>, quantos furos usar no máximo para o teor de B ser o mesmo de R = 60 m?',()=>emB()&&SR.get()==70&&SN.get()==4,'Com no máximo 4, ficam os mesmos 4 furos de R = 60 m, e o teor é 1,31%. Raio e número máximo trabalham juntos.',()=>emB()?'Agora: '+T2(R().v)+'% com '+R().viz.length+' furos.':'Volte B para (112; 109).']]);
+function draw(){const W=340,H=210,r=R();let g=RC(0,0,W,H,'#fff','rx="10"');g+=MAPA(OX,OY,K,null,{rot:false,hl:r.viz.map(a=>a.n)});
+ g+=`<circle cx="${MX(SX.get())}" cy="${MY(SY.get())}" r="${SR.get()*K}" fill="rgba(242,140,40,0.10)" stroke="#F28C28" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+ g+=LIG(SX.get(),SY.get(),r.viz)+BLOCO(SX.get(),SY.get());
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=dentro();$('k2').textContent=r.viz.length;$('k3').textContent=r.v==null?'sem teor':T2(r.v)+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
