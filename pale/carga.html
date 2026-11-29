@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carregue a asa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Carregue a asa</h1></header>
+<main>
+<div class="card"><h2>Massa por metro quadrado</h2><p class="muted" style="margin-top:0">Mude a massa do bicho e a área das duas asas (arraste ou use − e +). A asa cresce com a área, o bloco marrom cresce com a massa, e o medidor mostra a carga alar contra a faixa das aves (verde) e o limite de 25 kg/m² (vermelho).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Massa</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Área das duas asas</b><input type="range"><span></span></div><div class="kpi"><div>Área<b id="k1"></b></div><div>Carga (N/m²)<b id="k2"></b></div><div class="o">Carga (kg/m²)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ASA=[[3,6],[30,8],[69,0],[30,-10],[3,-18]],PELE='#F3D9C0';
+const dentro=(x,y,P)=>{let c=false;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];if((y1>y)!=(y2>y)&&x<x1+(y-y1)*(x2-x1)/(y2-y1))c=!c;}return c;};
+const area=P=>{let s=0;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];s+=x1*y2-x2*y1;}return Math.abs(s)/2;};
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)));
+const nf=x=>Math.round(x).toLocaleString('pt-BR');
+const SM=SL('sm',0.2,10,0.01,3,()=>draw(),v=>vg(r2(v))+' kg'),SS=SL('ss',400,8000,4,3000,()=>draw(),v=>nf(v)+' cm²');
+const Q=()=>SM.get()/(SS.get()/10000);
+MIS.def(()=>[
+ ['Monte o <b>fóssil</b>: 1,24 kg e 1 836 cm² de asa.',()=>Math.abs(SM.get()-1.24)<0.001&&SS.get()==1836,'Q = 1,24 ÷ 0,1836 ≈ 6,75 kg/m² (66 N/m²): no meio da faixa das aves.',()=>Math.abs(SM.get()-1.24)>=0.001?'Massa de 1,24 kg.':'Área de 1 836 cm².'],
+ ['Ponha a <b>cabeça 20% mais pesada</b>: 1,49 kg, com a mesma asa.',()=>Math.abs(SM.get()-1.49)<0.001&&SS.get()==1836,'Q ≈ 8,1 kg/m²: subiu, mas continua longe do limite.',()=>SS.get()!=1836?'Área de 1 836 cm².':'Massa de 1,49 kg (1,24 × 1,2).'],
+ ['Com a asa do fóssil, ache a massa que leva a carga ao <b>limite de 25 kg/m²</b>.',()=>SS.get()==1836&&Q()>=24.99&&SM.get()<=4.6,'4,59 kg: quase 3,7 vezes a massa estimada do fóssil.',()=>SS.get()!=1836?'Área de 1 836 cm².':'Agora Q = '+vg(r1(Q()))+' kg/m².']]);
+function draw(){const m=SM.get(),S=SS.get(),q=Q(),W=340,H=230,k=Math.sqrt(S/1836)*1.0,cx=105,cy=95,P=s=>ASA.map(([x,y])=>[cx+s*x*k*1.2,cy-(y+6)*k*1.2]);let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=PG(pts(P(1)),PELE,'stroke="'+OSSO+'" stroke-width="1.3"')+PG(pts(P(-1)),PELE,'stroke="'+OSSO+'" stroke-width="1.3"');
+ const lb=Math.min(70,14*Math.cbrt(m));g+=RC(cx-lb/2,cy-lb/2,lb,lb,OSSO,'rx="3"')+TX(cx,cy+lb/2+14,vg(r2(m))+' kg',{fs:10,c:OSSO});
+ const gx=270,gy=200,gh=180,Yq=v=>gy-Math.min(v,40)/40*gh;g+=RC(gx,Yq(20),26,Yq(1)-Yq(20),'#DCEFE2')+RC(gx,Yq(40),26,gh,'none','stroke="'+NAVY+'" stroke-width="1"');
+ g+=RC(gx+8,Yq(q),10,gy-Yq(q),q>25?VERM:ORANGE)+LN(gx-4,Yq(25),gx+30,Yq(25),VERM,2,'4 2');
+ for(let v=0;v<=40;v+=10)g+=TX(gx-6,Yq(v)+3,v,{fs:9,a:'end'});
+ g+=TX(gx+13,Yq(40)-6,'kg/m²',{fs:9})+TX(gx+34,Yq(25)+3,'25',{fs:9,a:'start',c:VERM})+TX(gx+34,Yq(10)+3,'aves',{fs:9,a:'start',c:'#2E7D4F'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(r2(S/10000))+' m²';$('k2').textContent=nf(q*9.8);$('k3').textContent=vg(r2(q));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

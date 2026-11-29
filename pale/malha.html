@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conte os quadradinhos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/pale.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Conte os quadradinhos</h1></header>
+<main>
+<div class="card"><h2>A asa na malha</h2><p class="muted" style="margin-top:0">Mude o lado dos quadradinhos (em cm de asa real) e o deslocamento da malha (arraste ou use − e +). Laranja: quadradinhos inteiros dentro da meia-asa. Claro: só tocados pelo contorno. A área verdadeira fica entre as duas estimativas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Lado do quadradinho</b><input type="range"><span></span></div><div class="sl" id="so"><b>Deslocamento da malha</b><input type="range"><span></span></div><div class="kpi"><div>Por falta<b id="k1"></b></div><div>Por excesso<b id="k2"></b></div><div class="o">Diferença<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ASA=[[3,6],[30,8],[69,0],[30,-10],[3,-18]],PELE='#F3D9C0';
+const dentro=(x,y,P)=>{let c=false;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];if((y1>y)!=(y2>y)&&x<x1+(y-y1)*(x2-x1)/(y2-y1))c=!c;}return c;};
+const area=P=>{let s=0;for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];s+=x1*y2-x2*y1;}return Math.abs(s)/2;};
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)));
+const nf=x=>Math.round(x).toLocaleString('pt-BR');
+const SS=SL('ss',1,10,1,8,()=>draw(),v=>v+' cm'),SO=SL('so',0,90,10,30,()=>draw(),v=>v+'%');
+function conta(){const s=SS.get(),o=SO.get()*s/100,I=[],T=[];
+ for(let i=-1;i<=Math.ceil(80/s)+1;i++)for(let j=Math.floor(-30/s)-2;j<=Math.ceil(20/s)+1;j++){const x0=i*s+o,y0=j*s+o;if(x0>70||x0+s<3||y0>8||y0+s<-18)continue;let k=0;
+  for(let a=0;a<=20;a++)for(let b=0;b<=20;b++)if(dentro(x0+a*s/20,y0+b*s/20,ASA))k++;
+  if(k==441)I.push([x0,y0]);else if(k>0)T.push([x0,y0]);}
+ return[I,T];}
+let C=null;
+MIS.def(()=>[
+ ['Use quadradinhos de <b>5 cm</b>, sem deslocar a malha.',()=>SS.get()==5&&SO.get()==0,'20 inteiros (500 cm²) e 56 ao todo (1 400 cm²). A meia-asa tem entre 500 e 1 400 cm².',()=>SS.get()!=5?'Ponha o lado em 5 cm.':'Deixe o deslocamento em 0%.'],
+ ['Agora quadradinhos de <b>1 cm</b>, sem deslocar.',()=>SS.get()==1&&SO.get()==0,'839 e 1 021 cm²: o intervalo encolheu de 900 para 182 cm². A conta exata (módulo 3) dá 918.',()=>SS.get()!=1?'Ponha o lado em 1 cm.':'Deslocamento em 0%.'],
+ ['Sem deslocar, ache o <b>maior quadradinho</b> em que a diferença entre as estimativas fica <b>abaixo de 500 cm²</b>.',()=>SS.get()==2&&SO.get()==0,'2 cm: de 732 a 1 092 cm², diferença de 360. Com 3 cm, a diferença já é 540.',()=>SO.get()!=0?'Deslocamento em 0%.':'Agora a diferença é '+nf(C[1].length*SS.get()**2)+' cm².']]);
+function draw(){const s=SS.get(),o=SO.get()*s/100,e=4.2,X=x=>12+x*e,Y=y=>78-y*e,W=340,H=200;C=conta();const[I,T]=C;let g=RC(0,0,W,H,'#fff','rx="10"');
+ T.forEach(([a,b])=>g+=RC(X(a),Y(b+s),s*e,s*e,'#FDE3C8'));I.forEach(([a,b])=>g+=RC(X(a),Y(b+s),s*e,s*e,'#FBB57A'));
+ for(let x=o-s*Math.ceil(o/s);x<=75;x+=s)if(x>=0)g+=LN(X(x),Y(12),X(x),Y(-24),'#D1D5DB',0.6);
+ for(let y=o-s*Math.ceil((o+24)/s);y<=12;y+=s)if(y>=-24)g+=LN(X(0),Y(y),X(75),Y(y),'#D1D5DB',0.6);
+ g+=PG(pts(ASA.map(([x,y])=>[X(x),Y(y)])),'none','stroke="'+OSSO+'" stroke-width="1.6"');
+ g+=`<polyline points="${pts(ASA.slice(0,3).map(([x,y])=>[X(x),Y(y)])).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${OSSO}" stroke-width="3.5"/>`;
+ g+=TX(12,188,'cada quadradinho: '+s+' × '+s+' = '+s*s+' cm²',{fs:10,a:'start'})+TX(328,188,I.length+' inteiros · '+(I.length+T.length)+' ao todo',{fs:10,a:'end',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=nf(I.length*s*s)+' cm²';$('k2').textContent=nf((I.length+T.length)*s*s)+' cm²';$('k3').textContent=nf(T.length*s*s)+' cm²';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
