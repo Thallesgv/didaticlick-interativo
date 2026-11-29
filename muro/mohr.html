@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O círculo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>O círculo</h1></header>
+<main>
+<div class="card"><h2>O círculo de Mohr</h2><p class="muted" style="margin-top:0">Mude a tensão maior σ1, a menor σ3 e o ângulo θ do plano (arraste ou use − e +). O círculo tem centro C = (σ1 + σ3) ÷ 2 e raio R = (σ1 − σ3) ÷ 2; o ponto do plano gira 2θ sobre ele: σ = C + R cos 2θ e τ = R sen 2θ.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s1"><b>Tensão maior σ1</b><input type="range"><span></span></div><div class="sl" id="s3"><b>Tensão menor σ3</b><input type="range"><span></span></div><div class="sl" id="st"><b>Ângulo do plano θ</b><input type="range"><span></span></div><div class="kpi"><div>C e R<b id="k1"></b></div><div>σ no plano<b id="k2"></b></div><div class="o">τ no plano<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),sen=g=>Math.sin(g*RAD),cs=g=>Math.cos(g*RAD);
+const PTS=[[25,24.4],[50,38.9],[100,67.8],[200,125.6]];
+// Eixos σ (horizontal) e τ (vertical) com grade.
+function EIXOS(x0,x1,y0,y1,smax,tmax,ps,pt){const X=v=>x0+v/smax*(x1-x0),Y=v=>y0+v/tmax*(y1-y0);let s='';
+ for(let v=0;v<=smax+1e-9;v+=ps)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0+13,vg(v),{fs:8});
+ for(let v=0;v<=tmax+1e-9;v+=pt)s+=LN(x0,Y(v),x1,Y(v),'#E3E6EC',0.6)+TX(x0-4,Y(v)+3,vg(v),{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2);return {X,Y,s};}
+const S1=SL('s1',0,250,5,200,()=>draw(),v=>v+' kPa'),S3=SL('s3',0,200,5,60,()=>draw(),v=>v+' kPa'),STh=SL('st',0,90,1,10,()=>draw(),v=>v+'°');
+const ok=()=>S1.get()>=S3.get(),C=()=>(S1.get()+S3.get())/2,R=()=>(S1.get()-S3.get())/2,SG=()=>C()+R()*cs(2*STh.get()),TA=()=>R()*sen(2*STh.get()),b=()=>S1.get()==150&&S3.get()==50;
+MIS.def(()=>[
+ ['Monte o círculo de <b>σ1 = 150</b> e <b>σ3 = 50 kPa</b>.',()=>b(),'C = 100 e R = 50. O círculo vai de 50 a 150 no eixo σ.',()=>'Agora σ1 = '+S1.get()+' e σ3 = '+S3.get()+'.'],
+ ['No mesmo círculo, ache o plano de <b>maior τ</b>.',()=>b()&&STh.get()==45,'θ = 45° → 2θ = 90°: τ = R = 50 kPa, o topo do círculo, com σ = C = 100.',()=>!b()?'Primeiro, σ1 = 150 e σ3 = 50.':'Agora τ = '+r1(TA())+' kPa.'],
+ ['No mesmo círculo, ache o plano em que <b>σ = 125 kPa</b>.',()=>b()&&STh.get()==30,'100 + 50 cos 2θ = 125 → cos 2θ = 0,5 → 2θ = 60° → θ = 30°. Nesse plano, τ ≈ 43,3 kPa.',()=>!b()?'Primeiro, σ1 = 150 e σ3 = 50.':'Agora σ = '+r1(SG())+' kPa.']]);
+function draw(){const W=340,H=230;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const E=EIXOS(30,325,200,30,250,130,50,50);s+=E.s+TX(178,H-4,'σ (kPa)',{fs:9})+TX(34,24,'τ',{fs:10,a:'start'});
+ if(ok()){const pts=[];for(let a=0;a<=180;a+=3)pts.push([E.X(C()+R()*cs(a)),E.Y(R()*sen(a))]);s+=PL(pts,'#3F6FB0',2);
+  s+=CIR(E.X(S3.get()),E.Y(0),4,NAVY)+CIR(E.X(S1.get()),E.Y(0),4,NAVY)+CIR(E.X(C()),E.Y(0),3.5,ORANGE)+TX(E.X(C()),E.Y(0)-6,'C',{fs:10,c:ORANGE});
+  const px=E.X(SG()),py=E.Y(TA());s+=LN(E.X(C()),E.Y(0),px,py,ORANGE,1.8)+CIR(px,py,5,ORANGE)+TX(px+6,py-6,'2θ = '+(2*STh.get())+'°',{fs:10,c:ORANGE,a:'start'});}
+ else s+=TX(W/2,110,'σ1 tem de ser maior ou igual a σ3.',{fs:12,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=ok()?vg(C())+' e '+vg(R()):'—';$('k2').textContent=ok()?r1(SG())+' kPa':'—';$('k3').textContent=ok()?r1(TA())+' kPa':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

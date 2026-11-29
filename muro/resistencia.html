@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A resistência no barranco · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A resistência no barranco</h1></header>
+<main>
+<div class="card"><h2>A resistência no barranco</h2><p class="muted" style="margin-top:0">Mude a profundidade z do plano, o peso específico γ, a coesão c e o ângulo de atrito φ (arraste ou use − e +). O barranco mostra a coluna de solo acima do plano; a tela calcula σ = γ × z e a resistência τ = c + σ × tg φ (acima do nível d’água).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sz"><b>Profundidade z</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Peso específico γ</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Coesão c</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Ângulo de atrito φ</b><input type="range"><span></span></div><div class="kpi"><div>σ = γ × z<b id="k1"></b></div><div>τ = c + σ tg φ<b id="k2"></b></div><div class="o">Parte da coesão<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),sen=g=>Math.sin(g*RAD),cs=g=>Math.cos(g*RAD);
+const PTS=[[25,24.4],[50,38.9],[100,67.8],[200,125.6]];
+// Eixos σ (horizontal) e τ (vertical) com grade.
+function EIXOS(x0,x1,y0,y1,smax,tmax,ps,pt){const X=v=>x0+v/smax*(x1-x0),Y=v=>y0+v/tmax*(y1-y0);let s='';
+ for(let v=0;v<=smax+1e-9;v+=ps)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0+13,vg(v),{fs:8});
+ for(let v=0;v<=tmax+1e-9;v+=pt)s+=LN(x0,Y(v),x1,Y(v),'#E3E6EC',0.6)+TX(x0-4,Y(v)+3,vg(v),{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2);return {X,Y,s};}
+const SZ=SL('sz',0,5,0.1,1,()=>draw(),v=>vg(v)+' m'),SG=SL('sg',15,21,0.1,17,()=>draw(),v=>vg(v)+' kN/m³'),SC=SL('sc',0,20,0.5,5,()=>draw(),v=>vg(v)+' kPa'),SF=SL('sf',20,40,0.5,25,()=>draw(),v=>vg(v)+'°');
+const T3=g=>Math.round(tg(g)*1000)/1000,SIG=()=>SG.get()*SZ.get(),TAU=()=>SC.get()+SIG()*T3(SF.get()),base=()=>perto(SG.get(),18)&&perto(SF.get(),30);
+MIS.def(()=>[
+ ['O colúvio (γ = 18, c = 10, φ = 30°) num plano a <b>2 m</b>.',()=>base()&&SC.get()==10&&perto(SZ.get(),2),'σ = 36 kPa; τ = 10 + 36 × 0,577 ≈ 30,8 kPa.',()=>!base()?'Primeiro, γ = 18 kN/m³ e φ = 30°.':'Agora z = '+vg(SZ.get())+' m e c = '+vg(SC.get())+'.'],
+ ['O mesmo colúvio a <b>4 m</b>, perto do pé do muro.',()=>base()&&SC.get()==10&&perto(SZ.get(),4),'σ = 72 kPa; τ = 10 + 72 × 0,577 ≈ 51,5 kPa. A cada metro, a resistência sobe cerca de 10,4 kPa.',()=>!base()?'Primeiro, γ = 18 kN/m³ e φ = 30°.':'Agora z = '+vg(SZ.get())+' m e c = '+vg(SC.get())+'.'],
+ ['O pior caso: o colúvio a 2 m <b>sem coesão</b>.',()=>base()&&SC.get()==0&&perto(SZ.get(),2),'τ = 36 × 0,577 ≈ 20,8 kPa: um terço a menos que os 30,8 com coesão.',()=>!base()?'Primeiro, γ = 18 kN/m³ e φ = 30°.':'Agora z = '+vg(SZ.get())+' m e c = '+vg(SC.get())+'.']]);
+function draw(){const W=340,H=250,z=SZ.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x=20,w=150,top=30,k=38,yz=top+z*k;s+=RC(x,top,w,5*k,COLU_C,'stroke="'+NAVY+'"');for(let m=1;m<5;m++)s+=TX(x-4,top+m*k+3,m,{fs:8,a:'end'});
+ s+=RC(x,top,w,z*k,COLU,'opacity="0.55"')+LN(x,yz,x+w,yz,ORANGE,2,'6 3')+TX(x+w+4,yz+4,'z = '+vg(z)+' m',{fs:10,c:ORANGE,a:'start'});
+ if(z>0.3)s+=LN(x+w/2,top+4,x+w/2,yz-6,NAVY,2)+PG([[x+w/2,yz-2],[x+w/2-5,yz-10],[x+w/2+5,yz-10]],NAVY);
+ const tx=200;s+=TX(tx,60,'σ = '+vg(SG.get())+' × '+vg(z),{fs:11,a:'start'})+TX(tx,78,'= '+r1(SIG())+' kPa',{fs:12,a:'start'});
+ s+=TX(tx,118,'τ = '+vg(SC.get())+' + '+r1(SIG())+' × '+vg(T3(SF.get())),{fs:10,a:'start'})+TX(tx,138,'= '+r1(TAU())+' kPa',{fs:14,a:'start',c:ORANGE});
+ const bw=120,mx=Math.max(TAU(),1);s+=RC(tx,170,bw*SC.get()/mx,14,'#E9D8F2')+RC(tx+bw*SC.get()/mx,170,bw*(TAU()-SC.get())/mx,14,'#FBE7C8')+TX(tx,200,'coesão + atrito',{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(SIG())+' kPa';$('k2').textContent=r1(TAU())+' kPa';$('k3').textContent=TAU()>0?r1(SC.get()/TAU()*100)+'%':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

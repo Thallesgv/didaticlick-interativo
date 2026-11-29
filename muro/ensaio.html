@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A curva do ensaio · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A curva do ensaio</h1></header>
+<main>
+<div class="card"><h2>O ensaio de cisalhamento</h2><p class="muted" style="margin-top:0">Mude a tensão normal σ e o deslocamento da caixa (arraste ou use − e +). A curva da tensão de cisalhamento τ do colúvio é desenhada até onde a caixa andou: sobe, passa pelo pico perto de 3 mm e cai um pouco até 6 mm. O pico de cada σ segue os ensaios da Bianca.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Tensão normal σ</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Deslocamento</b><input type="range"><span></span></div><div class="kpi"><div>τ agora<b id="k1"></b></div><div>τ de pico desta carga<b id="k2"></b></div><div class="o">Já passou do pico?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),sen=g=>Math.sin(g*RAD),cs=g=>Math.cos(g*RAD);
+const PTS=[[25,24.4],[50,38.9],[100,67.8],[200,125.6]];
+// Eixos σ (horizontal) e τ (vertical) com grade.
+function EIXOS(x0,x1,y0,y1,smax,tmax,ps,pt){const X=v=>x0+v/smax*(x1-x0),Y=v=>y0+v/tmax*(y1-y0);let s='';
+ for(let v=0;v<=smax+1e-9;v+=ps)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0+13,vg(v),{fs:8});
+ for(let v=0;v<=tmax+1e-9;v+=pt)s+=LN(x0,Y(v),x1,Y(v),'#E3E6EC',0.6)+TX(x0-4,Y(v)+3,vg(v),{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2);return {X,Y,s};}
+const SS=SL('ss',25,200,5,50,()=>draw(),v=>v+' kPa'),SD=SL('sd',0,6,0.1,1,()=>draw(),v=>vg(v)+' mm');
+const PICO=s=>{const p=PTS.find(q=>q[0]==s);return p?p[1]:10+0.578*s;},F=(u,pk)=>u<=3?pk*(1-Math.exp(-u/0.9))/(1-Math.exp(-3/0.9)):pk-(pk*0.1445)*(1-Math.exp(-(u-3)/1.2))/(1-Math.exp(-3/1.2));
+const TA=()=>F(SD.get(),PICO(SS.get()));
+MIS.def(()=>[
+ ['Com <b>σ = 100 kPa</b>, ache o <b>pico</b> da curva.',()=>SS.get()==100&&perto(SD.get(),3),'Em 3 mm, τ = 67,8 kPa, o maior valor da curva: T = 67,8 × 0,0036 ≈ 0,244 kN = 244 N.',()=>SS.get()!=100?'Ponha σ em 100 kPa.':'Agora τ = '+r1(TA())+' kPa. Ainda sobe?'],
+ ['Agora o pico com <b>σ = 200 kPa</b>.',()=>SS.get()==200&&perto(SD.get(),3),'τ de pico = 125,6 kPa: o dobro do aperto não dobrou a resistência (67,8 × 2 = 135,6).',()=>SS.get()!=200?'Ponha σ em 200 kPa.':'Agora τ = '+r1(TA())+' kPa.'],
+ ['Com σ = 100 kPa, vá até o <b>fim do ensaio</b> e veja quanto sobrou.',()=>SS.get()==100&&perto(SD.get(),6),'Em 6 mm, τ ≈ 58 kPa: cerca de 14,5% abaixo do pico. Depois de romper, o solo resiste menos.',()=>SS.get()!=100?'Ponha σ em 100 kPa.':'Agora o deslocamento é '+vg(SD.get())+' mm.']]);
+function draw(){const W=340,H=250,s0=SS.get(),pk=PICO(s0),u=SD.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const E=EIXOS(40,325,215,25,6,140,1,20);s+=E.s+TX(182,H-6,'deslocamento (mm)',{fs:9})+TX(44,20,'τ (kPa)',{fs:9,a:'start'});
+ const pts=[];for(let v=0;v<=u+1e-9;v+=0.05)pts.push([E.X(v),E.Y(F(v,pk))]);if(pts.length>1)s+=PL(pts,'#9C6B3F',2.2);
+ s+=LN(40,E.Y(pk),325,E.Y(pk),ORANGE,1,'4 3')+TX(323,E.Y(pk)-4,'pico '+r1(pk),{fs:9,c:ORANGE,a:'end'});
+ s+=CIR(E.X(u),E.Y(TA()),5,NAVY)+TX(E.X(u)+(u>4.5?-6:6),E.Y(TA())+16,r1(TA())+' kPa',{fs:10,a:u>4.5?'end':'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(TA())+' kPa';$('k2').textContent=r1(pk)+' kPa';$('k3').textContent=u>3+1e-9?'sim':u>2.9?'no pico':'não';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

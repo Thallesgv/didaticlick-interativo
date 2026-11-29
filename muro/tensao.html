@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Força e área · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Força e área</h1></header>
+<main>
+<div class="card"><h2>Força dividida por área</h2><p class="muted" style="margin-top:0">Mude a força normal N, a força lateral T e o lado do quadrado de solo (arraste ou use − e +). A caixa mostra o plano entre as metades, e a tela calcula σ = N ÷ A e τ = T ÷ A, com a área em m² e as forças em kN.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Força normal N</b><input type="range"><span></span></div><div class="sl" id="st"><b>Força lateral T</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Lado do quadrado</b><input type="range"><span></span></div><div class="kpi"><div>Área A<b id="k1"></b></div><div>σ = N ÷ A<b id="k2"></b></div><div class="o">τ = T ÷ A<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const RAD=Math.PI/180,tg=g=>Math.tan(g*RAD),sen=g=>Math.sin(g*RAD),cs=g=>Math.cos(g*RAD);
+const PTS=[[25,24.4],[50,38.9],[100,67.8],[200,125.6]];
+// Eixos σ (horizontal) e τ (vertical) com grade.
+function EIXOS(x0,x1,y0,y1,smax,tmax,ps,pt){const X=v=>x0+v/smax*(x1-x0),Y=v=>y0+v/tmax*(y1-y0);let s='';
+ for(let v=0;v<=smax+1e-9;v+=ps)s+=LN(X(v),y0,X(v),y1,'#E3E6EC',0.6)+TX(X(v),y0+13,vg(v),{fs:8});
+ for(let v=0;v<=tmax+1e-9;v+=pt)s+=LN(x0,Y(v),x1,Y(v),'#E3E6EC',0.6)+TX(x0-4,Y(v)+3,vg(v),{fs:8,a:'end'});
+ s+=LN(x0,y0,x1,y0,NAVY,1.2)+LN(x0,y0,x0,y1,NAVY,1.2);return {X,Y,s};}
+const SN=SL('sn',0,1000,1,50,()=>draw(),v=>v+' N'),ST=SL('st',0,600,1,30,()=>draw(),v=>v+' N'),SLd=SL('sl',4,12,0.5,5,()=>draw(),v=>vg(v)+' cm');
+const A=()=>Math.pow(SLd.get()/100,2),SIG=()=>SN.get()/1000/A(),TAU=()=>ST.get()/1000/A();
+MIS.def(()=>[
+ ['Na caixa de <b>6 cm</b>, ache a força normal que dá <b>σ = 25 kPa</b>.',()=>SLd.get()==6&&SN.get()==90,'A = 0,06 × 0,06 = 0,0036 m². N = 25 × 0,0036 = 0,09 kN = 90 N.',()=>SLd.get()!=6?'Ponha o lado em 6 cm.':'Agora σ = '+r1(SIG())+' kPa.'],
+ ['Com 90 N na caixa de 6 cm, ponha a força lateral do <b>pico medido: 88 N</b>.',()=>SLd.get()==6&&SN.get()==90&&ST.get()==88,'τ = 0,088 ÷ 0,0036 ≈ 24,4 kPa: o pico da carga de 25 kPa.',()=>!(SLd.get()==6&&SN.get()==90)?'Primeiro: lado 6 cm e N = 90 N.':'Agora τ = '+r1(TAU())+' kPa.'],
+ ['Numa caixa de <b>10 cm</b>, ache a força normal que dá os mesmos <b>25 kPa</b>.',()=>SLd.get()==10&&SN.get()==250,'A = 0,01 m²: N = 25 × 0,01 = 0,25 kN = 250 N. A área cresceu (100 ÷ 36 ≈ 2,8 vezes), e a força também.',()=>SLd.get()!=10?'Ponha o lado em 10 cm.':'Agora σ = '+r1(SIG())+' kPa.']]);
+function draw(){const W=340,H=250,L=SLd.get(),n=SN.get(),t=ST.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=9,w=L*k,x=66,y=120;s+=RC(x-8,y,w+16,40,'#C9CED6','stroke="'+NAVY+'"')+RC(x+6,y-40,w+16,40,'#C9CED6','stroke="'+NAVY+'"')+RC(x,y+4,w,32,COLU)+RC(x+14,y-36,w,32,COLU);
+ s+=LN(x-14,y,x+w+30,y,ORANGE,1.5,'5 3');const an=Math.min(60,8+n/18);s+=LN(x+14+w/2,y-44-an,x+14+w/2,y-46,NAVY,3)+PG([[x+14+w/2,y-42],[x+8+w/2,y-52],[x+20+w/2,y-52]],NAVY)+TX(x+20+w/2,y-50-an,'N = '+n+' N',{fs:10,a:'start'});
+ const at=Math.min(44,6+t/12);s+=LN(x-12-at,y+20,x-14,y+20,ORANGE,3)+PG([[x-10,y+20],[x-20,y+14],[x-20,y+26]],ORANGE)+TX(x-12,y+46,'T = '+t+' N',{fs:10,a:'end',c:ORANGE});
+ s+=TX(x+w/2+7,y+56,'lado '+vg(L)+' cm',{fs:10});
+ const tx=200;s+=TX(tx,40,'A = '+vg(L/100)+' × '+vg(L/100),{fs:11,a:'start'})+TX(tx,58,'= '+vg(Math.round(A()*1e6)/1e6)+' m²',{fs:11,a:'start'});
+ s+=TX(tx,96,'σ = '+vg(n/1000)+' ÷ '+vg(Math.round(A()*1e6)/1e6),{fs:11,a:'start'})+TX(tx,114,'= '+r1(SIG())+' kPa',{fs:13,a:'start'});
+ s+=TX(tx,150,'τ = '+vg(t/1000)+' ÷ '+vg(Math.round(A()*1e6)/1e6),{fs:11,a:'start',c:ORANGE})+TX(tx,168,'= '+r1(TAU())+' kPa',{fs:13,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(A()*1e6)/1e6)+' m²';$('k2').textContent=r1(SIG())+' kPa';$('k3').textContent=r1(TAU())+' kPa';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
