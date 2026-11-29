@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junte tangente e secante · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:14px;background:#F3F4F6;font-size:13px}.chips span.ok{background:#DCFCE7;color:#15803D;font-weight:700}
+.az{color:#2457D6;font-weight:700}.la{color:#F7821F;font-weight:700}.ve{color:#15803D;font-weight:700}.vm{color:#B91C1C;font-weight:700}.rx{color:#7A4BB5;font-weight:700}
+.big{font-size:22px;font-weight:700;color:#0E2354;margin:8px 0}
+@media(max-width:520px){.tres{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Relações Métricas na Circunferência</div><h1 id="title">Junte tangente e secante</h1></header>
+<main>
+
+<div class="card"><div><label class="l" id="la" style="color:#2457D6"></label><input type="range" id="sa" min="-100" max="100" value="30" step="1"></div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div><p class="dica">Arraste P. Leve o controle até 100% e veja a secante virar tangente.</p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=(v,c)=>{c=c??2;if(Math.abs(v)<1e-9)v=0;return (+(+v).toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c}).replace('-','−');};
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+function lb(id,t){$(id).innerHTML=t;}
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function pt(s,p,cor,r){return G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);}
+// plano cartesiano: devolve {X,Y}
+function plano(s,xr,yr,o){o=o||{};const x0=o.x0??30,y0=o.y0??15,W=o.W??(s.W-45),H=o.H??(s.H-35);
+ const X=x=>x0+(x-xr[0])/(xr[1]-xr[0])*W,Y=y=>y0+H-(y-yr[0])/(yr[1]-yr[0])*H;const st=o.passo||1;
+ for(let x=Math.ceil(xr[0]/st)*st;x<=xr[1];x+=st){ln(s,[X(x),y0],[X(x),y0+H],'#EEF1F6',1);if(x)tx(s,X(x),Math.min(Math.max(Y(0)+16,y0+12),y0+H+14),nf(x),{'font-size':11,fill:CZ,'font-weight':400});}
+ const sy=o.passoy||st;for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1];y+=sy){ln(s,[x0,Y(y)],[x0+W,Y(y)],'#EEF1F6',1);if(y)tx(s,Math.min(Math.max(X(0)-6,x0+14),x0+W),Y(y)+4,nf(y),{'font-size':11,fill:CZ,'font-weight':400,'text-anchor':'end'});}
+ if(yr[0]<=0&&yr[1]>=0)ln(s,[x0,Y(0)],[x0+W,Y(0)],'#6B7280',1.5);if(xr[0]<=0&&xr[1]>=0)ln(s,[X(0),y0],[X(0),y0+H],'#6B7280',1.5);return {X,Y,xr,yr};}
+function curva(s,P,f,cor,w,tr){let d='',on=false;const [a,b]=P.xr;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400,y=f(x);
+ if(!isFinite(y)||y<P.yr[0]-50||y>P.yr[1]+50){on=false;continue;}d+=(on?'L':'M')+P.X(x).toFixed(1)+' '+P.Y(Math.max(P.yr[0]-5,Math.min(P.yr[1]+5,y))).toFixed(1);on=true;}
+ return G.el('path',{d,fill:'none',stroke:cor,'stroke-width':w||3,'stroke-dasharray':tr||''},s);}
+function raizes2(a,b,c){if(Math.abs(a)<1e-12)return Math.abs(b)<1e-12?[]:[-c/b];const D=b*b-4*a*c;if(D<-1e-9)return [];if(Math.abs(D)<1e-9)return [-b/(2*a)];const r=Math.sqrt(D);return [(-b-r)/(2*a),(-b+r)/(2*a)].sort((u,v)=>u-v);}
+const sg=v=>v<0?' − '+nf(-v):' + '+nf(v);
+
+const d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],md=(p,q)=>lp(p,q,.5);
+function rot(s,p,t,cor,dx,dy,o){return tx(s,p[0]+(dx||0),p[1]+(dy||0),t,Object.assign({fill:cor||G.C.navy,'font-size':13},o||{}));}
+function arr(s,p,f,cor,r){const g=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:r||9,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},g);G.arrasta(s,g,f);return g;}
+function poly(s,P,cor,fill,w){return G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:fill||'none',stroke:cor,'stroke-width':w||2.5,'stroke-linejoin':'round'},s);}
+function reto(s,v,p,q,r,cor){const u=[(p[0]-v[0])/d2(v,p),(p[1]-v[1])/d2(v,p)],w=[(q[0]-v[0])/d2(v,q),(q[1]-v[1])/d2(v,q)];r=r||12;
+ G.el('polyline',{points:[[v[0]+u[0]*r,v[1]+u[1]*r],[v[0]+u[0]*r+w[0]*r,v[1]+u[1]*r+w[1]*r],[v[0]+w[0]*r,v[1]+w[1]*r]].map(p=>p.join(',')).join(' '),fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+function quad(s,P_,Q_,X,cor,fill){const v=[Q_[0]-P_[0],Q_[1]-P_[1]];let nr=[-v[1],v[0]];const mid=md(P_,Q_);if((X[0]-mid[0])*nr[0]+(X[1]-mid[1])*nr[1]>0)nr=[-nr[0],-nr[1]];
+ const R_=[Q_[0]+nr[0],Q_[1]+nr[1]],S_=[P_[0]+nr[0],P_[1]+nr[1]];poly(s,[P_,Q_,R_,S_],cor,fill,2);return md(P_,R_);}
+const VC='#DCFCE7';
+
+const RAD=Math.PI/180;
+function circ(s,O,R,cor,fill,w,tr){return G.el('circle',{cx:O[0],cy:O[1],r:R,fill:fill||'rgba(245,247,251,.9)',stroke:cor||G.C.navy,'stroke-width':w||2.5,'stroke-dasharray':tr||''},s);}
+// interseções da reta P + t·u com o círculo (O,R): devolve [t1,t2] (t1<t2) ou []
+function inter(O,R,P,u){const p=[P[0]-O[0],P[1]-O[1]],b=p[0]*u[0]+p[1]*u[1],c=p[0]*p[0]+p[1]*p[1]-R*R,D=b*b-c;if(D<0)return [];const r=Math.sqrt(D);return [-b-r,-b+r];}
+const at=(P,u,t)=>[P[0]+u[0]*t,P[1]+u[1]*t],dir=a=>[Math.cos(a*RAD),-Math.sin(a*RAD)];
+function tang(O,R,P,sg){const dx=P[0]-O[0],dy=P[1]-O[1],d=Math.hypot(dx,dy),b=Math.atan2(dy,dx),t=Math.acos(R/d)*sg;return [O[0]+R*Math.cos(b+t),O[1]+R*Math.sin(b+t)];}
+
+const O=[400,220],R=120,un=24;let P=[70,200];
+function draw(){const v=+$('sa').value;lb('la',`direção da secante: ${v}%`);const s=G.svg($('fig'),600,420);circ(s,O,R,G.C.navy);
+ const d=Math.hypot(P[0]-O[0],P[1]-O[1]),base=Math.atan2(O[1]-P[1],O[0]-P[0]),mx=Math.asin(R/d);
+ const T=tang(O,R,P,1);ln(s,P,T,VE,4.5);ln(s,O,T,RX,2);reto(s,T,O,P,11,RX);pt(s,T,VE,6);rot(s,T,'T',VE,8,18);
+ const g=base+mx*Math.min(v,99.9)/100*(-1),u=[Math.cos(g),Math.sin(g)],I=inter(O,R,P,u);
+ const A=at(P,u,I[0]),B=at(P,u,I[1]);ln(s,P,at(P,u,I[1]+30),AZ,4);pt(s,A,AZ,6);pt(s,B,AZ,6);rot(s,A,'A',AZ,-6,-12);rot(s,B,'B',AZ,14,-6);
+ arr(s,P,p=>{P=[G.lim(p.x,10,O[0]-R-25),G.lim(p.y,20,400)];draw();},G.C.navy,8);rot(s,P,'P',G.C.navy,-14,-10);
+ const pa=I[0]/un,pb=I[1]/un,pt_=Math.sqrt(d*d-R*R)/un;
+ $('pas').innerHTML=`<div><span class="az">PA · PB</span> = ${nf(pa,2)} · ${nf(pb,2)} = <b>${nf(pa*pb,2)}</b></div><div><span class="ve">PT²</span> = ${nf(pt_,2)}² = <b>${nf(pt_*pt_,2)}</b></div>`;
+ msg('m',Math.abs(v)>97?'Os pontos A e B quase se juntaram: a secante está virando a tangente, e PA · PB vira PT · PT.':'Gire a secante: PA · PB continua igual a PT².','ok');}
+$('sa').oninput=draw;draw();
+
+</script>
+</body>
+</html>
