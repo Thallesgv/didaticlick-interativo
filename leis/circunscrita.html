@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inscreva o triângulo no círculo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}.dica{font-size:12px;color:#6B7280;margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:14px;background:#F3F4F6;font-size:13px}.chips span.ok{background:#DCFCE7;color:#15803D;font-weight:700}
+.az{color:#2457D6;font-weight:700}.la{color:#F7821F;font-weight:700}.ve{color:#15803D;font-weight:700}.vm{color:#B91C1C;font-weight:700}.rx{color:#7A4BB5;font-weight:700}
+.big{font-size:22px;font-weight:700;color:#0E2354;margin:8px 0}
+@media(max-width:520px){.tres{grid-template-columns:1fr}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Lei dos Senos e Lei dos Cossenos</div><h1 id="title">Inscreva o triângulo no círculo</h1></header>
+<main>
+<div class="card"><div><label class="l" id="lR" style="color:#0E2354"></label><input type="range" id="sR" min="2" max="6" value="5" step="0.5"></div><p class="dica">Arraste os vértices sobre a circunferência.</p><div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const nf=(v,c)=>{c=c??2;if(Math.abs(v)<1e-9)v=0;return (+(+v).toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c}).replace('-','−');};
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#DCFCE7',VM='#B91C1C',RX='#7A4BB5',CZ='#9CA3AF';
+function lb(id,t){$(id).innerHTML=t;}
+function ln(s,p,q,cor,w,tr){return G.el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:cor,'stroke-width':w||2,'stroke-dasharray':tr||'','stroke-linecap':'round'},s);}
+function pt(s,p,cor,r){return G.el('circle',{cx:p[0],cy:p[1],r:r||6,fill:cor,stroke:'#fff','stroke-width':2},s);}
+// plano cartesiano: devolve {X,Y}
+function plano(s,xr,yr,o){o=o||{};const x0=o.x0??30,y0=o.y0??15,W=o.W??(s.W-45),H=o.H??(s.H-35);
+ const X=x=>x0+(x-xr[0])/(xr[1]-xr[0])*W,Y=y=>y0+H-(y-yr[0])/(yr[1]-yr[0])*H;const st=o.passo||1;
+ for(let x=Math.ceil(xr[0]/st)*st;x<=xr[1];x+=st){ln(s,[X(x),y0],[X(x),y0+H],'#EEF1F6',1);if(x)tx(s,X(x),Math.min(Math.max(Y(0)+16,y0+12),y0+H+14),nf(x),{'font-size':11,fill:CZ,'font-weight':400});}
+ const sy=o.passoy||st;for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1];y+=sy){ln(s,[x0,Y(y)],[x0+W,Y(y)],'#EEF1F6',1);if(y)tx(s,Math.min(Math.max(X(0)-6,x0+14),x0+W),Y(y)+4,nf(y),{'font-size':11,fill:CZ,'font-weight':400,'text-anchor':'end'});}
+ if(yr[0]<=0&&yr[1]>=0)ln(s,[x0,Y(0)],[x0+W,Y(0)],'#6B7280',1.5);if(xr[0]<=0&&xr[1]>=0)ln(s,[X(0),y0],[X(0),y0+H],'#6B7280',1.5);return {X,Y,xr,yr};}
+function curva(s,P,f,cor,w,tr){let d='',on=false;const [a,b]=P.xr;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400,y=f(x);
+ if(!isFinite(y)||y<P.yr[0]-50||y>P.yr[1]+50){on=false;continue;}d+=(on?'L':'M')+P.X(x).toFixed(1)+' '+P.Y(Math.max(P.yr[0]-5,Math.min(P.yr[1]+5,y))).toFixed(1);on=true;}
+ return G.el('path',{d,fill:'none',stroke:cor,'stroke-width':w||3,'stroke-dasharray':tr||''},s);}
+function raizes2(a,b,c){if(Math.abs(a)<1e-12)return Math.abs(b)<1e-12?[]:[-c/b];const D=b*b-4*a*c;if(D<-1e-9)return [];if(Math.abs(D)<1e-9)return [-b/(2*a)];const r=Math.sqrt(D);return [(-b-r)/(2*a),(-b+r)/(2*a)].sort((u,v)=>u-v);}
+const sg=v=>v<0?' − '+nf(-v):' + '+nf(v);
+
+const d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],md=(p,q)=>lp(p,q,.5);
+function rot(s,p,t,cor,dx,dy,o){return tx(s,p[0]+(dx||0),p[1]+(dy||0),t,Object.assign({fill:cor||G.C.navy,'font-size':13},o||{}));}
+function arr(s,p,f,cor,r){const g=G.el('g',{},s);G.el('circle',{cx:p[0],cy:p[1],r:r||9,fill:cor||G.C.navy,stroke:'#fff','stroke-width':2},g);G.arrasta(s,g,f);return g;}
+function poly(s,P,cor,fill,w){return G.el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:fill||'none',stroke:cor,'stroke-width':w||2.5,'stroke-linejoin':'round'},s);}
+function reto(s,v,p,q,r,cor){const u=[(p[0]-v[0])/d2(v,p),(p[1]-v[1])/d2(v,p)],w=[(q[0]-v[0])/d2(v,q),(q[1]-v[1])/d2(v,q)];r=r||12;
+ G.el('polyline',{points:[[v[0]+u[0]*r,v[1]+u[1]*r],[v[0]+u[0]*r+w[0]*r,v[1]+u[1]*r+w[1]*r],[v[0]+w[0]*r,v[1]+w[1]*r]].map(p=>p.join(',')).join(' '),fill:'none',stroke:cor||G.C.navy,'stroke-width':1.5},s);}
+function quad(s,P_,Q_,X,cor,fill){const v=[Q_[0]-P_[0],Q_[1]-P_[1]];let nr=[-v[1],v[0]];const mid=md(P_,Q_);if((X[0]-mid[0])*nr[0]+(X[1]-mid[1])*nr[1]>0)nr=[-nr[0],-nr[1]];
+ const R_=[Q_[0]+nr[0],Q_[1]+nr[1]],S_=[P_[0]+nr[0],P_[1]+nr[1]];poly(s,[P_,Q_,R_,S_],cor,fill,2);return md(P_,R_);}
+const VC='#DCFCE7';
+
+const RAD=Math.PI/180,sn=x=>Math.sin(x*RAD),cs=x=>Math.cos(x*RAD),CI='#0E7490',NV='#0E2354';
+function arco(s,v,r,a0,a1,cor,w){let d='';for(let i=0;i<=30;i++){const a=(a0+(a1-a0)*i/30)*RAD;d+=(i?'L':'M')+(v[0]+r*Math.cos(a)).toFixed(1)+' '+(v[1]-r*Math.sin(a)).toFixed(1);}return G.el('path',{d,fill:'none',stroke:cor,'stroke-width':w||2.5},s);}
+const dg=(V,P)=>Math.atan2(-(P[1]-V[1]),P[0]-V[0])/RAD;
+function angI(s,V,P,Q,r,cor,lab,fs){let a0=dg(V,P),a1=dg(V,Q),df=((a1-a0)%360+360)%360;if(df>180){a0=a1;df=360-df;}arco(s,V,r,a0,a0+df,cor,2.5);
+ if(lab){const t=(a0+df/2)*RAD;rot(s,[V[0]+(r+18)*Math.cos(t),V[1]-(r+18)*Math.sin(t)+5],lab,cor,0,0,{'font-size':fs||13});}return df;}
+function tri(s,A,B,C,o){o=o||{};poly(s,[A,B,C],'none','rgba(245,247,251,.95)',0);const w=o.w||4;
+ ln(s,B,C,VE,w,o.tr&&o.tr.a);ln(s,C,A,RX,w,o.tr&&o.tr.b);ln(s,A,B,CI,w,o.tr&&o.tr.c);
+ const g=[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3],nm=o.nm||['A','B','C'];
+ [A,B,C].forEach((p,i)=>{const d=d2(g,p)||1;rot(s,[p[0]+(p[0]-g[0])/d*20,p[1]+(p[1]-g[1])/d*20+5],nm[i],NV,0,0,{'font-size':15});});
+ const L=o.lad||{};[['a',B,C,A,VE],['b',C,A,B,RX],['c',A,B,C,CI]].forEach(([k,p,q,x,cor])=>{if(!L[k])return;const m=md(p,q),dd=d2(p,q)||1,u=[(q[0]-p[0])/dd,(q[1]-p[1])/dd];let n=[-u[1],u[0]];
+  if((x[0]-m[0])*n[0]+(x[1]-m[1])*n[1]>0)n=[-n[0],-n[1]];rot(s,[m[0]+n[0]*14,m[1]+n[1]*14+5+n[1]*4],L[k],cor,0,0,{'font-size':14,'text-anchor':n[0]>0.35?'start':n[0]<-0.35?'end':'middle'});});
+ const An=o.ang||{};if(An.A)angI(s,A,B,C,30,VE,An.A);if(An.B)angI(s,B,C,A,30,RX,An.B);if(An.C)angI(s,C,A,B,30,CI,An.C);}
+function angs(A,B,C){const a=d2(B,C),b=d2(C,A),c=d2(A,B),f=(x,y,z)=>Math.acos(G.lim((y*y+z*z-x*x)/(2*y*z),-1,1))/RAD;return {a,b,c,A:f(a,b,c),B:f(b,c,a),C:f(c,a,b)};}
+function fit(pts,x0,y0,W,H,cap){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+ const k=Math.min(W/((mxx-mnx)||1),H/((mxy-mny)||1),cap||1e9),ox=x0+(W-(mxx-mnx)*k)/2,oy=y0+H-(H-(mxy-mny)*k)/2;return {k,m:p=>[ox+(p[0]-mnx)*k,oy-(p[1]-mny)*k]};}
+function seta(s,p,q,cor,w){ln(s,p,q,cor,w||3);const d=d2(p,q);if(d<2)return;const u=[(q[0]-p[0])/d,(q[1]-p[1])/d],n=[-u[1],u[0]],b=[q[0]-u[0]*14,q[1]-u[1]*14];
+ poly(s,[q,[b[0]+n[0]*6,b[1]+n[1]*6],[b[0]-n[0]*6,b[1]-n[1]*6]],cor,cor,1);}
+const g0=v=>nf(v,1)+'°';
+
+let t=[210,330,100];
+function draw(){const R=+$('sR').value;lb('lR',`raio R: ${nf(R,1)}`);const s=G.svg($('fig'),600,440),O=[300,220],k=32,V=t.map(a=>[O[0]+R*k*cs(a),O[1]-R*k*sn(a)]);
+ G.el('circle',{cx:O[0],cy:O[1],r:R*k,fill:'none',stroke:NV,'stroke-width':1.5},s);const T=angs(...V);
+ tri(s,V[0],V[1],V[2],{lad:{a:'a = '+nf(T.a/k,2)},ang:{A:g0(T.A)}});
+ const D=[2*O[0]-V[1][0],2*O[1]-V[1][1]];ln(s,V[1],D,NV,1.5,'6 5');pt(s,O,NV,4);rot(s,md(O,V[1]),'R',NV,0,-8);
+ V.forEach((p,i)=>arr(s,p,q=>{t[i]=Math.atan2(O[1]-q.y,q.x-O[0])/RAD;draw();},NV,9));
+ const r=T.a/k/sn(T.A);
+ $('pas').innerHTML=`<div><span class="ve">a : sen A</span> = ${nf(T.a/k,2)} : ${nf(sn(T.A),3)} ≈ <b>${nf(r,2)}</b></div><div>2R = 2 · ${nf(R,1)} = <b>${nf(2*R,2)}</b> · também b : sen B ≈ ${nf(T.b/k/sn(T.B),2)} e c : sen C ≈ ${nf(T.c/k/sn(T.C),2)}</div>`;
+ msg('m',Math.abs(T.A-90)<1.5?'Ângulo A reto: o lado a virou um diâmetro.':'Mude o raio e mova os vértices: a razão é sempre o diâmetro.',Math.abs(T.A-90)<1.5?'ok':'info');}
+$('sR').oninput=draw;draw();
+
+</script>
+</body>
+</html>
