@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O volume do bloco · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+select{font-family:inherit;font-size:18px;padding:8px;border:2px solid #D7DEEA;border-radius:10px}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:right}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Volume e Capacidade</div><h1 id="title">O volume do bloco</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div>
+<label class="l" id="lc"></label><input type="range" id="sc" min="1" max="10" step="0.5" value="5">
+<label class="l" id="ll"></label><input type="range" id="sl" min="1" max="8" step="0.5" value="3">
+<label class="l" id="la"></label><input type="range" id="sa" min="0.5" max="8" step="0.5" value="4">
+<div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':13,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+// cubinho em perspectiva cavaleira (y para baixo): canto inferior esquerdo da frente em (x, y)
+function cub(s,x,y,u,c){const dx=u*.5,dy=u*.36;const [f,t,l]=c;
+ G.el('polygon',{points:pts([[x,y-u],[x+dx,y-u-dy],[x+u+dx,y-u-dy],[x+u,y-u]]),fill:t,stroke:'#0F2557','stroke-width':1},s);
+ G.el('polygon',{points:pts([[x+u,y],[x+u+dx,y-dy],[x+u+dx,y-u-dy],[x+u,y-u]]),fill:l,stroke:'#0F2557','stroke-width':1},s);
+ G.el('rect',{x,y:y-u,width:u,height:u,fill:f,stroke:'#0F2557','stroke-width':1},s);}
+const CAM=[['#DCE6FB','#B7C8F2','#8FA9E8'],['#FDE3CC','#F9C496','#F2A766'],['#DCFCE7','#B4EEC8','#86D9A2'],['#EBDDF7','#D6BFF0','#BC9BE4'],['#FDE2E2','#F8B9B9','#F08F8F'],['#E0F2FE','#B9E2FB','#8DCEF6']];
+function bloco(s,ox,oy,u,C,Lq,A,cor){for(let k=Lq-1;k>=0;k--)for(let j=0;j<A;j++)for(let i=0;i<C;i++)cub(s,ox+i*u+k*u*.5,oy-j*u-k*u*.36,u,cor?cor(i,j,k):CAM[0]);}
+function caixa(s,ox,oy,c,a,p,fill,stroke,op){const dx=p*.5,dy=p*.36;const o={fill,stroke:stroke||G.C.navy,'stroke-width':2,opacity:op===undefined?1:op};
+ G.el('polygon',Object.assign({points:pts([[ox,oy-a],[ox+dx,oy-a-dy],[ox+c+dx,oy-a-dy],[ox+c,oy-a]])},o),s);
+ G.el('polygon',Object.assign({points:pts([[ox+c,oy],[ox+c+dx,oy-dy],[ox+c+dx,oy-a-dy],[ox+c,oy-a]])},o),s);
+ G.el('rect',Object.assign({x:ox,y:oy-a,width:c,height:a},o),s);}
+
+function draw(){const c=+$('sc').value,l=+$('sl').value,a=+$('sa').value;$('lc').textContent=`Comprimento: ${br(c)} cm`;$('ll').textContent=`Largura: ${br(l)} cm`;$('la').textContent=`Altura: ${br(a)} cm`;
+ const u=Math.min(34,330/(c+l*.5),250/(a+l*.36)),s=G.svg($('fig'),560,330),ox=(560-(c+l*.5)*u)/2,oy=300;
+ caixa(s,ox,oy,c*u,a*u,l*u,'#DCE6FB');
+ for(let h=1;h<a;h++){const y=oy-h*u;G.el('line',{x1:ox,y1:y,x2:ox+c*u,y2:y,stroke:'#8FA9E8'},s);G.el('line',{x1:ox+c*u,y1:y,x2:ox+c*u+l*u*.5,y2:y-l*u*.36,stroke:'#8FA9E8'},s);}
+ const dx=l*u*.5,dy=l*u*.36;G.el('polygon',{points:pts([[ox,oy],[ox+dx,oy-dy],[ox+c*u+dx,oy-dy],[ox+c*u,oy]]),fill:'rgba(247,130,31,.35)',stroke:G.C.or,'stroke-width':2},s);
+ tx(s,ox+c*u/2,oy+20,`${br(c)} cm`);tx(s,ox-28,oy-a*u/2,`${br(a)} cm`);tx(s,ox+c*u+dx/2+30,oy-dy/2+4,`${br(l)} cm`);
+ const B=c*l,V=B*a;$('res').innerHTML=`base ${br(c)} · ${br(l)} = ${br(B,2)} cm² · V = ${br(B,2)} · ${br(a)} = <span class="k">${br(V,2)} cm³</span>`;
+ msg('m',`A base (laranja) tem ${br(B,2)} cm². Empilhando camadas de 1 cm até a altura ${br(a)} cm, o volume é área da base × altura. Em litros: ${br(V/1000,3)} L.`,'info');}
+['sc','sl','sa'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>

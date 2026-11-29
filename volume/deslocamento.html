@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergulhe objetos na proveta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+select{font-family:inherit;font-size:18px;padding:8px;border:2px solid #D7DEEA;border-radius:10px}
+table.co{border-collapse:collapse;margin:8px auto;font-size:15px}table.co td,table.co th{border:1px solid #D7DEEA;padding:4px 10px;text-align:right}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Volume e Capacidade</div><h1 id="title">Mergulhe objetos na proveta</h1></header>
+<main>
+
+<div class="card"><div class="ex" id="ob"></div><div class="fig" id="fig"></div><div class="ex"><button id="tira" class="alt">Tirar tudo</button><button id="des" class="alt">Desafio</button></div>
+<div class="big" id="res"></div><div id="dz" class="hide"><label class="l" id="pg"></label><input type="number" id="rr"><div class="ex"><button id="ok">Conferir</button></div></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?1:d)).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':13,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+// cubinho em perspectiva cavaleira (y para baixo): canto inferior esquerdo da frente em (x, y)
+function cub(s,x,y,u,c){const dx=u*.5,dy=u*.36;const [f,t,l]=c;
+ G.el('polygon',{points:pts([[x,y-u],[x+dx,y-u-dy],[x+u+dx,y-u-dy],[x+u,y-u]]),fill:t,stroke:'#0F2557','stroke-width':1},s);
+ G.el('polygon',{points:pts([[x+u,y],[x+u+dx,y-dy],[x+u+dx,y-u-dy],[x+u,y-u]]),fill:l,stroke:'#0F2557','stroke-width':1},s);
+ G.el('rect',{x,y:y-u,width:u,height:u,fill:f,stroke:'#0F2557','stroke-width':1},s);}
+const CAM=[['#DCE6FB','#B7C8F2','#8FA9E8'],['#FDE3CC','#F9C496','#F2A766'],['#DCFCE7','#B4EEC8','#86D9A2'],['#EBDDF7','#D6BFF0','#BC9BE4'],['#FDE2E2','#F8B9B9','#F08F8F'],['#E0F2FE','#B9E2FB','#8DCEF6']];
+function bloco(s,ox,oy,u,C,Lq,A,cor){for(let k=Lq-1;k>=0;k--)for(let j=0;j<A;j++)for(let i=0;i<C;i++)cub(s,ox+i*u+k*u*.5,oy-j*u-k*u*.36,u,cor?cor(i,j,k):CAM[0]);}
+function caixa(s,ox,oy,c,a,p,fill,stroke,op){const dx=p*.5,dy=p*.36;const o={fill,stroke:stroke||G.C.navy,'stroke-width':2,opacity:op===undefined?1:op};
+ G.el('polygon',Object.assign({points:pts([[ox,oy-a],[ox+dx,oy-a-dy],[ox+c+dx,oy-a-dy],[ox+c,oy-a]])},o),s);
+ G.el('polygon',Object.assign({points:pts([[ox+c,oy],[ox+c+dx,oy-dy],[ox+c+dx,oy-a-dy],[ox+c,oy-a]])},o),s);
+ G.el('rect',Object.assign({x:ox,y:oy-a,width:c,height:a},o),s);}
+
+const OBJ=[['pedra',130,'#9CA3AF'],['ovo',55,'#FDE68A'],['bolinha de gude',6,'#60A5FA'],['chave',8,'#CA8A04'],['peça de dominó',12,'#F3F4F6']];let dentro=[],agua=300,alvo=null;
+$('ob').innerHTML=OBJ.map((o,i)=>`<button data-i="${i}" class="alt">+ ${o[0]}</button>`).join('');
+[...$('ob').children].forEach(b=>b.onclick=()=>{if(alvo!==null)return;dentro.push(+b.dataset.i);draw();});
+function draw(){const s=G.svg($('fig'),420,380),x=150,w=120,y0=350,k=0.5,tot=agua+dentro.reduce((a,i)=>a+OBJ[i][1],0);
+ G.el('rect',{x,y:y0-tot*k,width:w,height:tot*k,fill:'#BFE3F5'},s);
+ for(let m=0;m<=600;m+=50){const y=y0-m*k;G.el('line',{x1:x,y1:y,x2:x+(m%100?12:22),y2:y,stroke:G.C.navy},s);if(m%100===0)tx(s,x-24,y+4,m,{'font-size':11,'font-weight':400});}
+ G.el('path',{d:`M${x},${y0-610*k} L${x},${y0} L${x+w},${y0} L${x+w},${y0-610*k}`,fill:'none',stroke:G.C.navy,'stroke-width':3},s);
+ dentro.forEach((i,j)=>{const r=Math.max(6,Math.cbrt(OBJ[i][1])*5);G.el('circle',{cx:x+20+((j*37)%80),cy:y0-r-2-Math.floor(j/3)*18,r,fill:OBJ[i][2],stroke:G.C.navy},s);});
+ G.el('line',{x1:x-6,y1:y0-tot*k,x2:x+w+30,y2:y0-tot*k,stroke:G.C.or,'stroke-width':2,'stroke-dasharray':'5 4'},s);tx(s,x+w+60,y0-tot*k+4,tot+' mL',{fill:G.C.or});
+ if(tot-agua>=30)tx(s,x+w+60,y0-agua*k+4,agua+' mL',{'font-size':11,fill:G.C.gy});
+ $('res').innerHTML=alvo!==null?'Quanto mede o objeto misterioso?':`${tot} − ${agua} = <span class="k">${tot-agua} cm³</span> de objetos`;
+ if(alvo===null)msg('m',dentro.length?`Objetos: ${dentro.map(i=>OBJ[i][0]).join(', ')}. A água subiu ${tot-agua} mL, que é o volume deles em cm³.`:'Escolha objetos para mergulhar. A água começa em 300 mL.','info');}
+$('tira').onclick=()=>{dentro=[];alvo=null;$('dz').classList.add('hide');draw();};
+$('des').onclick=()=>{dentro=[];alvo=[0,1,3,4][Math.floor(Math.random()*4)];const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)dentro.push(alvo);
+ $('pg').textContent=n===1?'Foi mergulhado 1 objeto. Qual o volume dele, em cm³?':`Foram mergulhados ${n} objetos iguais. Qual o volume de cada um, em cm³?`;$('rr').value='';$('dz').classList.remove('hide');msg('m','');draw();};
+$('ok').onclick=()=>{const v=+$('rr').value,ok=v===OBJ[alvo][1];placar(ok);msg('m',ok?`Certo! Era ${OBJ[alvo][0]}: ${OBJ[alvo][1]} cm³.`:`Subiu ${dentro.length*OBJ[alvo][1]} mL para ${dentro.length} objetos: divida.`,ok?'ok':'bad');if(ok){alvo=null;$('dz').classList.add('hide');}};
+draw();
+
+</script>
+</body>
+</html>
