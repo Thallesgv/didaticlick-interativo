@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Da chuva ao saturado · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Da chuva ao saturado</h1></header>
+<main>
+<div class="card"><h2>Do natural ao saturado</h2><p class="muted" style="margin-top:0">Mude o índice de vazios, a densidade dos grãos e o grau de saturação (arraste ou use − e +). A coluna é 1 m³ de solo: os grãos ocupam 1 ÷ (1 + e) e os vazios e ÷ (1 + e); a água enche a parte S dos vazios. O peso vem da fórmula γ = (G + S × e) × γw ÷ (1 + e), com γw = 10 kN/m³.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>Índice de vazios e</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Densidade dos grãos G</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Saturação S</b><input type="range"><span></span></div><div class="kpi"><div>γ com este S<b id="k1"></b></div><div>γsat (S = 100%)<b id="k2"></b></div><div class="o">γsub = γsat − γw<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const AR_C='#FFFFFF',GRAO=COLU,AGUA_F=AGUA;
+// Coluna de fases: x, y do topo, largura, altura total em px e as três partes (de baixo para cima: sólidos, água, ar).
+function COLUNA(x,yb,w,esc,vs,vw,va,rot){let s='',y=yb;const parte=(v,f,t,c)=>{if(v<=0)return;const h=v*esc;y-=h;s+=RC(x,y,w,h,f,'stroke="'+NAVY+'" stroke-width="1"');if(h>=13)s+=TX(x+w/2,y+h/2+4,t,{fs:10,c:c||NAVY});};
+ parte(vs,GRAO,rot?rot[0]:'sólidos','#fff');parte(vw,AGUA_F,rot?rot[1]:'água','#fff');parte(va,AR_C,rot?rot[2]:'ar');return {s,top:y};}
+// Grade 10 × 10 com a mistura (ordem fixa embaralhada): quantos de cada tipo.
+const ORD=(()=>{const o=[...Array(100).keys()];let k=7;for(let i=99;i>0;i--){k=(k*37+11)%101;const j=k%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;})();
+function GRADE(x,y,lado,ng,nw){let s=RC(x-3,y-3,lado*10+6,lado*10+6,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="2"');
+ for(let i=0;i<100;i++){const c=ORD[i],cx=x+(c%10)*lado,cy=y+Math.floor(c/10)*lado,t=i<ng?0:i<ng+nw?1:2;
+  if(t==0)s+=CIR(cx+lado/2,cy+lado/2,lado*0.46,GRAO,'stroke="#8E6136" stroke-width="0.6"');else if(t==1)s+=RC(cx+0.5,cy+0.5,lado-1,lado-1,AGUA_C);}
+ return s;}
+const SE=SL('se',0.3,1.2,0.01,0.6,()=>draw(),v=>vg(v)),SG=SL('sg',2.5,2.9,0.01,2.65,()=>draw(),v=>vg(v)),SS=SL('ss',0,100,0.5,40,()=>draw(),v=>vg(v)+'%');
+const gam=(e,G,S)=>(G+S/100*e)*10/(1+e),GA=()=>gam(SE.get(),SG.get(),SS.get()),GS=()=>gam(SE.get(),SG.get(),100),col=()=>perto(SE.get(),0.8)&&perto(SG.get(),2.7);
+MIS.def(()=>[
+ ['O <b>colúvio natural</b>: e = 0,80, G = 2,70 e S = 67,5%.',()=>col()&&perto(SS.get(),67.5),'(2,70 + 0,675 × 0,80) × 10 ÷ 1,80 = (2,70 + 0,54) × 10 ÷ 1,80 = 32,4 ÷ 1,80 = 18 kN/m³. É o γn medido na balança.',()=>!col()?'Primeiro, e = 0,80 e G = 2,70.':'Agora S = '+vg(SS.get())+'%.'],
+ ['O <b>colúvio saturado</b>, depois de dias de chuva.',()=>col()&&perto(SS.get(),100),'(2,70 + 0,80) × 10 ÷ 1,80 = 35 ÷ 1,80 ≈ 19,44 kN/m³. Submerso: 19,44 − 10 ≈ 9,44 kN/m³.',()=>!col()?'Primeiro, e = 0,80 e G = 2,70.':'Agora S = '+vg(SS.get())+'%; saturado é S = 100%.'],
+ ['O <b>colúvio seco</b>, sem água nenhuma.',()=>col()&&perto(SS.get(),0),'S = 0: 2,70 × 10 ÷ 1,80 = 27 ÷ 1,80 = 15 kN/m³. É o γd.',()=>!col()?'Primeiro, e = 0,80 e G = 2,70.':'Agora S = '+vg(SS.get())+'%.']]);
+function draw(){const W=340,H=270,e=SE.get(),G=SG.get(),S=SS.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x=40,w=80,yb=240,Ht=200,hs=Ht/(1+e),hv=Ht*e/(1+e),hw=hv*S/100;
+ s+=RC(x,yb-hs,w,hs,GRAO,'stroke="'+NAVY+'"')+TX(x+w/2,yb-hs/2+4,'grãos',{fs:11,c:'#fff'});
+ s+=RC(x,yb-hs-hv,w,hv,'#fff','stroke="'+NAVY+'" stroke-dasharray="4 3"')+RC(x,yb-hs-hw,w,hw,AGUA);
+ if(hw>=14)s+=TX(x+w/2,yb-hs-hw/2+4,'água',{fs:10,c:'#fff'});if(hv-hw>=14)s+=TX(x+w/2,yb-hs-hv+(hv-hw)/2+4,'ar',{fs:10});
+ s+=TX(x+w/2,yb-Ht-8,'1 m³',{fs:11})+TX(x+w+6,yb-hs/2+4,r2(1/(1+e))+' m³',{fs:9,a:'start'})+TX(x+w+6,yb-hs-hv/2+4,r2(e/(1+e))+' m³',{fs:9,a:'start',c:ORANGE});
+ const bx=190,bw=130,px=g=>bw*Math.min(g,25)/25;
+ [['γd (S = 0)',gam(e,G,0),COLU],['γ (S = '+vg(S)+'%)',GA(),ORANGE],['γsat',GS(),AGUA]].forEach(([t,g,c],i)=>{const y=50+i*44;s+=TX(bx,y,t,{fs:10,a:'start'})+RC(bx,y+6,px(g),13,c,'rx="3"')+TX(bx+px(g)+3,y+17,r2(g),{fs:10,a:'start'});});
+ s+=TX(bx,200,'('+vg(G)+' + '+vg(Math.round(S*e)/100)+') × 10',{fs:10,a:'start'})+TX(bx,216,'÷ '+vg(Math.round((1+e)*100)/100)+' = '+r2(GA())+' kN/m³',{fs:10,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(GA())+' kN/m³';$('k2').textContent=r2(GS())+' kN/m³';$('k3').textContent=r2(GS()-10)+' kN/m³';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

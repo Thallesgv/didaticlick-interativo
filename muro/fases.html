@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As três partes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>As três partes</h1></header>
+<main>
+<div class="card"><h2>Sólidos, água e ar</h2><p class="muted" style="margin-top:0">Mude o volume de sólidos, de água e de ar (arraste ou use − e +). À esquerda, o solo como ele é: grãos, água e ar misturados (cada quadradinho é 1% do volume). À direita, a mesma amostra separada em três partes: o diagrama de fases. Os vazios são a água mais o ar.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Sólidos Vs</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Água Vw</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Ar Var</b><input type="range"><span></span></div><div class="kpi"><div>Volume total V<b id="k1"></b></div><div>Vazios Vv = Vw + Var<b id="k2"></b></div><div class="o">Partes<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const AR_C='#FFFFFF',GRAO=COLU,AGUA_F=AGUA;
+// Coluna de fases: x, y do topo, largura, altura total em px e as três partes (de baixo para cima: sólidos, água, ar).
+function COLUNA(x,yb,w,esc,vs,vw,va,rot){let s='',y=yb;const parte=(v,f,t,c)=>{if(v<=0)return;const h=v*esc;y-=h;s+=RC(x,y,w,h,f,'stroke="'+NAVY+'" stroke-width="1"');if(h>=13)s+=TX(x+w/2,y+h/2+4,t,{fs:10,c:c||NAVY});};
+ parte(vs,GRAO,rot?rot[0]:'sólidos','#fff');parte(vw,AGUA_F,rot?rot[1]:'água','#fff');parte(va,AR_C,rot?rot[2]:'ar');return {s,top:y};}
+// Grade 10 × 10 com a mistura (ordem fixa embaralhada): quantos de cada tipo.
+const ORD=(()=>{const o=[...Array(100).keys()];let k=7;for(let i=99;i>0;i--){k=(k*37+11)%101;const j=k%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;})();
+function GRADE(x,y,lado,ng,nw){let s=RC(x-3,y-3,lado*10+6,lado*10+6,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="2"');
+ for(let i=0;i<100;i++){const c=ORD[i],cx=x+(c%10)*lado,cy=y+Math.floor(c/10)*lado,t=i<ng?0:i<ng+nw?1:2;
+  if(t==0)s+=CIR(cx+lado/2,cy+lado/2,lado*0.46,GRAO,'stroke="#8E6136" stroke-width="0.6"');else if(t==1)s+=RC(cx+0.5,cy+0.5,lado-1,lado-1,AGUA_C);}
+ return s;}
+const SV=SL('sv',40,150,1,90,()=>draw(),v=>v+' cm³'),SW=SL('sw',0,100,1,40,()=>draw(),v=>v+' cm³'),SA=SL('sa',0,100,1,30,()=>draw(),v=>v+' cm³');
+const V=()=>SV.get()+SW.get()+SA.get();
+MIS.def(()=>[
+ ['Monte o <b>anel 1 do colúvio</b>: 100 cm³ de sólidos, 54 cm³ de água e 26 cm³ de ar.',()=>SV.get()==100&&SW.get()==54&&SA.get()==26,'V = 100 + 54 + 26 = 180 cm³, o volume do anel. Os vazios são 54 + 26 = 80 cm³.',()=>'Agora: Vs = '+SV.get()+', Vw = '+SW.get()+', Var = '+SA.get()+'.'],
+ ['<b>Seque o anel</b> na estufa: os sólidos não mudam (100 cm³) e o volume continua 180 cm³. Para onde vai o espaço da água?',()=>SV.get()==100&&SW.get()==0&&V()==180,'A água sai e o ar ocupa o lugar dela: Var = 180 − 100 = 80 cm³. Os vazios continuam 80 cm³.',()=>SV.get()!=100?'Os sólidos têm de ficar em 100 cm³.':SW.get()!=0?'Sem água: Vw = 0.':'Agora V = '+V()+' cm³; o anel tem 180.'],
+ ['Agora o contrário: <b>encha os vazios de água</b>, com 100 cm³ de sólidos e 180 cm³ no total.',()=>SV.get()==100&&SA.get()==0&&V()==180,'Sem ar, a água ocupa todos os vazios: Vw = 180 − 100 = 80 cm³. É o solo saturado.',()=>SV.get()!=100?'Os sólidos têm de ficar em 100 cm³.':SA.get()!=0?'Sem ar: Var = 0.':'Agora V = '+V()+' cm³; o anel tem 180.']]);
+function draw(){const W=340,H=270,vs=SV.get(),vw=SW.get(),va=SA.get(),v=V();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const ng=Math.round(100*vs/v),nw=Math.round(100*vw/v);
+ s+=TX(80,22,'misturado',{fs:12})+GRADE(20,40,12,ng,Math.min(nw,100-ng));
+ s+=TX(80,182,ng+'% grão · '+Math.min(nw,100-ng)+'% água · '+(100-ng-Math.min(nw,100-ng))+'% ar',{fs:9});
+ const esc=200/350,yb=250,c=COLUNA(200,yb,70,esc,vs,vw,va);s+=TX(235,22,'separado',{fs:12})+c.s;
+ s+=LN(285,yb,285,yb-vs*esc,NAVY,1.5)+TX(290,yb-vs*esc/2+4,'Vs = '+vs,{fs:10,a:'start'});
+ if(vw+va>0){s+=LN(285,yb-vs*esc-1,285,c.top,ORANGE,1.5)+TX(290,(yb-vs*esc+c.top)/2+4,'Vv = '+(vw+va),{fs:10,c:ORANGE,a:'start'});}
+ s+=LN(192,yb,192,c.top,NAVY,1)+TX(188,(yb+c.top)/2,'V = '+v,{fs:10,a:'end'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=v+' cm³';$('k2').textContent=(vw+va)+' cm³';$('k3').textContent=vs+' + '+vw+' + '+va;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

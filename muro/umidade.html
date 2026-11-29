@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A estufa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/muro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>A estufa</h1></header>
+<main>
+<div class="card"><h2>A umidade</h2><p class="muted" style="margin-top:0">Mude a massa natural (antes da estufa) e a massa seca (depois) (arraste ou use − e +). A balança mostra as duas; a gota azul é a água que saiu. A umidade é a água dividida pela massa SECA: w = Mw ÷ Ms. O último quadro mostra o erro comum de dividir pela massa natural.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Massa natural M</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Massa seca Ms</b><input type="range"><span></span></div><div class="kpi"><div>Água Mw = M − Ms<b id="k1"></b></div><div>Umidade w = Mw ÷ Ms<b id="k2"></b></div><div class="o">Mw ÷ M (o erro comum)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const perto=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const AR_C='#FFFFFF',GRAO=COLU,AGUA_F=AGUA;
+// Coluna de fases: x, y do topo, largura, altura total em px e as três partes (de baixo para cima: sólidos, água, ar).
+function COLUNA(x,yb,w,esc,vs,vw,va,rot){let s='',y=yb;const parte=(v,f,t,c)=>{if(v<=0)return;const h=v*esc;y-=h;s+=RC(x,y,w,h,f,'stroke="'+NAVY+'" stroke-width="1"');if(h>=13)s+=TX(x+w/2,y+h/2+4,t,{fs:10,c:c||NAVY});};
+ parte(vs,GRAO,rot?rot[0]:'sólidos','#fff');parte(vw,AGUA_F,rot?rot[1]:'água','#fff');parte(va,AR_C,rot?rot[2]:'ar');return {s,top:y};}
+// Grade 10 × 10 com a mistura (ordem fixa embaralhada): quantos de cada tipo.
+const ORD=(()=>{const o=[...Array(100).keys()];let k=7;for(let i=99;i>0;i--){k=(k*37+11)%101;const j=k%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;})();
+function GRADE(x,y,lado,ng,nw){let s=RC(x-3,y-3,lado*10+6,lado*10+6,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="2"');
+ for(let i=0;i<100;i++){const c=ORD[i],cx=x+(c%10)*lado,cy=y+Math.floor(c/10)*lado,t=i<ng?0:i<ng+nw?1:2;
+  if(t==0)s+=CIR(cx+lado/2,cy+lado/2,lado*0.46,GRAO,'stroke="#8E6136" stroke-width="0.6"');else if(t==1)s+=RC(cx+0.5,cy+0.5,lado-1,lado-1,AGUA_C);}
+ return s;}
+const SM=SL('sm',200,400,0.5,300,()=>draw(),v=>vg(v)+' g'),SS=SL('ss',150,350,0.5,250,()=>draw(),v=>vg(v)+' g');
+const MW=()=>SM.get()-SS.get(),W_=()=>MW()/SS.get()*100,ok=()=>MW()>=0;
+MIS.def(()=>[
+ ['Refaça o <b>anel 1</b>: 324 g antes da estufa e 270 g depois.',()=>SM.get()==324&&SS.get()==270,'Mw = 324 − 270 = 54 g. w = 54 ÷ 270 = 0,20 = 20%.',()=>'Agora M = '+vg(SM.get())+' g e Ms = '+vg(SS.get())+' g.'],
+ ['Com <b>270 g</b> de sólidos, ache a massa natural que daria <b>25%</b> de umidade.',()=>SS.get()==270&&SM.get()==337.5,'25% de 270 = 0,25 × 270 = 67,5 g de água. M = 270 + 67,5 = 337,5 g.',()=>SS.get()!=270?'Ponha a massa seca em 270 g.':'Agora w = '+r1(W_())+'%.'],
+ ['Um solo pesou <b>324 g</b> e tem <b>50%</b> de umidade. Ache a massa seca.',()=>SM.get()==324&&SS.get()==216,'M = Ms + 0,50 × Ms = 1,5 × Ms. Então Ms = 324 ÷ 1,5 = 216 g, e a água é 108 g (metade de 216).',()=>SM.get()!=324?'Ponha a massa natural em 324 g.':'Agora w = '+(ok()?r1(W_())+'%':'impossível')+'.']]);
+function draw(){const W=340,H=260,m=SM.get(),ms=SS.get(),mw=MW();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const prato=(x,massa,rot,cor)=>{const h=Math.max(6,massa*0.22);return LN(x,200,x,215,NAVY,3)+RC(x-45,215,90,10,'#8C939E','rx="3"')+RC(x-40,200-h,80,h,cor,'rx="4" stroke="'+NAVY+'" stroke-width="1"')+TX(x,195-h,vg(massa)+' g',{fs:12})+TX(x,242,rot,{fs:10});};
+ s+=prato(70,m,'antes (natural)',COLU_C)+prato(270,ms,'depois (seco)',COLU);
+ if(ok()){const r=Math.min(30,4+Math.sqrt(mw)*2.2);s+=PG([[170,95-r*1.6],[170-r,95],[170+r,95]],AGUA)+CIR(170,95,r,AGUA)+TX(170,99,vg(mw)+' g',{fs:10,c:'#fff'})+TX(170,95+r+16,'saiu de água',{fs:10,c:AGUA});
+  s+=TX(170,30,'w = '+vg(mw)+' ÷ '+vg(ms)+' = '+r1(W_())+'%',{fs:13,c:ORANGE});}
+ else s+=TX(170,30,'A massa seca não pode ser maior que a natural.',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=ok()?vg(mw)+' g':'—';$('k2').textContent=ok()?r1(W_())+'%':'—';$('k3').textContent=ok()?r1(mw/m*100)+'% (não é w)':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
