@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juntando termos semelhantes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th{background:var(--navy);color:#fff;padding:6px}table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opc button{font-size:18px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Expressões Algébricas</div><h1 id="title">Juntando termos semelhantes</h1></header>
+<main>
+
+<div class="card"><p id="enun" style="font-weight:600;margin:0 0 6px"></p><div class="fig" id="fig"></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="or" id="arr">Arrumar as peças</button><button class="alt" id="outra">Outra expressão</button></div>
+<p style="margin:10px 0 4px">Expressão reduzida:</p><div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
+<input type="number" id="cx2" style="width:70px"> x² + <input type="number" id="cx" style="width:70px"> x + <input type="number" id="cy" style="width:70px"> y + <input type="number" id="c1" style="width:70px"></div>
+<div class="row" style="margin-top:8px"><button id="conf">Conferir</button><span class="placar" id="placar" style="margin-left:auto"></span></div><div id="m"></div></div>
+<div class="card"><h2>Legenda</h2><div class="chips"><span style="background:#7A4BB5;color:#fff">x²</span><span style="background:#2457D6;color:#fff">x</span><span style="background:#15803D;color:#fff">y</span><span style="background:#F7821F;color:#fff">1</span><span style="background:#B91C1C;color:#fff">negativa</span></div>
+<p class="muted" style="font-size:13px">Uma peça vermelha anula uma peça igual de cor normal: x + (−x) = 0.</p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const par=v=>v<0?'('+br(v)+')':br(v);
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${v}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=v;cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+
+const TP={x2:['x²',G.C.pu,70,36],x:['x',G.C.bl,70,24],y:['y',G.C.gr,48,24],u:['1',G.C.or,24,24]};
+let termos=[],arrumado=0,t0=0;
+function nova(){termos=[];const usa=pick([['x','u'],['x','y','u'],['x2','x','u'],['x2','x','y','u']]);
+ usa.forEach(k=>{const nt=rnd(1,3);for(let i=0;i<nt;i++){const c=rnd(-3,4)||1;termos.push([k,c]);}});termos.sort(()=>Math.random()-.5);
+ $('enun').textContent=termos.map(([k,c],i)=>{const nm=TP[k][0]==='1'?'':TP[k][0];const a=Math.abs(c);const t=(a===1&&nm?'':a)+nm;return (c<0?(i?' − ':'−'):(i?' + ':''))+t;}).join('');
+ arrumado=0;['cx2','cx','cy','c1'].forEach(i=>$(i).value='');msg('m','');layout();}
+function pecas(){const P=[];termos.forEach(([k,c])=>{for(let i=0;i<Math.abs(c);i++)P.push([k,c<0]);});return P;}
+let pos=[];
+function layout(){const P=pecas(),W=560;let x=10,y=20,A=[];P.forEach(([k,ng])=>{const w=TP[k][2];if(x+w>W-10){x=10;y+=46;}A.push({x,y});x+=w+6;});
+ const ordem=['x2','x','y','u'],B=[];let yy=20;ordem.forEach(k=>{let xx=10;let pos2=P.map((p,i)=>[p,i]).filter(([p])=>p[0]===k);const pos_=pos2.filter(([p])=>!p[1]),neg=pos2.filter(([p])=>p[1]);
+  let i=0;for(;i<Math.min(pos_.length,neg.length);i++){B[pos_[i][1]]={x:xx,y:yy,an:1};B[neg[i][1]]={x:xx,y:yy+TP[k][3]+4,an:1};xx+=TP[k][2]+6;}
+  [...pos_.slice(i),...neg.slice(i)].forEach(([p,j])=>{B[j]={x:xx,y:yy,an:0};xx+=TP[k][2]+6;});if(pos2.length)yy+=TP[k][3]*2+18;});
+ pos=P.map((p,i)=>({p,a:A[i],b:B[i]}));draw();}
+function draw(){const H=Math.max(200,...pos.map(o=>Math.max(o.a.y,o.b.y)+60));const s=G.svg($('fig'),560,H);const t=arrumado;
+ pos.forEach(({p:[k,ng],a,b})=>{const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,[nm,cr,w,h]=TP[k];const op=t>=1&&b.an?.25:1;
+  G.el('rect',{x,y,width:w,height:h,rx:5,fill:ng?G.C.rd:cr,stroke:'#fff','stroke-width':1.5,opacity:op},s);tx(s,x+w/2,y+h/2+5,(ng?'−':'')+nm,{fill:'#fff','font-size':12,opacity:op});});}
+$('arr').onclick=()=>{const st=performance.now(),from=arrumado,to=from<0.5?1:0;const f=()=>{const u=Math.min(1,(performance.now()-st)/700);arrumado=from+(to-from)*u;draw();if(u<1)requestAnimationFrame(f);};f();
+ $('arr').textContent=to?'Bagunçar de novo':'Arrumar as peças';};
+$('conf').onclick=()=>{const soma={x2:0,x:0,y:0,u:0};termos.forEach(([k,c])=>soma[k]+=c);const g=i=>{const v=num(i);return isNaN(v)?0:v;};
+ const ok=g('cx2')===soma.x2&&g('cx')===soma.x&&g('cy')===soma.y&&g('c1')===soma.u;placar(ok);
+ const r=[[soma.x2,'x²'],[soma.x,'x'],[soma.y,'y'],[soma.u,'']].filter(a=>a[0]).map(([c,l],i)=>(c<0?(i?' − ':'−'):(i?' + ':''))+(Math.abs(c)===1&&l?'':Math.abs(c))+l).join('')||'0';
+ msg('m',ok?`Isso! ${r}`:'Ainda não. Arrume as peças e conte cada cor; cada par de peça normal com peça vermelha da mesma cor se anula. Deixe 0 onde não houver peças.',ok?'ok':'bad');};
+$('outra').onclick=()=>{$('arr').textContent='Arrumar as peças';nova();};nova();
+
+</script>
+</body>
+</html>
