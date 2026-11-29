@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escolha uma refeição na tabela · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.lin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lin input[type=text]{width:160px;font-size:18px;padding:4px;text-transform:uppercase}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem: o Princípio Multiplicativo</div><h1 id="title">Escolha uma refeição na tabela</h1></header>
+<main>
+
+<div class="card"><label class="l" id="l1"></label><input type="range" id="s1" min="1" max="5" value="3">
+<label class="l" id="l2"></label><input type="range" id="s2" min="1" max="5" value="4">
+<div class="fig" id="fig"></div><div class="big" id="res"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const fmt=v=>Math.round(v).toLocaleString('pt-BR');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function caixa(s,x,y,w,h,t,cor,borda,fs,fc){G.el('rect',{x,y,width:w,height:h,rx:6,fill:cor,stroke:borda||G.C.navy,'stroke-width':1.5},s);return tx(s,x+w/2,y+h/2+(fs||15)*0.36,t,{'font-size':fs||15,fill:fc||G.C.navy});}
+function bola(s,x,y,r,t,cor,fs){G.el('circle',{cx:x,cy:y,r,fill:cor,stroke:G.C.navy,'stroke-width':1.5},s);return tx(s,x,y+(fs||13)*0.36,t,{'font-size':fs||13});}
+const fat=n=>n<=1?1:n*fat(n-1);
+const PAL=['#FDE3CC','#DCE6FB','#DCFCE7','#EBDDF7','#FEF3C7','#E0F2FE','#FCE7F3','#F3F4F6'];
+function slider(id,v){$(id).value=v;}
+
+const PR=['frango','peixe','massa','carne','salada'],SO=['pudim','fruta','sorvete','bolo','mousse'];let np=3,ns=4,esc=[];
+function draw(){slider('s1',np);slider('s2',ns);$('l1').textContent=`Pratos (linhas): ${np}`;$('l2').textContent=`Sobremesas (colunas): ${ns}`;
+ const s=G.svg($('fig'),600,60+np*48),cw=Math.min(100,480/ns),x0=110;
+ SO.slice(0,ns).forEach((t,j)=>caixa(s,x0+j*cw+2,8,cw-4,40,t,'#FDE3CC',G.C.or,13));
+ PR.slice(0,np).forEach((t,i)=>{caixa(s,6,56+i*48,98,40,t,'#DCE6FB',G.C.navy,13);
+  SO.slice(0,ns).forEach((u,j)=>{const on=esc.some(e=>e[0]===i&&e[1]===j);const g=G.el('g',{style:'cursor:pointer'},s);
+   G.el('rect',{x:x0+j*cw+2,y:56+i*48,width:cw-4,height:40,rx:6,fill:on?'#F7821F':'#fff',stroke:on?G.C.or:'#D7DEEA','stroke-width':1.5},g);
+   tx(g,x0+j*cw+cw/2,72+i*48,t.slice(0,6),{'font-size':10,fill:on?'#fff':G.C.gy,'font-weight':400});tx(g,x0+j*cw+cw/2,88+i*48,'+ '+u.slice(0,6),{'font-size':10,fill:on?'#fff':G.C.gy,'font-weight':400});
+   g.onclick=()=>{if(on)esc=esc.filter(e=>!(e[0]===i&&e[1]===j));else esc.push([i,j]);draw();};});});
+ $('res').innerHTML=`${np} linhas × ${ns} colunas = <span class="k">${np*ns}</span> refeições`;
+ msg('m',esc.length?`Você marcou ${esc.length} de ${np*ns} refeições. Cada casa é uma combinação diferente; nenhuma se repete.`+(esc.length===np*ns?' Todas marcadas!':''):'Toque nas casas para escolher refeições. Mude o cardápio e veja a tabela crescer.',esc.length===np*ns?'ok':'info');}
+$('s1').oninput=()=>{np=+$('s1').value;esc=esc.filter(e=>e[0]<np);draw();};$('s2').oninput=()=>{ns=+$('s2').value;esc=esc.filter(e=>e[1]<ns);draw();};draw();
+
+</script>
+</body>
+</html>
