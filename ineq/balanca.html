@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A balança das desigualdades · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opc button{font-size:20px}.sim button{font-size:22px;min-width:56px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Inequação do 1º grau</div><h1 id="title">A balança das desigualdades</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div><div class="big" id="des"></div>
+<div class="row" style="align-items:center;gap:10px;justify-content:center"><b>número:</b><span class="step3" id="sn"></span></div>
+<div class="row" style="justify-content:center;margin-top:8px;gap:6px;flex-wrap:wrap"><button id="soma">Somar</button><button id="sub">Subtrair</button><button id="mul">Multiplicar</button><button id="div">Dividir</button><button class="alt" id="ini">Recomeçar</button></div>
+<div id="m"></div></div>
+<div class="card"><h2>Histórico</h2><div id="hist" style="font-size:15px;line-height:1.8"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const sg=v=>String(v).replace('-','−');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${sg(v)}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=sg(v);cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+// reta numérica de lo a hi; partes: [{a,b,fa,fb,cor}] com a/b = null para infinito; fa/fb: bolinha fechada
+function retaNum(s,y,lo,hi,partes,W){W=W||560;const x0=30,x1=W-30,X=v=>x0+(v-lo)*(x1-x0)/(hi-lo);
+ G.el('line',{x1:x0-15,y1:y,x2:x1+15,y2:y,stroke:G.C.navy,'stroke-width':2},s);G.el('polygon',{points:`${x1+20},${y} ${x1+10},${y-5} ${x1+10},${y+5}`,fill:G.C.navy},s);
+ for(let v=lo;v<=hi;v++){G.el('line',{x1:X(v),y1:y-6,x2:X(v),y2:y+6,stroke:G.C.navy},s);tx(s,X(v),y+24,sg(v),{'font-size':12,'font-weight':400});}
+ partes.forEach(p=>{const xa=p.a===null?x0-15:X(p.a),xb=p.b===null?x1+10:X(p.b);G.el('line',{x1:xa,y1:y,x2:xb,y2:y,stroke:p.cor||G.C.or,'stroke-width':8,'stroke-linecap':'butt',opacity:.85},s);
+  if(p.a!==null)G.el('circle',{cx:X(p.a),cy:y,r:8,fill:p.fa?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);
+  if(p.b!==null)G.el('circle',{cx:X(p.b),cy:y,r:8,fill:p.fb?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);});return X;}
+
+let a=8,b=5,k=2,ang=0,hist=[];
+const sinal=()=>a>b?'>':a<b?'<':'=';
+function draw(){const s=G.svg($('fig'),560,260),cx=280,cy=110,Lb=190;const alvo=a>b?-14:a<b?14:0;
+ G.el('rect',{x:cx-8,y:cy,width:16,height:120,fill:'#9CA3AF'},s);G.el('rect',{x:cx-80,y:228,width:160,height:12,rx:4,fill:'#6B7280'},s);
+ const t=ang*Math.PI/180,x1=cx-Lb*Math.cos(t),y1=cy+Lb*Math.sin(t)*-1,x2=cx+Lb*Math.cos(t),y2=cy-Lb*Math.sin(t)*-1;
+ G.el('line',{x1,y1,x2,y2,stroke:G.C.navy,'stroke-width':6,'stroke-linecap':'round'},s);G.el('circle',{cx,cy,r:9,fill:G.C.or},s);
+ [[x1,y1,a],[x2,y2,b]].forEach(([x,y,v])=>{G.el('line',{x1:x,y1:y,x2:x,y2:y+40,stroke:G.C.navy,'stroke-width':2},s);
+  G.el('rect',{x:x-55,y:y+40,width:110,height:40,rx:8,fill:v<0?'#FEE2E2':'#EEF3FF',stroke:v<0?G.C.rd:G.C.navy,'stroke-width':2},s);tx(s,x,y+67,br(v),{'font-size':20});});
+ $('des').innerHTML=`${br(a)} <span class="k">${sinal()}</span> ${br(b)}`;
+ if(Math.abs(ang-alvo)>0.5){ang+=(alvo-ang)*0.18;requestAnimationFrame(draw);}else ang=alvo;}
+function op(nome,fn,txt){const s0=sinal();const na=fn(a),nb=fn(b);if(!isFinite(na)){msg('m','Não se divide por zero.','bad');return;}a=+na.toFixed(4);b=+nb.toFixed(4);const s1=sinal();
+ hist.push(`${txt}: ${br(a)} ${s1} ${br(b)} ${s0!==s1?'<b style="color:#B91C1C">(o sinal virou!)</b>':''}`);$('hist').innerHTML=hist.slice(-8).join('<br>');
+ msg('m',s0!==s1?`Você ${nome} por um número negativo (${sg(k)}): a ordem se inverteu e a balança virou para o outro lado.`:(k===0&&(nome==='multiplicou')?'Multiplicar por zero deixa tudo igual a zero: a desigualdade some.':'O sinal continuou o mesmo.'),s0!==s1?'bad':'info');draw();}
+stepper('sn',k,-5,5,v=>{k=v;});
+$('soma').onclick=()=>op('somou',v=>v+k,`somar ${sg(k)}`);$('sub').onclick=()=>op('subtraiu',v=>v-k,`subtrair ${sg(k)}`);
+$('mul').onclick=()=>op('multiplicou',v=>v*k,`multiplicar por ${sg(k)}`);$('div').onclick=()=>op('dividiu',v=>k===0?Infinity:v/k,`dividir por ${sg(k)}`);
+$('ini').onclick=()=>{a=8;b=5;hist=[];$('hist').innerHTML='';msg('m','Escolha um número e uma operação. Tente um número negativo na multiplicação.','info');draw();};$('ini').click();
+
+</script>
+</body>
+</html>

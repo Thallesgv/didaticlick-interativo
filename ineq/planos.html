@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qual plano compensa? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.step3{display:inline-flex;align-items:center;gap:6px}.step3 button{width:42px;padding:8px 0}.step3 b{min-width:34px;text-align:center;font-size:20px;color:var(--navy)}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opc button{font-size:20px}.sim button{font-size:22px;min-width:56px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Inequação do 1º grau</div><h1 id="title">Qual plano compensa?</h1></header>
+<main>
+
+<div class="card"><div class="fig" id="fig"></div><label class="l" id="rg"></label><input type="range" id="sg" min="0" max="20" step="0.5" value="5">
+<div class="big" id="res"></div><div id="m"></div></div>
+<div class="card"><h2>Monte os planos</h2>
+<div class="row" style="gap:10px;flex-wrap:wrap"><span style="color:#2457D6"><b>A:</b> fixo <span class="step3" id="fa"></span> + por GB <span class="step3" id="va"></span></span></div>
+<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><span style="color:#F7821F"><b>B:</b> fixo <span class="step3" id="fb"></span> + por GB <span class="step3" id="vb"></span></span></div>
+<p id="ineqt" style="margin-top:10px"></p></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const br=(v,d)=>(+(+v).toFixed(d===undefined?2:d)).toLocaleString('pt-BR');
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const sg=v=>String(v).replace('-','−');
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function stepper(id,v,lo,hi,cb){const el=$(id);el.innerHTML=`<button class="alt">−</button><b>${sg(v)}</b><button>+</button>`;const [m,,p]=el.children;
+ const set=x=>{v=Math.max(lo,Math.min(hi,x));el.children[1].textContent=sg(v);cb(v);};m.onclick=()=>set(v-1);p.onclick=()=>set(v+1);return set;}
+// reta numérica de lo a hi; partes: [{a,b,fa,fb,cor}] com a/b = null para infinito; fa/fb: bolinha fechada
+function retaNum(s,y,lo,hi,partes,W){W=W||560;const x0=30,x1=W-30,X=v=>x0+(v-lo)*(x1-x0)/(hi-lo);
+ G.el('line',{x1:x0-15,y1:y,x2:x1+15,y2:y,stroke:G.C.navy,'stroke-width':2},s);G.el('polygon',{points:`${x1+20},${y} ${x1+10},${y-5} ${x1+10},${y+5}`,fill:G.C.navy},s);
+ for(let v=lo;v<=hi;v++){G.el('line',{x1:X(v),y1:y-6,x2:X(v),y2:y+6,stroke:G.C.navy},s);tx(s,X(v),y+24,sg(v),{'font-size':12,'font-weight':400});}
+ partes.forEach(p=>{const xa=p.a===null?x0-15:X(p.a),xb=p.b===null?x1+10:X(p.b);G.el('line',{x1:xa,y1:y,x2:xb,y2:y,stroke:p.cor||G.C.or,'stroke-width':8,'stroke-linecap':'butt',opacity:.85},s);
+  if(p.a!==null)G.el('circle',{cx:X(p.a),cy:y,r:8,fill:p.fa?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);
+  if(p.b!==null)G.el('circle',{cx:X(p.b),cy:y,r:8,fill:p.fb?G.C.navy:'#fff',stroke:G.C.navy,'stroke-width':3},s);});return X;}
+
+let FA=30,VA=4,FB=60,VB=1;
+function draw(){const g=+$('sg').value;$('rg').textContent='GB usados no mês: '+br(g,1);const a=FA+VA*g,b=FB+VB*g;
+ const s=G.svg($('fig'),560,300),x0=50,y0=260,W=470,H=230,mx=Math.max(FA+VA*20,FB+VB*20,10),X=v=>x0+v/20*W,Y=v=>y0-v/mx*H;
+ for(let i=0;i<=4;i++){const v=mx*i/4;G.el('line',{x1:x0,y1:Y(v),x2:x0+W,y2:Y(v),stroke:'#EEF1F6'},s);tx(s,x0-24,Y(v)+4,br(v,0),{'font-size':11,'font-weight':400,fill:G.C.gy});}
+ G.el('line',{x1:x0,y1:y0,x2:x0+W,y2:y0,stroke:G.C.navy,'stroke-width':2},s);G.el('line',{x1:x0,y1:y0,x2:x0,y2:y0-H-10,stroke:G.C.navy,'stroke-width':2},s);
+ for(let v=0;v<=20;v+=5)tx(s,X(v),y0+18,v,{'font-size':11,'font-weight':400});tx(s,x0+W/2,y0+36,'GB',{'font-size':11,fill:G.C.gy});
+ G.el('line',{x1:X(0),y1:Y(FA),x2:X(20),y2:Y(FA+VA*20),stroke:G.C.bl,'stroke-width':4},s);G.el('line',{x1:X(0),y1:Y(FB),x2:X(20),y2:Y(FB+VB*20),stroke:G.C.or,'stroke-width':4},s);
+ const den=VA-VB;let cruz=null;if(den!==0){cruz=(FB-FA)/den;if(cruz>=0&&cruz<=20){G.el('line',{x1:X(cruz),y1:y0,x2:X(cruz),y2:Y(FA+VA*cruz),stroke:G.C.gy,'stroke-dasharray':'4 4'},s);G.el('circle',{cx:X(cruz),cy:Y(FA+VA*cruz),r:6,fill:G.C.navy},s);}}
+ G.el('line',{x1:X(g),y1:y0,x2:X(g),y2:Y(Math.max(a,b)),stroke:G.C.gr,'stroke-width':2},s);G.el('circle',{cx:X(g),cy:Y(a),r:7,fill:G.C.bl},s);G.el('circle',{cx:X(g),cy:Y(b),r:7,fill:G.C.or},s);
+ $('res').innerHTML=`A: R$ ${br(a)} · B: R$ ${br(b)} · <span class="k">${a<b?'A compensa':a>b?'B compensa':'empate'}</span>`;
+ let t=`A é mais barato quando <b>${FA} + ${VA}g &lt; ${FB} + ${VB}g</b>`;
+ if(den>0)t+=` ⇒ ${den}g &lt; ${FB-FA} ⇒ <b>g &lt; ${br((FB-FA)/den)}</b>`;else if(den<0)t+=` ⇒ ${den}g &lt; ${FB-FA} ⇒ (dividindo por ${den}, o sinal vira) <b>g &gt; ${br((FB-FA)/den)}</b>`;else t+=FA<FB?': sempre (mesmo preço por GB e fixo menor).':': nunca.';
+ $('ineqt').innerHTML=t.replace(/⇒/g,'então');msg('m',cruz!==null&&cruz>=0?`As retas se cruzam em ${br(cruz)} GB: ali os planos custam o mesmo. Esse é a fronteira da inequação.`:'As retas não se cruzam nesta faixa: um plano compensa sempre.','info');}
+stepper('fa',FA,0,100,v=>{FA=v;draw();});stepper('va',VA,0,10,v=>{VA=v;draw();});stepper('fb',FB,0,100,v=>{FB=v;draw();});stepper('vb',VB,0,10,v=>{VB=v;draw();});
+$('sg').oninput=draw;draw();
+
+</script>
+</body>
+</html>
