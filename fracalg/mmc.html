@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte o mmc com peças · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:10px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number],input[type=text]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.chips span{display:inline-block;border-radius:8px;padding:2px 9px;margin:3px;font-weight:600;background:#EEF3FF;color:var(--navy)}
+.chips span.g{background:#DCFCE7;color:var(--ok)}.chips span.o{background:var(--peach);color:#C2560C}
+.hl{background:#FDE9D8;color:#C2560C;border-radius:6px;padding:0 4px;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0;word-break:break-word}
+.k{color:var(--orange)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+input[type=range]{width:100%}.ex button.on{background:var(--navy);color:#fff}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:17px}.passos small{color:#6B7280;display:block;font-size:13px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Frações Algébricas</div><h1 id="title">Monte o mmc com peças</h1></header>
+<main>
+
+<div class="card"><div class="duas"><div><label class="l" style="color:#2457D6">1º denominador</label>
+<label class="l" id="lc1"></label><input type="range" id="c1" min="1" max="12" value="4"><label class="l" id="le1"></label><input type="range" id="e1" min="0" max="3" value="2">
+<label class="l" id="lf1"></label><input type="range" id="f1" min="0" max="2" value="0"><label class="l" id="lg1"></label><input type="range" id="g1" min="0" max="2" value="0"></div>
+<div><label class="l" style="color:#F7821F">2º denominador</label>
+<label class="l" id="lc2"></label><input type="range" id="c2" min="1" max="12" value="6"><label class="l" id="le2"></label><input type="range" id="e2" min="0" max="3" value="1">
+<label class="l" id="lf2"></label><input type="range" id="f2" min="0" max="2" value="1"><label class="l" id="lg2"></label><input type="range" id="g2" min="0" max="2" value="0"></div></div>
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const q=new URLSearchParams(location.search);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+function tabs(ids,cb){ids.forEach(t=>{$('tab-'+t).onclick=()=>{ids.forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});cb&&cb(t);};});}
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;if($('placar'))$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const mdc=(a,b)=>b?mdc(b,a%b):Math.abs(a);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const ng=v=>String(v).replace('-','−');
+const nf=v=>ng(+(+v).toFixed(2)).replace('.',',');
+const lf=a=>a===0?'x':a>0?`x + ${a}`:`x − ${-a}`;
+const pf=a=>a===0?'x':`(${lf(a)})`;
+function poly(c){const g=c.length-1;let t='';c.forEach((v,i)=>{if(!v)return;const e=g-i,ab=Math.abs(v);const m=(ab===1&&e>0?'':ab)+(e===0?'':e===1?'x':'x'+SUP[e]);t+=t?(v<0?' − ':' + ')+m:(v<0?'−':'')+m;});return t||'0';}
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':15,'font-weight':700,fill:G.C.navy},o||{}),s);e.textContent=t;return e;}
+function re(s,x,y,w,h,f,st,o){return G.el('rect',Object.assign({x,y,width:w,height:h,fill:f,stroke:st||G.C.navy,'stroke-width':1.2},o||{}),s);}
+function frS(s,cx,y,n,d,fs,cor){fs=fs||16;cor=cor||G.C.navy;const w=Math.max(n.length,d.length)*fs*0.56+8;
+ tx(s,cx,y-6,n,{'font-size':fs,fill:cor});tx(s,cx,y+fs+2,d,{'font-size':fs,fill:cor});G.el('line',{x1:cx-w/2,y1:y,x2:cx+w/2,y2:y,stroke:cor,'stroke-width':1.6},s);return w;}
+function chip(s,x,y,t,f,c,risca){const w=Math.max(30,t.length*9+16);re(s,x,y,w,30,f,c,{rx:8});tx(s,x+w/2,y+20,t,{'font-size':14,fill:c});
+ if(risca)G.el('line',{x1:x-2,y1:y+32,x2:x+w+2,y2:y-2,stroke:'#F7821F','stroke-width':3},s);return w;}
+// gráfico com assíntota: f, polo, faixa x e y, caixa
+function graf(s,f,polo,X0,Y0,W,H,xr,yr,cor){const sx=v=>X0+(v-xr[0])/(xr[1]-xr[0])*W,sy=v=>Y0+H-(v-yr[0])/(yr[1]-yr[0])*H;
+ G.el('line',{x1:X0,y1:sy(0),x2:X0+W,y2:sy(0),stroke:'#9CA3AF'},s);G.el('line',{x1:sx(0),y1:Y0,x2:sx(0),y2:Y0+H,stroke:'#9CA3AF'},s);
+ for(let v=Math.ceil(xr[0]);v<=xr[1];v++){G.el('line',{x1:sx(v),y1:sy(0)-3,x2:sx(v),y2:sy(0)+3,stroke:'#9CA3AF'},s);if(v&&v%2===0)tx(s,sx(v),sy(0)+15,ng(v),{'font-size':10,'font-weight':400,fill:G.C.gy});}
+ if(polo!==null)G.el('line',{x1:sx(polo),y1:Y0,x2:sx(polo),y2:Y0+H,stroke:'#B91C1C','stroke-dasharray':'6 4','stroke-width':1.5},s);
+ let d='',on=false;const N=400;for(let i=0;i<=N;i++){const v=xr[0]+(xr[1]-xr[0])*i/N;if(polo!==null&&Math.abs(v-polo)<0.02){on=false;continue;}const y=f(v);
+  if(!isFinite(y)||y<yr[0]-2||y>yr[1]+2){on=false;continue;}const yy=Math.max(Y0-5,Math.min(Y0+H+5,sy(y)));d+=(on?'L':'M')+sx(v).toFixed(1)+' '+yy.toFixed(1)+' ';on=true;}
+ G.el('path',{d,fill:'none',stroke:cor||'#2457D6','stroke-width':2.5},s);return {sx,sy};}
+const AZ='#2457D6',AZC='#DCE6FB',LA='#F7821F',LAC='#FDE3CC',VE='#15803D',VEC='#E4F4E8',VM='#B91C1C',VMC='#FDE2E2';
+function lb(id,t){$(id).textContent=t;}
+function prod(l){if(!l.length)return '1';const m=new Map();[...l].sort((a,b)=>a-b).forEach(a=>m.set(a,(m.get(a)||0)+1));let t='';m.forEach((n,a)=>{t+=pf(a)+(n>1?SUP[n]:'');});return t;}
+const cf=(a,f)=>a===1?f:a===-1?'−'+f:ng(a)+f;
+
+function primos(n){const r=[];let d=2;while(n>1){while(n%d===0){r.push(d);n/=d;}d++;}return r;}
+function pecas(c,e,f,g){return primos(c).map(String).concat(Array(e).fill('x'),Array(f).fill('x + 1'),Array(g).fill('x − 1'));}
+function nome(c,e,f,g){let t=(c===1&&(e||f||g)?'':String(c))+(e?(e===1?'x':'x'+SUP[e]):'');if(f)t+='(x + 1)'+(f>1?SUP[f]:'');if(g)t+='(x − 1)'+(g>1?SUP[g]:'');return t;}
+function conta(l){const m={};l.forEach(p=>m[p]=(m[p]||0)+1);return m;}
+function draw(){const V=k=>['c','e','f','g'].map(n=>+$(n+k).value);const A=V(1),B=V(2);
+ [1,2].forEach(k=>{const v=V(k);lb('lc'+k,`número: ${v[0]}`);lb('le'+k,`fatores x: ${v[1]}`);lb('lf'+k,`fatores (x + 1): ${v[2]}`);lb('lg'+k,`fatores (x − 1): ${v[3]}`);});
+ const pa=pecas(...A),pb=pecas(...B),ca=conta(pa),cb=conta(pb),ks=[...new Set(pa.concat(pb))].sort((p,q)=>(isNaN(p)?1e3:+p)-(isNaN(q)?1e3:+q)||p.localeCompare(q));
+ const mm=[];ks.forEach(k=>{const n=Math.max(ca[k]||0,cb[k]||0);for(let i=0;i<n;i++){const ia=i<(ca[k]||0),ib=i<(cb[k]||0);mm.push([k,ia&&ib?'b':ia?'a':'o']);}});
+ const s=G.svg($('fig'),600,200),lin=(y,rot,l,cor)=>{tx(s,10,y+20,rot,{'font-size':13,'text-anchor':'start',fill:cor});let x=130;l.forEach(([t,f,c])=>{x+=chip(s,x,y,t,f,c)+5;});};
+ lin(10,nome(...A),pa.map(t=>[t,AZC,AZ]),AZ);lin(60,nome(...B),pb.map(t=>[t,LAC,LA]),LA);
+ G.el('line',{x1:10,y1:105,x2:590,y2:105,stroke:'#D7DEEA'},s);
+ lin(120,'mmc',mm.map(([t,o])=>[t,o==='b'?VEC:o==='a'?AZC:LAC,o==='b'?VE:o==='a'?AZ:LA]),VE);
+ tx(s,300,185,'verde: peça dos dois · azul: só do 1º · laranja: só do 2º',{'font-size':12,fill:G.C.gy,'font-weight':400});
+ const cm=conta(mm.map(m=>m[0])),num=Object.keys(cm).filter(k=>!isNaN(k)).reduce((p,k)=>p*Math.pow(+k,cm[k]),1);
+ const M=nome(num,cm['x']||0,cm['x + 1']||0,cm['x − 1']||0);
+ const falta=(c)=>{const r=[];Object.keys(cm).forEach(k=>{const n=cm[k]-(c[k]||0);for(let i=0;i<n;i++)r.push(k);});const q=conta(r);
+  return nome(Object.keys(q).filter(k=>!isNaN(k)).reduce((p,k)=>p*Math.pow(+k,q[k]),1),q['x']||0,q['x + 1']||0,q['x − 1']||0);};
+ $('pas').innerHTML=`<div><b>mmc = ${M}</b><small>cada peça com a maior quantidade em que aparece</small></div><div>${nome(...A)} · ${falta(ca)} = ${M}<small>o que o 1º denominador precisa receber</small></div><div>${nome(...B)} · ${falta(cb)} = ${M}<small>o que o 2º denominador precisa receber</small></div>`;
+ msg('m','As peças verdes são comuns: entram uma vez só. Multiplicar os dois denominadores inteiros também dá um denominador comum, mas maior que o necessário.','info');}
+['c1','e1','f1','g1','c2','e2','f2','g2'].forEach(i=>$(i).oninput=draw);draw();
+
+</script>
+</body>
+</html>
