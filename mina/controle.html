@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confira o laboratório · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Confira o laboratório</h1></header>
+<main>
+<div class="card"><h2>Padrão, branco e duplicata</h2><p class="muted" style="margin-top:0">Mude o resultado que o laboratório deu para o padrão (certificado de 1,20% de Li₂O), para o branco (areia sem lítio) e para as duas análises de uma duplicata (arraste ou use − e +). Limites combinados pela equipe da história: padrão até 5% de erro, branco até 0,02% e duplicata até 10% de diferença relativa. Verde: aceito. Vermelho: reprovado.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Padrão medido</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Branco medido</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Duplicata: 1ª análise</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Duplicata: 2ª análise</b><input type="range"><span></span></div><div class="kpi"><div>Erro do padrão<b id="k1"></b></div><div>Branco<b id="k2"></b></div><div class="o">Diferença da duplicata<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SP=SL('sp',1,1.4,0.01,1.32,()=>draw(),v=>fmt(v)+'%'),SB=SL('sb',0,0.08,0.005,0.03,()=>draw(),v=>fmt(v)+'%'),SA=SL('sa',0.5,3,0.01,2.34,()=>draw(),v=>fmt(v)+'%'),SD=SL('sd',0.5,3,0.01,1.9,()=>draw(),v=>fmt(v)+'%');
+const eq=(a,b)=>Math.abs(a-b)<1e-6,ep=()=>(SP.get()-1.2)/1.2*100,dr=()=>Math.abs(SA.get()-SD.get())/((SA.get()+SD.get())/2)*100;
+const okP=()=>Math.abs(ep())<=5+1e-6,okB=()=>SB.get()<=0.02+1e-9,okD=()=>dr()<=10+1e-6;
+MIS.def(()=>[
+ ['O padrão do furo 12 voltou com <b>1,23%</b>. Qual o erro? Ele é aceito?',()=>eq(SP.get(),1.23),'Erro de +0,03, ou 0,03 ÷ 1,20 = 2,5%. Dentro dos 5%: aceito.',()=>'Agora o erro é '+r1(ep())+'%.'],
+ ['Reproduza o branco reprovado do furo 12: <b>0,04%</b>.',()=>eq(SB.get(),0.04),'0,04% é o dobro do limite de 0,02%: reprovado. Lítio onde não devia haver nenhum: contaminação pela amostra rica anterior.',()=>'Agora o branco tem '+fmt(SB.get())+'%.'],
+ ['Ache uma duplicata exatamente no <b>limite de 10%</b> de diferença relativa.',()=>Math.abs(dr()-10)<0.15,()=>'|'+fmt(SA.get())+' − '+fmt(SD.get())+'| ÷ '+r2((SA.get()+SD.get())/2)+' ≈ '+r1(dr())+'%. Um exemplo exato: 2,10% e 1,90% (0,20 ÷ 2,00 = 10%).',()=>'Agora a diferença relativa é '+r1(dr())+'%.']]);
+function draw(){const W=340,H=210,ok='#15803D',no=VERM;let g=RC(0,0,W,H,'#fff','rx="10"');
+ // padrão
+ const Yp=v=>150-(v-1)*300;g+=RC(14,Yp(1.26),90,Yp(1.14)-Yp(1.26),'#E6F2E4')+LN(14,Yp(1.2),104,Yp(1.2),'#2F7A4B',1.5);
+ g+=CIR(59,Yp(SP.get()),8,okP()?ok:no,'stroke="#fff" stroke-width="2"')+TX(59,180,'padrão',{fs:11})+TX(59,196,okP()?'aceito':'reprovado',{fs:10,c:okP()?ok:no});
+ // branco
+ const Yb=v=>150-v*1500;g+=LN(124,Yb(0.02),214,Yb(0.02),no,1.5,'4 3')+RC(154,Yb(SB.get()),30,150-Yb(SB.get())+0.5,okB()?'#C7CCD4':no,'rx="3"');
+ g+=TX(169,180,'branco',{fs:11})+TX(169,196,okB()?'aceito':'reprovado',{fs:10,c:okB()?ok:no});
+ // duplicata: pontos na reta 1:1
+ const x0=236,y0=150,s=30;g+=LN(x0,y0,x0+90,y0-90,'#9AA0AA',1)+PG([[x0,y0],[x0+90,y0-90*1.105],[x0+90,y0-90*0.905]].map(p=>p.map(v=>v.toFixed(1))),'#E6F2E4','opacity="0.8"');
+ g+=CIR(x0+SA.get()*s,y0-SD.get()*s,7,okD()?ok:no,'stroke="#fff" stroke-width="2"')+TX(281,180,'duplicata',{fs:11})+TX(281,196,okD()?'aceita':'reprovada',{fs:10,c:okD()?ok:no});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=(ep()>=0?'+':'')+r1(ep())+'%';$('k2').textContent=fmt(SB.get())+'%';$('k3').textContent=r1(dr())+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
