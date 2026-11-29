@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arrume a caixa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Arrume a caixa</h1></header>
+<main>
+<div class="card"><h2>O testemunho na caixa</h2><p class="muted" style="margin-top:0">Mude onde a manobra começa (profundidade no furo), o avanço da sonda e quanto de rocha voltou (arraste ou use − e +). As duas caixas mostram 10 m de furo, em canaletas de 1 m. A rocha cinza é xisto; a branca com verde é pegmatito (de 96 a 132 m). O trecho vermelho tracejado é rocha que não voltou. O taco laranja marca o fim da manobra.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="si"><b>Início da manobra</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Avanço da sonda</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Rocha recuperada</b><input type="range"><span></span></div><div class="kpi"><div>Trecho<b id="k1"></b></div><div>Recuperação<b id="k2"></b></div><div class="o">Caixa do fim<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SI=SL('si',90,130,0.5,90,()=>draw(),v=>vg(v)+' m'),SA=SL('sa',0.5,5,0.5,1.5,()=>draw(),v=>vg(v)+' m'),SR=SL('sr',0,5,0.01,1,()=>draw(),v=>fmt(v)+' m');
+const eq=(a,b)=>Math.abs(a-b)<1e-6,rec=()=>Math.min(SR.get(),SA.get()),cx=d=>Math.ceil(d/5-1e-9);
+MIS.def(()=>[
+ ['Monte uma manobra de <b>3 m</b> que começa no contato, a <b>96 m</b>, com <b>98%</b> de recuperação.',()=>eq(SI.get(),96)&&eq(SA.get(),3)&&eq(SR.get(),2.94),'De 96 a 99 m, com 2,94 m de pegmatito na caixa: 2,94 ÷ 3 = 98%. O taco de 99,00 m fecha a manobra.',()=>!eq(SI.get(),96)?'Comece a manobra em 96 m.':!eq(SA.get(),3)?'Ponha o avanço em 3 m.':'Agora voltaram '+fmt(SR.get())+' m: '+vg(Math.round(rec()/SA.get()*1000)/10)+'%.'],
+ ['Monte uma manobra qualquer com exatamente <b>80%</b> de recuperação.',()=>SR.get()<=SA.get()+1e-9&&eq(SR.get()/SA.get(),0.8),()=>'Voltaram '+fmt(SR.get())+' m de '+vg(SA.get())+' m: '+fmt(SR.get())+' ÷ '+vg(SA.get())+' = 80%. Um quinto do trecho ficou lá embaixo, em geral rocha fraturada.',()=>'Agora a recuperação é '+vg(Math.round(rec()/SA.get()*1000)/10)+'%. Recuperado = 0,8 × avanço.'],
+ ['Monte a manobra que termina exatamente a <b>120 m</b>, a profundidade da amostra do meio do pegmatito. Em que caixa ela fica?',()=>eq(SI.get()+SA.get(),120),()=>'A manobra vai de '+vg(SI.get())+' a 120 m. 120 ÷ 5 = 24: o taco de 120,00 m fecha a caixa 24.',()=>'Agora a manobra termina em '+vg(SI.get()+SA.get())+' m. Início + avanço = 120.']]);
+function draw(){const W=340,H=320,ini=SI.get(),av=SA.get(),r=rec(),fim=ini+av,k=cx(ini+1e-9),base=(k-1)*5,rw=222,x0=50,rh=21;let g=RC(0,0,W,H,'#fff','rx="10"');
+ const pos=d=>{const rel=d-base,cai=rel<5?0:1,lin=Math.min(4,Math.floor(rel-cai*5+1e-9)),fr=rel-cai*5-lin;return [x0+fr*rw,22+cai*150+lin*(rh+4)];};
+ for(let c=0;c<2;c++){const y=14+c*150;g+=RC(x0-8,y,rw+16,5*(rh+4)+10,CAIXA,'rx="4" stroke="'+CAIXA_E+'" stroke-width="2"');g+=TX(x0-12,y+12,'cx '+(k+c),{fs:10,a:'end'});
+  for(let i=0;i<5;i++){const yy=y+8+i*(rh+4);g+=RC(x0,yy,rw,rh,'#E7D2B3','rx="2"');g+=TX(x0+rw+12,yy+15,(base+c*5+i)+'–'+(base+c*5+i+1),{fs:9,a:'start',w:500,c:'#6B7280'});}}
+ // rocha da manobra, em pedaços de no máximo 1 m (canaleta)
+ const seg=(a,b,f)=>{let d=a;while(d<b-1e-9){const nb=Math.min(b,Math.floor(d+1e-9)+1);const [xa,ya]=pos(d),[xb]=pos(nb-1e-9);f(xa,ya,Math.max(1,xb-xa),d,nb);d=nb;}};
+ seg(ini,ini+r,(x,y,w,a,b)=>{const peg=(a+b)/2>=96&&(a+b)/2<=132;g+=RC(x+1,y+3,w-2,rh-6,peg?PEG:XISTO,'rx="5" stroke="'+(peg?'#C9C3B3':'#555B66')+'"');
+  if(peg)for(let q=x+8;q<x+w-8;q+=22)g+=PG([[q,y+rh-5],[q+9,y+5],[q+13,y+6],[q+4,y+rh-4]],ESPO);});
+ seg(ini+r,fim,(x,y,w)=>{g+=RC(x+1,y+3,w-2,rh-6,'none','stroke="'+VERM+'" stroke-width="1.5" stroke-dasharray="4 3" rx="5"');});
+ const [tx,ty]=pos(Math.min(fim,base+10)-1e-9);g+=RC(tx-3,ty,7,rh,ORANGE,'rx="1"')+RC(tx-60,ty-14,54,13,'#fff','stroke="'+ORANGE+'" rx="3"')+TX(tx-33,ty-4,fmt(fim)+' m',{fs:9,c:ORANGE});
+ g+=TX(170,H-6,'recuperação: '+fmt(r)+' ÷ '+vg(av)+' = '+vg(Math.round(r/av*1000)/10)+'%',{fs:12,c:SR.get()>av+1e-9?VERM:NAVY});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=vg(ini)+' a '+fmt(fim)+' m';$('k2').textContent=SR.get()>av+1e-9?'mais que o avanço!':vg(Math.round(r/av*1000)/10)+'%';$('k3').textContent=cx(fim);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

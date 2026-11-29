@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte a malha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Monte a malha</h1></header>
+<main>
+<div class="card"><h2>A malha de sondagem</h2><p class="muted" style="margin-top:0">Mude o comprimento e a largura do alvo e o espaçamento entre seções e entre furos (arraste ou use − e +). Cada ponto é um furo. Pontos numa linha: comprimento ÷ espaçamento + 1 (se a divisão não for exata, sobra um pedaço sem furo no fim). Cada furo representa um retângulo de espaçamento × espaçamento: a área de influência.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Comprimento do alvo</b><input type="range"><span></span></div><div class="sl" id="sw"><b>Largura do alvo</b><input type="range"><span></span></div><div class="sl" id="s1"><b>Entre seções</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Entre furos</b><input type="range"><span></span></div><div class="kpi"><div>Furos<b id="k1"></b></div><div>Área de influência<b id="k2"></b></div><div class="o">Furos por hectare<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SC=SL('sc',100,500,10,200,()=>draw(),v=>v+' m'),SW=SL('sw',100,300,10,100,()=>draw(),v=>v+' m'),S1=SL('s1',10,100,5,100,()=>draw(),v=>v+' m'),S2=SL('s2',10,100,5,100,()=>draw(),v=>v+' m');
+const n1=()=>Math.floor(SC.get()/S1.get()+1e-9)+1,n2=()=>Math.floor(SW.get()/S2.get()+1e-9)+1,dens=()=>10000/(S1.get()*S2.get());
+MIS.def(()=>[
+ ['Monte a malha do <b>Alvo Barreiro</b>: alvo de 350 m × 200 m, seções e furos de <b>50 em 50 m</b>. Quantos pontos?',()=>SC.get()==350&&SW.get()==200&&S1.get()==50&&S2.get()==50,'8 seções × 5 furos = 40 pontos. Tirando os 2 da nascente, 38 furos.',()=>SC.get()!=350||SW.get()!=200?'Ponha o alvo em 350 m × 200 m.':'Agora o espaçamento é '+S1.get()+' m × '+S2.get()+' m.'],
+ ['No mesmo alvo, feche a malha para <b>25 m × 25 m</b>. Quantos furos seriam?',()=>SC.get()==350&&SW.get()==200&&S1.get()==25&&S2.get()==25,'15 × 9 = 135 pontos, mais de três vezes os 40. Cada furo passa a representar 625 m²: 16 furos por hectare.',()=>SC.get()!=350||SW.get()!=200?'Volte o alvo para 350 m × 200 m.':'Agora são '+n1()*n2()+' pontos.'],
+ ['Num alvo de <b>300 m × 300 m</b>, ache uma malha <b>retangular, não quadrada</b>, com <b>4 furos por hectare</b>.',()=>SC.get()==300&&SW.get()==300&&S1.get()!=S2.get()&&Math.abs(S1.get()*S2.get()-2500)<1e-9,()=>S1.get()+' m × '+S2.get()+' m = 2 500 m² por furo: 10 000 ÷ 2 500 = 4 furos por hectare, como a malha de 50 × 50, com outra forma.',()=>SC.get()!=300||SW.get()!=300?'Ponha o alvo em 300 m × 300 m.':S1.get()==S2.get()?'Essa malha é quadrada. Tente lados diferentes.':'Agora cada furo representa '+S1.get()*S2.get()+' m². Precisa dar 2 500 m².']]);
+function draw(){const W=340,H=250,C=SC.get(),Lg=SW.get(),e1=S1.get(),e2=S2.get(),k=Math.min(290/C,190/Lg),ox=25,oy=225;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(ox,oy-Lg*k,C*k,Lg*k,'#E6F2E4','stroke="#2F7A4B"');
+ const r=Math.max(1.6,Math.min(4,Math.min(e1,e2)*k/5));
+ for(let i=0;i<n1();i++)for(let j=0;j<n2();j++){g+=RC(ox+i*e1*k-e1*k/2,oy-j*e2*k-e2*k/2,e1*k,e2*k,'none','stroke="#C9D7EA" stroke-width="0.5"');}
+ g+='<g>';for(let i=0;i<n1();i++)for(let j=0;j<n2();j++)g+=CIR(ox+i*e1*k,oy-j*e2*k,r,NAVY);g+='</g>';
+ g+=TX(ox+C*k/2,oy+18,C+' m · '+n1()+' seções',{fs:10})+TX(ox+C*k+6,oy-Lg*k/2,Lg+' m',{fs:10,a:'start'})+TX(ox+C*k+6,oy-Lg*k/2+14,n2()+' furos',{fs:10,a:'start',w:500});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=n1()+' × '+n2()+' = '+(n1()*n2());$('k2').textContent=fmt(e1*e2)+' m²';$('k3').textContent=r2(dens());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

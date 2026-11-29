@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corte a seção · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Corte a seção</h1></header>
+<main>
+<div class="card"><h2>A seção vertical</h2><p class="muted" style="margin-top:0">Os cinco furos da seção 3 descem para sudeste; o pegmatito é uma placa que sobe para sudeste (mergulha para noroeste). Mude o mergulho dos furos, a inclinação da placa e a espessura dela (arraste ou use − e +). Os pontos vermelhos são os contatos. O trecho no furo é espessura ÷ sen(mergulho do furo + inclinação da placa).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Mergulho dos furos</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Inclinação da placa</b><input type="range"><span></span></div><div class="sl" id="se"><b>Espessura verdadeira</b><input type="range"><span></span></div><div class="kpi"><div>Ângulo furo–placa<b id="k1"></b></div><div>Trecho em cada furo<b id="k2"></b></div><div class="o">Diferença<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SM=SL('sm',30,90,1,50,()=>draw(),v=>'−'+v+'°'),SP=SL('sp',0,60,1,10,()=>draw(),v=>v+'°'),SE=SL('se',10,60,1,20,()=>draw(),v=>v+' m');
+const rad=a=>a*Math.PI/180,ang=()=>SM.get()+SP.get(),tre=()=>SE.get()/Math.sin(rad(ang()));
+const BOC=[[0,420],[50,416],[100,412],[150,408],[200,404]];
+MIS.def(()=>[
+ ['Monte a <b>seção 3</b>: furos a <b>−60°</b>, placa a <b>30°</b> e <b>36 m</b> de espessura.',()=>SM.get()==60&&SP.get()==30&&SE.get()==36,'60° + 30° = 90°: furo e placa são perpendiculares, e cada furo corta exatamente 36 m de pegmatito. Inclinações −1,732 e 0,577: o produto é −1.',()=>SM.get()!=60?'Furos a −60°.':SP.get()!=30?'Placa a 30°.':'Espessura em 36 m.'],
+ ['Com a placa numa inclinação <b>diferente de 30°</b>, ache o mergulho de furo que faz o trecho no furo ser <b>igual</b> à espessura.',()=>SP.get()!=30&&ang()==90,()=>'Placa a '+SP.get()+'° e furo a −'+SM.get()+'°: somam 90°, e o furo corta a placa de frente. A regra é: mergulho do furo = 90° − inclinação da placa.',()=>SP.get()==30?'Mude a inclinação da placa para outro valor.':'Agora o ângulo entre furo e placa é '+ang()+'°. Ele precisa ser 90°.'],
+ ['Volte à placa de <b>30°</b> e <b>36 m</b> e faça os furos <b>verticais</b>. Quanto mede o trecho?',()=>SM.get()==90&&SP.get()==30&&SE.get()==36,'36 ÷ sen 120° = 36 ÷ cos 30° ≈ 41,6 m: uma espessura aparente 15% maior que a verdadeira. É por isso que a equipe furou inclinado.',()=>SP.get()!=30||SE.get()!=36?'Placa a 30° e espessura de 36 m.':'Agora os furos estão a −'+SM.get()+'°.']]);
+function draw(){const W=340,H=300,a=rad(SM.get()),b=rad(SP.get()),esp=SE.get(),tb=Math.tan(b),dz=esp/Math.cos(b);let g=RC(0,0,W,H,'#fff','rx="10"');
+ const X=s=>20+(s+10)*0.95,Z=z=>H-26-(z-170)*0.95;
+ const topo=s=>328.86+tb*(s-148),base=s=>topo(s)-dz,terr=s=>420-0.08*s;
+ // placa (recortada pelo terreno)
+ let poly=[];for(let s=-10;s<=320;s+=5)poly.push([X(s),Z(Math.min(topo(s),terr(s)))]);for(let s=320;s>=-10;s-=5)poly.push([X(s),Z(Math.min(base(s),terr(s)))]);
+ g+='<defs><clipPath id="cp"><rect x="18" y="8" width="'+(W-22)+'" height="'+(H-34)+'"/></clipPath></defs><g clip-path="url(#cp)">';
+ g+=PG(poly.map(p=>p.map(v=>v.toFixed(1))),'#DDEFDA');
+ g+=LN(X(-10),Z(terr(-10)),X(320),Z(terr(320)),'#C9A27A',4);
+ // furos
+ const sa=Math.sin(a),ca=Math.cos(a);let ok=true;
+ BOC.forEach(([s0,z0],i)=>{const zc=(L)=>z0-L*sa,sc=(L)=>s0+L*ca;
+  // topo: z0 − L sa = topo(s0 + L ca) → L = (z0 − topo(s0)) / (sa + tb ca)
+  const Lt=(z0-topo(s0))/(sa+tb*ca),Lb=(z0-base(s0))/(sa+tb*ca),Lf=Math.max(Lb,0)+15;
+  g+=LN(X(s0),Z(z0),X(sc(Lf)),Z(zc(Lf)),NAVY,2.2);
+  [Lt,Lb].forEach(Lc=>{if(Lc>0)g+=CIR(X(sc(Lc)),Z(zc(Lc)),4.5,VERM,'stroke="#fff" stroke-width="1.5"');});
+  g+=TX(X(s0),Z(z0)-6,'01'+i,{fs:9});});
+ g+='</g>';
+ for(let s=0;s<=300;s+=50)g+=TX(X(s),H-10,s,{fs:9,w:500,c:'#6B7280'});
+ g+=TX(2,H-10,'NO',{fs:10,a:'start'})+TX(W-2,H-10,'SE',{fs:10,a:'end'});
+ g+=TX(W/2,16,'trecho no furo: '+r1(tre())+' m',{fs:13,c:Math.abs(tre()-esp)<0.05?'#15803D':VERM});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=ang()+'°';$('k2').textContent=r1(tre())+' m';$('k3').textContent=(tre()-esp<0.05?'nenhuma':'+'+r1(tre()-esp)+' m ('+Math.round((tre()/esp-1)*100)+'%)');MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

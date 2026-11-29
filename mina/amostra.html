@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ache a amostra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/mina.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Geologia</div><h1>Ache a amostra</h1></header>
+<main>
+<div class="card"><h2>O ponto (x, y, z) da amostra</h2><p class="muted" style="margin-top:0">A boca do furo está em (400; 200; 412), na grade local. Mude a profundidade da amostra no furo, o azimute e o mergulho (arraste ou use − e +). Em cima, o furo visto do alto (x para leste, y para norte). Embaixo, visto de lado (distância horizontal e cota z). O ponto vermelho é a amostra.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sl"><b>Profundidade no furo</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Azimute</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Mergulho</b><input type="range"><span></span></div><div class="kpi"><div>x (leste)<b id="k1"></b></div><div>y (norte)<b id="k2"></b></div><div class="o">z (cota)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SLn=SL('sl',0,152,0.5,30,()=>draw(),v=>vg(v)+' m'),SZ=SL('sz',0,359,1,45,()=>draw(),v=>v+'°'),SM=SL('sm',-90,-10,1,-45,()=>draw(),v=>'−'+Math.abs(v)+'°');
+const rad=a=>a*Math.PI/180;
+function pt(L){const m=rad(-SM.get()),a=rad(SZ.get()),h=L*Math.cos(m);return [400+h*Math.sin(a),200+h*Math.cos(a),412-L*Math.sin(m),h];}
+MIS.def(()=>[
+ ['Ache a amostra a <b>120 m</b> do <b>BAR-012</b> (azimute 135°, mergulho −60°).',()=>SLn.get()==120&&SZ.get()==135&&SM.get()==-60,'(442,4; 157,6; 308,1): 60 m na horizontal, divididos em 42,4 m para leste e 42,4 m para sul, e 103,9 m para baixo.',()=>SZ.get()!=135||SM.get()!=-60?'Ponha o furo do BAR-012: azimute 135° e mergulho −60°.':'Agora a amostra está a '+vg(SLn.get())+' m de furo.'],
+ ['Ainda no BAR-012, ache a profundidade no furo em que a amostra chega à <b>cota 330 m</b>.',()=>SZ.get()==135&&SM.get()==-60&&Math.abs(pt(SLn.get())[2]-330)<0.3,()=>'Com '+vg(SLn.get())+' m de furo, z ≈ '+r1(pt(SLn.get())[2])+'. A conta exata: (412 − 330) ÷ 0,866 ≈ 94,7 m, logo antes do contato de 96 m.',()=>SZ.get()!=135||SM.get()!=-60?'Volte para o furo do BAR-012 (135° e −60°).':'Agora z = '+r1(pt(SLn.get())[2])+'.'],
+ ['Aponte um furo inclinado que ande <b>só para leste</b>: y não muda, só x e z.',()=>SZ.get()==90&&SM.get()>-90&&SLn.get()>0,()=>'Azimute 90°: sen 90° = 1 e cos 90° = 0. Toda a parte horizontal vai para x, e y fica em 200.',()=>'Agora y mudou para '+r1(pt(SLn.get())[1])+'. Qual azimute é o leste?']]);
+function draw(){const W=340,H=380,L=SLn.get(),[x,y,z,h]=pt(L),[xe,ye,ze,he]=pt(152);let g=RC(0,0,W,H,'#fff','rx="10"');
+ // vista de cima: x de 300 a 500, y de 100 a 300
+ const s=1.0,X=v=>70+(v-300)*s,Y=v=>178-(v-100)*s*0.8;g+=RC(70,18,200,160,'#F5F7FB','stroke="#D7DEEA"');
+ for(let v=300;v<=500;v+=50)g+=LN(X(v),18,X(v),178,'#E3E8F0',1)+TX(X(v),192,v,{fs:9,w:500,c:'#6B7280'});
+ for(let v=100;v<=300;v+=50)g+=LN(70,Y(v),270,Y(v),'#E3E8F0',1)+TX(64,Y(v)+3,v,{fs:9,w:500,c:'#6B7280',a:'end'});
+ g+=LN(X(400),Y(200),X(xe),Y(ye),NAVY,2,'5 4')+LN(X(400),Y(200),X(x),Y(y),NAVY,3)+LN(X(400),Y(200),X(x),Y(200),ORANGE,1.5,'3 3')+LN(X(x),Y(200),X(x),Y(y),ORANGE,1.5,'3 3');
+ g+=CIR(X(400),Y(200),5,NAVY)+CIR(X(x),Y(y),6,VERM,'stroke="#fff" stroke-width="2"')+TX(285,40,'N',{fs:11})+LN(285,70,285,48,NAVY,2)+TX(170,14,'de cima',{fs:11,c:NAVY});
+ // vista de lado: h de 0 a 160, z de 260 a 420
+ const Hx=v=>70+v*1.25,Zy=v=>360-(v-260)*0.95;g+=RC(70,208,200,152,'#fff','stroke="#D7DEEA"');
+ g+=RC(70,Zy(132*0.866>0?412-96*Math.sin(rad(-SM.get())):0),0,0,'none');
+ for(let v=280;v<=420;v+=40)g+=TX(64,Zy(v)+3,v,{fs:9,w:500,c:'#6B7280',a:'end'})+LN(70,Zy(v),270,Zy(v),'#F0F2F6',1);
+ g+=LN(66,Zy(412),274,Zy(412),'#C9A27A',3);
+ const p1=pt(96),p2=pt(132);g+=LN(Hx(p1[3]),Zy(p1[2]),Hx(p2[3]),Zy(p2[2]),ESPO,8);
+ g+=LN(Hx(0),Zy(412),Hx(he),Zy(ze),NAVY,2,'5 4')+LN(Hx(0),Zy(412),Hx(h),Zy(z),NAVY,3)+CIR(Hx(h),Zy(z),6,VERM,'stroke="#fff" stroke-width="2"');
+ g+=TX(170,H-6,'de lado: z = 412 − '+r1(412-z)+' = '+r1(z),{fs:11,c:NAVY})+TX(278,Zy(p1[2]),'pegmatito',{fs:9,a:'start',c:'#2F7A4B'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=r1(x);$('k2').textContent=r1(y);$('k3').textContent=r1(z);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
