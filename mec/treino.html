@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pratique · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Pratique</h1></header>
+<main>
+
+<div class="card"><h2 id="mt">Exercícios sorteados</h2><p class="muted" style="margin-top:0">Cada vez que você aperta <b>Outro exercício</b>, um problema novo é sorteado. Responda, confira e veja a explicação.</p>
+<div id="mods" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px"></div>
+<div id="q" style="font-size:17px;line-height:1.5;margin:8px 0"></div>
+<div id="resp"></div>
+<div class="msg info" id="fb" style="display:none"></div>
+<div class="row" style="margin-top:10px"><button id="conf">Conferir</button><button class="alt" id="novo">Outro exercício</button></div>
+<p class="muted" id="placar" style="margin-top:10px"></p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const LIV={'mec1':{T:["Jacquard e a palavra mecatrônica", "Os números de uma máquina", "A lógica de um comando", "O sinal de um sensor", "A força do ar", "As coordenadas de uma peça", "Os ângulos de um robô", "O ritmo de uma linha"],G:{1:()=>{const t=R(0,2);
+ if(t==0){const n=R(2,12);return{q:`Um cartão de Jacquard tem <b>${n} agulhas</b>. Cada agulha passa (furo) ou não passa. Quantos padrões diferentes um cartão pode ter?`,a:2**n,exp:`Cada agulha tem 2 escolhas: 2 multiplicado ${n} vezes = 2<sup>${n}</sup> = ${fmt(2**n)}.`};}
+ if(t==1){const n=R(1,9),c=R(2,30);return{q:`Um desenho usa <b>${c} cartões</b> e cada cartão tem <b>${n} furos</b>. Quantos furos há no desenho todo?`,a:n*c,exp:`${c} × ${n} = ${n*c} furos.`};}
+ const a=R(1969,1969),b=2026;return{q:`A palavra “mecatrônica” foi registrada como marca em 1969. Quantos anos se passaram até ${b}?`,a:b-a,exp:`${b} − ${a} = ${b-a} anos.`};},
+2:()=>{const t=R(0,2);
+ if(t==0){const v=R(1,255),b=v.toString(2).padStart(8,'0');return{q:`Quanto vale em decimal o byte <b>${b}</b>?`,a:v,exp:`Some os pesos (128, 64, 32, 16, 8, 4, 2, 1) das posições com 1: ${[...b].map((d,i)=>d=='1'?2**(7-i):0).filter(x=>x).join(' + ')} = ${v}.`};}
+ if(t==1){const v=R(1,255);return{q:`Escreva <b>${v}</b> em binário com 8 bits (só os 0 e 1).`,a:v.toString(2).padStart(8,'0'),txt:1,exp:`Tire as maiores potências de 2 que cabem: ${v} = ${[128,64,32,16,8,4,2,1].filter(p=>v&p).join(' + ')}. Binário: ${v.toString(2).padStart(8,'0')}.`};}
+ const n=R(2,16);return{q:`Qual o <b>maior número</b> que cabe em <b>${n} bits</b>?`,a:2**n-1,exp:`Todos os bits em 1: 2<sup>${n}</sup> − 1 = ${fmt(2**n-1)}.`};},
+3:()=>{const a=R(0,1),b=R(0,1),t=R(0,2),op=['E','OU','NÃO-E'][t],res=t==0?(a&&b):t==1?(a||b):!(a&&b)?1:0;
+ return{q:`Na prensa, B1 = <b>${a}</b> e B2 = <b>${b}</b>. Qual a saída de <b>B1 ${op} B2</b>? (1 ou 0)`,a:+res,exp:t==0?`E só dá 1 se os dois forem 1: ${a} E ${b} = ${+res}.`:t==1?`OU dá 1 se pelo menos um for 1: ${a} OU ${b} = ${+res}.`:`NÃO-E é o contrário do E: ${a} E ${b} = ${a&&b?1:0}, e o contrário é ${+res}.`};},
+4:()=>{const t=R(0,1),lo=P([0,0,20,-20]),hi=lo+P([100,160,200]),k=(hi-lo)/16;
+ if(t==0){const i=R(40,200)/10,T=Math.round((lo+k*(i-4))*100)/100;return{q:`Um transmissor de <b>${lo} a ${hi} °C</b> manda <b>${vg(i)} mA</b>. Qual a temperatura? (duas casas)`,a:T,tol:0.011,exp:`Cada mA vale (${hi} − ${lo}) ÷ 16 = ${vg(k)} °C. T = ${lo} + ${vg(k)} × (${vg(i)} − 4) = ${vg(T)} °C.`};}
+ const T=R(lo,hi),i=Math.round((4+(T-lo)/k)*100)/100;return{q:`Um transmissor de <b>${lo} a ${hi} °C</b> marca <b>${T} °C</b>. Que corrente ele manda, em mA? (duas casas)`,a:i,tol:0.011,exp:`Cada mA vale ${vg(k)} °C. (${T} − ${lo}) ÷ ${vg(k)} = ${vg(Math.round((T-lo)/k*100)/100)} mA acima de 4: I = ${vg(i)} mA.`};},
+5:()=>{const t=R(0,1),d=P([20,25,32,40,50,63,80]),p=P([4,5,6,7,8]),A=Math.PI*(d/20)**2;
+ if(t==0)return{q:`Cilindro de <b>${d} mm</b> a <b>${p} bar</b>. Qual a força teórica, em N? (arredonde para inteiro; 1 bar = 10 N/cm²)`,a:Math.round(p*10*A),tol:1.01,exp:`A = π × ${vg(d/20)}² ≈ ${vg(Math.round(A*100)/100)} cm². F = ${p} × 10 × ${vg(Math.round(A*100)/100)} ≈ ${Math.round(p*10*A)} N.`};
+ return{q:`Qual a área do êmbolo de um cilindro de <b>${d} mm</b>, em cm²? (duas casas)`,a:Math.round(A*100)/100,tol:0.011,exp:`Raio = ${d} ÷ 2 = ${vg(d/2)} mm = ${vg(d/20)} cm. A = π × ${vg(d/20)}² ≈ ${vg(Math.round(A*100)/100)} cm².`};},
+6:()=>{const t=R(0,2);
+ if(t==0){const x=R(0,20)*5,y=R(0,20)*5,dx=R(-4,4)*5,dy=R(-4,4)*5;return{q:`A ferramenta está em (${x}, ${y}). Em <b>G91</b>, o programa manda <b>X${dx} Y${dy}</b>. Qual o novo X?`,a:x+dx,exp:`G91 é incremental: X = ${x} + (${dx}) = ${x+dx}.`};}
+ if(t==1){const g=P([0.9,1.8,3.6,7.5,15]);return{q:`Um motor de passo anda <b>${vg(g)}°</b> por passo. Quantos passos ele dá numa volta?`,a:360/g,exp:`360 ÷ ${vg(g)} = ${360/g} passos.`};}
+ const f=P([2,4,5,8,10]),mm=R(1,20)*f;return{q:`Motor de 200 passos por volta e fuso de <b>${f} mm</b>. Quantos passos para andar <b>${mm} mm</b>?`,a:mm/f*200,exp:`${mm} ÷ ${f} = ${mm/f} voltas; ${mm/f} × 200 = ${fmt(mm/f*200)} passos.`};},
+7:()=>{const t=R(0,2);
+ if(t==0){const L=P([20,30,40,50]),a=P([30,45,60]),x=Math.round(L*Math.cos(a*Math.PI/180)*10)/10;return{q:`Um braço esticado de <b>${L} cm</b> faz <b>${a}°</b> com o chão. A que distância horizontal (x) está a garra? (uma casa)`,a:x,tol:0.06,exp:`x = ${L} × cos ${a}° ≈ ${L} × ${vg(Math.round(Math.cos(a*Math.PI/180)*1000)/1000)} ≈ ${vg(x)} cm.`};}
+ if(t==1){const x=P([6,9,12,15,20,24]),y=x/3*4;return{q:`A garra está em (<b>${x}</b>, <b>${y}</b>) cm. A que distância está do ombro (0, 0)?`,a:Math.hypot(x,y),exp:`Pitágoras: √(${x}² + ${y}²) = √${x*x+y*y} = ${Math.hypot(x,y)} cm.`};}
+ const a=R(15,40),b=R(5,a-1);return{q:`Um braço tem elos de <b>${a} cm</b> e <b>${b} cm</b>. Qual a menor distância do ombro que a garra alcança?`,a:a-b,exp:`Com o cotovelo todo dobrado, a garra fica a ${a} − ${b} = ${a-b} cm. O maior alcance é ${a} + ${b} = ${a+b} cm.`};},
+8:()=>{const t=R(0,2),ts=[R(20,60)/10,R(20,60)/10,R(20,60)/10,R(20,60)/10],c=Math.max(...ts);
+ if(t==0)return{q:`As estações levam <b>${ts.map(vg).join(' s, ')} s</b>. Quantos potes a linha faz por hora? (inteiro, para baixo)`,a:Math.floor(3600/c),exp:`O gargalo é ${vg(c)} s. 3 600 ÷ ${vg(c)} ≈ ${vg(Math.round(3600/c*10)/10)}: ${Math.floor(3600/c)} potes por hora.`};
+ if(t==1){const n=R(8,20)*100,r=R(1,10);return{q:`Num turno saíram <b>${fmt(n)} potes</b> e <b>${r} %</b> foram refugo. Quantos potes bons?`,a:n*(100-r)/100,exp:`${fmt(n)} × ${(100-r)} ÷ 100 = ${fmt(n*(100-r)/100)}.`};}
+ const ph=P([600,720,900,1000,1200,1800]);return{q:`Para fazer <b>${fmt(ph)} potes por hora</b>, qual o maior tempo de ciclo, em segundos?`,a:3600/ph,tol:0.001,exp:`3 600 ÷ ${fmt(ph)} = ${vg(3600/ph)} s.`};}}}};
+const qs=new URLSearchParams(location.search);let l=qs.get('l');if(!LIV[l])l='mec1';const {T,G}=LIV[l];
+let m=+(qs.get('m'))||1;if(!G[m])m=1;let cur,ok=0,tot=0,feito=false,esc=null;
+function mods(){$('mods').innerHTML=T.map((t,i)=>`<button class="${i+1==m?'':'alt'}" style="padding:4px 10px;font-size:13px" title="${t}" data-m="${i+1}">${i+1}</button>`).join('');
+ document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{m=+b.dataset.m;history.replaceState(null,'','?l='+l+'&m='+m);mods();novo();});}
+function novo(){cur=G[m]();feito=false;esc=null;$('mt').textContent='Módulo '+m+' · '+T[m-1];$('q').innerHTML=cur.q;$('fb').style.display='none';
+ $('resp').innerHTML=cur.opts?cur.opts.map(o=>`<button class="alt opt" style="margin:3px">${o}</button>`).join(''):'<input type="text" inputmode="decimal" id="r" placeholder="sua resposta" style="font-size:16px;padding:8px;border:2px solid #D7DEEA;border-radius:10px;width:100%;box-sizing:border-box">';
+ if(cur.opts)document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{esc=b.textContent;document.querySelectorAll('.opt').forEach(x=>x.className='alt opt');b.className='opt';});
+ else $('r').onkeydown=e=>{if(e.key=='Enter')conf();};}
+function conf(){if(feito)return;let v=cur.opts?esc:($('r').value.trim());if(v===null||v==='')return;
+ const certo=cur.opts?v==cur.a:Math.abs(+v.replace(',','.').replace('−','-')-cur.a)<=(cur.tol||0.001);
+ feito=true;tot++;if(certo)ok++;$('fb').style.display='block';$('fb').className='msg '+(certo?'ok':'bad');$('fb').innerHTML=(certo?'<b>Certo!</b> ':'<b>Ainda não.</b> A resposta é <b>'+(typeof cur.a=='number'?fmt(cur.a):cur.a)+'</b>. ')+cur.exp;
+ $('placar').textContent=`Acertos nesta visita: ${ok} de ${tot}`;}
+$('conf').onclick=conf;$('novo').onclick=novo;mods();novo();
+})();
+</script>
+</body>
+</html>
