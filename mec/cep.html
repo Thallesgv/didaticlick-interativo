@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A balança dos potes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A balança dos potes</h1></header>
+<main>
+<div class="card"><h2>Média, desvio e Cp</h2><p class="muted" style="margin-top:0">Os potes devem ter 400 g, aceitos entre o limite inferior (LIE) e o superior (LSE). A curva mostra como os pesos se espalham em volta da média, com o desvio padrão σ. Mude a média, o desvio e os limites. O painel mostra o índice Cp = (LSE − LIE) ÷ (6σ) e a porcentagem de potes fora dos limites.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Média do processo</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Desvio padrão σ</b><input type="range"><span></span></div><div class="sl" id="si"><b>LIE</b><input type="range"><span></span></div><div class="sl" id="sl"><b>LSE</b><input type="range"><span></span></div><div class="kpi"><div>Cp<b id="k1"></b></div><div>Potes fora<b id="k2"></b></div><div class="o">Média ± 3σ<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SM=SL('sm',394,406,0.1,400.6,()=>draw(),v=>vg(v)+' g'),SS=SL('ss',0.3,4,0.1,2,()=>draw(),v=>vg(v)+' g'),SI=SL('si',390,399,1,395,()=>draw(),v=>v+' g'),SLs=SL('sl',401,410,1,405,()=>draw(),v=>v+' g');
+const erf=x=>{const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2)),cp=()=>(SLs.get()-SI.get())/(6*SS.get()),fora=()=>(Phi((SI.get()-SM.get())/SS.get())+1-Phi((SLs.get()-SM.get())/SS.get()))*100;
+MIS.def(()=>[
+ ['Processo da fábrica: média <b>400,6 g</b>, σ = <b>1,2 g</b>, limites 395 e 405. Calcule o Cp.',()=>Math.abs(SM.get()-400.6)<0.01&&Math.abs(SS.get()-1.2)<0.01&&SI.get()==395&&SLs.get()==405,'Cp = (405 − 395) ÷ (6 × 1,2) = 10 ÷ 7,2 ≈ 1,39. A faixa de 6σ cabe com folga entre os limites.',()=>'Monte média 400,6, σ 1,2 e limites 395 e 405.'],
+ ['A envasadora desgastou: σ subiu. Ache o σ em que <b>Cp = 1</b>.',()=>SI.get()==395&&SLs.get()==405&&Math.abs(cp()-1)<0.03,'Cp = 1 quando 6σ = LSE − LIE = 10 g: σ ≈ 1,67 g. A faixa de 6σ encosta nos limites.',()=>'Cp agora: '+r2(cp())+'.'],
+ ['Com σ = 1,2 g, desloque a média até passarem de <b>1 %</b> de potes fora, mesmo com Cp acima de 1.',()=>Math.abs(SS.get()-1.2)<0.01&&cp()>1&&fora()>1,'O Cp só olha a largura, não onde a curva está. Uma média torta joga potes para fora mesmo com Cp bom: por isso também se olha a média.',()=>'Fora agora: '+r2(fora())+' %.']]);
+function draw(){const W=340,H=220,ox=20,oy=180,gw=300,lo=388,hi=412,X=g=>ox+(g-lo)/(hi-lo)*gw,m=SM.get(),sg=SS.get();
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2);const pts=[],pk=1/(sg*Math.sqrt(2*Math.PI));
+ for(let g=lo;g<=hi;g+=0.1){const f=Math.exp(-((g-m)**2)/(2*sg*sg))/(sg*Math.sqrt(2*Math.PI));pts.push([X(g),oy-f/Math.max(pk,0.2)*140]);}
+ s+=`<polygon points="${X(lo)},${oy} ${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} ${X(hi)},${oy}" fill="${PEACH}"/>`+PL(pts,ORANGE,2);
+ [[SI.get(),'LIE'],[SLs.get(),'LSE']].forEach(([g,t])=>s+=LN(X(g),oy,X(g),30,VERM,2)+TX(X(g),24,t+' '+g,{fs:9,c:VERM}));
+ s+=LN(X(m),oy,X(m),oy-145,NAVY,1,'3 3')+LN(X(m-3*sg),oy+10,X(m+3*sg),oy+10,BLUE,3)+TX(X(m),oy+24,'6σ = '+r1(6*sg)+' g',{fs:9,c:BLUE});
+ for(let g=390;g<=410;g+=5)s+=TX(X(g),oy+36,g,{fs:8,c:GRAY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(cp());$('k2').textContent=r2(fora())+' %';$('k3').textContent=r1(m-3*sg)+' a '+r1(m+3*sg)+' g';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

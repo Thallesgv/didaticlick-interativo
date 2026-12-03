@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cantos arredondados · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Cantos arredondados</h1></header>
+<main>
+<div class="card"><h2>Arcos e o raio da fresa</h2><p class="muted" style="margin-top:0">O molde novo é um retângulo com cantos arredondados. Cada canto é um quarto de circunferência (G02 ou G03 com raio R). A fresa tem raio próprio: para o molde sair na medida, o centro da fresa anda por fora, afastado um raio de fresa (G41/G42). Mude as medidas e veja os dois caminhos e seus comprimentos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Comprimento a</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Largura b</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Raio dos cantos R</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Diâmetro da fresa</b><input type="range"><span></span></div><div class="kpi"><div>Contorno do molde<b id="k1"></b></div><div>Caminho do centro da fresa<b id="k2"></b></div><div class="o">Diferença<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SA=SL('sa',30,90,1,60,()=>{lim();draw();},v=>v+' mm'),SB=SL('sb',20,70,1,40,()=>{lim();draw();},v=>v+' mm'),SR=SL('sr',0,20,1,5,()=>draw(),v=>v+' mm'),SF=SL('sf',2,16,1,6,()=>draw(),v=>v+' mm');
+const lim=()=>{const e=$('sr').querySelector('input');e.max=Math.floor(Math.min(SA.get(),SB.get())/2);if(SR.get()>e.max)SR.set(+e.max);};
+const per=r=>2*(SA.get()+SB.get())-8*SR.get()+2*Math.PI*r,Pm=()=>per(SR.get()),Pc=()=>per(SR.get()+SF.get()/2);
+MIS.def(()=>[
+ ['Molde de <b>60 × 40 mm</b> com cantos de <b>R = 8 mm</b>: qual o contorno?',()=>SA.get()==60&&SB.get()==40&&SR.get()==8,'Retas: 2 × (60 + 40) − 8 × 8 = 136 mm. Arcos: 4 quartos = uma circunferência de raio 8: 2π × 8 ≈ 50,27. Total ≈ 186,27 mm.',()=>'Monte 60 × 40 com R = 8.'],
+ ['Com a fresa de <b>6 mm</b>, quanto o caminho do centro é maior que o contorno?',()=>SA.get()==60&&SB.get()==40&&SR.get()==8&&SF.get()==6,'As retas são iguais; só os arcos crescem: o raio passa de 8 para 8 + 3 = 11. Diferença: 2π × 3 ≈ 18,85 mm.',()=>'Ponha a fresa em 6 mm.'],
+ ['Zere o raio dos cantos (canto vivo). O caminho do centro ainda tem arcos?',()=>SR.get()==0,'Sim: mesmo com canto vivo, o centro da fresa contorna a quina num arco de raio igual ao raio da fresa. Por isso a peça nunca sai com canto interno vivo.',()=>'Ponha R = 0.']]);
+function draw(){const W=340,H=230,a=SA.get(),b=SB.get(),r=SR.get(),rf=SF.get()/2,k=Math.min(240/(a+2*rf+4),160/(b+2*rf+4)),cx=170,cy=110;
+ const rr=(w,h,R,c,wd,dash)=>`<rect x="${cx-w*k/2}" y="${cy-h*k/2}" width="${w*k}" height="${h*k}" rx="${R*k}" fill="none" stroke="${c}" stroke-width="${wd}"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+`<rect x="${cx-a*k/2}" y="${cy-b*k/2}" width="${a*k}" height="${b*k}" rx="${r*k}" fill="${PEACH}"/>`+rr(a,b,r,ORANGE,2.5)+rr(a+2*rf,b+2*rf,r+rf,NAVY,1.5,'5 4');
+ s+=CIR(cx+a*k/2+rf*k,cy,rf*k,'rgba(36,87,214,.25)','stroke="'+BLUE+'"')+CIR(cx+a*k/2+rf*k,cy,2,BLUE);
+ s+=TX(cx,cy+4,a+' × '+b+' mm',{fs:11})+TX(cx,cy+b*k/2+rf*k+18,'laranja: molde · tracejado: centro da fresa',{fs:9,c:GRAY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(Pm())+' mm';$('k2').textContent=r2(Pc())+' mm';$('k3').textContent=r2(Pc()-Pm())+' mm';MIS.ver('m');}
+lim();draw();
+})();
+</script>
+</body>
+</html>

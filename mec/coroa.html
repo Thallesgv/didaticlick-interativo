@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avanço, retorno e ar · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Avanço, retorno e ar</h1></header>
+<main>
+<div class="card"><h2>A haste rouba área</h2><p class="muted" style="margin-top:0">No avanço, o ar empurra o êmbolo inteiro; no retorno, empurra só a coroa (o êmbolo menos a haste). Mude o diâmetro do êmbolo, o da haste, a pressão, o curso e os ciclos por minuto. O painel mostra as duas forças e quanto ar o cilindro gasta, contado na pressão da atmosfera.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Diâmetro do êmbolo D</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Diâmetro da haste d</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Pressão p</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Curso</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Ciclos por minuto</b><input type="range"><span></span></div><div class="kpi"><div>Força de avanço<b id="k1"></b></div><div>Força de retorno<b id="k2"></b></div><div class="o">Consumo de ar<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SD=SL('sd',20,100,1,40,()=>{lim();draw();},v=>v+' mm'),SH=SL('sh',6,40,1,20,()=>draw(),v=>v+' mm'),SP=SL('sp',1,10,0.5,6,()=>draw(),v=>vg(v)+' bar'),SC=SL('sc',10,500,10,100,()=>draw(),v=>v+' mm'),SN=SL('sn',1,60,1,17,()=>draw(),v=>v);
+const lim=()=>{const e=$('sh').querySelector('input');e.max=Math.floor(SD.get()*0.8);if(SH.get()>e.max)SH.set(+e.max);};
+const Aa=()=>Math.PI*(SD.get()/20)**2,Ar=()=>Aa()-Math.PI*(SH.get()/20)**2,Fa=()=>10*SP.get()*Aa(),Fr=()=>10*SP.get()*Ar();
+const tc=()=>(SP.get()+1.013)/1.013,litros=()=>(Aa()+Ar())*SC.get()/10*tc()/1000*SN.get();
+MIS.def(()=>[
+ ['Cilindro de <b>50 mm</b>, haste de <b>20 mm</b>, <b>6 bar</b>: compare as forças com a tabela do fabricante (117,8 e 99,0 kgf).',()=>SD.get()==50&&SH.get()==20&&SP.get()==6,'Avanço: 60 × 19,63 ≈ 1 178 N ≈ 120 kgf. Coroa: 19,63 − 3,14 = 16,49 cm²; retorno ≈ 990 N ≈ 101 kgf. A tabela, com kgf/cm², dá 117,8 e 99,0.',()=>'Monte D = 50 mm, d = 20 mm e 6 bar.'],
+ ['Ache a haste que deixa o retorno com <b>metade</b> da força de avanço (D = 50 mm).',()=>SD.get()==50&&Math.abs(Fr()/Fa()-0.5)<0.03,'Retorno = metade quando a haste tem metade da área do êmbolo: d² = D² ÷ 2, d = 50 ÷ √2 ≈ 35 mm.',()=>'Agora o retorno é '+Math.round(Fr()/Fa()*100)+' % do avanço.'],
+ ['O compressor separa <b>42 litros por minuto</b> para este cilindro (D = 50, d = 20, 6 bar, curso de 100 mm). Quantos ciclos por minuto, no máximo, ele aguenta?',()=>SD.get()==50&&SH.get()==20&&SP.get()==6&&SC.get()==100&&SN.get()==16,'Por ciclo: (19,63 + 16,49) cm² × 10 cm = 361,3 cm³ de ar comprimido; na pressão da atmosfera, × (6 + 1,013) ÷ 1,013 ≈ 6,92, dá ≈ 2 500 cm³ = 2,5 L. 16 ciclos: 16 × 2,5 = 40 L, cabe. 17 ciclos: 42,5 L, passa de 42. Resposta: 16 ciclos por minuto.',()=>'Agora: '+r1(litros())+' L/min'+(litros()>42?', passa de 42.':', cabe; dá para mais?')]]);
+function draw(){const W=340,H=200,D=SD.get(),d=SH.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const cy=70,ch=20+D*0.9,dh=4+d*0.9;s+=RC(20,cy-ch/2,170,ch,CORPO,'rx="4" stroke="'+METAL_E+'" stroke-width="2"')+RC(90,cy-ch/2+2,10,ch-4,NAVY)+RC(100,cy-dh/2,140,dh,METAL,'stroke="'+METAL_E+'"');
+ s+=RC(23,cy-ch/2+3,67,ch-6,'rgba(91,143,214,.45)')+RC(100,cy-ch/2+3,87,(ch-dh)/2-3,'rgba(247,130,31,.35)')+RC(100,cy+dh/2,87,(ch-dh)/2-3,'rgba(247,130,31,.35)');
+ s+=TX(56,cy+4,'avanço',{fs:9,c:BLUE})+TX(150,cy-ch/2-6,'retorno: só a coroa',{fs:9,c:ORANGE});
+ const cx1=80,cx2=230,cyc=160,rr=D*0.32,rh=d*0.32;s+=CIR(cx1,cyc,rr,'rgba(91,143,214,.45)','stroke="'+BLUE+'"')+TX(cx1,cyc+rr+12,'êmbolo: '+r2(Aa())+' cm²',{fs:9});
+ s+=CIR(cx2,cyc,rr,'rgba(247,130,31,.35)','stroke="'+ORANGE+'"')+CIR(cx2,cyc,rh,'#fff','stroke="'+METAL_E+'"')+TX(cx2,cyc+rr+12,'coroa: '+r2(Ar())+' cm²',{fs:9});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(Fa()))+' N';$('k2').textContent=fmt(Math.round(Fr()))+' N';$('k3').textContent=r1(litros())+' L/min';MIS.ver('m');}
+lim();draw();
+})();
+</script>
+</body>
+</html>

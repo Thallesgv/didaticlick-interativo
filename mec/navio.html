@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O navio de Minorsky · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O navio de Minorsky</h1></header>
+<main>
+<div class="card"><h2>Corrigir o leme pelo erro</h2><p class="muted" style="margin-top:0">O piloto automático mede o rumo do navio e compara com o rumo desejado. O <b>erro</b> é a diferença. A cada segundo, o leme vira proporcionalmente ao erro (ganho Kp) e, se você ligar a parte <b>integral</b> (Ki), também proporcionalmente à soma dos erros acumulados. Um vento empurra o navio para o lado. Mude tudo e veja o rumo no gráfico.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sr"><b>Rumo desejado</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Ganho proporcional Kp</b><input type="range"><span></span></div><div class="sl" id="si"><b>Ganho integral Ki</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Vento (desvio por segundo)</b><input type="range"><span></span></div><div class="kpi"><div>Rumo final<b id="k1"></b></div><div>Erro final<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SR=SL('sr',0,90,5,40,()=>draw(),v=>v+'°'),SK=SL('sk',0,1,0.05,0.5,()=>draw(),v=>vg(v)),SI=SL('si',0,0.2,0.01,0,()=>draw(),v=>vg(v)),SV=SL('sv',-3,3,0.5,1.5,()=>draw(),v=>vg(v)+'°');
+function sim(){let r=0,s=0;const out=[r];for(let t=0;t<80;t++){const e=SR.get()-r;s+=e;const u=SK.get()*e+SI.get()*s;r=r+u-SV.get();out.push(r);}return out;}
+MIS.def(()=>[
+ ['Desligue o vento e use só o proporcional (Ki = 0). Faça o navio chegar ao rumo sem passar dele.',()=>SV.get()==0&&SI.get()==0&&SK.get()>0&&Math.abs(sim()[80]-SR.get())<0.5&&Math.max(...sim())<=SR.get()+0.01,'Com Kp entre 0 e 1, o erro diminui um pouco a cada segundo, sem passar do alvo.',()=>'Ponha o vento em 0 e Ki em 0.'],
+ ['Ligue um vento de <b>1,5°</b> com Ki = 0. Qual o erro que sobra? Ache o Kp que deixa o erro final em <b>5°</b>.',()=>SV.get()==1.5&&SI.get()==0&&Math.abs(SR.get()-sim()[80]-5)<0.2,'No equilíbrio, a correção Kp × erro empata com o vento: erro = 1,5 ÷ Kp. Para erro de 5°, Kp = 0,3.',()=>'Erro final agora: '+r1(SR.get()-sim()[80])+'°.'],
+ ['Com o mesmo vento, ligue o <b>integral</b> e zere o erro final.',()=>SV.get()==1.5&&SI.get()>0&&Math.abs(SR.get()-sim()[80])<0.3,'A parte integral soma os erros: enquanto sobra erro, a soma cresce e o leme vira mais, até o erro sumir. Foi o que Minorsky propôs em 1922.',()=>'Erro final agora: '+r1(SR.get()-sim()[80])+'°.']]);
+function draw(){const W=340,H=230,o=sim(),ox=36,oy=200,gw=290,gh=180,mx=Math.max(100,...o.map(Math.abs));const X=t=>ox+t/80*gw,Y=v=>oy-(v)/mx*gh*0.95;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+26,'tempo (s)',{fs:9,a:'end'});
+ [0,20,40,60,80].forEach(t=>s+=TX(X(t),oy+12,t,{fs:8}));[0,45,90].forEach(v=>s+=TX(ox-4,Y(v)+3,v+'°',{fs:8,a:'end'}));
+ s+=LN(ox,Y(SR.get()),ox+gw,Y(SR.get()),ORANGE,1.5,'5 4')+TX(ox+gw-2,Y(SR.get())-5,'rumo desejado',{fs:9,c:ORANGE,a:'end'});
+ s+=PL(o.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);
+ $('fig').innerHTML=SVG(W,H,s);const e=SR.get()-o[80];$('k1').textContent=r1(o[80])+'°';$('k2').textContent=r1(e)+'°';$('k3').textContent=Math.abs(e)<0.3?'no rumo':Math.abs(e)>60?'instável':'com erro';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

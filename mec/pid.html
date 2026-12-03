@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O controle do tacho · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O controle do tacho</h1></header>
+<main>
+<div class="card"><h2>Proporcional e integral</h2><p class="muted" style="margin-top:0">O tacho perde calor para o ambiente; o CLP liga o fogo (de 0 a 100 %) conforme o erro entre a temperatura desejada e a medida. Saída = Kp × erro + Ki × (soma dos erros). Mude os ganhos, a temperatura desejada e a perda de calor. O gráfico mostra 30 minutos de tacho.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Temperatura desejada</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Kp (% por °C)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Ki (% por °C·min)</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Perda de calor</b><input type="range"><span></span></div><div class="kpi"><div>Temperatura aos 30 min<b id="k1"></b></div><div>Erro aos 30 min<b id="k2"></b></div><div class="o">Passou do alvo?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SS=SL('ss',60,140,1,108,()=>draw(),v=>v+' °C'),SK=SL('sk',0,20,0.5,2,()=>draw(),v=>vg(v)),SI=SL('si',0,2,0.05,0,()=>draw(),v=>vg(v)),SLp=SL('sl',0.02,0.2,0.01,0.08,()=>draw(),v=>vg(v));
+function sim(){let T=25,soma=0;const o=[T];let max=T;for(let t=1;t<=300;t++){const e=SS.get()-T;soma+=e*0.1;let u=SK.get()*e+SI.get()*soma;u=clamp(u,0,100);if(u>=100||u<=0)soma-=e*0.1;T+=0.1*(0.25*u-SLp.get()*(T-25));o.push(T);max=Math.max(max,T);}return{o,max};}
+MIS.def(()=>[
+ ['Só o proporcional (Ki = 0): veja que o tacho <b>não chega</b> aos 108 °C. Qual o erro que sobra com Kp = 4?',()=>SI.get()==0&&SK.get()==4&&SS.get()==108&&Math.abs(SLp.get()-0.08)<0.001,'No equilíbrio, o fogo Kp × erro compensa a perda. Sobra um erro fixo: o proporcional sozinho nunca zera o erro quando há perda.',()=>'Ponha Ki = 0, Kp = 4, 108 °C e perda 0,08.'],
+ ['Ligue o integral e deixe o erro aos 30 min <b>menor que 0,5 °C</b>.',()=>{const r=sim();return SI.get()>0&&Math.abs(SS.get()-r.o[300])<0.5;},'A parte integral soma os erros: enquanto sobra erro, o fogo sobe um pouco mais, até o erro sumir.',()=>'Erro agora: '+r1(SS.get()-sim().o[300])+' °C.'],
+ ['Exagere: ache ganhos que façam o tacho <b>passar de 112 °C</b> com alvo de 108 °C (doce queimado!).',()=>SS.get()==108&&sim().max>112,'Ganho integral grande demais acumula erro rápido e a temperatura passa do alvo antes de voltar. Ajustar é achar o meio-termo.',()=>'Máxima agora: '+r1(sim().max)+' °C.']]);
+function draw(){const W=340,H=230,r=sim(),o=r.o,ox=40,oy=200,gw=285,gh=175,lo=20,hi=Math.max(150,r.max+5);const X=t=>ox+t/300*gw,Y=v=>oy-(v-lo)/(hi-lo)*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2);
+ [0,10,20,30].forEach(m=>s+=TX(X(m*10),oy+12,m+' min',{fs:8}));[25,60,100,140].forEach(v=>s+=TX(ox-4,Y(v)+3,v,{fs:8,a:'end'}));
+ s+=LN(ox,Y(SS.get()),ox+gw,Y(SS.get()),ORANGE,1.5,'5 4')+TX(ox+gw,Y(SS.get())-5,'desejada',{fs:9,c:ORANGE,a:'end'})+PL(o.map((v,t)=>[X(t),Y(v)]),VERM,2.5);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(o[300])+' °C';$('k2').textContent=r1(SS.get()-o[300])+' °C';$('k3').textContent=r.max>SS.get()+0.5?'sim, até '+r1(r.max)+' °C':'não';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
