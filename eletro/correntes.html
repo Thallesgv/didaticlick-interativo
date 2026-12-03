@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A guerra das correntes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>A guerra das correntes</h1></header>
+<main>
+<div class="card"><h2>Levar energia longe</h2><p class="muted" style="margin-top:0">Mude a potência levada à cidade, a tensão da linha e a resistência do fio (arraste ou use − e +). A corrente é I = P ÷ U e a perda no fio é R × I². O fio fica vermelho quando a perda cresce, e as lâmpadas da cidade brilham com a energia que sobra.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Potência P</b><input type="range"><span></span></div><div class="sl" id="su"><b>Tensão U</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Resistência do fio R</b><input type="range"><span></span></div><div class="kpi"><div>Corrente<b id="k1"></b></div><div>Perda no fio<b id="k2"></b></div><div class="o">Perda em %<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SP=SL('sp',10,500,10,100,()=>draw(),v=>v+' kW'),SU=SL('su',200,20000,100,1000,()=>draw(),v=>fmt(v)+' V'),SR=SL('sr',0.5,10,0.5,2,()=>draw(),v=>vg(v)+' Ω');
+const I=()=>SP.get()*1000/SU.get(),PD=()=>SR.get()*I()*I(),PC=()=>PD()/(SP.get()*1000)*100;
+MIS.def(()=>[
+ ['Monte o caso do livro: <b>100 kW</b> em <b>1 000 V</b>, fio de <b>2 Ω</b>.',()=>SP.get()==100&&SU.get()==1000&&SR.get()==2,'I = 100 A; perda = 2 × 100² = 20 000 W, 20 % da potência.',()=>'Agora: '+SP.get()+' kW, '+fmt(SU.get())+' V, '+vg(SR.get())+' Ω.'],
+ ['Com 100 kW e 2 Ω, ache a <b>menor tensão</b> (de 100 em 100 V) que deixa a perda <b>abaixo de 1 %</b>.',()=>SP.get()==100&&SR.get()==2&&SU.get()==4500,'Em 4 500 V: I ≈ 22,2 A e perda ≈ 988 W (0,99 %). Em 4 400 V a perda passa de 1 %.',()=>SP.get()!=100||SR.get()!=2?'Ponha 100 kW e 2 Ω.':'Agora a perda é '+r2(PC())+' %.'],
+ ['Multiplique a tensão do caso do livro por 10: <b>10 000 V</b>, com 100 kW e 2 Ω. Quanto ficou a perda?',()=>SP.get()==100&&SR.get()==2&&SU.get()==10000,'200 W, 100 vezes menos que os 20 000 W de 1 000 V: tensão × 10, perda ÷ 10².',()=>'Agora: '+fmt(SU.get())+' V.']]);
+function draw(){const W=340,H=220,pc=Math.min(100,PC()),sob=Math.max(0,1-pc/100);let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(10,90,60,60,NAVY,'rx="6"')+TX(40,115,'usina',{fs:11,c:'#fff'})+TX(40,132,SP.get()+' kW',{fs:11,c:'#fff'});
+ const k=Math.min(1,pc/25),cor=`rgb(${Math.round(199+(217-199)*k)},${Math.round(120-(120-40)*k)},${Math.round(58-(58-30)*k)})`;
+ s+=LN(70,105,260,105,cor,4+6*k)+LN(70,135,260,135,cor,4+6*k);
+ for(let j=0;j<4;j++){const x=95+j*45;s+=LN(x,95,x,150,METAL_E,2);}
+ s+=TX(165,85,'I = '+r1(I())+' A',{fs:12})+TX(165,175,'perda = '+vg(SR.get())+' × '+r1(I())+'² ≈ '+fmt(Math.round(PD()))+' W',{fs:11,c:VERM});
+ for(let j=0;j<6;j++){const x=275+(j%2)*30,y=70+Math.floor(j/2)*45;s+=LN(x,y+12,x,y+28,METAL_E,2)+CIR(x,y,10,AMAR,`opacity="${(0.15+0.85*sob).toFixed(2)}"`)+CIR(x,y,10,'none','stroke="'+METAL_E+'"');}
+ s+=TX(290,210,'cidade: '+r1(100-pc)+' % chega',{fs:10});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(I())+' A';$('k2').textContent=fmt(Math.round(PD()))+' W';$('k3').textContent=r2(PC())+' %';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O motor trifásico · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O motor trifásico</h1></header>
+<main>
+<div class="card"><h2>Quanto o motor puxa</h2><p class="muted" style="margin-top:0">Mude a potência em cv, a tensão da rede, o fator de potência e o rendimento (arraste ou use − e +). A corrente em cada fase é I = (cv × 736 ÷ η) ÷ (√3 × U × cos φ). As três ondas da rede andam na tela, defasadas de 120°, com altura proporcional à corrente.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Potência</b><input type="range"><span></span></div><div class="sl" id="su"><b>Tensão da rede</b><input type="range"><span></span></div><div class="sl" id="sf"><b>cos φ</b><input type="range"><span></span></div><div class="sl" id="se"><b>Rendimento η</b><input type="range"><span></span></div><div class="kpi"><div>Corrente por fase<b id="k1"></b></div><div>Da rede<b id="k2"></b></div><div class="o">No eixo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const UU=[220,380,440],SP=SL('sp',1,50,0.5,5,()=>MIS.ver('m'),v=>vg(v)+' cv'),SU=SL('su',0,2,1,1,()=>MIS.ver('m'),v=>UU[v]+' V'),SF=SL('sf',0.6,1,0.01,0.83,()=>MIS.ver('m'),v=>vg(v)),SE=SL('se',0.7,0.98,0.01,0.87,()=>MIS.ver('m'),v=>Math.round(v*100)+' %');
+const PU=()=>SP.get()*736,PE=()=>PU()/SE.get(),I=()=>PE()/(Math.sqrt(3)*UU[SU.get()]*SF.get()),EST=()=>SP.get()==5&&SF.get()==0.83;
+MIS.def(()=>[
+ ['Monte o motor da esteira: <b>5 cv</b>, <b>380 V</b>, cos φ <b>0,83</b>, η <b>87 %</b>.',()=>EST()&&SU.get()==1&&SE.get()==0.87,'I ≈ 7,74 A: 3 680 ÷ 0,87 ≈ 4 230 W; 4 230 ÷ (1,732 × 380 × 0,83) ≈ 7,74.',()=>'Agora: '+r2(I())+' A.'],
+ ['Com o mesmo motor (5 cv, 0,83, 87 %), ache a tensão em que ele puxa cerca de <b>13,4 A</b>.',()=>EST()&&SE.get()==0.87&&SU.get()==0,'220 V: tensão menor, corrente maior. 4 230 ÷ (1,732 × 220 × 0,83) ≈ 13,4 A.',()=>!EST()||SE.get()!=0.87?'Volte a 5 cv, 0,83 e 87 %.':'Agora: '+r1(I())+' A.'],
+ ['No motor da esteira em 380 V, suba o rendimento até a corrente ficar <b>abaixo de 7,4 A</b>.',()=>EST()&&SU.get()==1&&I()<7.4,()=>'Com η = '+Math.round(SE.get()*100)+' %, a corrente cai para '+r2(I())+' A: menos perda, menos corrente.',()=>'Agora: '+r2(I())+' A com η = '+Math.round(SE.get()*100)+' %.']]);
+let t0=performance.now();
+function draw(t){const W=340,H=230,i=I(),A=Math.min(70,8+i*3.5),ph=((t-t0)/1000)*2*Math.PI*0.5;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=LN(10,100,330,100,GRAYL||'#D7DEEA',1);const cs=[NAVY,ORANGE,VERDE_M];
+ for(let f=0;f<3;f++){let p=[];for(let x=0;x<=320;x+=4)p.push([10+x,100-A*Math.sin(x/320*4*Math.PI-ph-f*2*Math.PI/3)]);s+=PL(p,cs[f],2.5);}
+ s+=TX(50,20,'fase 1',{fs:10,c:NAVY})+TX(120,20,'fase 2',{fs:10,c:ORANGE})+TX(190,20,'fase 3',{fs:10,c:VERDE_M});
+ const ang=-150+Math.min(1,i/60)*120;s+=`<path d="M 120 215 A 50 50 0 0 1 220 215" fill="none" stroke="${METAL_E}" stroke-width="3"/>`;
+ s+=LN(170,215,170+45*Math.cos(ang*Math.PI/180),215+45*Math.sin(ang*Math.PI/180),VERM,3)+CIR(170,215,5,NAVY)+TX(250,210,r2(i)+' A',{fs:16,c:ORANGE,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(i)+' A';$('k2').textContent=fmt(Math.round(PE()))+' W';$('k3').textContent=fmt(Math.round(PU()))+' W';requestAnimationFrame(draw);}
+requestAnimationFrame(draw);setTimeout(()=>MIS.ver('m'),50);
+})();
+</script>
+</body>
+</html>

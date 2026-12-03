@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O cabo certo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O cabo certo</h1></header>
+<main>
+<div class="card"><h2>Queda de tensão no cabo</h2><p class="muted" style="margin-top:0">Mude a bitola do cabo, o comprimento, a corrente e a tensão (arraste ou use − e +). A queda é ΔU = (V/A·km) × I × km, com os valores da tabela para cos φ 0,95. O limite é de 4 % entre o quadro e a carga. O cabo fica vermelho com a queda, e a lâmpada da máquina brilha menos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Cabo</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Comprimento</b><input type="range"><span></span></div><div class="sl" id="si"><b>Corrente I</b><input type="range"><span></span></div><div class="sl" id="su"><b>Tensão</b><input type="range"><span></span></div><div class="kpi"><div>Queda em volts<b id="k1"></b></div><div>Queda em %<b id="k2"></b></div><div class="o">Até 4 %?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CB=[[1.5,27.4],[2.5,16.8],[4,10.5],[6,7],[10,4.2],[16,2.7]],UU=[127,220];
+const SS=SL('ss',0,5,1,1,()=>draw(),v=>vg(CB[v][0])+' mm²'),SLm=SL('sl',5,200,1,40,()=>draw(),v=>v+' m'),SI=SL('si',1,63,1,20,()=>draw(),v=>v+' A'),SU=SL('su',0,1,1,1,()=>draw(),v=>UU[v]+' V');
+const DU=()=>CB[SS.get()][1]*SI.get()*SLm.get()/1000,PC=()=>DU()/UU[SU.get()]*100,SEL=()=>SLm.get()==40&&SI.get()==20&&SU.get()==1;
+MIS.def(()=>[
+ ['Monte a seladora com o cabo de <b>2,5 mm²</b>: 40 m, 20 A, 220 V.',()=>SEL()&&SS.get()==1,'16,8 × 20 × 0,04 = 13,44 V, 6,11 %: reprovado.',()=>'Agora: '+r2(PC())+' %.'],
+ ['Na mesma seladora, ache o <b>menor cabo aprovado</b>.',()=>SEL()&&SS.get()==2,'4 mm²: 8,4 V, 3,82 %. O de 2,5 mm² passa de 4 %.',()=>!SEL()?'Volte a 40 m, 20 A e 220 V.':'Agora: '+vg(CB[SS.get()][0])+' mm², '+r2(PC())+' %.'],
+ ['Com o cabo de <b>2,5 mm²</b>, 20 A e 220 V, ache o <b>maior comprimento</b> aprovado.',()=>SS.get()==1&&SI.get()==20&&SU.get()==1&&SLm.get()==26,'26 m dá 3,97 %; 27 m já dá 4,12 %. A conta: 8,8 V ÷ 0,336 V por metro ≈ 26,2 m.',()=>SS.get()!=1||SI.get()!=20||SU.get()!=1?'Ponha 2,5 mm², 20 A e 220 V.':'Agora: '+SLm.get()+' m, '+r2(PC())+' %.']]);
+function draw(){const W=340,H=220,pc=PC(),k=Math.min(1,pc/8),ok=pc<=4+1e-9;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(10,50,50,70,METAL_C,'stroke="'+METAL_E+'" rx="4"')+TX(35,90,'quadro',{fs:10});
+ const cor=`rgb(${Math.round(199+(217-199)*k)},${Math.round(120-80*k)},${Math.round(58-28*k)})`,wd=2+CB[SS.get()][0]*0.6,x1=60+Math.min(170,SLm.get()*0.85);
+ s+=LN(60,75,x1,75,cor,wd)+LN(60,95,x1,95,cor,wd)+TX(120,125,SLm.get()+' m · '+SI.get()+' A',{fs:11});
+ s+=RC(x1,55,50,60,VERDE_M,'rx="4"')+TX(x1+25,90,'carga',{fs:10,c:'#fff'});
+ const br=Math.max(0.1,1-pc/12);s+=CIR(x1+25,35,11,AMAR,`opacity="${br.toFixed(2)}"`)+CIR(x1+25,35,11,'none','stroke="'+METAL_E+'"');
+ const bx=40,by=190,bw=260;s+=RC(bx,by-14,bw,14,'#F1F3F6','rx="3"')+RC(bx,by-14,Math.min(bw,pc/8*bw),14,ok?'#15803D':VERM,'rx="3"')+LN(bx+bw/2,by-22,bx+bw/2,by+4,ORANGE,2)+TX(bx+bw/2,by+16,'4 %',{fs:10,c:ORANGE});
+ s+=TX(170,150,'ΔU = '+vg(CB[SS.get()][1])+' × '+SI.get()+' × '+vg(SLm.get()/1000)+' ≈ '+r2(DU())+' V',{fs:11});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(DU())+' V';$('k2').textContent=r2(pc)+' %';$('k3').textContent=ok?'aprovado':'reprovado';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
