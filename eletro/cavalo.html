@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O cavalo-vapor · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O cavalo-vapor</h1></header>
+<main>
+<div class="card"><h2>Potência: erguer depressa</h2><p class="muted" style="margin-top:0">Mude a massa erguida, a altura e o tempo (arraste ou use − e +). O peso sobe na tela pelo tempo escolhido. A potência é P = m × 9,8 × h ÷ t, em watts; em cv, divide-se por 736. Os cavalinhos mostram quantos "cavalos de Watt" seriam precisos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Massa m</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Altura h</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo t</b><input type="range"><span></span></div><div class="kpi"><div>Potência<b id="k1"></b></div><div>Em cv<b id="k2"></b></div><div class="o">Em kW<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SM=SL('sm',5,500,5,75,()=>ini(),v=>v+' kg'),SH=SL('sh',0.5,20,0.5,1,()=>ini(),v=>vg(v)+' m'),ST=SL('st',0.5,60,0.5,1,()=>ini(),v=>vg(v)+' s');
+const PW=()=>SM.get()*9.8*SH.get()/ST.get(),CV=()=>PW()/736;
+MIS.def(()=>[
+ ['Monte <b>1 cv</b> do jeito de Watt: 75 kg erguidos a 1 m em 1 s.',()=>SM.get()==75&&SH.get()==1&&ST.get()==1,'75 × 9,8 × 1 ÷ 1 = 735 W ≈ 1 cv.',()=>'Agora: '+SM.get()+' kg, '+vg(SH.get())+' m, '+vg(ST.get())+' s.'],
+ ['Com <b>150 kg</b> a <b>1 m</b>, ache o tempo que ainda dá <b>1 cv</b>.',()=>SM.get()==150&&SH.get()==1&&ST.get()==2,'O dobro da massa pede o dobro do tempo: 150 × 9,8 ÷ 2 = 735 W.',()=>SM.get()!=150||SH.get()!=1?'Ponha 150 kg e 1 m.':'Agora são '+r1(CV())+' cv.'],
+ ['Monte a potência do motor da bomba: cerca de <b>7,5 kW</b> (entre 7,4 e 7,6 kW).',()=>PW()>=7400&&PW()<=7600,()=>'Por exemplo, 75 kg a 10 m em 1 s: 7 350 W. Você montou '+r1(PW()/1000)+' kW, cerca de '+r1(CV())+' cv.',()=>'Agora: '+r1(PW()/1000)+' kW.']]);
+let t0=0,raf=null;function ini(){t0=performance.now();if(!raf)raf=requestAnimationFrame(loop);}
+function loop(t){const T=ST.get()*1000,f=Math.min(1,(t-t0)/T);draw(f);if(f<1)raf=requestAnimationFrame(loop);else{raf=null;draw(1);}}
+function draw(f){const W=340,H=270;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(10,235,320,25,PISO)+RC(60,30,8,205,'#8A5A2B')+LN(20,34,70,34,'#8A5A2B',6)+CIR(30,44,10,METAL_C,'stroke="'+METAL_E+'"');
+ const hmax=SH.get(),yb=225,top=70,y=yb-(yb-top)*f;
+ s+=LN(20,44,20,y-26,'#8A5A2B',2)+LN(40,44,150,200,'#8A5A2B',2);
+ const mw=18+Math.min(40,SM.get()/8);s+=RC(20-mw/2,y-26,mw,26,NAVY,'rx="3"')+TX(20,y-9,SM.get()+' kg',{fs:9,c:'#fff'});
+ s+=LN(85,yb,85,top,ORANGE,1.5,'4 3')+TX(90,top+10,vg(hmax)+' m',{fs:11,c:ORANGE,a:'start'})+TX(90,yb,'0',{fs:10,c:ORANGE,a:'start'});
+ const n=Math.min(20,Math.round(CV()));for(let k=0;k<n;k++){const x=160+(k%5)*34,yy=60+Math.floor(k/5)*34;s+=RC(x,yy,24,12,'#8A5A2B','rx="5"')+LN(x+4,yy+12,x+4,yy+22,'#8A5A2B',2)+LN(x+20,yy+12,x+20,yy+22,'#8A5A2B',2)+PG([[x+20,yy+2],[x+28,yy-8],[x+31,yy-5],[x+24,yy+6]],'#8A5A2B');}
+ s+=TX(245,40,CV()>20?'mais de 20 cavalos':n+' cavalo'+(n==1?'':'s')+' de Watt',{fs:11});
+ s+=TX(245,230,'P = '+fmt(Math.round(PW()))+' W',{fs:14,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(PW()))+' W';$('k2').textContent=r2(CV())+' cv';$('k3').textContent=r2(PW()/1000)+' kW';MIS.ver('m');}
+ini();
+})();
+</script>
+</body>
+</html>

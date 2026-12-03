@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As polias · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>As polias</h1></header>
+<main>
+<div class="card"><h2>Polia pequena gira mais rápido</h2><p class="muted" style="margin-top:0">Mude o diâmetro da polia do motor (d₁), o da polia da máquina (d₂) e a rotação do motor n₁ (arraste ou use − e +). As polias giram na tela; a marca laranja conta as voltas. A rotação da máquina sai de d₁ × n₁ = d₂ × n₂.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s1"><b>Diâmetro d₁ (motor)</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Diâmetro d₂ (máquina)</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Rotação do motor n₁</b><input type="range"><span></span></div><div class="kpi"><div>n₂ da máquina<b id="k1"></b></div><div>Relação n₁ ÷ n₂<b id="k2"></b></div><div class="o">d₁ × n₁<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const S1=SL('s1',40,300,10,100,()=>0,v=>v+' mm'),S2=SL('s2',40,300,10,160,()=>0,v=>v+' mm'),SN=SL('sn',300,3600,10,1760,()=>0,v=>fmt(v)+' rpm');
+const N2=()=>S1.get()*SN.get()/S2.get();
+MIS.def(()=>[
+ ['Monte a transmissão da <b>bomba 2</b>: polias de 100 mm e 160 mm, motor a 1 760 rpm.',()=>S1.get()==100&&S2.get()==160&&SN.get()==1760,'100 × 1 760 = 176 000; 176 000 ÷ 160 = 1 100 rpm.',()=>'Agora n₂ = '+fmt(Math.round(N2()))+' rpm.'],
+ ['Com motor de 100 mm a 1 760 rpm, ache a polia da máquina que dá <b>880 rpm</b>.',()=>S1.get()==100&&SN.get()==1760&&S2.get()==200,'Metade da rotação pede o dobro do diâmetro: 176 000 ÷ 880 = 200 mm.',()=>S1.get()!=100||SN.get()!=1760?'Ponha 100 mm e 1 760 rpm no motor.':'Agora n₂ = '+fmt(Math.round(N2()))+' rpm.'],
+ ['Faça a máquina girar <b>mais rápido</b> que o motor.',()=>N2()>SN.get(),()=>'Polia da máquina menor que a do motor: '+S2.get()+' < '+S1.get()+' mm, então n₂ = '+fmt(Math.round(N2()))+' rpm > n₁.',()=>'Ainda n₂ ≤ n₁. Qual polia deve ser menor?']]);
+let a1=0,a2=0,tp=performance.now();function loop(t){const dt=(t-tp)/1000;tp=t;a1+=SN.get()/60*360*dt/40;a2+=N2()/60*360*dt/40;draw();requestAnimationFrame(loop);}
+function draw(){const W=340,H=240;let s=RC(0,0,W,H,'#fff','rx="10"');const ra=S1.get()*0.28,rb=S2.get()*0.28,c1=[80,115],c2=[250,115];
+ s+=LN(c1[0],c1[1]-ra,c2[0],c2[1]-rb,PRETO,4)+LN(c1[0],c1[1]+ra,c2[0],c2[1]+rb,PRETO,4);
+ s+=POLIA(c1[0],c1[1],ra,a1)+POLIA(c2[0],c2[1],rb,a2);
+ const m=(c,r,a)=>CIR(c[0]+r*0.85*Math.cos(a*Math.PI/180),c[1]+r*0.85*Math.sin(a*Math.PI/180),5,ORANGE);s+=m(c1,ra,a1)+m(c2,rb,a2);
+ s+=TX(80,222,'motor: '+fmt(SN.get())+' rpm',{fs:11})+TX(250,222,'máquina: '+fmt(Math.round(N2()))+' rpm',{fs:11,c:ORANGE});
+ s+=TX(170,20,'(animação 40 vezes mais lenta)',{fs:9,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(N2()))+' rpm';$('k2').textContent=r2(SN.get()/N2());$('k3').textContent=fmt(S1.get()*SN.get());}
+setInterval(()=>MIS.ver('m'),300);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
