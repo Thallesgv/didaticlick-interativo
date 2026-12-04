@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A dupla checagem · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A dupla checagem</h1></header>
+<main>
+<div class="card"><h2>Duas contas, separadas</h2><p class="muted" style="margin-top:0">Mude o peso, a dose por quilo e a concentração, e escolha o erro que a segunda pessoa comete (arraste ou use − e +). As duas contas aparecem lado a lado, com três conferências: a conta de volta, a ordem de grandeza e a comparação entre as duas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Peso</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Dose por quilo</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Concentração</b><input type="range"><span></span></div><div class="sl" id="se"><b>Erro da pessoa 2</b><input type="range"><span></span></div><div class="kpi"><div>Pessoa 1<b id="k1"></b></div><div>Pessoa 2<b id="k2"></b></div><div class="o">Resultado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const FX=[[5,8,0.1,0.2],[9,15,0.2,0.5],[16,23,0.3,0.8],[24,30,0.4,1.0],[31,45,0.5,1.5],[46,53,0.8,1.8]];
+const faixa=p=>FX.find(f=>p>=f[0]&&p<=f[1]+0.999);
+function crianca(x,chao,h,c){return CIR(x,chao-h+8,8,NAVY)+RC(x-8,chao-h+18,16,h*0.45,c||ORANGE,'rx="4"')+LN(x-4,chao-h+18+h*0.45,x-5,chao,NAVY,4)+LN(x+4,chao-h+18+h*0.45,x+5,chao,NAVY,4);}
+const ER=['nenhum','divisão invertida','vírgula (× 10)','peso em gramas'];const f=()=>draw();
+const SP=SL('sp',5,53,1,20,f,v=>v+' kg'),SK=SL('sk',5,25,1,15,f,v=>v+' mg/kg'),SC=SL('sc',50,1000,50,500,f,v=>v+' mg/mL'),SE=SL('se',0,3,1,1,f,v=>ER[v]);
+const r3=x=>Math.round(x*1000)/1000;
+function conta(e){const p=e==3?SP.get()*1000:SP.get(),mg=SK.get()*p;let v=e==1?SC.get()/mg:mg/SC.get();if(e==2)v=v*10;return{p:p,mg:mg,v:r3(v),txt:[SK.get()+' × '+fmt(p)+' = '+fmt(mg)+' mg',e==1?SC.get()+' ÷ '+fmt(mg)+' = '+vg(r3(v))+' mL':fmt(mg)+' ÷ '+SC.get()+' = '+vg(r3(mg/SC.get()))+(e==2?' → escreveu '+vg(r3(v)):'')+' mL']};}
+MIS.def(()=>[
+ ['Faça as duas contas <b>baterem</b>.',()=>SE.get()==0,'Sem erro, as duas contas independentes dão o mesmo volume: pode seguir.',()=>'Agora o erro é: '+ER[SE.get()]+'.'],
+ ['Ache o erro que dá exatamente <b>10 vezes</b> a dose.',()=>SE.get()==2,'A vírgula fora do lugar: 0,6 vira 6 mL. A conta de volta dá 3 000 mg em vez de 300.',()=>'Agora o erro é: '+ER[SE.get()]+'.'],
+ ['Escolha a <b>divisão invertida</b> com o Davi (20 kg, 15 mg/kg, 500 mg/mL). Qual conferência pega o erro?',()=>SE.get()==1&&SP.get()==20&&SK.get()==15&&SC.get()==500,'500 ÷ 300 ≈ 1,67 mL. Conta de volta: 1,67 × 500 ≈ 835 mg, e não 300. Não bate.',()=>'Agora: '+SP.get()+' kg, '+SK.get()+' mg/kg, '+SC.get()+' mg/mL.']]);
+function draw(){const W=340,H=290;let s=RC(0,0,W,H,'#fff','rx="10"');const a=conta(0),b=conta(SE.get()),ok=Math.abs(a.v-b.v)<1e-9;
+ [[a,'Pessoa 1',10,NAVY],[b,'Pessoa 2',175,ok?NAVY:'#B91C1C']].forEach(([c,n,x,col])=>{s+=RC(x,10,155,150,'#EEF2F6','rx="8"')+crianca(x+20,96,60,col==NAVY?ORANGE:'#5B8FD6')+TX(x+90,32,n,{fs:11});
+  c.txt.forEach((t,i)=>s+=TX(x+90,62+i*22,t,{fs:i?9.5:9,c:i?col:NAVY}));s+=TX(x+90,128,vg(c.v)+' mL',{fs:16,c:col});
+  const volta=Math.round(c.v*SC.get());s+=TX(x+90,150,'volta: '+fmt(volta)+' mg',{fs:9,c:Math.abs(volta-a.mg)<1?'#15803D':'#B91C1C',w:400});});
+ const fa=faixa(SP.get());s+=TX(W/2,190,ok?'As duas contas batem: pode seguir.':'Deu diferente: ninguém aspira. Refaçam juntos.',{fs:12,c:ok?'#15803D':'#B91C1C'});
+ s+=TX(20,218,'Conta de volta da pessoa 2: '+vg(b.v)+' × '+SC.get()+' = '+fmt(Math.round(b.v*SC.get()))+' mg (devia ser '+fmt(a.mg)+')',{fs:9.5,a:'start',w:400});
+ if(fa&&SC.get()==500)s+=TX(20,240,'Faixa da bula para '+SP.get()+' kg: '+vg(fa[2])+' a '+vg(fa[3])+' mL',{fs:9.5,a:'start',w:400});
+ s+=TX(20,262,'Ordem de grandeza: '+vg(a.v)+' mL contra '+vg(b.v)+' mL ('+(ok?'iguais':'× '+vg(Math.round(b.v/a.v*100)/100))+')',{fs:9.5,a:'start',w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(a.v)+' mL';$('k2').textContent=vg(b.v)+' mL';$('k3').textContent=ok?'bate':'não bate';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
