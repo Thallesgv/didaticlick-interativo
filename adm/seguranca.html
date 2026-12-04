@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O estoque de segurança · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O estoque de segurança</h1></header>
+<main>
+<div class="card"><h2>A reserva contra atrasos</h2><p class="muted" style="margin-top:0">O consumo é 555 m por dia, o fornecedor leva 4 dias e cada lote tem 4 450 m. Mude a reserva (em dias de consumo) e o atraso real do caminhão (arraste ou use − e +). O gráfico mostra os 24 dias, a capacidade do almoxarifado (6 000 m) e, em vermelho, se faltar malha.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>Estoque de segurança</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Atraso real do caminhão</b><input type="range"><span></span></div><div class="kpi"><div>Ponto de pedido<b id="k1"></b></div><div>Estoque máximo<b id="k2"></b></div><div class="o">Menor estoque<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function SIMEST(lote,c,tr,es,atraso,nl,dias){const PP=c*tr+es;let e=lote,t=0,pend=null,rec=1,pts=[[0,e]],ped=[],che=[],min=e,max=e;const dt=0.01;
+ while(t<dias-1e-9){if(pend!==null&&t>=pend-1e-9){pts.push([t,e]);e+=lote;pts.push([t,e]);che.push([t,e]);max=Math.max(max,e);pend=null;rec++;}
+  e-=c*dt;t+=dt;if(e<min)min=e;if(pend===null&&rec<nl&&e<=PP+1e-9&&ped.length<rec){ped.push([t,e]);pend=t+tr+atraso;}
+  if(Math.abs(t*10-Math.round(t*10))<1e-6)pts.push([t,e]);}
+ pts.push([t,e]);return{pts,ped,che,min,max,PP};}
+function SERRA(r,o){const W=340,H=250,pl=50,pr=12,pt=22,pb=46,X=x=>pl+(W-pl-pr)*x/o.xmax,Y=y=>H-pb-(H-pt-pb)*(y-o.ymin)/(o.ymax-o.ymin);
+ let s=RC(0,0,W,H,'#fff','rx="10"');for(let y=Math.ceil(o.ymin/1000)*1000;y<=o.ymax;y+=1000)s+=LN(pl,Y(y),W-pr,Y(y),'#EEF2F6',1)+TX(pl-4,Y(y)+3,KM(y),{fs:8,a:'end',c:'#6B7280',w:400});
+ for(let x=0;x<=o.xmax;x+=4)s+=LN(X(x),pt,X(x),H-pb,'#EEF2F6',1)+TX(X(x),H-pb+12,x,{fs:8,c:'#6B7280',w:400});
+ s+=LN(pl,Y(0),W-pr,Y(0),NAVY,1.2)+LN(pl,pt,pl,H-pb,NAVY,1.2);
+ (o.linhas||[]).forEach(l=>{s+=LN(pl,Y(l[0]),W-pr,Y(l[0]),l[1],1.2,'4 3')+TX(W-pr,Y(l[0])-3,l[2],{fs:8,a:'end',c:l[1]});});
+ let p='';r.pts.forEach(q=>{p+=X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)+' ';});s+=`<polyline points="${p}" fill="none" stroke="#2E5AA8" stroke-width="2.2"/>`;
+ if(r.min<-5){let seg=[];const fl=()=>{if(seg.length>1)s+=`<polyline points="${seg.join(' ')}" fill="none" stroke="#B91C1C" stroke-width="3"/>`;seg=[];};r.pts.forEach(q=>{if(q[1]<-5)seg.push(X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1));else fl();});fl();}
+ r.ped.forEach(q=>{s+=CIR(X(q[0]),Y(q[1]),4,ORANGE,'stroke="#fff" stroke-width="1.5"');});r.che.forEach(q=>{s+=CIR(X(q[0]),Y(q[1]),4,'#15803D','stroke="#fff" stroke-width="1.5"');});
+ s+=TX(W-pr,H-pb+24,'dias de produção',{fs:9,a:'end',c:NAVY})+TX(pl,pt-8,'metros de malha',{fs:9,a:'start',c:NAVY});
+ s+=CIR(16,H-12,4,ORANGE)+TX(24,H-9,'pedido',{fs:9,a:'start',c:ORANGE})+CIR(80,H-12,4,'#15803D')+TX(88,H-9,'lote chega',{fs:9,a:'start',c:'#15803D'});
+ if(r.min<-5)s+=TX(160,H-9,'falta malha!',{fs:9,a:'start',c:'#B91C1C'});return SVG(W,H,s);}
+const SE=SL('se',0,4,0.5,0,()=>draw(),v=>vg(v)+' dia'+(v==1?'':'s')+' = '+fmt(555*v)+' m'),SA=SL('sa',0,4,0.5,2,()=>draw(),v=>vg(v)+' dia'+(v==1?'':'s'));
+const R=()=>SIMEST(4450,555,4,555*SE.get(),SA.get(),3,24);
+MIS.def(()=>[
+ ['Sem reserva (<b>0</b>), veja o que um atraso de <b>2 dias</b> faz.',()=>SE.get()==0&&SA.get()==2,'Falta malha: o estoque chega a zero 2 dias antes do caminhão. 15 costureiras paradas.',()=>'Agora: reserva '+vg(SE.get())+', atraso '+vg(SA.get())+'.'],
+ ['Ponha a reserva de <b>2 dias</b>, com o mesmo atraso de 2 dias.',()=>SE.get()==2&&SA.get()==2,'ES = 1 110 m e PP = 3 330 m. O lote chega no limite, mas não falta malha.',()=>'Agora: reserva '+vg(SE.get())+', atraso '+vg(SA.get())+'.'],
+ ['Teste uma reserva de <b>3 dias</b>, sem atraso. Cabe no almoxarifado?',()=>SE.get()==3&&SA.get()==0,'Não: o estoque máximo passa de 6 000 m (cerca de 6 115 m), mais que os 120 rolos.',()=>'Agora o máximo é '+fmt(Math.round(R().max))+' m.']]);
+function draw(){const r=R(),yn=r.min<-5?-Math.ceil(-r.min/1000)*1000:0,ym=Math.max(7000,Math.ceil(r.max/1000)*1000);
+ const L=[[6000,'#6B7280','capacidade 6 000 m'],[r.PP,ORANGE,'PP '+fmt(r.PP)]];if(SE.get()>0)L.push([555*SE.get(),'#B91C1C','ES '+fmt(555*SE.get())]);
+ $('fig').innerHTML=SERRA(r,{xmax:24,ymin:yn,ymax:ym,linhas:L});
+ $('k1').textContent=fmt(r.PP)+' m';$('k2').textContent=fmt(Math.round(r.max))+' m'+(r.max>6000+1?' (não cabe)':'');$('k3').textContent=r.min<-5?'falta '+fmt(Math.round(-r.min))+' m':fmt(Math.max(0,Math.round(r.min)))+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
