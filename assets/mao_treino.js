@@ -46,5 +46,46 @@ const MAO_LIV = (() => {
         },
       },
     },
+    mao2: {
+      T: ['O botão', 'A campainha', 'O alarme de gaveta', 'O piano de botões', 'O teste de reflexo', 'Projeto: o alarme da turma'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = P([10, 20, 25, 40, 50, 100, 125, 200, 250, 500]); return { q: `O programa lê o botão a cada <b>${d} ms</b>. Quantas leituras faz em 1 segundo?`, a: 1000 / d, exp: `1 s = 1000 ms. 1000 ÷ ${d} = ${1000 / d} leituras.` }; }
+          if (t == 1) { const ap = R(0, 1), b = P(['A', 'B', 'C', 'D', 'E']); return { q: `Com INPUT_PULLUP, o botão ${b} está <b>${ap ? 'apertado' : 'solto'}</b>. O que a placa lê no pino?`, opts: ['HIGH', 'LOW'], a: ap ? 'LOW' : 'HIGH', exp: ap ? 'Apertado, o botão liga o pino ao GND: LOW.' : 'Solto, o resistor de dentro puxa o pino para 5 V: HIGH.' }; }
+          const d = P([50, 100, 200, 250, 500]), mi = R(1, 5); return { q: `Lendo o botão a cada <b>${d} ms</b>, quantas leituras a placa faz em <b>${mi} minuto${mi > 1 ? 's' : ''}</b>?`, a: mi * 60000 / d, exp: `${mi} min = ${mi} × 60 000 = ${M(mi * 60000)} ms. ${M(mi * 60000)} ÷ ${d} = ${M(mi * 60000 / d)}.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(2, 8) * 50, b = R(2, 8) * 50, T = a + b; return { q: `Ding de <b>${a} ms</b> e dong de <b>${b} ms</b>. Que porcentagem do tempo é o ding? (uma casa decimal)`, a: Math.round(a / T * 1000) / 10, tol: 0.11, exp: `Total: ${a} + ${b} = ${T} ms. ${a} ÷ ${T} ≈ ${F(a / T, 4)} → ${F(a / T * 100, 1)}%.` }; }
+          if (t == 1) { const f = P([262, 294, 330, 349, 392, 440, 494, 523]), ms = P([100, 200, 250, 400, 500, 1000]); return { q: `Uma nota de <b>${f} Hz</b> toca por <b>${ms} ms</b>. Quantas vibrações o buzzer faz?`, a: f * ms / 1000, tol: 0.01, exp: `${ms} ms = ${ms} ÷ 1000 = ${F(ms / 1000, 3)} s. ${f} × ${F(ms / 1000, 3)} = ${F(f * ms / 1000, 1)} vibrações.` }; }
+          const n = R(2, 5), d = P([150, 200, 250, 300, 400]); return { q: `Uma campainha toca <b>${n} notas</b> de <b>${d} ms</b> cada. Quanto dura o toque, em ms?`, a: n * d, exp: `${n} × ${d} = ${n * d} ms.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(10, 120), b = R(600, 980); return { q: `Gaveta fechada: leitura <b>${a}</b>. Aberta: <b>${b}</b>. Qual limiar fica exatamente no meio?`, a: (a + b) / 2, exp: `Média: (${a} + ${b}) ÷ 2 = ${a + b} ÷ 2 = ${F((a + b) / 2, 1)}.` }; }
+          if (t == 1) { const ab = R(0, 1), lg = R(0, 1), op = P(['E', 'OU']), r = op == 'E' ? (ab && lg) : (ab || lg); return { q: `Regra: “gaveta aberta <b>${op}</b> alarme ligado”. A gaveta está <b>${ab ? 'aberta' : 'fechada'}</b> e o alarme está <b>${lg ? 'ligado' : 'desligado'}</b>. O alarme toca?`, opts: ['toca', 'fica quieto'], a: r ? 'toca' : 'fica quieto', exp: op == 'E' ? `Com E, as duas precisam ser verdadeiras: ${r ? 'são, então toca' : 'pelo menos uma é falsa, então fica quieto'}.` : `Com OU, basta uma ser verdadeira: ${r ? 'pelo menos uma é, então toca' : 'nenhuma é, então fica quieto'}.` }; }
+          const n = R(2, 5); return { q: `Com <b>${n}</b> condições, cada uma verdadeira ou falsa, quantas combinações existem?`, a: 2 ** n, exp: `${Array(n).fill(2).join(' × ')} = ${2 ** n}.` };
+        },
+        4: () => {
+          const t = R(0, 2), f = P([131, 147, 165, 175, 196, 220, 247, 262, 294, 330, 349, 392, 440]);
+          if (t == 0) { const k = R(1, 3); return { q: `Uma nota tem <b>${f} Hz</b>. Qual é a frequência da mesma nota <b>${k} oitava${k > 1 ? 's' : ''} acima</b>?`, a: f * 2 ** k, exp: `Cada oitava dobra: ${f}${' × 2'.repeat(k)} = ${f * 2 ** k} Hz.` }; }
+          if (t == 1) { const g = f * 4; return { q: `Uma nota tem <b>${g} Hz</b>. Qual é a frequência dela <b>duas oitavas abaixo</b>?`, a: f, exp: `Cada oitava abaixo divide por 2: ${g} ÷ 2 = ${g / 2}; ${g / 2} ÷ 2 = ${f} Hz.` }; }
+          const ds = Array.from({ length: R(4, 7) }, () => P([200, 250, 400, 500, 800])), s = ds.reduce((a, b) => a + b, 0); return { q: `Uma música tem notas com estas durações: ${ds.join(', ')} ms. Quanto dura, em ms?`, a: s, exp: `${ds.join(' + ')} = ${s} ms (${F(s / 1000, 2)} s).` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const i = R(1500, 9000), r = R(150, 450); return { q: `O LED acendeu em <b>${M(i)} ms</b> e o botão foi apertado em <b>${M(i + r)} ms</b>. Qual foi o tempo de reação?`, a: r, exp: `${M(i + r)} − ${M(i)} = ${r} ms.` }; }
+          if (t == 1) { const n = R(3, 6), xs = Array.from({ length: n }, () => R(180, 380)), s = xs.reduce((a, b) => a + b, 0); return { q: `Tempos de reação: ${xs.join(', ')} ms. Qual é a média? (uma casa decimal)`, a: Math.round(s / n * 10) / 10, tol: 0.06, exp: `Soma: ${xs.join(' + ')} = ${s}. Média: ${s} ÷ ${n} = ${F(s / n, 1)} ms.` }; }
+          const n = R(3, 5), m = R(22, 32) * 10, xs = Array.from({ length: n - 1 }, () => R(20, 35) * 10), s = xs.reduce((a, b) => a + b, 0), u = n * m - s; return { q: `Em ${n} tentativas a média foi <b>${m} ms</b>. As ${n - 1} primeiras foram ${xs.join(', ')} ms. Qual foi a última?`, a: u, exp: `Soma das ${n}: ${n} × ${m} = ${n * m}. Conhecidas: ${xs.join(' + ')} = ${s}. Última: ${n * m} − ${s} = ${u} ms.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(2, 8) * 100, pa = P([25, 50, 100]), k = R(4, 16), b = a + pa * k, d = P([10, 20, 25, 50]); return { q: `Uma sirene sobe de <b>${a} Hz</b> até <b>${b} Hz</b> em passos de <b>${pa} Hz</b>, cada passo com <b>${d} ms</b>. Quanto dura a subida?`, a: k * d, exp: `Passos: (${b} − ${a}) ÷ ${pa} = ${b - a} ÷ ${pa} = ${k}. Tempo: ${k} × ${d} = ${k * d} ms.` }; }
+          if (t == 1) { const nb = R(2, 5), L = R(2, 4); return { q: `Uma senha usa <b>${L}</b> apertos escolhidos entre <b>${nb}</b> botões (pode repetir). Quantas senhas existem?`, a: nb ** L, exp: `${Array(L).fill(nb).join(' × ')} = ${nb ** L}.` }; }
+          const i = R(1000, 9000), f = i + R(20, 200) * 100; return { q: `Um cronômetro marcou início = <b>${M(i)} ms</b> e fim = <b>${M(f)} ms</b>. Quantos segundos se passaram? (uma casa decimal)`, a: Math.round((f - i) / 100) / 10, tol: 0.06, exp: `${M(f)} − ${M(i)} = ${M(f - i)} ms = ${F((f - i) / 1000, 1)} s.` };
+        },
+      },
+    },
   };
 })();

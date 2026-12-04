@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O alarme da gaveta: E e OU · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O alarme da gaveta: E e OU</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O alarme só deve tocar quando a gaveta abre <b>E</b> o alarme está ligado. Abra a gaveta, ligue e desligue o alarme, troque E por OU e veja o que muda.</p>
+<div class="duas">
+<label>Abertura da gaveta: <b id="la"></b><input type="range" id="a" min="0" max="100" value="0"></label>
+<label>Limiar de luz: <b id="lt"></b><input type="range" id="t" min="50" max="1000" step="10" value="600"></label>
+</div>
+<div class="tg"><button id="arm" class="on">Alarme ligado</button><button id="op">Usar E</button></div>
+<canvas id="cv" width="800" height="280"></canvas>
+<div class="read"><div>leitura do sensor<b id="rL"></b></div><div>condição<b id="rC"></b></div><div>alarme<b id="rA"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com E: o alarme toca com a gaveta aberta e o alarme desligado? E com OU?</li><li>Por que, numa gaveta de verdade, o certo é usar E?</li><li>Monte a tabela das 4 combinações (aberta ou fechada; ligado ou desligado) para E e para OU.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+let arm=true,E=true;$('arm').onclick=()=>{arm=!arm;$('arm').classList.toggle('on',arm);$('arm').textContent=arm?'Alarme ligado':'Alarme desligado';draw()};
+$('op').onclick=()=>{E=!E;$('op').textContent=E?'Usar E':'Usar OU';draw()};const cv=$('cv'),c=cv.getContext('2d');let t0=performance.now();
+function draw(){const a=+$('a').value,t=+$('t').value,L=Math.round(30+a*9.3),ab=L>t,toca=E?(ab&&arm):(ab||arm);
+ $('la').textContent=a+'%';$('lt').textContent=t;$('rL').textContent=L;$('rC').textContent=(ab?'aberta':'fechada')+(E?' E ':' OU ')+(arm?'ligado':'desligado');$('rA').textContent=toca?'TOCANDO':'quieto';
+ $('msg').innerHTML='“luz &gt; '+t+'” é <b>'+(ab?'verdadeiro':'falso')+'</b>; “alarme ligado” é <b>'+(arm?'verdadeiro':'falso')+'</b>. Com '+(E?'<b>E</b>, os dois precisam ser verdadeiros':'<b>OU</b>, basta um ser verdadeiro')+': o resultado é <b>'+(toca?'verdadeiro, toca':'falso, fica quieto')+'</b>.';
+ c.clearRect(0,0,800,280);c.fillStyle='#8D6E63';c.beginPath();c.roundRect(40,30,300,230,8);c.fill();c.fillStyle='#6D4C41';c.fillRect(60,60,260,90);
+ const dy=a*1.0;if(a>2){c.fillStyle='rgba(253,216,53,.5)';c.fillRect(64,60,252,dy)}c.fillStyle='#D7CCC8';c.beginPath();c.roundRect(54,60+dy,272,90,6);c.fill();c.fillStyle='#5D4037';c.beginPath();c.roundRect(165,98+dy,50,12,6);c.fill();
+ c.fillStyle='#F3E3C3';c.beginPath();c.arc(90,78,10,0,7);c.fill();
+ const pis=toca&&((performance.now()-t0)%600)<300;c.fillStyle=pis?'#E53935':'#F3B5B3';c.beginPath();c.arc(450,80,26,0,7);c.fill();c.fillStyle='#1B1F2A';c.beginPath();c.arc(450,190,28,0,7);c.fill();
+ if(toca){c.strokeStyle='#F78D33';c.lineWidth=3;for(let i=1;i<=3;i++){c.beginPath();c.arc(462,190,28+i*14,-.7,.7);c.stroke()}}
+ c.fillStyle='#0E2354';c.font='600 15px Poppins';c.textAlign='left';c.fillText(E?'luz > '+t+'  E  ligado':'luz > '+t+'  OU  ligado',540,120);c.fillText(toca?'→ toca e pisca':'→ quieto',540,150);requestAnimationFrame(draw)}
+['a','t'].forEach(k=>$(k).oninput=()=>{});requestAnimationFrame(draw);
+
+</script>
+</body></html>

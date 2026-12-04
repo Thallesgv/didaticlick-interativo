@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A sirene do alarme · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>A sirene do alarme</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Uma sirene sobe a frequência de pouco em pouco e depois desce. Escolha de onde ela começa, até onde vai, o tamanho do passo e o tempo de cada passo.</p>
+<div class="duas">
+<label>Começa em: <b id="la"></b><input type="range" id="a" min="200" max="800" step="10" value="400"></label>
+<label>Vai até: <b id="lb"></b><input type="range" id="b" min="300" max="1500" step="10" value="1000"></label>
+<label>Passo: <b id="lp"></b><input type="range" id="p" min="10" max="200" step="10" value="50"></label>
+<label>Cada passo dura: <b id="lt"></b><input type="range" id="t" min="5" max="100" step="5" value="20"></label>
+</div>
+<div class="tg"><button id="toca">▶ Ouvir uma subida e uma descida</button></div>
+<canvas id="cv" width="800" height="260"></canvas>
+<div class="read"><div>passos na subida<b id="rN"></b></div><div>uma subida dura<b id="rS"></b></div><div>sobe e desce<b id="rC"></b></div></div>
+<div id="passos"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com passo de 50 Hz, de 400 até 1000 Hz, quantos passos são?</li><li>Se cada passo dura 20 ms, quanto tempo leva a subida?</li><li>Que ajuste deixa a sirene mais lenta sem mudar as notas?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let ac=null;
+function v(){let a=+$('a').value,b=+$('b').value;if(b<=a)b=a+10;return {a,b,p:+$('p').value,t:+$('t').value}}
+function draw(){const {a,b,p,t}=v(),n=Math.ceil((b-a)/p),S=n*t;$('la').textContent=a+' Hz';$('lb').textContent=b+' Hz';$('lp').textContent=p+' Hz';$('lt').textContent=t+' ms';
+ $('rN').textContent=n;$('rS').textContent=S+' ms';$('rC').textContent=fmt(2*S/1000,2)+' s';
+ $('passos').innerHTML='<div class="msg info">Passos: ('+b+' − '+a+') ÷ '+p+' = '+fmt((b-a)/p,2)+(Number.isInteger((b-a)/p)?'':' → arredonda para cima: '+n)+'. Subida: '+n+' × '+t+' = <b>'+S+' ms</b>. Subida e descida: 2 × '+S+' = '+(2*S)+' ms.</div>';
+ c.clearRect(0,0,800,260);const X=q=>60+700*q/(2*S),Y=f=>230-200*(f-100)/1400;c.strokeStyle='#E6E9F0';[200,600,1000,1400].forEach(f=>{c.beginPath();c.moveTo(60,Y(f));c.lineTo(760,Y(f));c.stroke();c.fillStyle='#6B7280';c.font='12px Poppins';c.textAlign='right';c.fillText(f+' Hz',54,Y(f)+4)});
+ c.strokeStyle='#F78D33';c.lineWidth=3;c.beginPath();let f=a,q=0;c.moveTo(X(0),Y(f));for(let i=0;i<n;i++){c.lineTo(X(q+t),Y(f));q+=t;f=Math.min(b,f+p);c.lineTo(X(q),Y(f))}for(let i=0;i<n;i++){c.lineTo(X(q+t),Y(f));q+=t;f=Math.max(a,f-p);c.lineTo(X(q),Y(f))}c.stroke();c.lineWidth=1}
+document.querySelectorAll('input').forEach(i=>i.oninput=draw);
+$('toca').onclick=()=>{const {a,b,p,t}=v(),n=Math.ceil((b-a)/p);try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.06;o.type='square';o.connect(g).connect(ac.destination);let T=ac.currentTime,f=a;
+ for(let i=0;i<n;i++){o.frequency.setValueAtTime(f,T);T+=t/1000;f=Math.min(b,f+p)}for(let i=0;i<n;i++){o.frequency.setValueAtTime(f,T);T+=t/1000;f=Math.max(a,f-p)}o.start();o.stop(T)}catch(e){}};
+draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

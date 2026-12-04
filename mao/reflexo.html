@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste de reflexo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>Teste de reflexo</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Toque em <b>Começar</b>. Quando o LED acender, toque no botão grande o mais rápido que puder. O tempo de reação é: tempo do aperto − tempo em que o LED acendeu.</p>
+<button id="ini">Começar</button>
+<button id="bt" style="width:100%;min-height:90px;font-size:20px;margin-top:8px">botão A</button>
+<canvas id="cv" width="800" height="250"></canvas>
+<div class="read"><div>última reação<b id="rU">–</b></div><div>média<b id="rM">–</b></div><div>melhor<b id="rB">–</b></div></div>
+<div class="msg info" id="msg">Faça pelo menos 5 tentativas.</div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Faça 5 tentativas. Some os tempos e divida por 5: bate com a média da tela?</li><li>Por que o programa espera um tempo sorteado antes de acender, e não sempre o mesmo tempo?</li><li>Se você apertar antes do LED acender, o que deve acontecer?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let est='parado',tOn=0,timer=null,vals=[];
+function led(){est='aceso';tOn=performance.now();draw()}
+$('ini').onclick=()=>{clearTimeout(timer);est='esperando';draw();timer=setTimeout(led,1000+Math.random()*2000)};
+$('bt').addEventListener('pointerdown',e=>{e.preventDefault();if(est==='aceso'){const r=Math.round(performance.now()-tOn);vals.push(r);est='parado';
+ $('msg').innerHTML='Tempo do aperto − tempo do LED = <b>'+r+' ms</b>. Toque em Começar para outra tentativa.'}else if(est==='esperando'){clearTimeout(timer);est='parado';$('msg').innerHTML='<b>Queimou a largada!</b> Você apertou antes do LED acender. Comece de novo.'}draw()});
+function draw(){const n=vals.length,s=vals.reduce((a,b)=>a+b,0);$('rU').textContent=n?vals[n-1]+' ms':'–';$('rM').textContent=n?fmt(s/n,0)+' ms':'–';$('rB').textContent=n?Math.min(...vals)+' ms':'–';
+ c.clearRect(0,0,800,250);c.fillStyle=est==='aceso'?'#E53935':'#F3B5B3';if(est==='aceso'){c.shadowColor='#E53935';c.shadowBlur=30}c.beginPath();c.arc(90,110,45,0,7);c.fill();c.shadowBlur=0;
+ c.fillStyle='#0E2354';c.font='600 14px Poppins';c.textAlign='center';c.fillText(est==='aceso'?'AGORA!':est==='esperando'?'espere…':'parado',90,190);
+ const ult=vals.slice(-8),x0=200,bw=560/8;ult.forEach((v,i)=>{const h=Math.min(180,v/3);c.fillStyle='#F78D33';c.fillRect(x0+i*bw+10,210-h,bw-20,h);c.fillStyle='#0E2354';c.font='12px Poppins';c.fillText(v,x0+i*bw+bw/2,204-h)});
+ if(n){const m=s/n,y=210-Math.min(180,m/3);c.setLineDash([6,4]);c.strokeStyle='#2457D6';c.lineWidth=2;c.beginPath();c.moveTo(x0,y);c.lineTo(760,y);c.stroke();c.setLineDash([]);c.fillStyle='#2457D6';c.textAlign='right';c.fillText('média',760,y-6)}}
+draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
