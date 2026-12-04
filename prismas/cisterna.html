@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simule a cisterna da escola · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:8px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff}
+input[type=number]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}
+input[type=range]{width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.hide{display:none}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:16px}.passos small{color:#6B7280;display:block;font-size:13px}
+.az{color:#2457D6;font-weight:700}.la{color:#F7821F;font-weight:700}.ve{color:#15803D;font-weight:700}.vm{color:#B91C1C;font-weight:700}.rx{color:#7A4BB5;font-weight:700}.mr{color:#A16207;font-weight:700}
+.meses{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 6px}.meses label{font-size:12px;color:#6B7280;text-align:center;display:block}
+.meses input{font-size:15px;padding:5px 4px;text-align:center}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+@media(max-width:520px){.tres{grid-template-columns:1fr}.meses{grid-template-columns:repeat(4,1fr)}}
+</style>
+<script src="../geometria/g.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Volume de Prismas e Cilindros</div><h1>Simule a cisterna da escola</h1></header>
+<main>
+<div class="tabs"><button id="tab-sim" class="on">Simular o ano</button><button id="tab-des">Desafio</button></div>
+
+<div id="pn-sim">
+<div class="card"><h2>1. O telhado e a chuva</h2>
+<div class="duas"><div><label class="l la" id="lc"></label><input type="range" id="sc" min="4" max="40" value="12" step="1"></div>
+<div><label class="l la" id="ll"></label><input type="range" id="sl" min="4" max="30" value="10" step="1"></div></div>
+<p class="muted">Chuva de cada mês, em mm (valores de exemplo; troque pelos da sua cidade, do INMET, ou pelos do pluviômetro da turma):</p>
+<div class="meses" id="meses"></div>
+<div class="ex"><button class="alt" id="ex1">Exemplo: verão chuvoso</button><button class="alt" id="ex2">Exemplo: chuva o ano todo</button><button class="alt" id="ex3">Exemplo: inverno chuvoso</button></div>
+</div>
+
+<div class="card"><h2>2. A horta e a cisterna</h2>
+<div class="tres"><div><label class="l ve" id="lh"></label><input type="range" id="sh" min="2" max="60" value="18" step="1"></div>
+<div><label class="l rx" id="ld"></label><input type="range" id="sd" min="0.6" max="3" value="1.5" step="0.05"></div>
+<div><label class="l az" id="la"></label><input type="range" id="sa" min="0.5" max="3" value="1.7" step="0.05"></div></div>
+<p class="muted">Rega: 5 L por m² de canteiro por dia, 30 dias por mês. Aproveitamento da chuva: 80%.</p>
+</div>
+
+<div class="card"><h2>3. Mês a mês</h2>
+<label class="l" id="lm"></label><input type="range" id="sm" min="0" max="11" value="0" step="1">
+<div class="fig" id="fig"></div><div class="passos" id="pas"></div><div id="m"></div></div>
+</div>
+
+<div id="pn-des" class="hide">
+<div class="card"><div class="placar" id="placar">Acertos: 0 de 0</div>
+<div id="enun" class="passos"></div>
+<label class="l" id="lp"></label><input type="number" id="resp" inputmode="decimal" step="any">
+<div class="row" style="margin-top:10px"><button class="or" id="ok">OK</button><button class="alt" id="novo">Outro</button></div>
+<div id="dm"></div></div>
+</div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+const nf=(v,c)=>{c=c??2;if(Math.abs(v)<1e-9)v=0;return (+(+v).toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c}).replace('-','−');};
+const PI=Math.PI,AZ='#2457D6',LA='#F7821F',VE='#15803D',VM='#B91C1C',RX='#7A4BB5',NV='#0E2354';
+function tx(s,x,y,t,o){const e=G.el('text',Object.assign({x,y,'text-anchor':'middle','font-size':13,'font-weight':700,fill:NV},o||{}),s);e.textContent=t;return e;}
+const NM=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const EX={ex1:[240,200,170,90,60,40,40,40,70,110,150,210],ex2:[150,130,140,120,110,100,110,100,120,140,130,150],ex3:[40,40,60,110,170,190,180,150,120,80,50,40]};
+let chuva=EX.ex1.slice();
+function montaMeses(){$('meses').innerHTML=NM.map((n,i)=>`<div><label>${n}</label><input type="number" min="0" max="800" id="mm${i}" value="${chuva[i]}"></div>`).join('');
+ NM.forEach((n,i)=>$('mm'+i).oninput=()=>{chuva[i]=Math.max(0,+$('mm'+i).value||0);draw();});}
+['ex1','ex2','ex3'].forEach(k=>$(k).onclick=()=>{chuva=EX[k].slice();montaMeses();draw();});
+
+function simula(){const C=+$('sc').value,L=+$('sl').value,A=C*L,h=+$('sh').value,D=+$('sd').value,H=+$('sa').value;
+ const cap=PI*(D/2)**2*H*1000,uso=h*5*30;let n=0;const R=[];
+ // começa vazia; repete o ano duas vezes para chegar ao regime (o 2º ano é o mostrado)
+ for(let v=0;v<2;v++)for(let i=0;i<12;i++){const ent=0.8*A*chuva[i];let x=n+ent,tr=0;if(x>cap){tr=x-cap;x=cap;}let falta=0;if(x>=uso)x-=uso;else{falta=uso-x;x=0;}n=x;if(v)R.push({ent,tr,falta,n});}
+ return {C,L,A,h,D,H,cap,uso,R};}
+
+function draw(){const S=simula();
+ $('lc').textContent=`comprimento do telhado: ${S.C} m`;$('ll').textContent=`largura do telhado: ${S.L} m`;
+ $('lh').textContent=`canteiros: ${S.h} m²`;$('ld').textContent=`diâmetro: ${nf(S.D,2)} m`;$('la').textContent=`altura: ${nf(S.H,2)} m`;
+ const i=+$('sm').value,r=S.R[i];$('lm').textContent=`mês: ${NM[i]} · chuva ${chuva[i]} mm`;
+ const s=G.svg($('fig'),640,330);
+ // barras do ano: entrada (azul), uso (linha verde)
+ const mx=Math.max(S.uso,...S.R.map(x=>x.ent),1),bx=20,bw=26,base=290,hh=200;
+ S.R.forEach((x,j)=>{const hgt=x.ent/mx*hh;G.el('rect',{x:bx+j*32,y:base-hgt,width:bw,height:hgt,rx:4,fill:j===i?AZ:'#BFDBFE'},s);
+  tx(s,bx+j*32+bw/2,base+16,NM[j],{'font-size':11,fill:j===i?NV:'#9CA3AF','font-weight':j===i?700:400});
+  if(x.falta>0)tx(s,bx+j*32+bw/2,base-hgt-6,'!',{fill:VM,'font-size':15});});
+ const yu=base-S.uso/mx*hh;G.el('line',{x1:bx-6,y1:yu,x2:bx+12*32,y2:yu,stroke:VE,'stroke-width':2.5,'stroke-dasharray':'6 4'},s);
+ tx(s,bx+12*32-2,yu-6,'rega do mês',{fill:VE,'font-size':11,'text-anchor':'end'});
+ tx(s,bx,24,'litros captados por mês',{fill:AZ,'font-size':12,'text-anchor':'start'});
+ // cisterna
+ const cx=530,cb=290,k=Math.min(70/(S.D/2),190/S.H),rr=S.D/2*k,ht=S.H*k,f=r.n/S.cap;
+ G.el('rect',{x:cx-rr,y:cb-ht,width:2*rr,height:ht,fill:'rgba(245,247,251,.6)'},s);
+ G.el('rect',{x:cx-rr,y:cb-ht*f,width:2*rr,height:ht*f,fill:'rgba(147,197,253,.85)'},s);
+ G.el('ellipse',{cx,cy:cb,rx:rr,ry:rr*0.32,fill:'#FDE3CC',stroke:LA,'stroke-width':2},s);
+ if(f>0)G.el('ellipse',{cx,cy:cb-ht*f,rx:rr,ry:rr*0.32,fill:'#93C5FD',stroke:AZ,'stroke-width':1.5},s);
+ G.el('line',{x1:cx-rr,y1:cb,x2:cx-rr,y2:cb-ht,stroke:NV,'stroke-width':2},s);G.el('line',{x1:cx+rr,y1:cb,x2:cx+rr,y2:cb-ht,stroke:NV,'stroke-width':2},s);
+ G.el('ellipse',{cx,cy:cb-ht,rx:rr,ry:rr*0.32,fill:'none',stroke:NV,'stroke-width':2},s);
+ tx(s,cx,cb+rr*0.32+18,`${nf(r.n,0)} L de ${nf(S.cap,0)} L`,{fill:AZ,'font-size':12});
+ $('pas').innerHTML=`<div>telhado: <span class="la">${S.C} · ${S.L} = ${S.A} m²</span></div>
+ <div>chuva de ${NM[i]}: 0,8 · ${S.A} · ${chuva[i]} = <span class="az">${nf(r.ent,0)} L</span><small>1 mm em 1 m² = 1 L; 80% aproveitado</small></div>
+ <div>rega: ${S.h} · 5 · 30 = <span class="ve">${nf(S.uso,0)} L por mês</span></div>
+ <div>cisterna: π · ${nf(S.D/2,3)}² · ${nf(S.H,2)} ≈ ${nf(S.cap/1000,3)} m³ = <span class="rx">${nf(S.cap,0)} L</span></div>`;
+ const falt=S.R.filter(x=>x.falta>0).length,trs=S.R.reduce((a,x)=>a+x.tr,0);
+ let t;if(r.falta>0)t=`<span class="vm">Em ${NM[i]} faltaram ${nf(r.falta,0)} L para a rega.</span> `;else if(r.tr>0)t=`Em ${NM[i]} a cisterna encheu e transbordaram ${nf(r.tr,0)} L. `;else t=`Em ${NM[i]} sobraram ${nf(r.n,0)} L na cisterna. `;
+ t+=falt?`No ano, falta água em ${falt} ${falt>1?'meses':'mês'} (marcados com !). Aumente a cisterna, o telhado ou diminua a horta.`:`A horta tem água o ano todo. Ao longo do ano transbordam ${nf(trs,0)} L.`;
+ msg('m',t,r.falta>0?'bad':(falt?'info':'ok'));}
+['sc','sl','sh','sd','sa','sm'].forEach(i=>$(i).oninput=draw);montaMeses();draw();
+
+// abas
+['sim','des'].forEach(t=>$('tab-'+t).onclick=()=>{['sim','des'].forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});});
+
+// desafio
+let ac=0,tt=0,Q=null;
+function novo(){const tipo=pick(['litros','altura','mm','cerca']);
+ if(tipo==='litros'){const c=pick([8,10,12,15,20]),l=pick([6,8,10,12]),m=pick([20,30,40,50,80,120]);Q={en:`Um telhado de ${c} m × ${l} m recebe ${m} mm de chuva. Aproveitando 80%, quantos litros vão para a cisterna?`,p:'litros',r:0.8*c*l*m,tol:0.5,
+  sol:`Área: ${c} · ${l} = ${c*l} m². Cada mm dá 1 L por m²: 0,8 · ${c*l} · ${m} = ${nf(0.8*c*l*m,0)} L.`};}
+ else if(tipo==='altura'){const d=pick([1,1.2,1.5,2]),v=pick([2000,3000,4000,5000]),r=d/2,h=v/1000/(PI*r*r);Q={en:`Uma cisterna cilíndrica tem ${nf(d,1)} m de diâmetro e deve guardar ${nf(v,0)} L. Qual deve ser a altura, em metros (duas casas)?`,p:'altura (m)',r:h,tol:0.015,
+  sol:`${nf(v,0)} L = ${nf(v/1000,0)} m³. π · ${nf(r,2)}² · h = ${nf(v/1000,0)}, então h = ${nf(v/1000,0)} : ${nf(PI*r*r,3)} ≈ ${nf(h,2)} m.`};}
+ else if(tipo==='mm'){const a=pick([40,60,80,100,120]),v=pick([1200,2400,3600,4800]);const m=v/a;Q={en:`Um telhado de ${a} m² enche uma caixa de ${nf(v,0)} L (sem perdas). Quantos milímetros de chuva foram precisos?`,p:'mm',r:m,tol:0.05,
+  sol:`Cada mm dá ${a} L nesse telhado: ${nf(v,0)} : ${a} = ${nf(m,1)} mm.`};}
+ else{const c=pick([5,6,8,10]),l=pick([3,4,5,6]),pt=pick([1,1.2,1.5]);Q={en:`A horta fica num terreno de ${c} m × ${l} m. Quantos metros de tela cercam o terreno, deixando um portão de ${nf(pt,1)} m?`,p:'metros de tela',r:2*(c+l)-pt,tol:0.01,
+  sol:`Perímetro: 2 · (${c} + ${l}) = ${2*(c+l)} m. Sem o portão: ${2*(c+l)} − ${nf(pt,1)} = ${nf(2*(c+l)-pt,1)} m.`};}
+ $('enun').innerHTML=`<div>${Q.en}</div>`;$('lp').textContent=Q.p;$('resp').value='';$('ok').disabled=false;msg('dm','');}
+$('ok').onclick=()=>{const v=parseFloat(String($('resp').value).replace(',','.'));if(isNaN(v)){msg('dm','Escreva um número.','info');return;}
+ const ok=Math.abs(v-Q.r)<=Math.max(Q.tol,Math.abs(Q.r)*0.005);tt++;if(ok)ac++;$('placar').textContent=`Acertos: ${ac} de ${tt}`;$('ok').disabled=true;
+ msg('dm',(ok?'Isso! ':'Ainda não. ')+Q.sol,ok?'ok':'bad');};
+$('novo').onclick=novo;novo();
+</script>
+</body>
+</html>
