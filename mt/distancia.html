@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A distância entre dois pontos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A distância entre dois pontos</h1></header>
+<main>
+<div class="card"><h2>Pitágoras na mesa da CNC</h2><p class="muted" style="margin-top:0">Quando a ferramenta vai de A até B em linha reta, ela percorre a hipotenusa de um triângulo retângulo. Os catetos são quanto ela anda em X e em Y. Mude os dois pontos e veja a conta: d² = ΔX² + ΔY².</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx1"><b>X de A</b><input type="range"><span></span></div><div class="sl" id="sy1"><b>Y de A</b><input type="range"><span></span></div><div class="sl" id="sx2"><b>X de B</b><input type="range"><span></span></div><div class="sl" id="sy2"><b>Y de B</b><input type="range"><span></span></div><div class="kpi"><div>ΔX e ΔY<b id="k1"></b></div><div>d²<b id="k2"></b></div><div class="o">Distância d<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const X1=SL('sx1',0,100,5,10,()=>draw(),v=>v),Y1=SL('sy1',0,100,5,10,()=>draw(),v=>v),X2=SL('sx2',0,100,5,40,()=>draw(),v=>v),Y2=SL('sy2',0,100,5,30,()=>draw(),v=>v);
+const dx=()=>X2.get()-X1.get(),dy=()=>Y2.get()-Y1.get(),d2=()=>dx()**2+dy()**2,d=()=>Math.sqrt(d2());
+MIS.def(()=>[
+ ['Ponha A em <b>(20, 20)</b> e B em <b>(60, 50)</b>. Qual a distância?',()=>X1.get()==20&&Y1.get()==20&&X2.get()==60&&Y2.get()==50,'ΔX = 60 − 20 = 40; ΔY = 50 − 20 = 30. d² = 1 600 + 900 = 2 500; d = 50 mm.',()=>'A('+X1.get()+', '+Y1.get()+'), B('+X2.get()+', '+Y2.get()+').'],
+ ['Meça a <b>diagonal</b> do molde: de <b>(20, 20)</b> a <b>(60, 60)</b>.',()=>X1.get()==20&&Y1.get()==20&&X2.get()==60&&Y2.get()==60,'ΔX = ΔY = 40. d² = 1 600 + 1 600 = 3 200; d = √3 200 ≈ 56,57 mm.',()=>'d agora: '+vg(r2(d()))+' mm.'],
+ ['Com A em <b>(0, 0)</b>, ache um ponto B a exatamente <b>100 mm</b> de A, sem estar sobre um eixo.',()=>X1.get()==0&&Y1.get()==0&&d2()==10000&&dx()!=0&&dy()!=0,'Os pares (60, 80) e (80, 60) funcionam: 3 600 + 6 400 = 10 000, e √10 000 = 100.',()=>X1.get()!=0||Y1.get()!=0?'Ponha A em (0, 0).':'d agora: '+vg(r2(d()))+' mm.']]);
+function draw(){const W=340,H=260,ox=30,oy=230,k=2.1,X=x=>ox+x*k,Y=y=>oy-y*k;let s=RC(0,0,W,H,'#fff','rx="10"');
+ for(let i=0;i<=100;i+=10)s+=LN(X(i),Y(0),X(i),Y(100),GRAYL,0.5)+LN(X(0),Y(i),X(100),Y(i),GRAYL,0.5);
+ s+=LN(X(0),Y(0),X(102),Y(0),NAVY,1.5)+LN(X(0),Y(0),X(0),Y(102),NAVY,1.5);
+ const a=[X1.get(),Y1.get()],b=[X2.get(),Y2.get()];s+=LN(X(a[0]),Y(a[1]),X(b[0]),Y(a[1]),BLUE,2,'5 3')+LN(X(b[0]),Y(a[1]),X(b[0]),Y(b[1]),BLUE,2,'5 3');
+ s+=LN(X(a[0]),Y(a[1]),X(b[0]),Y(b[1]),ORANGE,3)+CIR(X(a[0]),Y(a[1]),5,NAVY)+CIR(X(b[0]),Y(b[1]),5,NAVY)+TX(X(a[0])-6,Y(a[1])+14,'A',{fs:10})+TX(X(b[0])+8,Y(b[1])-6,'B',{fs:10,a:'start'});
+ if(dx())s+=TX((X(a[0])+X(b[0]))/2,Y(a[1])+(dy()>=0?14:-6),'ΔX = '+Math.abs(dx()),{fs:9,c:BLUE});if(dy())s+=TX(X(b[0])+(dx()>=0?6:-6),(Y(a[1])+Y(b[1]))/2,'ΔY = '+Math.abs(dy()),{fs:9,c:BLUE,a:dx()>=0?'start':'end'});
+ s+=TX(W-12,24,'d = √('+fmt(dx()**2)+' + '+fmt(dy()**2)+') ≈ '+vg(r2(d()))+' mm',{fs:10,a:'end',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=Math.abs(dx())+' e '+Math.abs(dy());$('k2').textContent=fmt(d2());$('k3').textContent=vg(r2(d()))+' mm';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
