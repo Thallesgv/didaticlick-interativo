@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parar antes da parede · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>Parar antes da parede</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O robô anda em direção à parede e lê o ultrassom de tempos em tempos. Quando a leitura fica abaixo do limite, ele manda parar, mas ainda escorrega um pouco. Ajuste os números e veja se ele bate.</p>
+<div class="duas">
+<label>Velocidade: <b id="lv"></b><input type="range" id="v" min="5" max="40" step="1" value="20"></label>
+<label>Tempo entre leituras: <b id="li"></b><input type="range" id="i" min="60" max="800" step="20" value="300"></label>
+<label>Limite (parar se d &lt; ...): <b id="ll"></b><input type="range" id="l" min="3" max="40" step="1" value="10"></label>
+<label>Escorregão depois do parar: <b id="le"></b><input type="range" id="e" min="0" max="0.3" step="0.01" value="0.1"></label>
+</div>
+<label style="margin:4px 0"><input type="checkbox" id="ruido"> leituras com ruído (±3 cm)</label> <label style="margin:4px 0"><input type="checkbox" id="media"> usar a média de 3 leituras</label>
+<canvas id="cv" width="800" height="200"></canvas>
+<div class="row" style="margin-top:10px"><button id="go" class="or">▶ Andar</button></div>
+<div class="read"><div>anda entre leituras<b id="rA"></b></div><div>parou a<b id="rP"></b></div><div>resultado<b id="rR"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Leituras e gráfico</h2><canvas id="gr" width="800" height="300"></canvas><table class="t" id="tab"></table></div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com 20 cm/s e 300 ms entre leituras, quanto o robô anda entre uma leitura e outra? Qual o menor limite seguro?</li><li>Os pontos do gráfico ficam numa reta? Calcule a inclinação. O que ela representa?</li><li>Ligue o ruído. Por que o robô às vezes para longe demais? A média de 3 leituras ajuda?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d'),gr=$('gr'),g=gr.getContext('2d');const D0=100;let run=null;
+function sim(){const v=+$('v').value,I=+$('i').value/1000,L=+$('l').value,E=+$('e').value,rui=$('ruido').checked,med=$('media').checked;
+ let d=D0,t=0,lt=[],parou=null;const seed=[...'robo'].map(ch=>ch.charCodeAt(0));let k=0;const rnd=()=>{k++;return Math.sin(k*12.9898+v*78.233+I*37.7)*43758.5453%1;};
+ while(d>0&&t<30){const ls=[0,1,2].map(()=>d+(rui?Math.round((rnd())*3*2)/2:0)).slice(0,med?3:1);const lido=ls.reduce((a,b)=>a+b,0)/ls.length;lt.push([t,d,lido]);
+  if(lido<L){parou=d;break;}const dn=d-v*I;if(dn<=0){d=0;t+=d/v;break;}d=dn;t+=I;}
+ let fim=parou===null?0:Math.max(0,parou-v*E);return{v,I,L,E,lt,parou,fim,bateu:parou===null||fim<=0};}
+function draw(prog){const s=sim();$('lv').textContent=s.v+' cm/s';$('li').textContent=$('i').value+' ms';$('ll').textContent=s.L+' cm';$('le').textContent=fmt(s.E,2)+' s';
+ $('rA').textContent=fmt(s.v*s.I,1)+' cm';$('rP').textContent=s.bateu?'—':fmt(s.fim,1)+' cm';$('rR').textContent=s.bateu?'BATEU':'parou';
+ const n=prog===undefined?s.lt.length:Math.min(prog,s.lt.length),x0=40,xp=760,sc=(xp-x0)/D0,X=d=>xp-d*sc;
+ c.clearRect(0,0,800,200);c.fillStyle='#9A5B2E';c.fillRect(xp,20,16,160);c.strokeStyle='#0E2354';c.beginPath();c.moveTo(x0,170);c.lineTo(xp,170);c.stroke();
+ c.fillStyle='#6B7280';c.font='11px Poppins';c.textAlign='center';for(let k=0;k<=D0;k+=10){c.beginPath();c.moveTo(X(k),166);c.lineTo(X(k),174);c.stroke();c.fillText(k,X(k),188);}
+ c.strokeStyle='#E53935';c.setLineDash([5,4]);c.beginPath();c.moveTo(X(s.L),30);c.lineTo(X(s.L),170);c.stroke();c.setLineDash([]);c.fillStyle='#E53935';c.fillText('limite '+s.L+' cm',X(s.L),26);
+ for(let j=0;j<n;j++){c.fillStyle='#F78D33';c.beginPath();c.arc(X(s.lt[j][1]),150,4,0,7);c.fill();}
+ const dAt=n>=s.lt.length?(s.bateu?0:s.fim):s.lt[n-1][1];const R=X(dAt);c.fillStyle='#F3F6FA';c.strokeStyle='#0E2354';c.fillRect(R-70,95,64,46);c.strokeRect(R-70,95,64,46);c.fillStyle='#23262E';c.fillRect(R-56,89,24,6);c.fillRect(R-56,141,24,6);c.fillStyle='#2457D6';c.fillRect(R-8,104,8,28);
+ // gráfico
+ g.clearRect(0,0,800,300);const L0=60,B=260,W=700,H=230,tm=Math.max(1,(s.lt.length?s.lt[s.lt.length-1][0]:1))*1.1;
+ g.strokeStyle='#E6E9F0';g.fillStyle='#6B7280';g.font='12px Poppins';g.textAlign='right';for(let d=0;d<=D0;d+=20){g.beginPath();g.moveTo(L0,B-d/D0*H);g.lineTo(L0+W,B-d/D0*H);g.stroke();g.fillText(d,L0-6,B-d/D0*H+4);}
+ g.textAlign='center';for(let t=0;t<=tm;t+=tm>8?2:1){g.fillText(t,L0+t/tm*W,B+16);}g.strokeStyle='#0E2354';g.beginPath();g.moveTo(L0,B-H);g.lineTo(L0,B);g.lineTo(L0+W,B);g.stroke();
+ g.textAlign='left';g.fillText('leitura (cm)',L0+4,B-H-6);g.textAlign='right';g.fillText('t (s)',L0+W,B+32);
+ s.lt.slice(0,n).forEach(p=>{g.fillStyle='#F78D33';g.beginPath();g.arc(L0+p[0]/tm*W,B-Math.max(0,p[2])/D0*H,5,0,7);g.fill();});
+ $('tab').innerHTML='<tr><th>leitura</th><th>t (s)</th><th>d real (cm)</th><th>lida (cm)</th></tr>'+s.lt.slice(0,Math.min(n,8)).map((p,j)=>'<tr><td>'+(j+1)+'</td><td>'+fmt(p[0],2)+'</td><td>'+fmt(p[1],1)+'</td><td>'+fmt(p[2],1)+'</td></tr>').join('')+(n>8?'<tr><td colspan=4>…</td></tr>':'');
+ if(n>=s.lt.length){$('msg').className='msg '+(s.bateu?'bad':'ok');$('msg').innerHTML=s.bateu?'<b>Bateu!</b> Entre duas leituras o robô anda '+fmt(s.v,0)+' × '+fmt(s.I,2)+' = '+fmt(s.v*s.I,1)+' cm, e ainda escorrega '+fmt(s.v,0)+' × '+fmt(s.E,2)+' = '+fmt(s.v*s.E,1)+' cm. Aumente o limite ou leia mais vezes.':
+  'Parou a '+fmt(s.fim,1)+' cm da parede. A leitura que disparou o freio foi '+fmt(s.lt[s.lt.length-1][2],1)+' cm; depois ele escorregou '+fmt(s.v,0)+' × '+fmt(s.E,2)+' = '+fmt(s.v*s.E,1)+' cm.';}
+ else{$('msg').className='msg info';$('msg').textContent='Andando…';}}
+$('go').onclick=()=>{clearInterval(run);let k=0;run=setInterval(()=>{k++;draw(k);if(k>=sim().lt.length)clearInterval(run);},Math.max(120,+$('i').value/2));};
+['v','i','l','e','ruido','media'].forEach(k=>$(k).oninput=()=>{clearInterval(run);draw();});draw();if(document.fonts)document.fonts.ready.then(()=>draw());
+
+</script>
+</body></html>

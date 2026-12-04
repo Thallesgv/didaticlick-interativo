@@ -103,5 +103,44 @@ const BAN_LIV = (() => {
         },
       },
     },
+    ban3: {
+      T: ['Como o robô sente o mundo', 'O ultrassom', 'Parar antes da parede', 'O sensor de linha', 'A cor e o para-choque', 'Projeto: o robô que desvia'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const l = R(50, 1000); return { q: `A leitura analógica deu <b>${l}</b>. Quantos volts? (2 casas)`, a: l * 5 / 1023, tol: 0.011, exp: `V = ${l} × 5 ÷ 1023 = ${l * 5} ÷ 1023 ≈ ${F(l * 5 / 1023)} V.` }; }
+          if (t == 1) { const v = P([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5]); return { q: `Que leitura a placa dá para <b>${F(v)} V</b>? (inteiro)`, a: Math.round(v * 1023 / 5), tol: 1, exp: `${F(v)} × 1023 ÷ 5 = ${F(v * 1023)} ÷ 5 ≈ ${Math.round(v * 1023 / 5)}.` }; }
+          const n = R(4, 12); return { q: `Quantos números diferentes cabem em <b>${n} bits</b>?`, a: 2 ** n, exp: `2 multiplicado por ele mesmo ${n} vezes: 2<sup>${n}</sup> = ${2 ** n}.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = R(5, 150), tt = Math.round(2 * d / 0.0343); return { q: `O eco voltou em <b>${tt} µs</b>. Qual a distância? (1 casa)`, a: tt * 0.0343 / 2, tol: 0.06, exp: `d = ${tt} × 0,0343 ÷ 2 = ${F(tt * 0.0343, 2)} ÷ 2 ≈ ${F(tt * 0.0343 / 2, 1)} cm.` }; }
+          if (t == 1) { const d = R(5, 150); return { q: `Um objeto está a <b>${d} cm</b>. Quanto tempo o eco leva para voltar? Use o atalho de 58 µs por cm.`, a: d * 58, exp: `${d} × 58 = ${d * 58} µs (pela conta exata, ${2 * d} ÷ 0,0343 ≈ ${Math.round(2 * d / 0.0343)} µs).` }; }
+          const T = R(0, 40); return { q: `Qual a velocidade do som a <b>${T} °C</b>? Use v ≈ 331,3 + 0,606 × T. (1 casa)`, a: 331.3 + 0.606 * T, tol: 0.06, exp: `0,606 × ${T} = ${F(0.606 * T, 3)}; 331,3 + ${F(0.606 * T, 3)} ≈ ${F(331.3 + 0.606 * T, 1)} m/s.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = R(10, 35), dt = P([0.06, 0.1, 0.2, 0.25, 0.3, 0.5]); return { q: `A <b>${v} cm/s</b>, lendo o sensor a cada <b>${F(dt)} s</b>, quanto o robô anda entre duas leituras? (cm)`, a: v * dt, tol: 0.01, exp: `${v} × ${F(dt)} = ${F(v * dt)} cm.` }; }
+          if (t == 1) { const b = R(20, 80), l = [b, b + R(-2, 2), b + R(-2, 2)]; const s = l.reduce((x, y) => x + y, 0); return { q: `Três leituras: <b>${l.join('; ')}</b> cm. Qual a média? (2 casas)`, a: s / 3, tol: 0.011, exp: `Soma: ${l.join(' + ')} = ${s}. Média: ${s} ÷ 3 ≈ ${F(s / 3)} cm.` }; }
+          const d0 = R(8, 15) * 10, v = R(10, 25), t1 = R(1, 3), t2 = t1 + R(1, 3); const a = d0 - v * t1, b = d0 - v * t2;
+          return { q: `Leituras: <b>${a} cm</b> em t = ${t1} s e <b>${b} cm</b> em t = ${t2} s. Qual a velocidade do robô? (cm/s)`, a: v, exp: `${a} − ${b} = ${a - b} cm em ${t2} − ${t1} = ${t2 - t1} s. ${a - b} ÷ ${t2 - t1} = ${v} cm/s.` };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const b = R(8, 30) * 5, p = R(140, 200) * 5; return { q: `Branco lê <b>${b}</b> e preto lê <b>${p}</b>. Qual o limiar pela média?`, a: (b + p) / 2, exp: `(${b} + ${p}) ÷ 2 = ${b + p} ÷ 2 = ${F((b + p) / 2, 1)}.` }; }
+          const l = [R(100, 140), R(100, 140), R(100, 140), R(100, 140)]; const s = l.reduce((x, y) => x + y, 0); return { q: `Quatro leituras no branco: <b>${l.join('; ')}</b>. Qual a média?`, a: s / 4, tol: 0.01, exp: `Soma: ${s}. ${s} ÷ 4 = ${F(s / 4)}.` };
+        },
+        5: () => {
+          const t = R(0, 1);
+          if (t == 0) { const p = R(20, 60), k = P([2, 3, 4]); return { q: `Um pulso de cor mede <b>${p} µs</b>. Se a luz que chega ao sensor cai para 1/${k}, quanto passa a medir o pulso? (µs)`, a: p * k, exp: `Pulso e luz são inversamente proporcionais: a luz divide por ${k}, o pulso multiplica por ${k}. ${p} × ${k} = ${p * k} µs.` }; }
+          const pr = R(220, 320), co = R(80, 140); return { q: `O menor pulso no preto é <b>${pr} µs</b> e o maior pulso nas cores é <b>${co} µs</b>. Qual o ESCURO pelo meio?`, a: (pr + co) / 2, exp: `(${co} + ${pr}) ÷ 2 = ${co + pr} ÷ 2 = ${F((co + pr) / 2, 1)} µs.` };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const n = R(12, 30), b = R(1, Math.floor(n / 3)); return { q: `Em 2 minutos, <b>${n}</b> desvios, <b>${b}</b> com batida. Qual a porcentagem de desvios limpos? (1 casa)`, a: (n - b) / n * 100, tol: 0.06, exp: `Limpos: ${n} − ${b} = ${n - b}. ${n - b} ÷ ${n} = ${F((n - b) / n, 4)} = ${F((n - b) / n * 100, 1)}%.` }; }
+          const d0 = R(8, 15) * 10, v = R(12, 25), alvo = R(1, 3) * 10; return { q: `A regra é d = ${d0} − ${v} × t. Em quantos segundos o robô chega a <b>${alvo} cm</b>? (2 casas)`, a: (d0 - alvo) / v, tol: 0.011, exp: `${alvo} = ${d0} − ${v}t; ${v}t = ${d0 - alvo}; t = ${d0 - alvo} ÷ ${v} ≈ ${F((d0 - alvo) / v)} s.` };
+        },
+      },
+    },
   };
 })();
