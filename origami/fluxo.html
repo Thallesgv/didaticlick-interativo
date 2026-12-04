@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Execute o fluxograma · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/origami.js?v=1"></script><script src="../data/ori_modelos.js?v=1"></script>
+<style>.chips button{padding:5px 11px;font-size:13px;margin:2px}.lado{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.lado>div{flex:1 1 280px}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Algoritmos</div><h1 id="titulo">Execute o fluxograma</h1></header>
+<main>
+<div class="card"><div class="chips" id="mods"></div>
+<p class="muted" style="margin-top:4px">O passo aceso (contorno laranja) é o que o "computador" está executando. A cada toque, ele segue a seta e faz a dobra no papel.</p>
+<div class="lado"><div id="fx"></div><div><div id="papel"></div><p id="txt" style="font-size:16px;line-height:1.45;text-align:center"></p></div></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="alt" id="ant">◀ Voltar</button><button id="prox">Executar o próximo ▶</button><button class="alt" id="auto">▶▶ Automático</button><button class="alt" id="ini">⟲ Recomeçar</button></div>
+<label style="display:block;text-align:center;margin-top:8px">Velocidade <input type="range" id="vel" min="1" max="5" value="2"></label></div>
+<div class="card"><h2>Bagunce a ordem</h2><p class="muted">Toque em dois passos para trocar a ordem deles e veja o que acontece com o modelo. Alguns pares podem trocar sem problema (são independentes); outros estragam tudo.</p>
+<div id="ordem" class="chips"></div><div class="row" style="margin-top:6px"><button class="alt" id="desf">Voltar à ordem certa</button></div><div id="cmp"></div></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const qs=new URLSearchParams(location.search);let nome=qs.get('m');if(!ORI_MODELOS[nome])nome=Object.keys(ORI_MODELOS)[0];
+let M,ordem,est,cx,k=0,cor,timer=null,sel=null;
+function modelo(){return {...M,passos:ordem.map(j=>M.passos[j])};}
+function carrega(n){nome=n;M=ORI_MODELOS[n];ordem=M.passos.map((_,j)=>j);cor=ORI_CORES[M.cor];$('titulo').textContent='Fluxograma: '+M.nome;
+ $('mods').innerHTML=Object.entries(ORI_MODELOS).map(([q,m])=>`<button class="${q==n?'':'alt'}" data-k="${q}">${m.nome}</button>`).join('');
+ document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','?m='+b.dataset.k);carrega(b.dataset.k);});refaz();}
+function refaz(){const mm=modelo();est=ORI.executa(mm);cx=ORI.uniao(est.concat(ORI.executa(M)));k=0;desenha();lista();compara();}
+function desenha(){const mm=modelo(),nos=ORI.fluxoModelo(mm),n=mm.passos.length;
+ // nó aceso: 0 início, 1 entrada, 2..n+1 passos, n+2 saída, n+3 fim
+ $('fx').innerHTML=ORI.fluxo(nos,k,{W:300,wn:210});
+ const ip=Math.max(0,Math.min(n,k-2)),e=est[Math.min(est.length-1,Math.max(0,k-2))];
+ const s=(k>=2&&k<n+2)?mm.passos[k-2]:null;
+ $('papel').innerHTML=ORI.svg(e.f,e.v,{W:300,H:300,caixa:cx,cor,passo:s});
+ $('txt').innerHTML=k==0?'Comece pelo INÍCIO.':k==1?'Entrada: '+M.entrada+'.':s?`<b>Passo ${k-1}.</b> ${s.texto}`:k==n+2?'<b>Saída:</b> o modelo está pronto.':'<b>FIM.</b> O algoritmo terminou.';}
+function passo(d){const n=ordem.length+3;k=Math.max(0,Math.min(n,k+d));desenha();if(k==n&&timer){clearInterval(timer);timer=null;}}
+$('prox').onclick=()=>passo(1);$('ant').onclick=()=>passo(-1);$('ini').onclick=()=>{k=0;desenha();};
+$('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;return;}if(k>=ordem.length+3)k=0;timer=setInterval(()=>passo(1),1600/+$('vel').value);};
+function lista(){$('ordem').innerHTML=ordem.map((j,p)=>`<button class="${sel===p?'':'alt'}" data-p="${p}">${p+1}. ${M.passos[j].curto}</button>`).join('<br>');
+ document.querySelectorAll('#ordem button').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;if(sel===null){sel=p;lista();return;}
+  if(sel!==p){[ordem[sel],ordem[p]]=[ordem[p],ordem[sel]];}sel=null;refaz();});}
+function compara(){const a=ORI.executa(M).pop(),b=est[est.length-1];const W=150;
+ const igual=JSON.stringify(ordem)==JSON.stringify(M.passos.map((_,j)=>j));
+ const area=f=>f.reduce((s,fc)=>s+Math.abs(fc.p.reduce((t,q,i)=>{const r=fc.p[(i+1)%fc.p.length];return t+q[0]*r[1]-r[0]*q[1];},0))/2,0);
+ const mesma=Math.abs(area(a.f)-area(b.f))<1e-6&&JSON.stringify(a.caixa().map(v=>v.toFixed(4)))==JSON.stringify(b.caixa().map(v=>v.toFixed(4)))&&a.f.filter(f=>f.cor).length==b.f.filter(f=>f.cor).length;
+ $('cmp').innerHTML=`<div class="lado" style="margin-top:8px"><div style="text-align:center">${ORI.svg(a.f,a.v,{W,H:W,caixa:cx,cor})}<b>ordem certa</b></div><div style="text-align:center">${ORI.svg(b.f,b.v,{W,H:W,caixa:cx,cor})}<b>a sua ordem</b></div></div>`+
+ (igual?'':`<div class="msg ${mesma?'ok':'bad'}">${mesma?'O modelo ficou igual: os passos que você trocou são <b>independentes</b>.':'O modelo ficou diferente: os passos trocados são <b>dependentes</b>, a ordem importa.'}</div>`);}
+$('desf').onclick=()=>{ordem=M.passos.map((_,j)=>j);sel=null;refaz();};
+carrega(nome);
+})();
+</script>
+</body>
+</html>

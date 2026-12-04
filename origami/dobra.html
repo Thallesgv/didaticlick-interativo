@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dobre passo a passo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/origami.js?v=1"></script><script src="../data/ori_modelos.js?v=1"></script>
+<style>.chips button{padding:5px 11px;font-size:13px;margin:2px}.passo{font-size:17px;line-height:1.45;min-height:52px}.info b{color:#F7821F}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Algoritmos</div><h1 id="titulo">Dobre passo a passo</h1></header>
+<main>
+<div class="card"><div class="chips" id="mods"></div>
+<p class="passo" id="txt"></p>
+<div id="papel"></div>
+<input type="range" id="sl" min="0" value="0" style="width:100%;margin-top:6px">
+<div class="row" style="justify-content:center;margin-top:8px"><button class="alt" id="ant">◀ Voltar</button><button id="prox">Próximo passo ▶</button><button class="alt" id="ini">⟲ Recomeçar</button></div>
+<p class="muted info" id="info" style="text-align:center"></p></div>
+<div class="card"><h2>Mexa no que quiser</h2>
+<div class="row" style="flex-wrap:wrap;gap:12px;align-items:center">
+<label>Cor do papel <select id="cor"></select></label>
+<label><input type="checkbox" id="lin" checked> mostrar linha e seta da próxima dobra</label>
+<label><input type="checkbox" id="anim" checked> animar a dobra</label>
+<label><input type="checkbox" id="verso"> ver o modelo por trás</label></div>
+<p class="muted">A linha <b style="color:#F7821F">tracejada laranja</b> é uma dobra de vale (o papel vem para a frente). A linha <b>azul de traço e ponto</b> é uma dobra de montanha (vai para trás). Toque no papel para contar as camadas naquele ponto.</p></div>
+<div class="card"><h2>O algoritmo</h2><ol id="lista" style="line-height:1.6;padding-left:22px"></ol></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const qs=new URLSearchParams(location.search);let nome=qs.get('m');if(!ORI_MODELOS[nome])nome=Object.keys(ORI_MODELOS)[0];
+let M,est,cx,i=0,cor,anim=null;
+Object.entries(ORI_CORES).forEach(([k,v])=>{$('cor').innerHTML+=`<option value="${v}">${k}</option>`;});
+function carrega(n){nome=n;M=ORI_MODELOS[n];est=ORI.executa(M);cx=ORI.uniao(est);i=0;cor=ORI_CORES[M.cor]||'#D7263D';$('cor').value=cor;
+ $('titulo').textContent=M.nome;document.title=M.nome+' · DidatiClick';$('sl').max=M.passos.length;
+ $('lista').innerHTML=M.passos.map((s,k)=>`<li data-k="${k}" style="cursor:pointer">${s.texto}</li>`).join('');
+ document.querySelectorAll('#lista li').forEach(li=>li.onclick=()=>vai(+li.dataset.k));
+ $('mods').innerHTML=Object.entries(ORI_MODELOS).map(([k,m])=>`<button class="${k==n?'':'alt'}" data-k="${k}">${m.nome}</button>`).join('');
+ document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','?m='+b.dataset.k);carrega(b.dataset.k);});
+ desenha();}
+function papelSvg(fac,vin,passo){let f=fac;if($('verso').checked){f=fac.map(fc=>({...fc,p:fc.p.map(q=>[-q[0],q[1]]),cor:!fc.cor,z:-fc.z}));}
+ return ORI.svg(f,$('verso').checked?[]:vin,{W:360,H:360,caixa:$('verso').checked?[-cx[2],cx[1],-cx[0],cx[3]]:cx,cor,passo:$('verso').checked?null:passo,mostrarLinha:$('lin').checked,seta:$('lin').checked});}
+function desenha(){const e=est[i],s=M.passos[i];
+ $('papel').innerHTML=papelSvg(e.f,e.v,s);
+ $('txt').innerHTML=i<M.passos.length?`<b>Passo ${i+1} de ${M.passos.length}.</b> ${s.texto}`:`<b>Pronto!</b> O algoritmo terminou: ${M.passos.length} passos.`;
+ $('sl').value=i;document.querySelectorAll('#lista li').forEach((li,k)=>{li.style.fontWeight=k==i?'700':'400';li.style.color=k==i?'#F7821F':'';});
+ const nc=e.f.length;$('info').innerHTML=`Partes de papel à vista: <b>${nc}</b> · dobras feitas: <b>${i}</b>`;
+ $('papel').querySelector('svg').onclick=ev=>conta(ev);}
+function conta(ev){const sv=$('papel').querySelector('svg'),r=sv.getBoundingClientRect(),W=360,mg=18,[x0,y0,x1,y1]=cx;
+ const e=Math.min((W-2*mg)/(x1-x0),(W-2*mg)/(y1-y0)),ox=W/2-e*(x0+x1)/2,oy=W/2+e*(y0+y1)/2;
+ const sx=(ev.clientX-r.left)*W/r.width,sy=(ev.clientY-r.top)*W/r.height;let x=(sx-ox)/e;const y=(oy-sy)/e;if($('verso').checked)x=-x;
+ const n=est[i].camadas([x,y]);$('info').innerHTML=n?`Neste ponto há <b>${n}</b> camada${n>1?'s':''} de papel.`:'Aqui não tem papel.';}
+function vai(k){if(anim)return;k=Math.max(0,Math.min(M.passos.length,k));
+ const s=M.passos[i];if(k==i+1&&$('anim').checked&&(s.acao=='vale'||s.acao=='montanha')){let t=0;const e=est[i];
+  anim=setInterval(()=>{t+=0.05;if(t>=1){clearInterval(anim);anim=null;i=k;desenha();return;}
+   $('papel').innerHTML=papelSvg(e.parcial(s.a,s.b,s.acao,s.quais,t),[],null);},30);return;}
+ i=k;desenha();}
+$('prox').onclick=()=>vai(i+1);$('ant').onclick=()=>vai(i-1);$('ini').onclick=()=>vai(0);$('sl').oninput=()=>vai(+$('sl').value);
+$('cor').onchange=()=>{cor=$('cor').value;desenha();};['lin','verso'].forEach(k=>$(k).onchange=desenha);
+carrega(nome);
+})();
+</script>
+</body>
+</html>
