@@ -6,13 +6,15 @@
 <link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
 <script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/origami.js?v=2"></script><script src="../data/ori_modelos.js?v=2"></script>
 <style>.chips button{padding:5px 11px;font-size:13px;margin:2px}.lado{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.lado>div{flex:1 1 280px}
-.vars{display:inline-block;background:#0E2354;color:#fff;border-radius:10px;padding:6px 14px;font-weight:700;font-size:18px;margin:4px}.vars b{color:#F7821F}</style>
+.vars{display:inline-block;background:#0E2354;color:#fff;border-radius:10px;padding:6px 14px;font-weight:700;font-size:18px;margin:4px}.vars b{color:#F7821F}
+.ps{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;background:#F6F8FC;border:1px solid #D7DEEA;border-radius:10px;padding:10px 12px;white-space:pre;overflow-x:auto}
+.ps div{border-radius:5px;padding:0 4px}.ps .on{background:#F7821F;color:#fff}.ps .on b{color:#fff}.ps b{color:#0E2354}.ps i{color:#8a94a6;font-style:normal}</style>
 </head>
 <body>
 <header><div class="brand">Didati<b>Click</b> · Origami e Algoritmos</div><h1 id="titulo">Programa de dobra</h1></header>
 <main>
-<div class="card"><div class="chips" id="mods"></div>
-<p class="muted" style="margin-top:4px">O "computador" executa o fluxograma: o passo aceso é o atual. Nas perguntas, <b>você</b> responde. Nos laços, ele confere a variável sozinho.</p>
+<div class="card"><div class="chips" id="mods"></div><div class="chips" id="vistas" style="margin-top:4px"></div>
+<p class="muted" style="margin-top:4px">O "computador" executa o fluxograma (ou o pseudocódigo): o passo aceso é o atual. Nas perguntas, <b>você</b> responde. Nos laços, ele confere a variável sozinho.</p>
 <div class="lado"><div id="fx"></div><div><div id="papel"></div><div id="vars" style="text-align:center"></div><p id="txt" style="font-size:16px;line-height:1.45;text-align:center"></p><div id="resp" style="text-align:center"></div></div></div>
 <div class="row" style="justify-content:center;margin-top:8px"><button id="prox">Executar o próximo ▶</button><button class="alt" id="auto">▶▶ Automático</button><button class="alt" id="ini">⟲ Recomeçar</button></div>
 <label style="display:block;text-align:center;margin-top:8px">Velocidade <input type="range" id="vel" min="1" max="6" value="2"></label>
@@ -31,10 +33,31 @@ function caixa(){ // caixa que cabe todos os caminhos: o caminho principal e cad
   PR.nos.slice(0,ate).forEach(n=>{if(n.passos)faz(n.passos);});if(extra)faz(extra);};
  roda(PR.nos.length);PR.nos.forEach((n,i)=>{if(n.ladoPassos)roda(i,n.ladoPassos);});
  const m=Math.max(c[2]-c[0],c[3]-c[1])*0.08;return [c[0]-m,c[1]-m,c[2]+m,c[3]+m];}
+let vista=qs.get('v')=='pseudo'?'pseudo':'fluxo';
+function pseudo(){ // o mesmo gerador do livro (programas.pseudo): lista de linhas {nv,t,no,lado}
+ const nos=PR.nos,out=[{nv:0,t:'algoritmo "'+PR.nome+'"',no:null},{nv:0,t:'início',no:0}],loops={};let ja=false;
+ nos.forEach((n,i)=>{if(n.tipo=='dec'&&n.volta!=null)loops[n.volta]=i;});
+ const mi=t=>t[0].toLowerCase()+t.slice(1);
+ const bloco=(a,b,nv)=>{let i=a;while(i<b){
+  if(loops[i]!=null&&!(i==a&&loops[i]==b)){const j=loops[i];out.push({nv,t:'faça',no:null});bloco(i,j,nv+1);out.push({nv,t:'enquanto '+nos[j].txt.replace(/\?$/,''),no:j});i=j+1;continue;}
+  const n=nos[i];
+  if(n.tipo=='dec'&&n.junta!=null){ja=true;const j=n.junta,ld={nv:nv+1,t:mi(n.lado[0]),no:i,lado:true};out.push({nv,t:'se '+mi(n.txt.replace(/\?$/,''))+' então',no:i});
+   if((n.lado_se||'não')=='sim'){out.push(ld);out.push({nv,t:'senão',no:i});bloco(i+1,j,nv+1);}else{bloco(i+1,j,nv+1);out.push({nv,t:'senão',no:i});out.push(ld);}
+   out.push({nv,t:'fim-se',no:i});i=j;continue;}
+  if(n.tipo=='es')out.push({nv,t:(ja?'saída: ':'entrada: ')+mi(n.txt),no:i});
+  else if(n.tipo=='acao'){ja=true;out.push({nv,t:n.op?n.txt:mi(n.txt),no:i});}
+  i++;}};
+ bloco(0,nos.length,1);out.push({nv:0,t:'fim',no:nos.length-1});return out;}
+const KW=/^(algoritmo|início|fim-se|fim|faça|enquanto|se|senão|então|entrada:|saída:)(?=\s|$)|\s(então)$/g;
+function pseudoHTML(){const L=pseudo();return '<div class="ps">'+L.map(l=>{const on=l.lado?(lado===l.no):(lado===null&&l.no===pc&&!['senão','fim-se'].includes(l.t));
+ const t=l.t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(KW,(m)=>'<b>'+m+'</b>');
+ return `<div class="${on?'on':''}">${'   '.repeat(l.nv)}${t}</div>`;}).join('')+'</div>';}
+function vistas(){$('vistas').innerHTML='<span class="muted" style="margin-right:6px">Ver como:</span>'+[['fluxo','Fluxograma'],['pseudo','Pseudocódigo']].map(([k,t])=>`<button class="${k==vista?'on':''}" data-v="${k}">${t}</button>`).join('');
+ document.querySelectorAll('#vistas button').forEach(b=>b.onclick=()=>{vista=b.dataset.v;history.replaceState(null,'','?p='+nome+(vista=='pseudo'?'&v=pseudo':''));vistas();desenha();});}
 function nosDesenho(){return PR.nos.map(n=>({...n,rb:n.lado_se=='sim'?'não':'sim',rl:n.lado_se=='sim'?'sim':'não'}));}
 function carrega(k){nome=k;PR=ORI_PROGRAMAS[k];$('titulo').textContent=PR.nome;cx=caixa();
- $('mods').innerHTML=Object.entries(ORI_PROGRAMAS).map(([q,m])=>`<button class="${q==k?'':'alt'}" data-k="${q}">${m.nome}</button>`).join('');
- document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','?p='+b.dataset.k);carrega(b.dataset.k);});
+ $('mods').innerHTML=Object.entries(ORI_PROGRAMAS).map(([q,m])=>`<button class="${q==k?'on':''}" data-k="${q}">${m.nome}</button>`).join('');
+ document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','?p='+b.dataset.k+(vista=='pseudo'?'&v=pseudo':''));carrega(b.dataset.k);});vistas();
  // controles: todo número da condição vira controle
  const conds=PR.nos.map((n,i)=>[n,i]).filter(([n])=>n.cond);
  $('cfg').innerHTML=conds.length?'<h2>Mexa no programa</h2>'+conds.map(([n,i])=>`<label style="display:block;margin:6px 0">Limite do laço em "${n.txt}": <input type="range" min="1" max="12" value="${n.cond[2]}" id="lim${i}"> <b id="vl${i}">${n.cond[2]}</b></label>`).join('')+'<p class="muted">Mude o limite e rode de novo: o laço repete outra quantidade de vezes. Repare no que acontece quando ele passa de 4 (o papel já está com os quatro cantos dobrados).</p>':'<h2>Experimente</h2><p class="muted">Rode o programa várias vezes, respondendo <b>sim</b> e <b>não</b> de jeitos diferentes. O mesmo fluxograma faz modelos diferentes: descubra todos os caminhos.</p>';
@@ -42,7 +65,7 @@ function carrega(k){nome=k;PR=ORI_PROGRAMAS[k];$('titulo').textContent=PR.nome;c
  reinicia();}
 function reinicia(){if(timer){clearInterval(timer);timer=null;}papel=new ORI.Papel(PR.papel,false);pc=0;vars={};esperando=false;lado=null;passos=0;ultimo=null;desenha();}
 function faz(ps){ps.forEach(s=>{if(s.acao=='vale'||s.acao=='montanha')papel.dobra(s.a,s.b,s.acao,s.quais);else if(s.acao=='vinco')papel.vinca(s.a,s.b);else if(s.acao=='gire')papel.gire(s.graus);ultimo=s;});}
-function desenha(){const nos=nosDesenho();$('fx').innerHTML=ORI.fluxo(nos,lado===null?pc:-1,{W:300,wn:200,ativoLado:lado});
+function desenha(){const nos=nosDesenho();$('fx').innerHTML=vista=='pseudo'?pseudoHTML():ORI.fluxo(nos,lado===null?pc:-1,{W:300,wn:200,ativoLado:lado});
  $('papel').innerHTML=ORI.svg(papel.f,papel.v,{W:300,H:300,caixa:cx,cor:ORI_CORES[PR.cor]});
  $('vars').innerHTML=Object.keys(vars).length?Object.entries(vars).map(([k,v])=>`<span class="vars">${k} = <b>${v}</b></span>`).join(''):'';
  const n=PR.nos[lado!==null?lado:pc];
