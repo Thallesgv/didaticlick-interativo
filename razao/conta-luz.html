@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte a conta de luz · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.tabs button{background:#fff;color:var(--navy);border:2px solid var(--navy)}.tabs button.on{background:var(--navy);color:#fff}
+input[type=number]{font-family:inherit;font-size:18px;padding:8px 10px;border:2px solid #D7DEEA;border-radius:10px;width:100%}input[type=range]{width:100%}
+label.l{display:block;font-weight:600;color:var(--navy);margin:8px 0 4px}.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}.hide{display:none}
+.passos div{padding:6px 4px;border-bottom:1px solid #E5E7EB;font-size:16px}.passos small{color:#6B7280;display:block;font-size:13px}
+.az{color:#2457D6;font-weight:700}.la{color:#F7821F;font-weight:700}.ve{color:#15803D;font-weight:700}.vm{color:#B91C1C;font-weight:700}
+.big{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:8px 0;word-break:break-word}
+.risc{text-decoration:line-through;text-decoration-color:#B91C1C;text-decoration-thickness:2px}
+.ap{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #E5E7EB;font-size:14px}
+.ap input{font-size:15px;padding:5px 6px}.ap b{color:var(--navy)}.ap .k{text-align:right;font-weight:700;color:#2457D6}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{font-size:13px;padding:6px 10px}
+.bar{height:14px;border-radius:7px;background:#2457D6}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Razão e Proporção</div><h1>Monte a conta de luz</h1></header>
+<main>
+
+<div class="tabs"><button id="tab-sim" class="on">Minha casa</button><button id="tab-des">Desafio</button></div>
+<div id="pn-sim"><div class="card"><h2>Aparelhos</h2>
+<div class="ap"><b>aparelho</b><span class="muted">potência (W)</span><span class="muted">horas por dia</span><span class="muted" style="text-align:right">kWh no mês</span></div>
+<div id="lista"></div>
+<label class="l">dias no mês</label><input type="number" id="dias" value="30" min="1" max="31">
+<label class="l">tarifa (R$ por kWh; veja na sua conta de luz)</label><input type="number" id="tar" value="0.80" step="0.01" min="0">
+</div>
+<div class="card"><h2>A conta</h2><div class="passos" id="pas"></div><div class="big" id="tot"></div><div id="m"></div></div></div>
+<div id="pn-des" class="hide"><div class="card"><div class="placar" id="placar">Acertos: 0 de 0</div><div id="enun" class="passos"></div>
+<label class="l" id="lp"></label><input type="number" id="resp" inputmode="decimal" step="any">
+<div class="row" style="margin-top:10px"><button class="or" id="ok">OK</button><button class="alt" id="novo">Outro</button></div><div id="dm"></div></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[rnd(0,a.length-1)];
+function msg(id,t,c){$(id).innerHTML=t?`<div class="msg ${c||'info'}">${t}</div>`:'';}
+const nf=(v,c)=>{c=c??2;if(Math.abs(v)<1e-9)v=0;return (+(+v).toFixed(c)).toLocaleString('pt-BR',{maximumFractionDigits:c});};
+const num=s=>parseFloat(String(s).replace(/\s/g,'').replace(',','.'));
+let ac=0,tt=0;function placar(ok){tt++;if(ok)ac++;$('placar').textContent=`Acertos: ${ac} de ${tt}`;}
+
+const R$=v=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const AP=[["chuveiro elétrico",5500,0.5],["geladeira (motor ligado)",150,10],["TV",100,4],["lâmpada LED (5 lâmpadas de 9 W)",45,5],["ventilador",60,6],["computador",200,3],["ferro de passar",1000,0.25],["micro-ondas",1200,0.2]];
+$('lista').innerHTML=AP.map((a,i)=>`<div class="ap"><span>${a[0]}</span><input type="number" id="p${i}" value="${a[1]}" min="0"><input type="number" id="h${i}" value="${a[2]}" step="0.05" min="0" max="24"><span class="k" id="k${i}"></span></div>`).join('');
+function draw(){const d=num($('dias').value)||0,t=num($('tar').value)||0;let tot=0,mx=0,mi=0;const ks=[];
+ AP.forEach((a,i)=>{const p=num($('p'+i).value)||0,h=num($('h'+i).value)||0,k=p/1000*h*d;ks.push(k);tot+=k;$('k'+i).textContent=nf(k,1);if(k>mx){mx=k;mi=i;}});
+ $('pas').innerHTML=`<div>cada aparelho: <b>kW × horas por dia × dias</b><small>W ÷ 1 000 = kW; o kWh é quilowatt <b>vezes</b> hora</small></div>`+AP.map((a,i)=>ks[i]>0?`<div>${a[0]}: ${nf((num($('p'+i).value)||0)/1000,3)} kW × ${nf(num($('h'+i).value)||0,2)} h × ${d} = <span class="az">${nf(ks[i],1)} kWh</span><div class="bar" style="width:${Math.max(2,ks[i]/(mx||1)*100)}%"></div></div>`:'').join('');
+ $('tot').innerHTML=`${nf(tot,1)} kWh × R$ ${R$(t)} = <span class="la">R$ ${R$(tot*t)}</span>`;
+ msg('m',tot>0?`O que mais pesa: <b>${AP[mi][0]}</b> (${nf(mx/tot*100,0)}% da energia). Experimente diminuir as horas de uso dele.`:'Ligue algum aparelho.','info');}
+document.querySelectorAll('input').forEach(e=>{if(e.id!=='resp')e.oninput=draw;});draw();
+['sim','des'].forEach(t=>$('tab-'+t).onclick=()=>{['sim','des'].forEach(u=>{$('tab-'+u).classList.toggle('on',u===t);$('pn-'+u).classList.toggle('hide',u!==t);});});
+let Q;function novo(){const t=pick(['kwh','custo','tempo','pot']);
+ if(t==='kwh'){const p=pick([1000,1500,2000,4000,5000,5500]),m=pick([10,15,20,30,40]),d=30,k=p/1000*m/60*d;Q={en:`Um aparelho de ${p} W fica ligado ${m} min por dia durante ${d} dias. Quantos kWh ele gasta?`,p:'kWh',r:k,sol:`${nf(p/1000,1)} kW × ${nf(m/60,3)} h × ${d} = ${nf(k,2)} kWh.`};}
+ else if(t==='custo'){const k=pick([120,150,180,200,250]),tr=pick([0.7,0.75,0.8,0.9]);Q={en:`Uma casa gastou ${k} kWh no mês. A tarifa é R$ ${R$(tr)} por kWh. Quanto custa a energia?`,p:'reais',r:k*tr,sol:`${k} × ${R$(tr)} = R$ ${R$(k*tr)}.`};}
+ else if(t==='tempo'){const p=pick([100,200,250,500]),e=pick([2,3,4,5]);Q={en:`Quantas horas um aparelho de ${p} W precisa ficar ligado para gastar ${e} kWh?`,p:'horas',r:e/(p/1000),sol:`t = E ÷ P = ${e} ÷ ${nf(p/1000,2)} = ${nf(e/(p/1000),1)} h.`};}
+ else{const e=pick([3,6,9,12]),h=pick([2,3,4,6]);Q={en:`Um aparelho gastou ${e} kWh em ${h} h. Qual é a potência dele, em W?`,p:'watts',r:e/h*1000,sol:`P = E ÷ t = ${e} ÷ ${h} = ${nf(e/h,2)} kW = ${nf(e/h*1000,0)} W.`};}
+ $('enun').innerHTML=`<div>${Q.en}</div>`;$('lp').textContent=Q.p;$('resp').value='';$('ok').disabled=false;msg('dm','');}
+$('ok').onclick=()=>{const v=num($('resp').value);if(isNaN(v)){msg('dm','Escreva um número.');return;}const ok=Math.abs(v-Q.r)<=Math.max(0.051,Math.abs(Q.r)*0.005);placar(ok);$('ok').disabled=true;msg('dm',(ok?'Isso! ':'Ainda não. ')+Q.sol,ok?'ok':'bad');};
+$('novo').onclick=novo;novo();
+if(new URLSearchParams(location.search).get('modo')==='desafio')$('tab-des').click();
+</script></body></html>
