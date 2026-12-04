@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A equipe · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A equipe</h1></header>
+<main>
+<div class="card"><h2>Horas de cuidado e quadro de pessoal</h2><p class="muted" style="margin-top:0">Mude o número de pacientes de cada tipo de cuidado, a carga horária semanal (CHS) e o índice de segurança técnica (IST). A barra mostra as horas de enfermagem em 24 h (THE), e os bonequinhos mostram o quadro de pessoal QP = THE × KM, com KM = 7 × (1 + IST) ÷ CHS. Em laranja, os enfermeiros, pelo percentual do tipo de cuidado mais numeroso.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Cuidado mínimo (4 h)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Intermediário (6 h)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Alta dependência (10 h)</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Semi-intensivo (10 h)</b><input type="range"><span></span></div><div class="sl" id="st"><b>Intensivo (18 h)</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Carga horária semanal</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Índice de segurança técnica</b><input type="range"><span></span></div><div class="kpi"><div>THE<b id="k1"></b></div><div>KM<b id="k2"></b></div><div class="o">Quadro de pessoal<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CHS=[20,24,30,36,40,44];const f=()=>draw();
+const SM=SL('sm',0,30,1,6,f,v=>v),SI=SL('si',0,30,1,8,f,v=>v),SA=SL('sa',0,20,1,4,f,v=>v),SS=SL('ss',0,20,1,2,f,v=>v),ST=SL('st',0,20,1,0,f,v=>v),
+SC=SL('sc',0,5,1,3,f,v=>CHS[v]+' h'),SX=SL('sx',15,30,1,15,f,v=>v+'%');
+const H=[4,6,10,10,18],COR=['#CFE0F7','#5B8FD6','#FBB57A',ORANGE,'#B91C1C'],PCT=[33,33,36,42,52],NOME=['mínimo','intermediário','alta dep.','semi-int.','intensivo'];
+const N=()=>[SM.get(),SI.get(),SA.get(),SS.get(),ST.get()],THE=()=>N().reduce((s,n,i)=>s+n*H[i],0),KM=()=>7*(1+SX.get()/100)/CHS[SC.get()],QPx=()=>THE()*KM(),QP=()=>Math.ceil(QPx()-1e-9);
+const ENF=()=>{const n=N();let b=0;n.forEach((v,i)=>{if(v>=n[b])b=i});return Math.ceil(QP()*PCT[b]/100-1e-9);};
+const ALAB=()=>SM.get()==6&&SI.get()==8&&SA.get()==4&&SS.get()==2&&SX.get()==15;
+MIS.def(()=>[
+ ['Monte a <b>Ala B</b> da Marta: 6 mínimo, 8 intermediário, 4 alta dependência, 2 semi-intensivo, nenhum intensivo, CHS 36 h e IST 15%.',()=>ALAB()&&ST.get()==0&&CHS[SC.get()]==36,'THE = 132 h; KM ≈ 0,2236; QP ≈ 29,5 → 30 profissionais, 10 deles enfermeiros.',()=>'Agora: THE = '+THE()+' h e QP = '+QP()+'.'],
+ ['Na Ala B, chegam <b>2 pacientes de cuidado intensivo</b>. Quantos profissionais a mais o quadro pede?',()=>ALAB()&&ST.get()==2&&CHS[SC.get()]==36,'THE = 132 + 2 × 18 = 168 h; QP = 168 × 0,2236 ≈ 37,6 → 38. São 8 profissionais a mais.',()=>'Agora: QP = '+QP()+'.'],
+ ['Volte à Ala B (sem intensivos) e mude a carga horária para <b>30 h</b> por semana.',()=>ALAB()&&ST.get()==0&&CHS[SC.get()]==30,'KM = 8,05 ÷ 30 ≈ 0,2683; QP = 132 × 0,2683 ≈ 35,4 → 36. Quem trabalha menos horas por semana precisa de mais colegas.',()=>'Agora: CHS = '+CHS[SC.get()]+' h e QP = '+QP()+'.']]);
+function boneco(x,y,c){return CIR(x,y-17,3.6,c)+RC(x-3.6,y-13,7.2,8,c,'rx="2"')+LN(x-2,y-5,x-2.4,y,c,1.8)+LN(x+2,y-5,x+2.4,y,c,1.8);}
+function draw(){const W=340,H2=300;let s=RC(0,0,W,H2,'#fff','rx="10"');
+ const n=N(),the=THE(),k=Math.min(1.5,300/Math.max(150,the));let x=20;
+ s+=TX(20,22,'Horas de enfermagem em 24 h: THE = '+the+' h',{fs:11,a:'start'});
+ n.forEach((v,i)=>{const w=v*H[i]*k;if(w>0){s+=RC(x,32,w,26,COR[i],'stroke="#fff" stroke-width="1.5"');if(w>26)s+=TX(x+w/2,49,v*H[i],{fs:9,c:i==4?'#fff':NAVY});x+=w;}});
+ s+=TX(20,74,n.map((v,i)=>v+' '+NOME[i]).join(' · '),{fs:8.5,a:'start',c:'#6B7280'});
+ s+=TX(20,98,'QP = '+the+' × '+vg(Math.round(KM()*10000)/10000)+' ≈ '+r1(QPx())+' → '+QP()+' profissionais',{fs:11,a:'start'});
+ const q=QP(),e=ENF(),cols=15,dx=20,dy=34;for(let i=0;i<Math.min(q,120);i++){s+=boneco(26+(i%cols)*dx,138+Math.floor(i/cols)*dy,i<e?ORANGE:NAVY);}
+ if(q>120)s+=TX(W/2,292,'(mostrando 120 de '+q+')',{fs:9,c:'#6B7280'});
+ s+=TX(W-14,98,e+' enf. · '+(q-e)+' téc.',{fs:9,a:'end',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H2,s);$('k1').textContent=the+' h';$('k2').textContent=vg(Math.round(KM()*10000)/10000);$('k3').textContent=q+' ('+e+' enfermeiros)';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

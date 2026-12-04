@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O prontuário · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O prontuário</h1></header>
+<main>
+<div class="card"><h2>Sinais vitais e balanço hídrico</h2><p class="muted" style="margin-top:0">Em cima: mude a contagem do pulso, os segundos contados e a temperatura axilar. As faixas são as do protocolo para adultos (frequência cardíaca de 60 a 100 bpm). Embaixo: mude os ganhos (via oral e na veia) e as perdas (urina e outras) em 12 horas e veja o balanço.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Batimentos contados</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Segundos contados</b><input type="range"><span></span></div><div class="sl" id="st"><b>Temperatura axilar</b><input type="range"><span></span></div><div class="sl" id="so"><b>Ganho por via oral</b><input type="range"><span></span></div><div class="sl" id="se"><b>Ganho na veia (EV)</b><input type="range"><span></span></div><div class="sl" id="su"><b>Perda: urina</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Outras perdas</b><input type="range"><span></span></div><div class="kpi"><div>Frequência cardíaca<b id="k1"></b></div><div>Temperatura<b id="k2"></b></div><div class="o">Balanço<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SEG=[10,15,20,30,60];const SPu=SL('sp',0,60,1,20,()=>draw(),v=>v),SS=SL('ss',0,4,1,1,()=>draw(),v=>SEG[v]+' s'),ST=SL('st',35,41,0.1,36.5,()=>draw(),v=>vg(v)+' °C'),
+SO=SL('so',0,2000,50,600,()=>draw(),v=>v+' mL'),SE=SL('se',0,2000,50,500,()=>draw(),v=>v+' mL'),SU=SL('su',0,3000,50,1000,()=>draw(),v=>v+' mL'),SX=SL('sx',0,1000,50,0,()=>draw(),v=>v+' mL');
+const FC=()=>SPu.get()*60/SEG[SS.get()],TF=t=>t<35.5?'hipotermia':t<=36.9?'afebril':t<=37.7?'subfebril':'febre',BH=()=>SO.get()+SE.get()-SU.get()-SX.get();
+MIS.def(()=>[
+ ['Registre o pulso do <b>Miguel</b>: 24 batimentos em 15 segundos.',()=>SPu.get()==24&&SEG[SS.get()]==15,'24 × 4 = 96 bpm. (Atenção: as faixas da figura são de adulto; criança tem outras.)',()=>'Agora: '+SPu.get()+' em '+SEG[SS.get()]+' s.'],
+ ['Contando 15 segundos, ache a contagem que dá exatamente <b>100 bpm</b>.',()=>SEG[SS.get()]==15&&SPu.get()==25,'25 × 4 = 100 bpm, o limite de cima da faixa normal do adulto.',()=>'Agora: '+r1(FC())+' bpm.'],
+ ['Com os ganhos do <b>Seu Joaquim</b> (600 mL pela boca e 500 mL na veia), ache a perda de urina que deixa o balanço em <b>zero</b> (outras perdas 0).',()=>SO.get()==600&&SE.get()==500&&SX.get()==0&&BH()==0,'600 + 500 = 1 100 mL de ganhos: a urina tem de ser 1 100 mL. Com 1 450 mL, o balanço foi −350 mL.',()=>'Agora o balanço é '+BH()+' mL.']]);
+function draw(){const W=340,H=300;let s=RC(0,0,W,H,'#fff','rx="10"');
+ // pulso
+ const x0=20,w=300,fmin=30,fmax=160,X=f=>x0+w*(Math.min(fmax,Math.max(fmin,f))-fmin)/(fmax-fmin);
+ s+=TX(x0,22,'Frequência cardíaca (bpm)',{fs:11,a:'start'})+RC(x0,30,w,16,'#FDE2DC','rx="4"')+RC(X(60),30,X(100)-X(60),16,'#E6F4EA');
+ s+=TX(X(60),60,'60',{fs:9,c:'#6B7280'})+TX(X(100),60,'100',{fs:9,c:'#6B7280'})+LN(X(FC()),26,X(FC()),50,ORANGE,4)+TX(X(FC()),76,r1(FC())+' bpm',{fs:11,c:ORANGE});
+ // termômetro
+ const tmin=35,tmax=41,XT=t=>x0+w*(t-tmin)/(tmax-tmin);
+ s+=TX(x0,96,'Temperatura axilar (°C)',{fs:11,a:'start'});
+ [[35,35.5,'#DCEBFA'],[35.5,36.95,'#E6F4EA'],[36.95,37.75,'#FFF4D6'],[37.75,41,'#FDE2DC']].forEach(([a,b,c])=>s+=RC(XT(a),104,XT(b)-XT(a),16,c));
+ s+=LN(XT(ST.get()),100,XT(ST.get()),124,ORANGE,4)+TX(XT(ST.get()),138,vg(ST.get())+' · '+TF(ST.get()),{fs:11,c:ORANGE});
+ // balanço
+ const esc=w/4000,yg=180,yp=220;s+=TX(x0,166,'Balanço em 12 h (mL)',{fs:11,a:'start'});
+ s+=RC(x0,yg,SO.get()*esc,22,'#5B8FD6')+RC(x0+SO.get()*esc,yg,SE.get()*esc,22,'#CFE0F7')+TX(x0+4,yg+15,'ganhos '+(SO.get()+SE.get()),{fs:10,a:'start',c:NAVY});
+ s+=RC(x0,yp,SU.get()*esc,22,ORANGE)+RC(x0+SU.get()*esc,yp,SX.get()*esc,22,'#FBB57A')+TX(x0+4,yp+15,'perdas '+(SU.get()+SX.get()),{fs:10,a:'start',c:NAVY});
+ s+=TX(W/2,275,'balanço = '+(SO.get()+SE.get())+' − '+(SU.get()+SX.get())+' = '+(BH()>0?'+':'')+BH()+' mL',{fs:12,c:BH()<0?'#B91C1C':BH()>0?'#2457D6':'#15803D'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(FC())+' bpm';$('k2').textContent=TF(ST.get());$('k3').textContent=(BH()>0?'+':'')+BH()+' mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

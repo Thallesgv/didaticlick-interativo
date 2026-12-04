@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A cobertura · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A cobertura</h1></header>
+<main>
+<div class="card"><h2>Cobertura vacinal e homogeneidade</h2><p class="muted" style="margin-top:0">Escolha um município e mude a população-alvo (crianças de 1 ano) e o número de vacinados com a tríplice viral (arraste ou use − e +). Cada barra é a cobertura = vacinados ÷ população × 100. A linha vermelha é a meta de 95%; acima da linha tracejada de 120%, a cobertura é considerada superestimada. A homogeneidade é a porcentagem de municípios que atingiram a meta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="mu"><b>Município</b><input type="range"><span></span></div><div class="sl" id="po"><b>População-alvo</b><input type="range"><span></span></div><div class="sl" id="va"><b>Vacinados</b><input type="range"><span></span></div><div class="kpi"><div>Cobertura do município<b id="k1"></b></div><div>Faltam para 95%<b id="k2"></b></div><div class="o">Homogeneidade<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NM=['Rio Claro','Serra Azul','Pedra Branca','Lagoa Seca','Vila Nova','Bom Jardim','Itaporã','São Bento'],POP=[1250,400,620,900,300,1100,520,1600],VAC=[1100,390,590,819,304,1060,440,1570];
+let mu=0;const SMu=SL('mu',0,7,1,0,v=>{mu=v;SPo.set(POP[mu]);SVa.set(VAC[mu]);draw();},v=>NM[v]),SPo=SL('po',100,3000,1,1250,v=>{POP[mu]=v;draw();},v=>v),SVa=SL('va',0,4000,1,1100,v=>{VAC[mu]=v;draw();},v=>v);
+const CV=i=>VAC[i]/POP[i]*100,HOM=()=>NM.filter((n,i)=>CV(i)>=95).length/8*100,FALTA=i=>Math.max(0,Math.ceil(0.95*POP[i]-1e-9)-VAC[i]);
+MIS.def(()=>[
+ ['Leve <b>Rio Claro</b> (1 250 crianças) à meta de 95%, vacinando o menor número possível.',()=>POP[0]==1250&&VAC[0]==1188,'0,95 × 1 250 = 1 187,5 → 1 188 crianças: 88 a mais que as 1 100 de hoje.',()=>'Rio Claro: '+r1(CV(0))+'%.'],
+ ['Deixe a região com homogeneidade de <b>75%</b>.',()=>HOM()==75,'6 de 8 municípios com 95% ou mais: 6 ÷ 8 = 75%.',()=>'Agora: '+r1(HOM())+'%.'],
+ ['Crie um município com cobertura <b>superestimada</b> (acima de 120%).',()=>NM.some((n,i)=>CV(i)>120),'Mais doses que crianças estimadas: o denominador provavelmente está errado, ou vieram crianças de fora.',()=>'Maior cobertura: '+r1(Math.max(...NM.map((n,i)=>CV(i))))+'%.']]);
+function draw(){const W=340,H=300;let s=RC(0,0,W,H,'#fff','rx="10"');const y0=240,Y=v=>y0-180*Math.min(v,150)/150,bw=36;
+ s+=LN(20,y0,W-10,y0,NAVY,1.5);[50,100].forEach(v=>s+=TX(22,Y(v)+3,v+'%',{fs:7.5,a:'end',c:'#6B7280'}));
+ NM.forEach((n,i)=>{const x=28+i*38.5,c=CV(i);s+=RC(x,Y(c),bw-6,y0-Y(c),c>120?'#9CA3AF':c>=95?'#3FA45B':ORANGE,i==mu?'stroke="'+NAVY+'" stroke-width="2.5"':'');
+  s+=TX(x+(bw-6)/2,Y(c)-4,r1(c),{fs:8})+`<text transform="translate(${x+(bw-6)/2-4},${y0+9}) rotate(60)" font-size="7.5" font-family="Poppins" fill="${NAVY}" font-weight="${i==mu?700:500}">${n}</text>`;});
+ s+=LN(20,Y(95),W-10,Y(95),'#D9452F',1.5,'5 3')+LN(20,Y(120),W-10,Y(120),'#6B7280',1,'2 3');s+=LN(180,38,200,38,'#D9452F',1.5,'5 3')+TX(204,41,'meta 95%',{fs:8.5,a:'start',c:'#D9452F'})+LN(262,38,282,38,'#6B7280',1,'2 3')+TX(286,41,'120%',{fs:8.5,a:'start',c:'#6B7280'});
+ s+=TX(20,22,NM[mu]+': '+VAC[mu]+' ÷ '+POP[mu]+' × 100 = '+r1(CV(mu))+'%',{fs:11,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(CV(mu))+'%';$('k2').textContent=FALTA(mu)+' crianças';$('k3').textContent=r1(HOM())+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
