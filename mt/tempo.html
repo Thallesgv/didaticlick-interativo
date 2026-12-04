@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O tempo de corte · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O tempo de corte</h1></header>
+<main>
+<div class="card"><h2>Caminho, avanço e passadas</h2><p class="muted" style="margin-top:0">O avanço F diz quantos milímetros a fresa anda por minuto. Tempo de uma passada = caminho ÷ F. A placa tem 12 mm e a fresa desce um pouco por passada. Mude o avanço, a descida por passada, o número de furos e a fresa (furo de 80 × 50, cantos R10).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Avanço F</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Descida por passada</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Furos na placa</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Diâmetro da fresa</b><input type="range"><span></span></div><div class="kpi"><div>Uma passada<b id="k1"></b></div><div>Passadas por furo<b id="k2"></b></div><div class="o">Placa inteira<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SV=SL('sv',100,600,10,200,()=>draw(),v=>v+' mm/min'),SP=SL('sp',1,6,0.5,2,()=>draw(),v=>vg(v)+' mm'),SN=SL('sn',1,12,1,1,()=>draw(),v=>v),SF=SL('sf',2,20,2,8,()=>draw(),v=>v+' mm');
+const cam=()=>2*130-80+2*Math.PI*(10-SF.get()/2),t1=()=>cam()/SV.get(),np=()=>Math.ceil(12/SP.get()-1e-9),tot=()=>t1()*np()*SN.get();
+const mm=t=>{const q=Math.round(t*60);return Math.floor(q/60)+' min '+(q%60)+' s';};
+MIS.def(()=>[
+ ['Placa com <b>6 furos</b>, fresa de <b>8 mm</b>, <b>F = 300</b>, descida de <b>3 mm</b>. Quanto tempo?',()=>SN.get()==6&&SF.get()==8&&SV.get()==300&&SP.get()==3,'Passada: 217,70 ÷ 300 ≈ 0,726 min ≈ 43,5 s. 12 ÷ 3 = 4 passadas: 174 s por furo. 6 furos: ≈ 1 045 s ≈ 17,4 min.',()=>'Agora: '+mm(tot())+'.'],
+ ['Mantendo o resto, desça <b>6 mm</b> por passada. Quanto tempo agora?',()=>SN.get()==6&&SF.get()==8&&SV.get()==300&&SP.get()==6,'12 ÷ 6 = 2 passadas: metade do tempo, ≈ 8,7 min. Mas descer mais força a fresa: quem decide é o fabricante da fresa.',()=>'Agora: '+mm(tot())+'.'],
+ ['A Lúcia quer os 6 furos em <b>até 12 minutos</b>, com descida de 3 mm e fresa de 8 mm. Qual o <b>menor avanço</b> (de 10 em 10)?',()=>SN.get()==6&&SF.get()==8&&SP.get()==3&&SV.get()==440,'Caminho total: 6 × 4 × 217,70 ≈ 5 225 mm. F ≥ 5 225 ÷ 12 ≈ 435,4 mm/min: de 10 em 10, 440.',()=>'Agora: '+mm(tot())+'.']]);
+function draw(){const W=340,H=200;let s=RC(0,0,W,H,'#fff','rx="10"');const n=np();
+ s+=RC(20,40,130,60,'#E8EEF5','stroke="'+METAL_E+'"')+TX(85,30,'placa de 12 mm',{fs:9,c:NAVY});
+ for(let i=1;i<=n;i++){const y=40+Math.min(60,i*SP.get()*5);s+=LN(45,y,125,y,ORANGE,1.5,'4 3');}
+ s+=TX(20,120,n+' passadas de '+vg(SP.get())+' mm',{fs:10,a:'start',c:ORANGE});
+ for(let i=0;i<SN.get();i++){const cx=180+(i%6)*24,cy=45+Math.floor(i/6)*28;s+=`<rect x="${cx}" y="${cy}" width="20" height="13" rx="3" fill="#fff" stroke="${NAVY}"/>`;}
+ s+=TX(20,145,'passada: '+r2(cam())+' ÷ '+SV.get()+' ≈ '+r2(t1()*60)+' s',{fs:10,a:'start'})+TX(20,165,'furo: '+n+' × '+r2(t1()*60)+' ≈ '+r2(t1()*n*60)+' s',{fs:10,a:'start'});
+ s+=TX(20,188,'placa ('+SN.get()+' furos): '+mm(tot()),{fs:12,a:'start',c:tot()<=12?'#2E7D4F':NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(t1()*60)+' s';$('k2').textContent=n;$('k3').textContent=mm(tot());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
