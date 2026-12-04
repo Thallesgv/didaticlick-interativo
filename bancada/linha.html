@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguidor de linha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>Seguidor de linha</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Dois sensores olham o chão. Cada um lê de 0 a 1023: branco reflete muito (número baixo no módulo comum), preto reflete pouco (número alto). O robô compara cada leitura com o <b>limiar</b> e decide.</p>
+<div class="duas">
+<label>Leitura no branco: <b id="lb"></b><input type="range" id="b" min="40" max="500" step="10" value="120"></label>
+<label>Leitura no preto: <b id="lp"></b><input type="range" id="p" min="500" max="1000" step="10" value="910"></label>
+<label>Limiar: <b id="ll"></b><input type="range" id="l" min="0" max="1023" step="1" value="515"></label>
+<label>Luz do ambiente (soma em tudo): <b id="la"></b><input type="range" id="a" min="-300" max="300" step="10" value="0"></label>
+<label>Velocidade: <b id="lv"></b><input type="range" id="v" min="5" max="40" step="1" value="15"></label>
+<label>Distância entre os sensores: <b id="ls"></b><input type="range" id="s" min="1" max="6" step="0.5" value="3"></label>
+</div>
+<div class="row"><button id="med" class="alt">Limiar = média de branco e preto</button><button id="go" class="or">▶ Seguir</button></div>
+<canvas id="cv" width="800" height="460"></canvas>
+<div class="read"><div>sensor esquerdo<b id="rE"></b></div><div>sensor direito<b id="rD"></b></div><div>decisão<b id="rX"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com branco 120 e preto 910, qual o limiar pela média? Confira com o botão.</li><li>Ponha a luz do ambiente em +300. O que acontece com as leituras? O robô ainda segue?</li><li>Aumente a velocidade até ele sair da pista. Diminuir a distância entre os sensores ajuda ou atrapalha?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let st=null,run=false,raf;
+const CX=400,CY=230,RX=290,RY=160,LW=2.2; // pista oval, fita de 2,2 cm; escala 1 px = 0,1 cm? usamos px direto com 1 cm = 10 px
+function distPista(x,y){let best=1e9;for(let k=0;k<360;k++){const a=k/180*Math.PI,px=CX+RX*Math.cos(a),py=CY+RY*Math.sin(a);const d=Math.hypot(x-px,y-py);if(d<best)best=d;}return best;}
+function leit(x,y){const B=+$('b').value,P=+$('p').value,A=+$('a').value,d=distPista(x,y)/10;let v=d<LW/2?P:d<LW/2+0.4?(P+B)/2:B;return Math.max(0,Math.min(1023,Math.round(v+A)));}
+function reset(){st={x:CX+RX,y:CY,h:Math.PI/2,trail:[],fora:0,t:0};}
+function sensores(){const S=+$('s').value*10/2,f=40;const fx=st.x+f*Math.cos(st.h),fy=st.y+f*Math.sin(st.h);
+ return[[fx+S*Math.cos(st.h-Math.PI/2),fy+S*Math.sin(st.h-Math.PI/2)],[fx+S*Math.cos(st.h+Math.PI/2),fy+S*Math.sin(st.h+Math.PI/2)]];}
+// a pista é percorrida no sentido horário na tela (y para baixo): sensor "esquerdo" do robô é h-90°
+function passo(dt){const L=+$('l').value,v=+$('v').value*10,[E,D]=sensores(),le=leit(...E),ld=leit(...D),pe=le>L,pd=ld>L;let dec,w=0;
+ if(!pe&&!pd){dec='frente';}else if(pe&&!pd){dec='vira à esquerda';w=-2.6;}else if(!pe&&pd){dec='vira à direita';w=2.6;}else{dec='os dois no preto';}
+ st.h+=w*dt;st.x+=v*dt*Math.cos(st.h)*(w?0.4:1);st.y+=v*dt*Math.sin(st.h)*(w?0.4:1);st.t+=dt;st.trail.push([st.x,st.y]);if(st.trail.length>900)st.trail.shift();
+ if(distPista(st.x+40*Math.cos(st.h),st.y+40*Math.sin(st.h))>60)st.fora=1;return{le,ld,pe,pd,dec};}
+function draw(info){const B=+$('b').value,P=+$('p').value,A=+$('a').value,L=+$('l').value;
+ $('lb').textContent=B;$('lp').textContent=P;$('ll').textContent=L;$('la').textContent=(A>0?'+':'')+A;$('lv').textContent=$('v').value+' cm/s';$('ls').textContent=fmt($('s').value,1)+' cm';
+ c.clearRect(0,0,800,460);c.fillStyle='#FAFAF7';c.fillRect(0,0,800,460);c.strokeStyle='#111';c.lineWidth=LW*10;c.beginPath();c.ellipse(CX,CY,RX,RY,0,0,7);c.stroke();c.lineWidth=1;
+ c.strokeStyle='#F78D33';c.lineWidth=2;c.beginPath();st.trail.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.lineWidth=1;
+ c.save();c.translate(st.x,st.y);c.rotate(st.h);c.fillStyle='rgba(243,246,250,.92)';c.strokeStyle='#0E2354';c.fillRect(-30,-32,74,64);c.strokeRect(-30,-32,74,64);c.fillStyle='#23262E';c.fillRect(-14,-40,28,8);c.fillRect(-14,32,28,8);c.restore();
+ const ss=sensores();if(!info){const le=leit(...ss[0]),ld=leit(...ss[1]);info={le,ld,pe:le>L,pd:ld>L,dec:'—'};}
+ ss.forEach((p,i)=>{const pr=i?info.pd:info.pe;c.fillStyle=pr?'#F78D33':'#fff';c.strokeStyle='#0E2354';c.beginPath();c.arc(p[0],p[1],6,0,7);c.fill();c.stroke();});
+ $('rE').textContent=info.le+(info.pe?' > ':' ≤ ')+L+(info.pe?' preto':' branco');$('rD').textContent=info.ld+(info.pd?' > ':' ≤ ')+L+(info.pd?' preto':' branco');$('rX').textContent=info.dec;
+ const bA=Math.max(0,Math.min(1023,B+A)),pA=Math.max(0,Math.min(1023,P+A));let m='Com a luz do ambiente, o branco lê '+bA+' e o preto lê '+pA+'. ';
+ if(L<=bA)m+='<b>O limiar está abaixo do branco:</b> tudo parece preto.';else if(L>=pA)m+='<b>O limiar está acima do preto:</b> tudo parece branco.';else m+='O limiar separa bem: folga de '+Math.min(L-bA,pA-L)+' para o lado mais perto.';
+ if(st.fora)m+=' <b>O robô saiu da pista!</b> Diminua a velocidade ou ajuste o limiar.';$('msg').className='msg '+(st.fora||L<=bA||L>=pA?'bad':'info');$('msg').innerHTML=m;}
+function loop(){if(!run)return;let info;for(let k=0;k<4;k++)info=passo(0.01);draw(info);if(st.fora||st.t>40){run=false;$('go').textContent='▶ Seguir';return;}raf=requestAnimationFrame(loop);}
+$('go').onclick=()=>{if(run){run=false;$('go').textContent='▶ Seguir';return;}reset();run=true;$('go').textContent='⏸ Parar';loop();};
+$('med').onclick=()=>{$('l').value=Math.round((+$('b').value+ +$('p').value)/2);draw();$('msg').innerHTML+=' Média: ('+$('b').value+' + '+$('p').value+') ÷ 2 = '+$('l').value+'.';};
+['b','p','l','a','v','s'].forEach(k=>$(k).oninput=()=>draw());reset();draw();if(document.fonts)document.fonts.ready.then(()=>draw());
+
+</script>
+</body></html>

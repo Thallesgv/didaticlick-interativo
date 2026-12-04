@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O eco do ultrassom · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>O eco do ultrassom</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O sensor dá um "grito" agudo demais para o ouvido humano e mede quanto tempo o eco leva para voltar. O som vai até a parede e volta: anda <b>2 × d</b>. Mude a distância e a temperatura do ar.</p>
+<div class="duas"><label>Distância até a parede: <b id="ld"></b><input type="range" id="d" min="2" max="400" step="1" value="20"></label>
+<label>Temperatura do ar: <b id="lT"></b><input type="range" id="T" min="-10" max="40" step="1" value="20"></label></div>
+<canvas id="cv" width="800" height="240"></canvas>
+<div class="row" style="margin-top:10px"><button id="go" class="or">▶ Gritar</button><label style="margin:0"><input type="checkbox" id="fixo"> o programa usa sempre 343 m/s</label></div>
+<div class="read"><div>velocidade do som<b id="rv"></b></div><div>tempo de ida e volta<b id="rt"></b></div><div>distância calculada<b id="rd"></b></div></div>
+<div id="passos" style="margin-top:8px"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Dobre a distância. O que acontece com o tempo? Que tipo de proporção é essa?</li><li>O sensor mediu 1160 µs. Qual a distância? Confira com a regra "µs ÷ 58".</li><li>Marque "o programa usa sempre 343 m/s" e ponha 0 °C. Quanto o robô erra a 100 cm? Vale a pena se preocupar?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let x=0,ida=true,anim=false,last=0;
+const vSom=T=>331.3+0.606*T; // m/s
+function calc(){const d=+$('d').value,T=+$('T').value,v=vSom(T),vc=v/10000,t=2*d/vc,vp=$('fixo').checked?0.0343:vc,dc=t*vp/2;return{d,T,v,vc,t,vp,dc};}
+function draw(){const s=calc();$('ld').textContent=s.d+' cm';$('lT').textContent=s.T+' °C';$('rv').textContent=fmt(s.v,1)+' m/s';$('rt').textContent=fmt(s.t,0)+' µs';$('rd').textContent=fmt(s.dc,1)+' cm';
+ c.clearRect(0,0,800,240);const x0=110,xm=740,X=x0+Math.min(1,s.d/400)*(xm-x0);
+ c.fillStyle='#2457D6';c.fillRect(20,80,70,80);c.fillStyle='#C9D3E6';c.beginPath();c.arc(90,100,14,0,7);c.fill();c.beginPath();c.arc(90,140,14,0,7);c.fill();
+ c.fillStyle='#9A5B2E';c.fillRect(X,30,18,180);
+ c.strokeStyle='#0E2354';c.beginPath();c.moveTo(x0,215);c.lineTo(X,215);c.stroke();c.fillStyle='#0E2354';c.font='600 13px Poppins';c.textAlign='center';c.fillText('d = '+s.d+' cm',(x0+X)/2,232);
+ if(anim||x>0){const px=x0+x*(X-x0);c.strokeStyle=ida?'#F78D33':'#2457D6';c.lineWidth=3;for(let k=0;k<3;k++){const r=18+k*10;c.beginPath();if(ida)c.arc(px-r,ida?100:140,r,-0.6,0.6);else c.arc(px+r,140,r,Math.PI-0.6,Math.PI+0.6);c.stroke();}c.lineWidth=1;}
+ c.textAlign='left';c.font='12px Poppins';c.fillStyle='#6B7280';c.fillText('laranja: ida · azul: volta (eco). A animação está 1000 vezes mais lenta que o som.',20,24);
+ const ps=['Velocidade do som a '+s.T+' °C: 331,3 + 0,606 × '+s.T+' ≈ '+fmt(s.v,1)+' m/s = '+fmt(s.vc,4)+' cm por microssegundo.',
+  'Caminho do som: ida e volta = 2 × '+s.d+' = '+2*s.d+' cm. Tempo: '+2*s.d+' ÷ '+fmt(s.vc,4)+' ≈ <b>'+fmt(s.t,0)+' µs</b>.',
+  'O programa calcula d = t × v ÷ 2 = '+fmt(s.t,0)+' × '+fmt(s.vp,4)+' ÷ 2 ≈ <b>'+fmt(s.dc,1)+' cm</b>'+(Math.abs(s.dc-s.d)>0.05?' (erro de '+fmt(Math.abs(s.dc-s.d),1)+' cm, '+fmt(Math.abs(s.dc-s.d)/s.d*100,1)+'%)':'')+'.',
+  'Atalho da folha de dados: '+fmt(s.t,0)+' ÷ 58 ≈ '+fmt(s.t/58,1)+' cm.'];
+ $('passos').innerHTML=ps.map(p=>'<div class="msg info" style="margin:4px 0">'+p+'</div>').join('');}
+function loop(ts){const dt=(ts-last)/1000;last=ts;const s=calc(),vel=Math.max(.35,1.2-s.d/600);x+=dt*vel*(ida?1:-1);if(ida&&x>=1){x=1;ida=false;}if(!ida&&x<=0){x=0;anim=false;}draw();if(anim)requestAnimationFrame(loop);}
+$('go').onclick=()=>{if(anim)return;anim=true;ida=true;x=0;last=performance.now();requestAnimationFrame(loop);};
+['d','T','fixo'].forEach(k=>$(k).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
