@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A tabela-verdade · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A tabela-verdade</h1></header>
+<main>
+<div class="card"><h2>Todas as combinações de uma regra</h2><p class="muted" style="margin-top:0">Escolha uma regra e toque em A, B e C para mudar as entradas. A tabela mostra <b>todas</b> as combinações; a linha da situação atual fica destacada. Com 3 entradas há 2 × 2 × 2 = 8 linhas.</p>
+<div id="rg" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="kpi"><div>A · B · C<b id="k1"></b></div><div>Saída<b id="k2"></b></div><div class="o">Linhas com saída 1<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+let A=0,B=0,C=0;const EXP=['A E B','A OU B','A E NÃO B','(A OU B) E C','NÃO (A E B)'];
+const F=[(a,b,c)=>a&&b,(a,b,c)=>a||b,(a,b,c)=>a&&!b,(a,b,c)=>(a||b)&&c,(a,b,c)=>!(a&&b)];
+const RG=chips('rg',EXP,0,()=>draw());const f=(a,b,c)=>F[RG.get()](a,b,c)?1:0;
+MIS.def(()=>[
+ ['Na regra <b>(A OU B) E C</b>, faça a saída dar 1 com <b>A = 0</b>.',()=>RG.get()==3&&A==0&&f(A,B,C),'Com A = 0, é preciso B = 1 (para o OU dar 1) e C = 1 (para o E dar 1): (0 OU 1) E 1 = 1.',()=>RG.get()!=3?'Escolha a regra (A OU B) E C.':'Agora a saída é '+f(A,B,C)+'.'],
+ ['Na regra <b>NÃO (A E B)</b>, ache a única combinação de A e B que dá <b>0</b>.',()=>RG.get()==4&&A&&B,'A E B só dá 1 com A = 1 e B = 1; o NÃO troca para 0. Em todas as outras, dá 1.',()=>RG.get()!=4?'Escolha a regra NÃO (A E B).':'Agora: A = '+A+', B = '+B+', saída '+f(A,B,C)+'.'],
+ ['Na regra <b>A E NÃO B</b>, deixe a saída em 1. É a regra “A ligado, mas B desligado”.',()=>RG.get()==2&&f(A,B,C),'Só A = 1 e B = 0 (C não importa): 1 E NÃO 0 = 1 E 1 = 1.',()=>RG.get()!=2?'Escolha a regra A E NÃO B.':'Agora a saída é '+f(A,B,C)+'.']]);
+function draw(){const W=340,H=290;let s=RC(0,0,W,H,'#fff','rx="10"');const cx=[60,110,160,250],y0=30,lh=26;let um=0;
+ ['A','B','C','saída'].forEach((t,i)=>s+=TX(cx[i],y0,t,{fs:12,c:i==3?ORANGE:NAVY}));
+ for(let k=0;k<8;k++){const a=(k>>2)&1,b=(k>>1)&1,c=k&1,o=f(a,b,c);um+=o;const y=y0+12+k*lh,at=a==A&&b==B&&c==C;
+  s+=RC(30,y,280,lh-3,at?'#FFF4E8':(k%2?'#F8FAFC':'#fff'),at?'stroke="'+ORANGE+'" stroke-width="2" rx="4"':'rx="4"');
+  [a,b,c].forEach((v,i)=>s+=TX(cx[i],y+17,v,{fs:12}));s+=TX(cx[3],y+17,o,{fs:13,c:o?ORANGE:GRAY});}
+ const bt=(x,t,v)=>RC(x,y0+12+8*lh+6,60,26,v?ORANGE:CORPO,'rx="6" stroke="'+NAVY+'"')+TX(x+30,y0+12+8*lh+24,t+' = '+v,{fs:11,c:v?'#fff':NAVY});
+ s+=bt(40,'A',A)+bt(140,'B',B)+bt(240,'C',C);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=[A,B,C].join(' · ');$('k2').textContent=f(A,B,C);$('k3').textContent=um+' de 8';MIS.ver('m');}
+toque('fig',(x,y,ini)=>{if(!ini||y<250)return;if(x>=40&&x<100)A^=1;else if(x>=140&&x<200)B^=1;else if(x>=240&&x<300)C^=1;else return;draw();});
+draw();
+})();
+</script>
+</body>
+</html>
