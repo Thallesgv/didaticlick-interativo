@@ -29,6 +29,7 @@ LIVROS = {
     'b2': ('Série B · Livro 2', [('Série B · Livro 2', B2)]),
     'b3': ('Série B · Livro 3', [('Série B · Livro 3', B3)]),
     'b4': ('Série B · Livro 4', [('Série B · Livro 4', B4)]),
+    'b5': ('Série B · Guia do Professor', [('Série B · Livro 1', B1), ('Série B · Livro 2', B2), ('Série B · Livro 3', B3), ('Série B · Livro 4', B4)]),
 }
 
 
