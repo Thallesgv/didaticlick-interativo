@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As duas condições · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>As duas condições</h1></header>
+<main>
+<div class="card"><h2>IB ≤ In ≤ IZ</h2><p class="muted" style="margin-top:0">Mude a corrente de projeto, o cabo e o fator de correção (arraste ou use − e +). O disjuntor precisa ficar entre IB e IZ: maior ou igual à corrente do circuito e menor ou igual ao que o cabo aguenta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="si"><b>Corrente de projeto IB</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Seção do cabo</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Fator de correção</b><input type="range"><span></span></div><div class="kpi"><div>Intervalo<b id="k1"></b></div><div>IZ do cabo<b id="k2"></b></div><div class="o">Disjuntores que servem<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NE=(a,b,t)=>Math.abs(a-b)<(t||1e-6),AZUL='#2457D6',VERDE='#2E8B57',R2=x=>Math.round(x*100)/100,R1=x=>Math.round(x*10)/10;
+const DJ=[10,16,20,25,32,40,50,63],SEC=['1,5','2,5','4','6','10','16','25'],TAB=[15.5,21,28,36,50,68,89];const SI=SL('si',1,60,0.1,15,()=>draw(),v=>vg(v)+' A'),SC=SL('sc',0,6,1,1,()=>draw(),v=>SEC[v]+' mm²'),SK=SL('sk',0.5,1,0.002,1,()=>draw(),v=>vg(Math.round(v*1000)/1000));
+const IZ=()=>TAB[SC.get()]*SK.get(),SV=()=>DJ.filter(d=>d>=SI.get()&&d<=IZ());
+MIS.def(()=>[
+ ['Monte o circuito: IB <b>26,8 A</b>, cabo de <b>10 mm²</b>, fator <b>0,752</b>.',()=>NE(SI.get(),26.8,0.01)&&SC.get()==4&&NE(SK.get(),0.752,0.001),'26,8 ≤ In ≤ 37,6: só o de 32 A serve.',()=>'IZ agora: '+vg(R1(IZ()))+' A.'],
+ ['Troque para o cabo de <b>6 mm²</b>, mantendo o resto.',()=>NE(SI.get(),26.8,0.01)&&SC.get()==3&&NE(SK.get(),0.752,0.001),'IZ = 36 × 0,752 ≈ 27,1 A. Entre 26,8 e 27,1 não há disjuntor: o cabo é fino demais.',()=>'Cabo agora: '+SEC[SC.get()]+' mm².'],
+ ['Com 6 mm² e IB 26,8, ache o <b>menor fator</b> com que o de 32 A ainda serve.',()=>NE(SI.get(),26.8,0.01)&&SC.get()==3&&SV().includes(32)&&!(DJ.filter(d=>d>=SI.get()&&d<=TAB[3]*(SK.get()-0.002)).includes(32)),'Cerca de 0,89: 36 × 0,89 ≈ 32. Abaixo disso, 32 &gt; IZ.',()=>'Fator agora: '+vg(Math.round(SK.get()*1000)/1000)+'.']]);
+function draw(){const W=340,H=150,X=v=>20+v/70*300,y=100,ib=SI.get(),iz=IZ();let s=RC(0,0,W,H,'#fff','rx="10"');
+ if(iz>=ib)s+=RC(X(ib),y-8,X(iz)-X(ib),16,'#BFE3CC');s+=LN(20,y,320,y,NAVY,1.5)+CIR(X(ib),y,6,ORANGE)+TX(X(ib),y+24,'IB '+vg(ib),{fs:9,c:ORANGE})+CIR(X(iz),y,6,VERDE)+TX(X(iz),y+38,'IZ '+vg(R1(iz)),{fs:9,c:VERDE});
+ DJ.forEach(d=>{const ok=d>=ib&&d<=iz;s+=RC(X(d)-9,y-52,18,28,ok?AZUL:'#D1D5DB','rx="3"')+TX(X(d),y-58,d,{fs:9,c:ok?AZUL:'#9CA3AF'});});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=iz>=ib?'['+vg(ib)+'; '+vg(R1(iz))+']':'vazio';$('k2').textContent=vg(R1(iz))+' A';$('k3').textContent=SV().length?SV().join(', '):'nenhum';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

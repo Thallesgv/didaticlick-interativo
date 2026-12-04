@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto cabe no disjuntor · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Quanto cabe no disjuntor</h1></header>
+<main>
+<div class="card"><h2>I ≤ In</h2><p class="muted" style="margin-top:0">Mude a potência, a tensão de linha, o fator de potência e o disjuntor (arraste ou use − e +). A corrente é I = P ÷ (1,732 × U × FP); o disjuntor só serve se I ≤ In.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Potência</b><input type="range"><span></span></div><div class="sl" id="su"><b>Tensão de linha</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Fator de potência</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Disjuntor</b><input type="range"><span></span></div><div class="kpi"><div>Corrente<b id="k1"></b></div><div>Potência máxima neste disjuntor<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NE=(a,b,t)=>Math.abs(a-b)<(t||1e-6),AZUL='#2457D6',VERDE='#2E8B57',R2=x=>Math.round(x*100)/100,R1=x=>Math.round(x*10)/10;
+const DJ=[10,16,20,25,32,40,50,63],SEC=['1,5','2,5','4','6','10','16','25'],TAB=[15.5,21,28,36,50,68,89];const SP=SL('sp',1,30,0.5,10,()=>draw(),v=>vg(v)+' kW'),SU=SL('su',220,440,10,380,()=>draw(),v=>v+' V'),SF=SL('sf',0.7,1,0.01,0.85,()=>draw(),v=>vg(v)),SD=SL('sd',0,7,1,2,()=>draw(),v=>DJ[v]+' A');
+const K=()=>1.732*SU.get()*SF.get(),I=()=>SP.get()*1000/K(),IN=()=>DJ[SD.get()],PM=()=>IN()*K()/1000,OK=()=>I()<=IN();
+MIS.def(()=>[
+ ['Monte o compressor: <b>15 kW</b>, <b>380 V</b>, FP <b>0,85</b>, com disjuntor de <b>25 A</b>.',()=>SP.get()==15&&SU.get()==380&&NE(SF.get(),0.85)&&IN()==25,'26,8 A &gt; 25 A: a desigualdade I ≤ In é falsa, o disjuntor não serve.',()=>'Corrente agora: '+vg(R1(I()))+' A.'],
+ ['No mesmo compressor, ache o <b>menor</b> disjuntor que serve.',()=>SP.get()==15&&SU.get()==380&&NE(SF.get(),0.85)&&IN()==32,'32 A: 26,8 ≤ 32. O de 25 é pequeno demais.',()=>'Disjuntor agora: '+IN()+' A.'],
+ ['Com 380 V, FP 0,85 e 32 A, ache a <b>maior</b> potência que ainda cabe.',()=>SU.get()==380&&NE(SF.get(),0.85)&&IN()==32&&SP.get()==17.5,'17,5 kW (31,3 A). A conta dá P ≤ 17,9 kW; o próximo passo, 18 kW, já dá 32,2 A.',()=>'Agora: '+vg(SP.get())+' kW, '+vg(R1(I()))+' A.']]);
+function draw(){const W=340,H=170,mx=Math.max(70,I(),IN())*1.1,k=280/mx,y=70;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(30,y,I()*k,30,OK()?VERDE:VERM,'rx="4"')+TX(30+I()*k+6,y+20,vg(R1(I()))+' A',{fs:11,a:'start',c:OK()?VERDE:VERM});
+ s+=LN(30+IN()*k,y-22,30+IN()*k,y+46,AZUL,3)+TX(30+IN()*k,y-28,'disjuntor '+IN()+' A',{fs:10,c:AZUL})+TX(30,y+66,'corrente do circuito',{fs:9,a:'start',c:'#6B7280'});
+ s+=TX(170,150,OK()?'I ≤ In: serve':'I > In: desarma',{fs:13,c:OK()?VERDE:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(R1(I()))+' A';$('k2').textContent=vg(R1(PM()))+' kW';$('k3').textContent=OK()?'serve':'não serve';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
