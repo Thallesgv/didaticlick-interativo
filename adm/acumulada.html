@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A depreciação acumulada · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A depreciação acumulada</h1></header>
+<main>
+<div class="card"><h2>Valor contábil = custo − depreciação acumulada</h2><p class="muted" style="margin-top:0">Mude o mês em que a máquina começou a trabalhar, o ano do balanço e o custo (arraste ou use − e +). Residual de 10 % e vida útil de 10 anos (120 meses). Cada linha é um ano; os quadradinhos azuis são meses já depreciados até 31 de dezembro do ano do balanço.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Mês de início (2026)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Ano do balanço</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Custo</b><input type="range"><span></span></div><div class="kpi"><div>Meses depreciados<b id="k1"></b></div><div>Depreciação acumulada<b id="k2"></b></div><div class="o">Valor contábil<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SM=SL('sm',1,12,1,1,()=>draw(),v=>MESF[v-1]),SA=SL('sa',2026,2037,1,2027,()=>draw(),v=>v),SC=SL('sc',1000,30000,500,6000,()=>draw(),v=>fmt(v));
+const QM=()=>SC.get()*0.9/120,ME=()=>Math.min(120,Math.max(0,(SA.get()-2026)*12+12-SM.get()+1)),AC=()=>C2(ME()*SC.get()*0.9/120),VC=()=>C2(SC.get()-AC());
+MIS.def(()=>[
+ ['Calcule a acumulada da cortadeira (<b>9 000</b>, início em <b>maio</b>) no fim de <b>2026</b>.',()=>SC.get()==9000&&SM.get()==5&&SA.get()==2026,'8 meses × 67,50 = 540; valor contábil 8 460.',()=>'Agora a acumulada é '+RS(AC())+'.'],
+ ['Ache o valor contábil da cortadeira no fim de <b>2028</b>.',()=>SC.get()==9000&&SM.get()==5&&SA.get()==2028,'32 meses × 67,50 = 2 160; 9 000 − 2 160 = 6 840.',()=>'Agora o valor contábil é '+RS(VC())+'.'],
+ ['Descubra o <b>primeiro ano</b> em que a cortadeira chega ao residual de 900.',()=>SC.get()==9000&&SM.get()==5&&SA.get()==2036,'Em 2036: 8 + 9 × 12 = 116 meses até 2035; os 4 que faltam vão até abril de 2036.',()=>'Agora: '+ME()+' meses, valor contábil '+RS(VC())+'.']]);
+function draw(){const W=340,H=275,c=11,cw=20;let s=RC(0,0,W,H,'#fff','rx="10"'),k=0;
+ ['j','f','m','a','m','j','j','a','s','o','n','d'].forEach((t,j)=>{s+=TX(62+j*cw+cw/2,16,t,{fs:8,c:'#6B7280',w:400});});
+ for(let i=0;i<c;i++){const ano=2026+i;s+=TX(56,34+i*18,ano,{fs:8,a:'end',c:ano==SA.get()?ORANGE:'#6B7280'});
+  for(let j=1;j<=12;j++){const idx=i*12+j-SM.get()+1,dep=idx>=1&&idx<=120,ate=ano<SA.get()||ano==SA.get();s+=RC(62+(j-1)*cw+1,23+i*18,cw-2,14,dep?(ate?'#2E5AA8':'#DCE6F7'):'#F9FAFB','rx="2"');}}
+ s+=TX(16,H-30,'quota mensal: '+F2(SC.get())+' × 0,9 ÷ 120 = '+F2(QM()),{fs:9,a:'start',c:'#6B7280',w:400});
+ s+=TX(16,H-12,ME()+' × '+F2(QM())+' = '+F2(AC())+' · valor contábil '+F2(VC()),{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=ME();$('k2').textContent=RS(AC());$('k3').textContent=RS(VC());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
