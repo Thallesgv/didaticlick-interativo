@@ -305,6 +305,49 @@ const ROB_LIV = (() => {
         },
       },
     },
+    rob_b4: {
+      T: ['Ângulos e giros', 'A volta da roda e o número π', 'Gráficos de sensores', 'Médias e erros', 'A chance de um sensor errar', 'Robôs na fábrica e no espaço'],
+      G: {
+        1: () => {
+          const n = P([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]), t = R(0, 2), e = 360 / n;
+          if (t == 0) return { q: `Qual o giro do robô (ângulo externo), em graus, para desenhar um polígono regular de <b>${n}</b> lados?`, a: e, exp: `360 ÷ ${n} = ${e}°.` };
+          if (t == 1) return { q: `Qual o ângulo <b>interno</b> de um polígono regular de <b>${n}</b> lados, em graus?`, a: 180 - e, exp: `Externo: 360 ÷ ${n} = ${e}°. Interno: 180 − ${e} = ${180 - e}°.` };
+          return { q: `Qual a <b>soma dos ângulos internos</b> de um polígono de <b>${n}</b> lados, em graus?`, a: (n - 2) * 180, exp: `(${n} − 2) × 180 = ${n - 2} × 180 = ${(n - 2) * 180}°.` };
+        },
+        2: () => {
+          const V = x => String(x).replace('.', ','), t = R(0, 2), d = P([4, 5, 6, 8, 10, 12, 15]), c = +(Math.PI * d).toFixed(2);
+          if (t == 0) return { q: `Quantos cm anda, em uma volta, uma roda de <b>${d} cm</b> de diâmetro? (use π ≈ 3,1416; duas casas decimais)`, a: c, tol: 0.05, exp: `3,1416 × ${d} ≈ ${V(c)} cm.` };
+          if (t == 1) { const k = R(2, 8), dist = +(k * c).toFixed(1); return { q: `Uma roda de <b>${d} cm</b> (uma volta ≈ ${V(c)} cm). Quantas voltas para andar <b>${V(dist)} cm</b>?`, a: k, tol: 0.05, exp: `${V(dist)} ÷ ${V(c)} ≈ ${k} voltas.` }; }
+          const rpm = P([30, 60, 90, 120]), v = +(rpm * c / 60).toFixed(1);
+          return { q: `Motor a <b>${rpm} voltas por minuto</b> com roda de ${d} cm (uma volta ≈ ${V(c)} cm). Qual a velocidade em cm/s? (uma casa decimal)`, a: v, tol: 0.1, exp: `${rpm} × ${V(c)} = ${V(+(rpm * c).toFixed(1))} cm por minuto; ÷ 60 ≈ ${V(v)} cm/s.` };
+        },
+        3: () => {
+          const d0 = P([120, 138, 150, 180]), v = P([10, 12, 15, 20]), t = R(0, 1);
+          if (t == 0) { const tt = R(1, Math.floor((d0 - 20) / v)); return { q: `A distância à parede segue <b>d = ${d0} − ${v} × t</b>. Quanto vale d em <b>t = ${tt} s</b>?`, a: d0 - v * tt, exp: `${d0} − ${v} × ${tt} = ${d0} − ${v * tt} = ${d0 - v * tt} cm.` }; }
+          const k = R(2, Math.floor((d0 - 20) / v)), alvo = d0 - v * k;
+          return { q: `A distância segue <b>d = ${d0} − ${v} × t</b>. Em que instante t (s) a distância é <b>${alvo} cm</b>?`, a: k, exp: `${d0} − ${v}t = ${alvo} → ${v}t = ${d0 - alvo} → t = ${d0 - alvo} ÷ ${v} = ${k} s.` };
+        },
+        4: () => {
+          const t = R(0, 2), f = P([0.8, 0.85, 0.9, 0.95]), V = x => String(x).replace('.', ',');
+          if (t == 0) { const p = P([50, 100, 200]), a = +(p * f).toFixed(1); return { q: `Pedimos <b>${p} cm</b> e o robô andou <b>${V(a)} cm</b>. Qual o fator de correção?`, a: f, tol: 0.001, exp: `${V(a)} ÷ ${p} = ${V(f)}.` }; }
+          if (t == 1) { const want = P([60, 90, 120, 150]), r = +(want / f).toFixed(1); return { q: `Com fator <b>${V(f)}</b>, quanto pedir para o robô andar <b>${want} cm</b>? (uma casa decimal)`, a: r, tol: 0.1, exp: `${want} ÷ ${V(f)} ≈ ${V(r)} cm.` }; }
+          const want = P([40, 50, 80, 100, 120, 200]), err = P([2, 4, 5, 6, 8, 10]), pct = +(err / want * 100).toFixed(1);
+          return { q: `Queria parar a <b>${want} cm</b> e o erro absoluto foi de <b>${err} cm</b>. Qual o erro relativo, em %? (uma casa decimal)`, a: pct, tol: 0.06, exp: `${err} ÷ ${want} = ${V(+(err / want).toFixed(4))} = ${V(pct)}%.` };
+        },
+        5: () => {
+          const p = P([0.1, 0.2, 0.05, 0.3]), n = R(2, 3), t = R(0, 1), V = x => String(x).replace('.', ',');
+          if (t == 0) { const r = +(p ** n).toFixed(6); return { q: `Um sensor erra com probabilidade <b>${V(p)}</b>, e as leituras são independentes. Qual a chance de errar <b>${n} vezes seguidas</b>? (número decimal)`, a: r, tol: 1e-6, exp: `${Array(n).fill(V(p)).join(' × ')} = ${V(r)}.` }; }
+          const r = +((1 - p) ** n).toFixed(6); return { q: `Um sensor erra com probabilidade <b>${V(p)}</b>. Qual a chance de <b>acertar ${n} leituras seguidas</b>? (número decimal)`, a: r, tol: 1e-4, exp: `Acerto: 1 − ${V(p)} = ${V(+(1 - p).toFixed(2))}. ${Array(n).fill(V(+(1 - p).toFixed(2))).join(' × ')} ≈ ${V(r)}.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(3, 6); let f = 1; for (let i = 2; i <= n; i++) f *= i; return { q: `Com <b>${n}</b> máquinas para visitar, quantas ordens de visita existem?`, a: f, exp: `${Array.from({ length: n }, (_, i) => n - i).join(' × ')} = ${f}.` }; }
+          if (t == 1) { const a = [R(0, 9), R(0, 6)], b = [R(0, 9), R(0, 6)], d = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+            return { q: `Andando só na horizontal e na vertical, quantas casas de <b>(${a[0]}, ${a[1]})</b> até <b>(${b[0]}, ${b[1]})</b>?`, a: d, exp: `|${a[0]} − ${b[0]}| + |${a[1]} − ${b[1]}| = ${Math.abs(a[0] - b[0])} + ${Math.abs(a[1] - b[1])} = ${d}.` }; }
+          const m = R(3, 22), km = m * 60 * 3e5; return { q: `O sinal levou <b>${m} minutos</b> de Marte à Terra. A luz anda 300 000 km/s. Quantos <b>milhões</b> de km separam os planetas?`, a: km / 1e6, exp: `${m} × 60 = ${m * 60} s; ${m * 60} × 300 000 = ${(km).toLocaleString('pt-BR')} km = ${km / 1e6} milhões de km.` };
+        },
+      },
+    },
     rob_a4: {
       N: 'Seção',
       T: ['Andar, girar e medir', 'Repetir e desenhar', 'Sensores em ação', 'Linha, giroscópio e aspirador', 'Decisões e variáveis', 'Acaso, medidas e projeto'],
