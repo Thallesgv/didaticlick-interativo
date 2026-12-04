@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O balanço · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O balanço</h1></header>
+<main>
+<div class="card"><h2>Ativo = passivo + patrimônio líquido</h2><p class="muted" style="margin-top:0">Escolha uma operação e o valor (arraste ou use − e +). O balanço parte do de 30 de junho (ativo 280 000) e mostra as duas colunas depois da operação: elas sempre continuam iguais.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="so"><b>Operação</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Valor</b><input type="range"><span></span></div><div class="kpi"><div>Ativo<b id="k1"></b></div><div>Passivo<b id="k2"></b></div><div class="o">Patrimônio líquido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)).replace(/,00$/,''),NF=v=>F2(v).replace(/,00$/,''),D2=v=>vg(Math.round(v*100)/100);
+const OPS=['nenhuma','comprar tecido a prazo','pagar fornecedor com o caixa','receber de clientes','pegar empréstimo de 3 anos'];
+const SO=SL('so',0,4,1,0,()=>draw(),v=>OPS[v]),SV=SL('sv',0,50000,1000,5000,()=>draw(),v=>fmt(v));
+const BAL=()=>{const b={cx:14000,cl:96000,es:40000,im:130000,fo:45000,ou:55000,pnc:20000,pl:160000},v=SV.get();
+ switch(SO.get()){case 1:b.es+=v;b.fo+=v;break;case 2:b.cx-=v;b.fo-=v;break;case 3:b.cx+=v;b.cl-=v;break;case 4:b.cx+=v;b.pnc+=v;break;}return b;};
+const AT=b=>b.cx+b.cl+b.es+b.im,PA=b=>b.fo+b.ou+b.pnc;
+MIS.def(()=>[
+ ['<b>Compre 10 000</b> de tecido a prazo.',()=>SO.get()==1&&SV.get()==10000,'Estoques +10 000 e fornecedores +10 000: 290 000 = 130 000 + 160 000.',()=>'Agora: ativo '+fmt(AT(BAL()))+'.'],
+ ['<b>Receba 20 000</b> de clientes e veja o total do ativo.',()=>SO.get()==3&&SV.get()==20000,'O total não muda (280 000): o dinheiro só passou de "clientes" para "caixa".',()=>'Agora: ativo '+fmt(AT(BAL()))+'.'],
+ ['Pegue um empréstimo de 3 anos que leve o ativo a <b>310 000</b>.',()=>SO.get()==4&&AT(BAL())==310000,'Empréstimo de 30 000: caixa +30 000 e passivo não circulante +30 000.',()=>'Agora: ativo '+fmt(AT(BAL()))+'.']]);
+function draw(){const W=340,H=230,b=BAL(),k=170/320000,x1=30,x2=190,cw=120;let s=RC(0,0,W,H,'#fff','rx="10"');
+ if(b.cx<0||b.cl<0||b.fo<0){s+=TX(170,110,'valor maior que o saldo da conta: diminua o valor',{fs:10,c:'#D9452F'});$('fig').innerHTML=SVG(W,H,s);['k1','k2','k3'].forEach(i=>$(i).textContent='—');MIS.ver('m');return;}
+ const col=(x,itens)=>{let y=200;itens.forEach(([n,v,c])=>{const h=v*k;s+=RC(x,y-h,cw,h,c,'stroke="#fff"');if(h>12)s+=TX(x+cw/2,y-h/2+4,n+' '+fmt(v),{fs:8,c:NAVY});y-=h;});return y;};
+ col(x1,[['máquinas etc.',b.im,'#C7D6F0'],['estoques',b.es,'#DCE6F7'],['clientes',b.cl,'#DCE6F7'],['caixa',b.cx,'#EEF3FB']]);
+ col(x2,[['PL',b.pl,'#DDF0E3'],['emprést. LP',b.pnc,'#FDE3CC'],['outros a pagar',b.ou,'#FDE3CC'],['fornecedores',b.fo,'#FBD1AE']]);
+ s+=TX(x1+cw/2,216,'ativo: '+fmt(AT(b)),{fs:10,c:'#2E5AA8'})+TX(x2+cw/2,216,'passivo + PL: '+fmt(PA(b)+b.pl),{fs:10,c:ORANGE})+TX(170,110,'=',{fs:20,c:NAVY});
+ s+=TX(16,16,SO.get()?OPS[SO.get()]+': '+fmt(SV.get()):'balanço de 30 de junho',{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(AT(b));$('k2').textContent=fmt(PA(b));$('k3').textContent=fmt(b.pl);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

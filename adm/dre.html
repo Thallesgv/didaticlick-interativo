@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A DRE · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A DRE</h1></header>
+<main>
+<div class="card"><h2>Da receita ao lucro, uma subtração de cada vez</h2><p class="muted" style="margin-top:0">Mude a receita bruta, o custo dos produtos vendidos (CPV), as despesas operacionais e as financeiras (arraste ou use − e +). As deduções são 6 % da receita. A cascata desce até o lucro líquido.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sr"><b>Receita bruta</b><input type="range"><span></span></div><div class="sl" id="sc"><b>CPV</b><input type="range"><span></span></div><div class="sl" id="so"><b>Despesas operacionais</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Despesas financeiras</b><input type="range"><span></span></div><div class="kpi"><div>Lucro bruto<b id="k1"></b></div><div>Resultado operacional<b id="k2"></b></div><div class="o">Lucro líquido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)).replace(/,00$/,''),NF=v=>F2(v).replace(/,00$/,''),D2=v=>vg(Math.round(v*100)/100);
+const SR=SL('sr',200000,600000,10000,300000,()=>draw(),v=>fmt(v)),SC=SL('sc',150000,350000,600,180000,()=>draw(),v=>fmt(v)),SO=SL('so',50000,150000,1000,80000,()=>draw(),v=>fmt(v)),SF=SL('sf',0,20000,200,2000,()=>draw(),v=>fmt(v));
+const DE=()=>C2(SR.get()*0.06),RL=()=>SR.get()-DE(),LB=()=>C2(RL()-SC.get()),RO=()=>LB()-SO.get(),LL=()=>RO()-SF.get();
+const FIO=()=>SR.get()==420000&&SO.get()==96000&&SF.get()==4800;
+MIS.def(()=>[
+ ['Monte a DRE da Fio de Ouro: receita <b>420 000</b>, CPV <b>252 000</b>, despesas <b>96 000</b> e financeiras <b>4 800</b>.',()=>FIO()&&SC.get()==252000,'394 800 − 252 000 = 142 800; − 96 000 = 46 800; − 4 800 = 42 000.',()=>'Agora o lucro líquido é '+FS(LL())+'.'],
+ ['Mantendo o resto, ache o <b>CPV</b> que leva o lucro a <b>54 600</b>.',()=>FIO()&&LL()==54600,'CPV de 239 400: 5 % menor que 252 000.',()=>'Agora o lucro líquido é '+FS(LL())+'.'],
+ ['Mantendo o resto, ache o <b>maior CPV</b> (de 600 em 600) que ainda não dá prejuízo.',()=>FIO()&&LL()>=0&&LL()-600<0,'CPV de 294 000: lucro exatamente zero (394 800 − 294 000 − 100 800).',()=>'Agora o lucro líquido é '+FS(LL())+'.']]);
+function draw(){const W=340,H=210,y0=170,h=140,mx=Math.max(SR.get(),1),Y=v=>y0-h*v/mx,bw=40;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const it=[['receita',SR.get(),0,'#2E5AA8'],['deduções',-DE(),SR.get(),'#D9452F'],['CPV',-SC.get(),RL(),'#D9452F'],['l. bruto',LB(),0,'#15803D'],['despesas',-SO.get(),LB(),'#D9452F'],['financ.',-SF.get(),RO(),'#D9452F'],['l. líquido',LL(),0,LL()<0?'#D9452F':'#15803D']];
+ s+=LN(10,y0,330,y0,NAVY,1);
+ it.forEach(([n,v,b],i)=>{const x=12+i*45,c=it[i][3];let a=Y(b),z=Y(b+v);if(i==6&&v<0){a=Y(0);z=Y(v);}const top=Math.min(a,z),hh=Math.max(1,Math.abs(z-a));s+=RC(x,top,bw,hh,c);
+  s+=TX(x+bw/2,Math.max(12,top-3),FS(v),{fs:7,c});s+=TX(x+bw/2,y0+12,n,{fs:7,c:'#6B7280',w:400});});
+ s+=TX(16,H-8,'lucro líquido: '+FS(LL())+' ('+D2(LL()/SR.get()*100)+' % da receita)',{fs:10,a:'start',c:LL()<0?'#D9452F':'#15803D'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=FS(LB());$('k2').textContent=FS(RO());$('k3').textContent=FS(LL());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
