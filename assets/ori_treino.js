@@ -373,5 +373,52 @@ const ORI_LIV = (() => {
         },
       },
     },
+    ori_b2: {
+      T: ['Condicionais encadeadas', 'Bases como sub-rotinas', 'Laços com contador', 'Avião e planador', 'Modular: o cubo de 6 peças'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const k = R(2, 7); return { q: `Uma cadeia tem <b>${k}</b> perguntas de sim ou não, e cada "sim" termina o caminho. Quantas saídas?`, a: k + 1, exp: `Uma saída para cada "sim" (${k}) e uma para o último "não": ${k} + 1 = ${k + 1}.` }; }
+          if (t == 1) { const k = R(2, 7); return { q: `<b>${k}</b> perguntas em sequência: as duas respostas de cada uma levam à próxima. Quantos caminhos?`, a: 2 ** k, exp: `${Array(k).fill(2).join(' × ')} = ${2 ** k}.` }; }
+          const A = R(0, 1) == 1, B = R(0, 1) == 1, op = P(['e', 'ou']), v = op == 'e' ? A && B : A || B, s = x => x ? 'verdadeiro' : 'falso';
+          return { q: `A = <b>${s(A)}</b> e B = <b>${s(B)}</b>. Quanto vale "A <b>${op}</b> B"?`, opts: ['verdadeiro', 'falso'], a: s(v),
+            exp: op == 'e' ? '"A e B" só é verdadeiro quando as duas são verdadeiras.' : '"A ou B" é verdadeiro quando pelo menos uma é verdadeira.' };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const L = 2 * R(5, 20), n = R(1, 3), A = L * L; return { q: `Um quadrado de <b>${L} cm</b> passa por <b>${n}</b> base(s) do bolo seguidas. Qual a área visível, em cm²?`, a: A / 2 ** n, tol: .01,
+            exp: `${L} × ${L} = ${A}. Cada base divide por 2: ${[...Array(n + 1).keys()].map(i => fmt(A / 2 ** i)).join(' → ')}.` }; }
+          if (t == 1) { const n = R(2, 5), d = 25 * 2 ** R(3, 6); return { q: `A função metade(x) devolve x ÷ 2. Quanto vale metade aplicada <b>${n}</b> vezes a <b>${d}</b>?`, a: d / 2 ** n, tol: .01,
+            exp: `${[...Array(n + 1).keys()].map(i => fmt(d / 2 ** i)).join(' → ')}.` }; }
+          const ps = R(3, 8), ch = R(2, 5), ex = R(0, 4);
+          return { q: `Uma sub-rotina tem <b>${ps}</b> passos e é chamada <b>${ch}</b> vezes. O algoritmo tem mais <b>${ex}</b> passos fora dela. Quantos passos são executados?`, a: ps * ch + ex,
+            exp: `${ps} × ${ch} + ${ex} = ${ps * ch} + ${ex} = ${ps * ch + ex}.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(3, 30); return { q: `Quanto é 1 + 2 + 3 + ... + <b>${n}</b>?`, a: n * (n + 1) / 2, exp: `${n} × ${n + 1} = ${n * (n + 1)}; ${n * (n + 1)} ÷ 2 = ${n * (n + 1) / 2}.` }; }
+          if (t == 1) { const n = R(2, 10); return { q: `Quantas camadas há depois de <b>${n}</b> dobras ao meio?`, a: 2 ** n, exp: `2${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n] || '^' + n} = ${Array(n).fill(2).join(' × ')} = ${2 ** n}.` }; }
+          const a = R(2, 6), b = R(2, 6), c = R(1, 3);
+          return { q: `Um laço de fora roda <b>${a}</b> vezes; o de dentro, <b>${b}</b> vezes, com <b>${c}</b> dobra(s) no corpo. Quantas dobras ao todo?`, a: a * b * c, exp: `${a} × ${b} × ${c} = ${a * b * c}.` };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const v = [...Array(5)].map(() => R(40, 95) / 10), s = Math.round(v.reduce((x, y) => x + y, 0) * 10) / 10;
+            return { q: `Distâncias de 5 lançamentos (m): <b>${v.map(fmt).join('; ')}</b>. Qual a média, em m?`, a: s / 5, tol: .01, exp: `Soma: ${fmt(s)}. Média: ${fmt(s)} ÷ 5 = ${fmt(Math.round(s / 5 * 100) / 100)}.` }; }
+          const n = R(4, 6), s = R(250, 400) / 10, d = R(40, 99) / 10, m = Math.round((s + d) / (n + 1) * 100) / 100;
+          return { q: `A soma de ${n} lançamentos é <b>${fmt(s)} m</b>. O próximo vai <b>${fmt(d)} m</b>. Qual a nova média, em m (2 casas)?`, a: m, tol: .011,
+            exp: `Nova soma: ${fmt(s)} + ${fmt(d)} = ${fmt(Math.round((s + d) * 10) / 10)}. Dividida por ${n + 1}: ${fmt(m)}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = 6 * R(2, 8) + R(0, 5); return { q: `Uma turma faz <b>${n}</b> peças. Quantos cubos completos (6 peças cada) saem?`, a: Math.floor(n / 6), exp: `${n} ÷ 6 = ${Math.floor(n / 6)}, resto ${n % 6}.` }; }
+          if (t == 1) { const p = R(2, 6), m = R(3, 8), pes = P([1, 2, 3, 6]); const t2 = (6 / pes) * p + m;
+            return { q: `Cada peça leva <b>${p} min</b> e a montagem, <b>${m} min</b>. Quantos minutos levam <b>${pes}</b> pessoa(s) dividindo as 6 peças igualmente?`, a: t2,
+              exp: `Cada pessoa faz ${6 / pes} peça(s): ${6 / pes} × ${p} = ${(6 / pes) * p} min, todas ao mesmo tempo. Mais ${m} de montagem: ${t2} min.` }; }
+          const it = P([['faces', 6], ['arestas', 12], ['vértices', 8], ['pontas das 6 peças', 12]]);
+          return { q: `Quantas(os) <b>${it[0]}</b> tem o cubo modular?`, a: it[1], exp: 'Cubo: 6 faces, 12 arestas, 8 vértices; 6 peças × 2 pontas = 12 pontas, uma por aresta.' };
+        },
+      },
+    },
   };
 })();
