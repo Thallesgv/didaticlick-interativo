@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A prensa de duas mãos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A prensa de duas mãos</h1></header>
+<main>
+<div class="card"><h2>O diagrama ladder da prensa de tampas</h2><p class="muted" style="margin-top:0">Toque nos botões para apertar ou soltar: <b>B1</b> e <b>B2</b> (as duas mãos), o sensor da <b>porta</b> fechada e o botão de <b>emergência</b>. Escolha como B1 e B2 estão ligados: em <b>série</b> (E) ou em <b>paralelo</b> (OU). Onde a corrente passa, a linha fica laranja; se ela chega à bobina, a prensa desce.</p>
+<div id="lig" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="kpi"><div>B1 · B2 · porta · emerg.<b id="k1"></b></div><div>Saída (prensa)<b id="k2"></b></div><div class="o">Regra<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+let b1=0,b2=0,pt=1,em=0;const LIG=chips('lig',['B1 E B2 (série)','B1 OU B2 (paralelo)'],0,()=>draw());
+const maos=()=>LIG.get()==0?(b1&&b2):(b1||b2),out=()=>maos()&&pt&&!em;
+MIS.def(()=>[
+ ['Com B1 e B2 em <b>série</b>, faça a prensa descer.',()=>LIG.get()==0&&out(),'Série é E: só desce com B1 E B2 E porta fechada E emergência solta. 1 · 1 · 1 · 1 = 1.',()=>LIG.get()!=0?'Escolha a ligação em série.':'Falta alguma condição: confira as duas mãos, a porta e a emergência.'],
+ ['Mude para <b>paralelo</b> e mostre o perigo: a prensa desce com <b>uma mão só</b>.',()=>LIG.get()==1&&out()&&(b1+b2==1),'Com OU, basta uma mão. A outra mão pode estar embaixo da prensa: por isso a prensa usa E.',()=>LIG.get()!=1?'Escolha a ligação em paralelo.':'Deixe só um dos botões apertado.'],
+ ['Com a prensa descendo, aperte a <b>emergência</b>.',()=>em&&maos()&&pt,'O botão de emergência é fechado em repouso (NF): apertado, abre o circuito. A saída vira 0, não importa o resto.',()=>'Primeiro faça a prensa descer; depois aperte a emergência.']]);
+function draw(){const W=340,H=250,y=70,on=out();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=LN(14,20,14,150,NAVY,4)+LN(326,20,326,150,NAVY,4)+TX(14,14,'+24 V',{fs:9})+TX(326,14,'0 V',{fs:9});
+ const cor=c=>c?ORANGE:'#9AA5B5';let p=1;
+ const contato=(x,t,fech,nf)=>{const g=LN(x,y-12,x,y+12,NAVY,2.5)+LN(x+16,y-12,x+16,y+12,NAVY,2.5)+(nf?LN(x-2,y+12,x+18,y-12,NAVY,2):'')+TX(x+8,y-18,t,{fs:10})+(fech?RC(x+3,y-3,10,6,ORANGE,'rx="2"'):'');return g;};
+ const par=LIG.get()==1;let s2='';
+ if(!par){s2+=LN(14,y,40,y,cor(p),3);s2+=contato(40,'B1',b1,0);p=p&&b1;s2+=LN(56,y,90,y,cor(p),3)+contato(90,'B2',b2,0);p=p&&b2;s2+=LN(106,y,140,y,cor(p),3);}
+ else{s2+=LN(14,y,40,y,cor(1),3)+LN(40,y,40,y+40,cor(1),3)+contato(56,'B1',b1,0)+LN(40,y,56,y,cor(1),3);
+  const y2=y+40;s2+=LN(40,y2,56,y2,cor(1),3)+`<g transform="translate(0,40)">${contato(56,'B2',b2,0)}</g>`;
+  s2+=LN(72,y,110,y,cor(b1),3)+LN(72,y2,110,y2,cor(b2),3)+LN(110,y,110,y2,cor(b1||b2),3);p=b1||b2;s2+=LN(110,y,140,y,cor(p),3);}
+ s2+=contato(140,'porta',pt,0);p=p&&pt;s2+=LN(156,y,190,y,cor(p),3)+contato(190,'emerg.',!em,1);p=p&&!em;s2+=LN(206,y,260,y,cor(p),3);
+ s2+=`<circle cx="276" cy="${y}" r="15" fill="${p?ORANGE:'#fff'}" stroke="${NAVY}" stroke-width="2.5"/>`+TX(276,y+4,'Y1',{fs:10,c:p?'#fff':NAVY})+LN(291,y,326,y,cor(p),3);
+ s+=s2;const py=p?205:172;s+=RC(230,160,90,8,METAL_E)+RC(268,168,14,py-168,METAL)+RC(250,py,50,14,NAVY,'rx="3"')+RC(240,224,70,10,PRETO)+TX(275,246,p?'prensa desce':'prensa parada',{fs:10,c:p?ORANGE:GRAY});
+ const bt=(x,t,v,ok)=>RC(x,190,48,30,v?ORANGE:CORPO,'rx="6" stroke="'+NAVY+'"')+TX(x+24,209,t,{fs:10,c:v?'#fff':NAVY});
+ s+=bt(10,'B1',b1)+bt(62,'B2',b2)+bt(114,'porta',pt)+bt(166,'EMERG',em);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=[b1,b2,pt,em?0:1].join(' · ');$('k2').textContent=on?'1 (desce)':'0 (parada)';$('k3').textContent=LIG.get()==0?'B1 E B2':'B1 OU B2';MIS.ver('m');}
+toque('fig',(x,y,ini)=>{if(!ini||y<190||y>220)return;if(x>=10&&x<58)b1^=1;else if(x>=62&&x<110)b2^=1;else if(x>=114&&x<162)pt^=1;else if(x>=166&&x<214)em^=1;else return;draw();});
+draw();
+})();
+</script>
+</body>
+</html>

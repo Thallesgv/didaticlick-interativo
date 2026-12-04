@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O caminho de volta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O caminho de volta</h1></header>
+<main>
+<div class="card"><h2>Do ponto aos ângulos</h2><p class="muted" style="margin-top:0">Agora o problema é o contrário: você diz onde a garra deve chegar (x, y), e o simulador calcula os ângulos pela lei dos cossenos. Toque no desenho ou use os controles. Se o ponto estiver fora do anel, não há solução; dentro dele, há duas (cotovelo para cima ou para baixo).</p>
+<div id="cot" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x da garra</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y da garra</b><input type="range"><span></span></div><div class="sl" id="l1"><b>L1</b><input type="range"><span></span></div><div class="sl" id="l2"><b>L2</b><input type="range"><span></span></div><div class="kpi"><div>θ2 (cotovelo)<b id="k1"></b></div><div>θ1 (ombro)<b id="k2"></b></div><div class="o">Distância ao ombro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SX=SL('sx',-50,50,0.5,25,()=>draw(),v=>vg(v)+' cm'),SY=SL('sy',0,50,0.5,35,()=>draw(),v=>vg(v)+' cm'),L1=SL('l1',10,40,1,30,()=>draw(),v=>v+' cm'),L2=SL('l2',5,30,1,20,()=>draw(),v=>v+' cm');
+const CIMA=chips('cot',['cotovelo para cima','cotovelo para baixo'],0,()=>draw());
+function sol(){const x=SX.get(),y=SY.get(),a=L1.get(),b=L2.get(),r2=x*x+y*y,c=(r2-a*a-b*b)/(2*a*b);if(c<-1||c>1)return null;let t2=Math.acos(c);if(CIMA.get()==0)t2=-t2;
+ const t1=Math.atan2(y,x)-Math.atan2(b*Math.sin(t2),a+b*Math.cos(t2));return[t1*DEG,t2*DEG,c];}
+MIS.def(()=>[
+ ['Braço de 30 + 20 cm: ache os ângulos para a garra em <b>(35; 26)</b>.',()=>{const s=sol();return L1.get()==30&&L2.get()==20&&SX.get()==35&&SY.get()==26&&s;},'r² = 35² + 26² = 1 901. cos θ2 = (1 901 − 900 − 400) ÷ 1 200 ≈ 0,50, θ2 ≈ ±60°. Com o cotovelo para cima, θ1 ≈ 60° e θ2 ≈ −60°, o mesmo braço do Livro 1.',()=>'Ponha L1 = 30, L2 = 20 e a garra em (35; 26).'],
+ ['Ponha a garra a <b>60 cm</b> do ombro, por exemplo em (36; 48). O que acontece?',()=>Math.hypot(SX.get(),SY.get())>L1.get()+L2.get()+0.01,'O cosseno daria mais que 1: o ponto está fora do anel e não há ângulo que chegue lá.',()=>'Distância agora: '+r1(Math.hypot(SX.get(),SY.get()))+' cm.'],
+ ['Ache um ponto em que <b>θ2 = 90°</b> (ou −90°), com o braço de 30 + 20 cm.',()=>{const s=sol();return s&&Math.abs(Math.abs(s[1])-90)<0.6&&L1.get()==30&&L2.get()==20;},'θ2 = 90° quando cos θ2 = 0, ou seja, x² + y² = 30² + 20² = 1 300: a garra está a √1 300 ≈ 36,1 cm, como em (20; 30).',()=>{const s=sol();return s?'θ2 agora: '+r1(s[1])+'°.':'Fora do alcance.';}]]);
+function draw(){const W=340,H=250,ox=170,oy=220,k=3.2,X=x=>ox+x*k,Y=y=>oy-y*k,s0=sol(),R=L1.get()+L2.get(),r=Math.abs(L1.get()-L2.get());
+ let s=RC(0,0,W,H,'#fff','rx="10"')+`<path d="M ${X(-R)} ${oy} A ${R*k} ${R*k} 0 0 1 ${X(R)} ${oy} L ${X(r)} ${oy} A ${r*k} ${r*k} 0 0 0 ${X(-r)} ${oy} Z" fill="${PEACH}"/>`+LN(10,oy,W-10,oy,NAVY,2);
+ s+=CIR(X(SX.get()),Y(SY.get()),6,'none','stroke="'+(s0?ORANGE:VERM)+'" stroke-width="2"')+LN(X(SX.get())-8,Y(SY.get()),X(SX.get())+8,Y(SY.get()),s0?ORANGE:VERM,1.5)+LN(X(SX.get()),Y(SY.get())-8,X(SX.get()),Y(SY.get())+8,s0?ORANGE:VERM,1.5);
+ if(s0){const a=s0[0]*RAD,b=(s0[0]+s0[1])*RAD,x1=L1.get()*Math.cos(a),y1=L1.get()*Math.sin(a);s+=LN(X(0),Y(0),X(x1),Y(y1),ORANGE,10)+LN(X(x1),Y(y1),X(x1+L2.get()*Math.cos(b)),Y(y1+L2.get()*Math.sin(b)),METAL_E,8)+CIR(X(x1),Y(y1),6,PRETO);}
+ else s+=TX(ox,30,'fora do alcance: não há solução',{fs:12,c:VERM});
+ s+=CIR(X(0),Y(0),8,PRETO)+RC(ox-26,oy,52,10,PRETO);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=s0?r1(s0[1])+'°':'—';$('k2').textContent=s0?r1(s0[0])+'°':'—';$('k3').textContent=r1(Math.hypot(SX.get(),SY.get()))+' cm';MIS.ver('m');}
+toque('fig',(x,y)=>{const k=3.2;SX.set(clamp(Math.round((x-170)/k*2)/2,-50,50));SY.set(clamp(Math.round((220-y)/k*2)/2,0,50));draw();});
+draw();
+})();
+</script>
+</body>
+</html>

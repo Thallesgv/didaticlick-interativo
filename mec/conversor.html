@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os degraus do conversor · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Os degraus do conversor</h1></header>
+<main>
+<div class="card"><h2>De sinal contínuo para número</h2><p class="muted" style="margin-top:0">O conversor analógico-digital (A/D) divide a faixa de entrada em 2ⁿ degraus e entrega o número do degrau. Mude os bits, a faixa e o sinal de entrada. A escada laranja é o que o CLP “vê”; a reta azul é o sinal de verdade. Com poucos bits, a escada fica grosseira.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Bits do conversor</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Fundo de escala (mA)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Sinal de entrada (mA)</b><input type="range"><span></span></div><div class="kpi"><div>Número lido N<b id="k1"></b></div><div>Resolução (mA por degrau)<b id="k2"></b></div><div class="o">Temperatura do tacho<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SB=SL('sb',2,16,1,12,()=>draw(),v=>v),SF=SL('sf',10,30,1,20,()=>draw(),v=>v+' mA'),SI=SL('si',0,20,0.01,14.8,()=>draw(),v=>vg(v)+' mA');
+const D=()=>2**SB.get()-1,res=()=>SF.get()/D(),N=()=>Math.min(D(),Math.floor(SI.get()/SF.get()*D()+1e-9)),N4=()=>Math.round(4/SF.get()*D());
+const T=()=>{const n4=4/SF.get()*D(),n20=20/SF.get()*D();return (N()-n4)*160/(n20-n4);};
+MIS.def(()=>[
+ ['Conversor de <b>12 bits</b> com fundo de escala de <b>20 mA</b>: qual número corresponde a <b>4 mA</b>?',()=>SB.get()==12&&SF.get()==20&&Math.abs(SI.get()-4)<0.005,'12 bits: 2¹² − 1 = 4 095 degraus no topo. 4 mA é 4 ÷ 20 = 1/5 da escala: 4 095 ÷ 5 = 819.',()=>'Agora N = '+fmt(N())+'.'],
+ ['Volte ao ponto do doce, <b>14,8 mA</b>, e baixe os bits até a temperatura lida errar <b>mais de 1 °C</b>.',()=>Math.abs(SI.get()-14.8)<0.005&&SF.get()==20&&Math.abs(T()-108)>1,'Com poucos bits, cada degrau vale muitos graus e o CLP lê o tacho “aos pulos”.',()=>'Com '+SB.get()+' bits o CLP lê '+r1(T())+' °C.'],
+ ['Com fundo de 20 mA, qual o menor número de bits que deixa cada degrau <b>menor que 0,01 mA</b>?',()=>SF.get()==20&&SB.get()==11,'20 ÷ (2¹⁰ − 1) ≈ 0,0196 mA (grande); 20 ÷ (2¹¹ − 1) ≈ 0,0098 mA. Bastam 11 bits.',()=>'Agora cada degrau vale '+vg(Math.round(res()*100000)/100000)+' mA.']]);
+function draw(){const W=340,H=230,ox=40,oy=200,gw=280,gh=170,n=SB.get(),d=D(),f=SF.get();const X=i=>ox+i/f*gw,Y=k=>oy-k/d*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2);
+ s+=LN(X(0),Y(0),X(f),Y(d),BLUE,1.5);const passos=Math.min(d,256),pts=[];for(let j=0;j<=passos;j++){const k=Math.round(j/passos*d),i0=k/d*f,i1=Math.min(f,(k+d/passos)/d*f);pts.push([X(i0),Y(k)],[X(i1),Y(k)]);}
+ s+=PL(pts,ORANGE,2);const i=SI.get();s+=LN(X(i),oy,X(i),Y(N()),NAVY,1,'3 3')+CIR(X(i),Y(N()),5,NAVY)+TX(X(i)+6,Y(N())-6,'N = '+fmt(N()),{fs:10,a:'start'});
+ s+=TX(ox+gw,oy+14,'entrada (mA)',{fs:9,a:'end'})+TX(ox,oy+14,'0',{fs:9})+TX(X(f),oy+26,f,{fs:9})+TX(ox-4,Y(d)+4,fmt(d),{fs:9,a:'end'})+TX(ox+6,24,'2'+String(n).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c])+' − 1 = '+fmt(d)+' no topo',{fs:10,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(N());$('k2').textContent=vg(Math.round(res()*100000)/100000)+' mA';$('k3').textContent=SI.get()<3.8?'fio rompido?':r1(T())+' °C';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
