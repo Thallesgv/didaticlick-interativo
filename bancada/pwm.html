@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PWM: a velocidade do motor · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>PWM: a velocidade do motor</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">analogWrite(pino, valor) liga e desliga o pino muito rápido. O motor sente só a média. Com a queda de 1,8 V da ponte H, o máximo que chega ao motor é a tensão das pilhas menos 1,8 V.</p>
+<div class="duas">
+<label>Valor do analogWrite: <b id="lv"></b><input type="range" id="v" min="0" max="255" value="128"></label>
+<label>Pilhas de 1,5 V: <b id="ln"></b><input type="range" id="n" min="4" max="8" value="6"></label>
+</div>
+<canvas id="cv" width="800" height="380"></canvas>
+<div class="read"><div>parte ligada<b id="rP"></b></div><div>tensão média no motor<b id="rV"></b></div><div>giro da roda<b id="rR"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Que valor deixa a parte ligada em 50%? E em 25%?</li><li>Com 8 pilhas, qual o maior valor que ainda deixa o motor em até 6 V?</li><li>Por que o motor parece girar sem tremer, se a energia liga e desliga centenas de vezes por segundo?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let ang=0,last=performance.now();
+function draw(ts){const v=+$('v').value,n=+$('n').value,Vmax=Math.max(0,n*1.5-1.8),d=v/255,Vm=Vmax*d,dt=(ts-last)/1000;last=ts;
+ $('lv').textContent=v;$('ln').textContent=n+' ('+fmt(n*1.5)+' V)';$('rP').textContent=fmt(d*100,1)+'%';$('rV').textContent=fmt(Vm,2)+' V';
+ const rpm=Math.max(0,(Math.min(Vm,7)-0.8)/5.2*200);$('rR').textContent=fmt(rpm,0)+' rpm';ang+=rpm/60*2*Math.PI*dt*.25;
+ c.clearRect(0,0,800,380);c.fillStyle='#0E2354';c.font='600 15px Poppins';c.textAlign='left';c.fillText('o sinal no pino (4 pulsos)',30,28);
+ const x0=30,x1=770,y=130,H=70,per=(x1-x0)/4;c.strokeStyle='#E6E9F0';c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+ c.strokeStyle='#F78D33';c.lineWidth=4;c.beginPath();c.moveTo(x0,y);for(let k=0;k<4;k++){const a=x0+k*per;c.lineTo(a,y-(d>0?H:0));c.lineTo(a+per*d,y-(d>0?H:0));c.lineTo(a+per*d,y);c.lineTo(a+per,y);}c.stroke();c.lineWidth=1;
+ c.setLineDash([6,5]);c.strokeStyle='#2457D6';c.beginPath();c.moveTo(x0,y-H*d);c.lineTo(x1,y-H*d);c.stroke();c.setLineDash([]);
+ c.fillStyle='#2457D6';c.font='13px Poppins';c.fillText('média',x1-45,y-H*d-6);
+ // roda
+ const cx=150,cy=280,r=70;c.fillStyle='#23262E';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.fillStyle='#FFD23F';c.beginPath();c.arc(cx,cy,r*.62,0,7);c.fill();
+ c.strokeStyle='#A9530F';c.lineWidth=5;for(let k=0;k<5;k++){const a=ang+k*2*Math.PI/5;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+r*.58*Math.cos(a),cy+r*.58*Math.sin(a));c.stroke();}c.lineWidth=1;
+ c.fillStyle='#E53935';c.beginPath();c.arc(cx+r*.85*Math.cos(ang),cy+r*.85*Math.sin(ang),7,0,7);c.fill();
+ // barra de tensão
+ const bx=330,bw=430,by=262,bh=36,sc=bw/12;c.fillStyle='#E6E9F0';c.fillRect(bx,by,bw,bh);c.fillStyle='#DCFCE7';c.fillRect(bx+3*sc,by,3*sc,bh);
+ c.fillStyle=Vm>6?'#E53935':'#1C9C8C';c.fillRect(bx,by+8,Math.min(Vm,12)*sc,bh-16);
+ c.fillStyle='#6B7280';c.font='12px Poppins';c.textAlign='center';for(let k=0;k<=12;k+=3)c.fillText(k+' V',bx+k*sc,by+bh+16);
+ c.fillStyle='#0E2354';c.font='600 14px Poppins';c.textAlign='left';c.fillText('tensão média = '+fmt(Vmax,1)+' × '+v+' ÷ 255 = '+fmt(Vm,2)+' V',bx,by-12);
+ c.fillStyle='#1C9C8C';c.font='12px Poppins';c.fillText('faixa do motor: 3 a 6 V',bx+3*sc,by+bh+32);
+ $('msg').innerHTML=Vm>6?'<b>Passou de 6 V:</b> o motor amarelo esquenta e se gasta. Diminua o valor.':Vm<3&&v>0?'Abaixo de 3 V o motor pode não ter força para girar com o peso do robô.':'Dentro da faixa do motor.';
+ requestAnimationFrame(draw);}
+const q=new URLSearchParams(location.search);if(q.get('v'))$('v').value=q.get('v');requestAnimationFrame(draw);
+
+</script>
+</body></html>

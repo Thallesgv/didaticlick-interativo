@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ponte H na mão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>Ponte H na mão</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Ligue e desligue os sinais que o Arduino manda para a ponte H. IN1 e IN2 escolhem o sentido do motor esquerdo; IN3 e IN4, o do direito. ENA e ENB (PWM) escolhem a velocidade.</p>
+<div class="tg" id="ins"><button class="alt" data-k="0">IN1</button><button class="alt" data-k="1">IN2</button><button class="alt" data-k="2">IN3</button><button class="alt" data-k="3">IN4</button></div>
+<div class="duas"><label>ENA (esquerdo): <b id="la"></b><input type="range" id="ea" min="0" max="255" value="200"></label>
+<label>ENB (direito): <b id="lb"></b><input type="range" id="eb" min="0" max="255" value="200"></label></div>
+<canvas id="cv" width="800" height="460"></canvas>
+<div class="row" style="margin-top:10px"><button id="reset" class="alt">↺ Voltar ao centro</button><button id="lp" class="alt">Apagar rastro</button></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Que combinação faz o robô andar de ré?</li><li>Que combinação faz o robô girar no lugar para a direita?</li><li>Deixe IN1 = IN2. O que acontece com a roda esquerda? E se ENA for 0?</li><li>Com ENA = 200 e ENB = 150, as duas rodas para a frente: o robô faz curva para que lado?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let IN=[1,0,1,0],x=560,y=260,th=-Math.PI/2,tr=[],last=performance.now();
+function sent(a,b){return a&&!b?1:!a&&b?-1:0;}
+function nome(s){return s>0?'frente':s<0?'ré':'parado';}
+function draw(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;const ea=+$('ea').value,eb=+$('eb').value;$('la').textContent=ea;$('lb').textContent=eb;
+ const sl=sent(IN[0],IN[1]),sr=sent(IN[2],IN[3]),vl=sl*ea/255*30,vr=sr*eb/255*30,L=14,k=3;
+ const v=(vl+vr)/2,w=(vr-vl)/L;th-=w*dt;x+=v*k*dt*Math.cos(th);y+=v*k*dt*Math.sin(th);
+ if(x<330)x=330;if(x>790)x=790;if(y<10)y=10;if(y>450)y=450;
+ if(!tr.length||Math.hypot(tr[tr.length-1][0]-x,tr[tr.length-1][1]-y)>3)tr.push([x,y]);if(tr.length>1500)tr.shift();
+ c.clearRect(0,0,800,460);
+ // pontes
+ [[0,'motor esquerdo',IN[0],IN[1],ea,sl],[1,'motor direito',IN[2],IN[3],eb,sr]].forEach(([i,t,a,b,e,s])=>{const ox=20,oy=20+i*220;
+  c.fillStyle='#F5F7FB';c.fillRect(ox,oy,280,200);c.fillStyle='#0E2354';c.font='600 15px Poppins';c.textAlign='left';c.fillText(t+': '+nome(s)+(s&&e?'':s?' (ENA/ENB = 0)':''),ox+10,oy+22);
+  const xl=ox+60,xr=ox+220,yt=oy+50,yb=oy+180,ym=oy+115;c.strokeStyle='#0E2354';c.lineWidth=2;
+  c.beginPath();c.moveTo(xl,yt);c.lineTo(xr,yt);c.moveTo(xl,yb);c.lineTo(xr,yb);c.stroke();
+  const fe=[a&&!b,!a&&b,!a&&b,a&&!b];if(a&&b){fe[0]=0;fe[1]=0;fe[2]=1;fe[3]=1;}if(!a&&!b){fe[0]=0;fe[1]=0;fe[2]=1;fe[3]=1;}if(!e){fe[0]=fe[1]=fe[2]=fe[3]=0;}
+  [[xl,(yt+ym)/2,0,'S1'],[xr,(yt+ym)/2,1,'S2'],[xl,(ym+yb)/2,2,'S3'],[xr,(ym+yb)/2,3,'S4']].forEach(([X,Y,k,n])=>{c.strokeStyle='#0E2354';c.beginPath();c.moveTo(X,Y<ym?yt:ym);c.lineTo(X,Y-12);c.moveTo(X,Y+12);c.lineTo(X,Y<ym?ym:yb);c.stroke();
+   c.strokeStyle=fe[k]?'#F78D33':'#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(X,Y+12);c.lineTo(fe[k]?X:X+14,Y-12);c.stroke();c.lineWidth=2;c.fillStyle='#0E2354';c.font='12px Poppins';c.fillText(n,X+(X==xl?-28:10),Y+4);});
+  c.beginPath();c.moveTo(xl,ym);c.lineTo(ox+120,ym);c.moveTo(ox+160,ym);c.lineTo(xr,ym);c.stroke();
+  c.fillStyle='#FFD23F';c.beginPath();c.arc(ox+140,ym,20,0,7);c.fill();c.fillStyle='#0E2354';c.font='700 16px Poppins';c.textAlign='center';c.fillText('M',ox+140,ym+6);
+  if(s&&e){c.fillStyle='#E53935';c.beginPath();const ax=ox+140+(s>0?-36:36),d=s>0?1:-1;c.moveTo(ax+d*14,ym-26);c.lineTo(ax,ym-32);c.lineTo(ax,ym-20);c.fill();c.fillRect(Math.min(ax,ax-d*14)-0,ym-27,14,3);}
+  c.fillStyle='#E53935';c.font='12px Poppins';c.fillText('+',ox+140,yt-6);c.fillStyle='#0E2354';c.fillText('GND',ox+140,yb+16);});
+ // arena
+ c.strokeStyle='#E6E9F0';c.lineWidth=1;for(let gx=330;gx<=790;gx+=30){c.beginPath();c.moveTo(gx,10);c.lineTo(gx,450);c.stroke();}for(let gy=10;gy<=450;gy+=30){c.beginPath();c.moveTo(330,gy);c.lineTo(790,gy);c.stroke();}
+ c.strokeStyle='#F78D33';c.lineWidth=3;c.beginPath();tr.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.lineWidth=1;
+ c.save();c.translate(x,y);c.rotate(th);c.fillStyle='#23262E';c.fillRect(-14,-26,24,9);c.fillRect(-14,17,24,9);c.fillStyle='#F3F6FA';c.strokeStyle='#0E2354';c.fillRect(-24,-18,48,36);c.strokeRect(-24,-18,48,36);
+ c.fillStyle='#0F7C8C';c.fillRect(-6,-12,22,24);c.fillStyle='#2F6FD6';c.fillRect(22,-12,6,24);c.restore();
+ $('msg').innerHTML='Roda esquerda: <b>'+nome(sl)+'</b>'+(sl?' a '+fmt(Math.abs(vl),1)+' cm/s':'')+' · roda direita: <b>'+nome(sr)+'</b>'+(sr?' a '+fmt(Math.abs(vr),1)+' cm/s':'')+'. (Neste simulador, 255 = 30 cm/s.)';
+ requestAnimationFrame(draw);}
+function pinta(){document.querySelectorAll('#ins button').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('on',!!IN[k]);b.textContent=['IN1','IN2','IN3','IN4'][k]+(IN[k]?' HIGH':' LOW');});}
+document.querySelectorAll('#ins button').forEach(b=>b.onclick=()=>{IN[+b.dataset.k]^=1;pinta();});
+$('reset').onclick=()=>{x=560;y=260;th=-Math.PI/2;tr=[];};$('lp').onclick=()=>tr=[];pinta();requestAnimationFrame(draw);
+
+</script>
+</body></html>
