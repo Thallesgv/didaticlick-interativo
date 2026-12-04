@@ -142,5 +142,42 @@ const BAN_LIV = (() => {
         },
       },
     },
+    ban4: {
+      T: ['A pista e os pontos', 'Seguir a linha suave', 'Cruzamentos e marcas verdes', 'A falha e a rampa', 'O obstáculo', 'Projeto: a prova completa'],
+      G: {
+        1: () => {
+          const t = R(0, 1);
+          if (t == 0) { const m = R(0, 2), s = R(0, 59), tt = m * 60 + s, b = Math.floor((180 - tt) / 10); return { q: `Completou a prova em <b>${m} min ${s} s</b>. Quantos pontos de bônus (1 a cada 10 s que sobraram dos 180)?`, a: b, exp: `${m} × 60 + ${s} = ${tt} s. Sobraram 180 − ${tt} = ${180 - tt} s. ${180 - tt} ÷ 10 = ${F((180 - tt) / 10, 1)}: ${b} pontos.` }; }
+          const v = [R(40, 100), R(40, 100), R(40, 100)], s = v.reduce((a, b) => a + b, 0); return { q: `Tentativas: <b>${v.join('; ')}</b> pontos. Qual a média? (1 casa)`, a: s / 3, tol: 0.06, exp: `Soma: ${v.join(' + ')} = ${s}. ${s} ÷ 3 ≈ ${F(s / 3, 1)}.` };
+        },
+        2: () => {
+          const t = R(0, 2), E = R(10, 90) * 10, D = R(10, 90) * 10, k = P([0.02, 0.03, 0.04, 0.05, 0.08, 0.1]), B = P([40, 50, 60]);
+          if (t == 0) return { q: `Esquerda lê <b>${E}</b> e direita lê <b>${D}</b>. Qual o erro (esquerda − direita)?`, a: E - D, exp: `${E} − ${D} = ${E - D}.` };
+          if (t == 1) return { q: `Kp = ${F(k)} e erro <b>${E - D}</b>. Qual a correção?`, a: k * (E - D), tol: 0.01, exp: `${F(k)} × (${E - D}) = ${F(k * (E - D))}.` };
+          const c = Math.round(k * (E - D)); return { q: `Base ${B} e correção <b>${c}</b>. Qual a porcentagem da roda direita (base + correção)? (sem limitar em 100)`, a: B + c, exp: `${B} + (${c}) = ${B + c}. A esquerda fica ${B} − (${c}) = ${B - c}.` };
+        },
+        3: () => {
+          const t = R(0, 1);
+          if (t == 0) { const c0 = R(0, 10), k = R(1, 5), n = R(3, 8); return { q: `c começa em <b>${c0}</b> e a regra é c = c + ${k}. Quanto vale c depois de <b>${n}</b> vezes?`, a: c0 + k * n, exp: `Cada vez soma ${k}: ${c0} + ${n} × ${k} = ${c0 + k * n}.` }; }
+          const d = R(3, 8) * 10, n = R(2, 6), v = P([10, 15, 20, 25]); return { q: `Cruzamentos a cada <b>${d} cm</b>. A ${v} cm/s, em quantos segundos o robô chega ao ${n}º? (2 casas)`, a: n * d / v, tol: 0.011, exp: `${n} × ${d} = ${n * d} cm; ${n * d} ÷ ${v} ≈ ${F(n * d / v)} s.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(4, 20) * 5, h = R(2, 8) * a / 20; return { q: `Uma rampa avança <b>${a} cm</b> e sobe <b>${F(h, 1)} cm</b>. Qual a inclinação em %? (1 casa)`, a: h / a * 100, tol: 0.06, exp: `${F(h, 1)} ÷ ${a} = ${F(h / a, 4)}; × 100 = ${F(h / a * 100, 1)}%.` }; }
+          if (t == 1) { const g = R(5, 20), v = P([10, 15, 20, 25]); return { q: `Falha de <b>${g} cm</b> a ${v} cm/s: quantos ms para atravessar? (inteiro)`, a: Math.round(g / v * 1000), tol: 0.6, exp: `${g} ÷ ${v} = ${F(g / v, 3)} s = ${Math.round(g / v * 1000)} ms.` }; }
+          const p = P([40, 50, 60]), v1 = R(10, 16), v2 = R(17, 24); return { q: `Com ${p}% o robô sobe a rampa a <b>${v1} cm/s</b>. Que potência para <b>${v2} cm/s</b>? (1 casa)`, a: p * v2 / v1, tol: 0.06, exp: `${p} × ${v2} ÷ ${v1} = ${p * v2} ÷ ${v1} ≈ ${F(p * v2 / v1, 1)}%.` };
+        },
+        5: () => {
+          const t = R(0, 1);
+          if (t == 0) { const r = R(8, 30); return { q: `Semicírculo de raio <b>${r} cm</b>: qual o caminho? Use π ≈ 3,14. (1 casa)`, a: 3.14 * r, tol: 0.06, exp: `π × r = 3,14 × ${r} = ${F(3.14 * r, 2)} cm.` }; }
+          const a = R(10, 30), c = R(20, 50); return { q: `Contorno em retângulo: afastamento <b>${a} cm</b> e trecho de <b>${c} cm</b>. Qual o caminho?`, a: 2 * a + c, exp: `${a} + ${c} + ${a} = ${2 * a + c} cm.` };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const n = R(8, 15), a = R(3, n), p = P([15, 20, 30]); return { q: `Um trecho de <b>${p} pontos</b> deu certo ${a} vezes em ${n}. Quantos pontos esperados? (2 casas)`, a: a / n * p, tol: 0.011, exp: `Frequência: ${a} ÷ ${n} ≈ ${F(a / n, 3)}. ${F(a / n, 3)} × ${p} ≈ ${F(a / n * p)}.` }; }
+          const n = R(8, 12), a = R(3, n), p = 15, a2 = Math.min(n, a + R(1, 3)); return { q: `A falha (${p} pontos) passou de ${a} para ${a2} acertos em ${n}. Quantos pontos esperados a mais? (2 casas)`, a: (a2 - a) / n * p, tol: 0.011, exp: `${a2} ÷ ${n} × ${p} − ${a} ÷ ${n} × ${p} = (${a2} − ${a}) ÷ ${n} × ${p} ≈ ${F((a2 - a) / n * p)}.` };
+        },
+      },
+    },
   };
 })();

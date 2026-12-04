@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contornar o obstáculo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>Contornar o obstáculo</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O robô encontra um obstáculo na linha e precisa dar a volta. Compare o caminho em retângulo (com giros de 90°) e em semicírculo (com motores diferentes). Robô a 20 cm/s; volta inteira no lugar em 2,0 s.</p>
+<div class="tg" id="tp"><button class="on" data-t="r">retângulo</button><button data-t="s">semicírculo</button></div>
+<div class="duas">
+<label>Afastamento lateral (a): <b id="la"></b><input type="range" id="a" min="10" max="40" step="1" value="15"></label>
+<label>Comprimento do trecho por cima (c): <b id="lc"></b><input type="range" id="c" min="15" max="60" step="1" value="30"></label>
+<label>Raio do semicírculo (r): <b id="lr"></b><input type="range" id="r" min="10" max="40" step="1" value="15"></label>
+</div>
+<canvas id="cv" width="800" height="300"></canvas>
+<div class="read"><div>caminho fora da linha<b id="rC"></b></div><div>tempo andando<b id="rA"></b></div><div>tempo total<b id="rT"></b></div></div>
+<div id="passos" style="margin-top:8px"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com a = 15 e c = 30, quanto mede o retângulo? E o semicírculo de raio 15?</li><li>Qual o mais rápido? Quanto tempo os giros acrescentam no retângulo?</li><li>Que raio faz o semicírculo ter o mesmo comprimento do retângulo?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+let tipo='r';document.querySelectorAll('#tp button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll('#tp button').forEach(x=>x.classList.toggle('on',x===b));draw();});
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){const a=+$('a').value,cc=+$('c').value,r=+$('r').value,v=20,TV=2;$('la').textContent=a+' cm';$('lc').textContent=cc+' cm';$('lr').textContent=r+' cm';
+ let comp,tg,ps=[];if(tipo=='r'){comp=2*a+cc;tg=4*TV/4;ps.push('Caminho: sobe a, anda c, desce a: '+a+' + '+cc+' + '+a+' = <b>'+comp+' cm</b>.');ps.push('Andando a 20 cm/s: '+comp+' ÷ 20 = '+fmt(comp/v,2)+' s.');
+  ps.push('Giros: 4 giros de 90° (sair da linha, virar para a frente, virar para descer, voltar para a linha). Cada um: 2,0 ÷ 4 = 0,5 s. Total: 4 × 0,5 = '+fmt(tg,1)+' s.');}
+ else{comp=Math.PI*r;tg=2*TV/4;ps.push('Caminho: meia circunferência, π × r = 3,14 × '+r+' ≈ <b>'+fmt(comp,1)+' cm</b>.');ps.push('Andando a 20 cm/s (velocidade do centro): '+fmt(comp,1)+' ÷ 20 ≈ '+fmt(comp/v,2)+' s.');
+  ps.push('Giros: 2 giros de 90° (sair e voltar para a linha): 2 × 0,5 = '+fmt(tg,1)+' s.');}
+ const tt=comp/v+tg;ps.push('Tempo total: '+fmt(comp/v,2)+' + '+fmt(tg,1)+' = <b>'+fmt(tt,2)+' s</b>.');
+ $('rC').textContent=fmt(comp,1)+' cm';$('rA').textContent=fmt(comp/v,2)+' s';$('rT').textContent=fmt(tt,2)+' s';$('passos').innerHTML=ps.map(p=>'<div class="msg info" style="margin:4px 0">'+p+'</div>').join('');
+ c.clearRect(0,0,800,300);c.fillStyle='#FAFAF7';c.fillRect(0,0,800,300);const S=4,y0=230,cx=400;c.strokeStyle='#111';c.lineWidth=10;c.beginPath();c.moveTo(20,y0);c.lineTo(780,y0);c.stroke();
+ c.fillStyle='#2457D6';c.fillRect(cx-25,y0-20,50,40);c.strokeStyle='#F78D33';c.lineWidth=4;c.setLineDash([8,6]);c.beginPath();
+ if(tipo=='r'){c.moveTo(cx-cc/2*S,y0);c.lineTo(cx-cc/2*S,y0-a*S);c.lineTo(cx+cc/2*S,y0-a*S);c.lineTo(cx+cc/2*S,y0);}else{c.arc(cx,y0,r*S,Math.PI,0);}c.stroke();c.setLineDash([]);c.lineWidth=1;
+ c.fillStyle='#0E2354';c.font='600 13px Poppins';c.textAlign='center';if(tipo=='r'){c.fillText('c = '+cc+' cm',cx,y0-a*S-8);c.textAlign='left';c.fillText('a = '+a,cx+cc/2*S+8,y0-a*S/2);}else{c.fillText('r = '+r+' cm',cx+r*S/2,y0+28);c.strokeStyle='#0E2354';c.beginPath();c.moveTo(cx,y0);c.lineTo(cx+r*S,y0);c.stroke();}
+ c.fillStyle='#6B7280';c.font='12px Poppins';c.textAlign='left';c.fillText('cada 10 cm = 40 px',20,20);}
+['a','c','r'].forEach(k=>$(k).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
