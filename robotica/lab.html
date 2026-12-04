@@ -121,6 +121,12 @@ const mot=(a,b,nx='')=>`<block type="rob_motores"><value name="E">${num(a)}</val
 
 function estrela(c,x,y,r){c.fillStyle='#fdd835';c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*0.5:r;c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.closePath();c.fill();c.fillRect(x-r*0.42,y-r*0.42,r*0.84,r*0.84)}
 function poli(s,n,l,x,y){const b=s.bbox;return s.penLen>=n*l-4&&Math.hypot(s.x-x,s.y-y)<6&&Math.abs(Math.abs(s.giro)-360)<8}
+const casaXY=(c,r)=>[20*c+10,130-20*r];
+function mapa(linhas){const p=[];linhas.forEach((l,i)=>[...l].forEach((ch,c)=>{if(ch==='#')p.push([20*c,20*i,20,20])}));return p}
+function casa(c,cor,col,lin){c.fillStyle=cor;c.fillRect(20*col+2,120-20*lin+2,16,16)}
+function valVar(nome){try{const v=ws.getVariableMap().getAllVariables().find(x=>(x.getName?x.getName():x.name)===nome);return v?vars[v.getId()]:undefined}catch(e){return undefined}}
+const MAPA3=['..........','...#......','...#..#...','...#..#...','...#..#...','......#...','......#...'];
+const MAPA2=['..........','..##......','......##..','..........','....#.....','.#..#..#..','..........'];
 const MISSOES=[
 
  {id:'reta',g:'Livro 1',nome:'Até a estrela',x:30,y:70,a:0,paredes:[],
@@ -301,6 +307,35 @@ const MISSOES=[
   ini:xmlIni(`<block type="rob_sempre"><statement name="DO">${mot(70,70)}</statement></block>`),
   ck:[[170,70],[100,25],[30,70],[100,115]],
   passo(s){const k=this.ck[s.ckI||0];if(k&&Math.hypot(s.x-k[0],s.y-k[1])<16){s.ckI=(s.ckI||0)+1;if(s.ckI===4)s.t4=s.tempo}return s.ckI>=4&&s.tempo<17}},
+ {id:'odometro',g:'Série B · Livro 3',nome:'O robô que calcula onde está',x:20,y:120,a:0,paredes:[],eixos:true,
+  txt:'<strong>Missão:</strong> o robô faz 3 trechos. Atualize as variáveis <strong>x</strong> e <strong>y</strong> com seno e cosseno depois de cada trecho, para elas mostrarem a posição real no fim (erro de até 3 cm).',
+  dica:'Depois de andar d cm na direção “ângulo”: x ← x + d × cos(ângulo) e y ← y + d × sen(ângulo). O primeiro trecho já está pronto. Guarde o ângulo numa variável: girar à esquerda soma, à direita subtrai.',
+  piso(){},
+  ini:`<xml xmlns="https://developers.google.com/blockly/xml"><variables><variable id="vx">x</variable><variable id="vy">y</variable><variable id="va">angulo</variable></variables><block type="rob_inicio" x="20" y="20" deletable="false"><next><block type="variables_set"><field name="VAR" id="vx">x</field><value name="VALUE">${num(20)}</value><next><block type="variables_set"><field name="VAR" id="vy">y</field><value name="VALUE">${num(20)}</value><next><block type="variables_set"><field name="VAR" id="va">angulo</field><value name="VALUE">${num(30)}</value><next>${girar('L',30,mover('F',80,`<block type="variables_set"><field name="VAR" id="vx">x</field><value name="VALUE"><block type="math_arithmetic"><field name="OP">ADD</field><value name="A"><block type="variables_get"><field name="VAR" id="vx">x</field></block></value><value name="B"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A">${num(80)}</value><value name="B"><block type="math_trig"><field name="OP">COS</field><value name="NUM"><block type="variables_get"><field name="VAR" id="va">angulo</field></block></value></block></value></block></value></block></value><next><block type="variables_set"><field name="VAR" id="vy">y</field><value name="VALUE"><block type="math_arithmetic"><field name="OP">ADD</field><value name="A"><block type="variables_get"><field name="VAR" id="vy">y</field></block></value><value name="B"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A">${num(80)}</value><value name="B"><block type="math_trig"><field name="OP">SIN</field><value name="NUM"><block type="variables_get"><field name="VAR" id="va">angulo</field></block></value></block></value></block></value></block></value><next>${girar('L',60,mover('F',50,girar('R',135,mover('F',60))))}</next></block></next></block>`))}</next></block></next></block></next></block></next></block></xml>`,
+  fim(s){const X=valVar('x'),Y=valVar('y');return s.odo>180&&typeof X==='number'&&typeof Y==='number'&&Math.hypot(X-s.x,Y-(140-s.y))<3}},
+ {id:'grade',g:'Série B · Livro 3',nome:'O mapa em grade',x:10,y:130,a:0,paredes:mapa(MAPA2),grade:true,
+  txt:'<strong>Missão:</strong> cada casa da grade mede 20 cm. O robô está na casa <strong>(0, 0)</strong>. Leve-o até a casa verde <strong>(7, 5)</strong> sem bater nos blocos.',
+  dica:'Planeje no papel: quantas casas para a direita, quantas para cima, onde virar. Andar n casas = mover 20 × n cm.',
+  piso(c){casa(c,'#43a047',7,5)},
+  ini:xmlIni(mover('F',60)),fim(s){return s.cor==='verde'&&!s.bateu}},
+ {id:'caminho',g:'Série B · Livro 3',nome:'O caminho mais curto',x:10,y:70,a:0,paredes:mapa(MAPA3),grade:true,
+  txt:'<strong>Missão:</strong> vá da casa (0, 3) até a casa verde <strong>(9, 3)</strong> pelo <strong>caminho mais curto</strong>: o robô pode andar no máximo 300 cm (15 casas).',
+  dica:'Numere as casas no papel como ondas: a casa de partida é 0, as vizinhas livres são 1, as vizinhas delas são 2... A casa verde recebe o menor número possível. Volte por números que diminuem de 1 em 1.',
+  piso(c){casa(c,'#43a047',9,3)},
+  ini:xmlIni(mover('F',40,girar('R',90,mover('F',40)))),fim(s){return s.cor==='verde'&&!s.bateu&&s.odo<=312}},
+ {id:'flor',g:'Série B · Livro 3',nome:'A flor de quadrados',x:100,y:70,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> use o bloco próprio <strong>quadrado(lado)</strong> para desenhar uma flor de <strong>6 quadrados de lado 30 cm</strong>, girando 60° entre um quadrado e outro.',
+  dica:'O bloco “quadrado” já existe (paleta Funções). Coloque “repetir 6 vezes” com “quadrado(30)” e “girar 60 graus” dentro.',
+  piso(){},
+  ini:`<xml xmlns="https://developers.google.com/blockly/xml"><variables><variable id="vl">lado</variable></variables><block type="procedures_defnoreturn" x="330" y="20"><mutation><arg name="lado" varid="vl"></arg></mutation><field name="NAME">quadrado</field><statement name="STACK"><block type="controls_repeat_ext"><value name="TIMES">${num(4)}</value><statement name="DO"><block type="rob_mover"><field name="DIR">F</field><value name="N"><block type="variables_get"><field name="VAR" id="vl">lado</field></block></value><next>${girar('L',90)}</next></block></statement></block></statement></block><block type="rob_inicio" x="20" y="20" deletable="false"><next><block type="rob_caneta"><field name="P">DOWN</field><next><block type="procedures_callnoreturn"><mutation name="quadrado"><arg name="lado"></arg></mutation><value name="ARG0">${num(30)}</value></block></next></block></next></block></xml>`,
+  fim(s){const b=s.bbox;return s.penLen>=715&&Math.hypot(s.x-100,s.y-70)<5&&(b[2]-b[0])>50&&(b[3]-b[1])>50}},
+ {id:'resgate3',g:'Série B · Livro 3',nome:'O resgate completo',x:10,y:70,a:0,paredes:mapa(MAPA3),grade:true,
+  txt:'<strong>Missão:</strong> saia da base verde (0, 3), chegue até a vítima na casa vermelha <strong>(9, 0)</strong> e volte para a base, sem bater. Use blocos próprios para não repetir código.',
+  dica:'Crie uma função “frente(casas)” que anda 20 × casas. Planeje a ida pelo mapa de ondas e faça a volta pelo caminho inverso: os mesmos trechos, de trás para frente, com os giros trocados.',
+  piso(c){casa(c,'#43a047',0,3);casa(c,'#e53935',9,0)},
+  ini:xmlIni(mover('F',40)),
+  passo(s){if(Math.hypot(s.x-190,s.y-130)<6)s.pegou=true;return s.pegou&&s.cor==='verde'&&!s.bateu&&s.vl===0&&s.vr===0},
+  desenha(c,s){if(s.pegou)return;c.fillStyle='#fff';c.beginPath();c.arc(190,130,3.2,0,7);c.fill();c.fillStyle='#0E2354';c.beginPath();c.arc(190,130,1.6,0,7);c.fill()}},
  {id:'labirinto',g:'Desafios',nome:'Saia do labirinto',x:25,y:120,a:-90,paredes:[[48,35,4,105],[98,0,4,95],[148,35,4,105]],
   txt:'<strong>Missão:</strong> leve o robô até a <strong>área verde</strong>, sem bater nas paredes. Cada quadradinho do chão mede 10 cm.',
   dica:'Conte os quadradinhos antes de programar: quantos centímetros até a primeira curva? Para que lado ele vira?',
@@ -354,6 +389,8 @@ function vitoria(){S.tempoV=S.tempo;venceu=true;document.getElementById('ok').cl
 
 /* ---------- desenho ---------- */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function gradeCasas(){cx.save();cx.strokeStyle='#b9c3d8';cx.lineWidth=.45;for(let x=20;x<W;x+=20){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=20;y<H;y+=20){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  cx.fillStyle='#5b6785';cx.font='600 3.4px Poppins, sans-serif';cx.textAlign='center';for(let c=0;c<10;c++)cx.fillText(c,20*c+10,H-1.2);cx.textAlign='left';for(let r=0;r<7;r++)cx.fillText(r,1,130-20*r+1.2);cx.restore()}
 function eixos(){cx.save();cx.strokeStyle='#0E2354';cx.lineWidth=.7;cx.beginPath();cx.moveTo(.4,0);cx.lineTo(.4,H-.4);cx.lineTo(W,H-.4);cx.stroke();
   cx.fillStyle='#0E2354';cx.font='600 3.6px Poppins, sans-serif';cx.textAlign='center';for(let x=20;x<W;x+=20)cx.fillText(x,x,H-1.6);
   cx.textAlign='left';for(let y=20;y<H;y+=20)cx.fillText(y,1.4,H-y+1.3);cx.fillText('0',1.4,H-1.6);
@@ -367,6 +404,7 @@ function desenha(){
   const k=cv.width/W;cx.setTransform(1,0,0,1,0,0);cx.drawImage(floor,0,0,cv.width,cv.height);cx.setTransform(k,0,0,k,0,0);
   cx.lineCap='round';cx.lineWidth=1.2;for(const [a,b,c,d,col] of S.trail){cx.strokeStyle=col;cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
   if(M.eixos)eixos();
+  if(M.grade)gradeCasas();
   if(M.desenha)M.desenha(cx,S);
   for(const [x,y,w,h] of M.paredes){cx.fillStyle='#c9d1e3';cx.fillRect(x+1.2,y+1.2,w,h);cx.fillStyle='#0E2354';cx.fillRect(x,y,w,h);cx.fillStyle='#2a4378';cx.fillRect(x,y,w,1)}
   const c=Math.cos(S.t),s=Math.sin(S.t),d=raio();
@@ -678,8 +716,8 @@ const chave=id=>'dc-robo-'+id;
 function guarda(){try{localStorage.setItem(chave(M.id),Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws)))}catch(e){}}
 function abre(id,inicial){
   if(rodando){parar=true;if(libera)libera()}
-  M=MISSOES.find(m=>m.id===id)||MISSOES[0];sel.value=M.id;
-  document.getElementById('txt').innerHTML=M.txt;document.getElementById('dica').textContent=M.dica;
+  const achou=MISSOES.find(m=>m.id===id);M=achou||MISSOES[0];sel.value=M.id;
+  document.getElementById('txt').innerHTML=(id&&!achou?'<b style="color:#c0392b">A missão "'+String(id).replace(/[<>&"]/g,'')+'" não foi encontrada nesta versão do Laboratório. Recarregue a página ou escolha a missão na lista.</b><br>':'')+M.txt;document.getElementById('dica').textContent=M.dica;
   let x=inicial?null:null;try{x=localStorage.getItem(chave(M.id))}catch(e){}
   ws.clear();Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(x||M.ini),ws);
   reset();st('Parado');atualizaTexto();G=[];gProx=0;gOpcoes();if(M.graf){graf.classList.add('on');gsel.value=M.graf}gDesenha();atualizaArd();
