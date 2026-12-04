@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A vazão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A vazão</h1></header>
+<main>
+<div class="card"><h2>Mililitros por hora</h2><p class="muted" style="margin-top:0">Escolha o volume da bolsa e o tempo de infusão (arraste ou use − e +). A bolsa esvazia hora a hora, sempre a mesma quantidade, e a conta da vazão aparece. Regra: vazão = volume ÷ tempo, em mL por hora.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo</b><input type="range"><span></span></div><div class="kpi"><div>Vazão<b id="k1"></b></div><div>Em 1 hora entram<b id="k2"></b></div><div class="o">Conferindo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SORO='#D6ECF7',VE='#9FB4C4',AZG='#5B8FD6';
+function bolsaN(x,y,w,h,fr,rot){return RC(x,y,w,h,'#F3F8FB','rx="10" stroke="'+VE+'" stroke-width="2"')+RC(x+4,y+h-4-(h-8)*fr,w-8,(h-8)*fr,SORO,'rx="6"')+(rot?TX(x+w/2,y+h/2,rot,{fs:11}):'');}
+function camaraN(cx,y,per,r){let s=LN(cx,y-10,cx,y,VE,3)+RC(cx-12,y,24,50,'#F3F8FB','rx="5" stroke="'+VE+'" stroke-width="2"')+RC(cx-10,y+38,20,10,SORO,'rx="3"')+LN(cx,y+50,cx,y+62,VE,3);
+ if(per>0&&isFinite(per))s+=`<circle cx="${cx}" cy="${y+6}" r="${r||4}" fill="${AZG}"><animate attributeName="cy" from="${y+4}" to="${y+38}" dur="${Math.max(0.05,per)}s" repeatCount="indefinite"/></circle>`;return s;}
+function gotaN(x,y,r,c){return `<path d="M${x} ${y-r*2.2} L${x+r*0.8} ${y-r*0.5} A${r} ${r} 0 1 1 ${x-r*0.8} ${y-r*0.5} Z" fill="${c||AZG}"/>`;}
+const hm=h=>{let H=Math.floor(h+1e-9),M=Math.round((h-H)*60);if(M==60){H++;M=0;}return H+' h'+(M?' '+M+' min':'');};
+const relH=h=>{const d=Math.floor(h/24),H=((h%24)+24)%24,hh=Math.floor(H+1e-9),mm=Math.round((H-hh)*60);return (mm==60?(hh+1)%24:hh)+'h'+(mm&&mm!=60?String(mm).padStart(2,'0'):'')+(d>0?' (dia seguinte)':'');};
+const f=()=>draw();const SV=SL('sv',100,1000,50,500,f,v=>v+' mL'),ST=SL('st',0.5,12,0.5,4,f,v=>hm(v));
+const VZ=()=>SV.get()/ST.get();
+MIS.def(()=>[
+ ['Ache a vazão do soro do <b>leito 3</b>: 500 mL em 4 horas.',()=>SV.get()==500&&ST.get()==4,'500 ÷ 4 = 125 mL por hora.',()=>'Agora: '+SV.get()+' mL em '+hm(ST.get())+'.'],
+ ['Com <b>1 000 mL</b>, ache o tempo que dá <b>125 mL/h</b>.',()=>SV.get()==1000&&Math.abs(VZ()-125)<0.01,'1 000 ÷ 125 = 8 horas.',()=>'Agora: '+r1(VZ())+' mL/h.'],
+ ['Ache a vazão de <b>250 mL em 1 hora e meia</b>.',()=>SV.get()==250&&ST.get()==1.5,'1 h 30 min = 1,5 h; 250 ÷ 1,5 ≈ 166,7 mL/h.',()=>'Lembre: 1 h 30 min = 1,5 h.']]);
+function draw(){const W=340,H=260,v=SV.get(),t=ST.get(),q=VZ();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const n=Math.min(6,Math.ceil(t)),bw=Math.min(44,280/(n+1)-6);
+ for(let i=0;i<=n;i++){const h=t<=6?Math.min(i,t):t*i/6,fr=Math.max(0,1-h/t),x=20+i*(bw+8);
+  s+=bolsaN(x,30,bw,120,fr,'')+TX(x+bw/2,22,hm(h),{fs:9})+TX(x+bw/2,168,Math.round(v*fr)+'',{fs:10,c:ORANGE});}
+ s+=TX(W/2,198,v+' mL ÷ '+vg(t)+' h = '+r1(q)+' mL por hora',{fs:13,c:ORANGE})+TX(W/2,222,'a cada hora a bolsa perde '+r1(q)+' mL',{fs:11})+TX(W/2,244,'(números em laranja: mL que restam)',{fs:9,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(q)+' mL/h';$('k2').textContent=r1(q)+' mL';$('k3').textContent=r1(q)+' × '+vg(t)+' = '+Math.round(q*t)+' mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

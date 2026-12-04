@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A bomba · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A bomba</h1></header>
+<main>
+<div class="card"><h2>A bomba de infusão</h2><p class="muted" style="margin-top:0">Escolha o volume e o tempo em minutos (arraste ou use − e +). O visor da bomba mostra os mL/h, e o gráfico mostra a curva de vazão × tempo para aquele volume: dobrando a vazão, o tempo cai à metade. Regra: mL/h = volume × 60 ÷ minutos; vazão × tempo = volume.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Tempo</b><input type="range"><span></span></div><div class="kpi"><div>No visor<b id="k1"></b></div><div>Vazão × tempo<b id="k2"></b></div><div class="o">Em horas<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SORO='#D6ECF7',VE='#9FB4C4',AZG='#5B8FD6';
+function bolsaN(x,y,w,h,fr,rot){return RC(x,y,w,h,'#F3F8FB','rx="10" stroke="'+VE+'" stroke-width="2"')+RC(x+4,y+h-4-(h-8)*fr,w-8,(h-8)*fr,SORO,'rx="6"')+(rot?TX(x+w/2,y+h/2,rot,{fs:11}):'');}
+function camaraN(cx,y,per,r){let s=LN(cx,y-10,cx,y,VE,3)+RC(cx-12,y,24,50,'#F3F8FB','rx="5" stroke="'+VE+'" stroke-width="2"')+RC(cx-10,y+38,20,10,SORO,'rx="3"')+LN(cx,y+50,cx,y+62,VE,3);
+ if(per>0&&isFinite(per))s+=`<circle cx="${cx}" cy="${y+6}" r="${r||4}" fill="${AZG}"><animate attributeName="cy" from="${y+4}" to="${y+38}" dur="${Math.max(0.05,per)}s" repeatCount="indefinite"/></circle>`;return s;}
+function gotaN(x,y,r,c){return `<path d="M${x} ${y-r*2.2} L${x+r*0.8} ${y-r*0.5} A${r} ${r} 0 1 1 ${x-r*0.8} ${y-r*0.5} Z" fill="${c||AZG}"/>`;}
+const hm=h=>{let H=Math.floor(h+1e-9),M=Math.round((h-H)*60);if(M==60){H++;M=0;}return H+' h'+(M?' '+M+' min':'');};
+const relH=h=>{const d=Math.floor(h/24),H=((h%24)+24)%24,hh=Math.floor(H+1e-9),mm=Math.round((H-hh)*60);return (mm==60?(hh+1)%24:hh)+'h'+(mm&&mm!=60?String(mm).padStart(2,'0'):'')+(d>0?' (dia seguinte)':'');};
+const f=()=>draw();const SV=SL('sv',50,500,50,100,f,v=>v+' mL'),SM=SL('sm',15,240,15,30,f,v=>v+' min');
+const Q=()=>SV.get()*60/SM.get();const pares=new Set();
+MIS.def(()=>[
+ ['Programe o antibiótico do <b>Seu Benedito</b>: 100 mL em 30 min.',()=>SV.get()==100&&SM.get()==30,'100 × 60 ÷ 30 = 200 mL/h.',()=>'Agora: '+r1(Q())+' mL/h.'],
+ ['Ache o tempo em que <b>100 mL</b> correm a <b>400 mL/h</b>.',()=>SV.get()==100&&Math.abs(Q()-400)<0.01,'100 ÷ 400 = 0,25 h = 15 min.',()=>'Agora: '+r1(Q())+' mL/h.'],
+ ['Ache <b>dois tempos diferentes</b> para <b>250 mL</b> (anote os pares).',()=>{if(SV.get()==250)pares.add(SM.get());return pares.size>=2;},'Por exemplo 250 mL em 60 min = 250 mL/h e em 120 min = 125 mL/h: o dobro do tempo, metade da vazão.',()=>'Pares com 250 mL: '+pares.size+'.']]);
+function draw(){const W=340,H=260,v=SV.get(),m=SM.get(),q=Q();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(16,20,120,80,'#E8EEF5','rx="8" stroke="'+NAVY+'" stroke-width="2"')+RC(26,32,100,34,'#1F3A5F','rx="4"')+TX(76,56,r1(q),{fs:18,c:'#7CF29C'})+TX(76,86,'mL/h',{fs:11});
+ const x0=160,y0=210,w=160,h=170,qm=Math.max(800,q*1.1),tm=240,px=a=>x0+w*a/qm,py=t=>y0-h*Math.min(t,tm)/tm;
+ s+=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5)+TX(x0+w/2,y0+18,'vazão (mL/h)',{fs:9})+TX(x0,y0-h-8,'tempo (min)',{fs:9,a:'start'});
+ let d='';for(let a=v*60/tm;a<=qm;a+=qm/80){d+=(d?' L':'M')+px(a).toFixed(1)+' '+py(v*60/a).toFixed(1);}
+ s+='<path d="'+d+'" fill="none" stroke="'+ORANGE+'" stroke-width="2.5"/>'+CIR(px(q),py(m),6,NAVY);
+ s+=TX(76,130,v+' mL em '+m+' min',{fs:11})+TX(76,150,v+' × 60 ÷ '+m,{fs:11})+TX(76,170,'= '+r1(q)+' mL/h',{fs:13,c:ORANGE});
+ s+=TX(76,206,r1(q)+' × '+r2(m/60)+' h',{fs:10,c:'#6B7280'})+TX(76,222,'= '+v+' mL',{fs:10,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(q)+' mL/h';$('k2').textContent=v+' mL';$('k3').textContent=hm(m/60);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

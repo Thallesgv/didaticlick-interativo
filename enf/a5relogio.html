@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O relógio · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O relógio</h1></header>
+<main>
+<div class="card"><h2>Contar as gotas no relógio</h2><p class="muted" style="margin-top:0">Escolha as gotas por minuto e quantos segundos contar (arraste ou use − e +). A câmara pinga no ritmo, o ponteiro marca o pedaço do minuto e a conta mostra quantas gotas cair nele. Regra: gotas/min = gotas contadas × (60 ÷ segundos); segundos entre gotas = 60 ÷ gotas/min.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sg"><b>Gotas por minuto</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Segundos contados</b><input type="range"><span></span></div><div class="kpi"><div>Gotas na contagem<b id="k1"></b></div><div>Uma gota a cada<b id="k2"></b></div><div class="o">Multiplicar por<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SORO='#D6ECF7',VE='#9FB4C4',AZG='#5B8FD6';
+function bolsaN(x,y,w,h,fr,rot){return RC(x,y,w,h,'#F3F8FB','rx="10" stroke="'+VE+'" stroke-width="2"')+RC(x+4,y+h-4-(h-8)*fr,w-8,(h-8)*fr,SORO,'rx="6"')+(rot?TX(x+w/2,y+h/2,rot,{fs:11}):'');}
+function camaraN(cx,y,per,r){let s=LN(cx,y-10,cx,y,VE,3)+RC(cx-12,y,24,50,'#F3F8FB','rx="5" stroke="'+VE+'" stroke-width="2"')+RC(cx-10,y+38,20,10,SORO,'rx="3"')+LN(cx,y+50,cx,y+62,VE,3);
+ if(per>0&&isFinite(per))s+=`<circle cx="${cx}" cy="${y+6}" r="${r||4}" fill="${AZG}"><animate attributeName="cy" from="${y+4}" to="${y+38}" dur="${Math.max(0.05,per)}s" repeatCount="indefinite"/></circle>`;return s;}
+function gotaN(x,y,r,c){return `<path d="M${x} ${y-r*2.2} L${x+r*0.8} ${y-r*0.5} A${r} ${r} 0 1 1 ${x-r*0.8} ${y-r*0.5} Z" fill="${c||AZG}"/>`;}
+const hm=h=>{let H=Math.floor(h+1e-9),M=Math.round((h-H)*60);if(M==60){H++;M=0;}return H+' h'+(M?' '+M+' min':'');};
+const relH=h=>{const d=Math.floor(h/24),H=((h%24)+24)%24,hh=Math.floor(H+1e-9),mm=Math.round((H-hh)*60);return (mm==60?(hh+1)%24:hh)+'h'+(mm&&mm!=60?String(mm).padStart(2,'0'):'')+(d>0?' (dia seguinte)':'');};
+const f=()=>draw();const SG=SL('sg',4,60,1,20,f,v=>v+'/min'),SS=SL('ss',0,3,1,0,f,v=>[15,20,30,60][v]+' s');
+const SEG=()=>[15,20,30,60][SS.get()];
+MIS.def(()=>[
+ ['Para <b>20 gotas/min</b>, quantas gotas caem em <b>15 s</b>?',()=>SG.get()==20&&SEG()==15,'20 ÷ 4 = 5 gotas em 15 segundos.',()=>'Agora: '+SG.get()+'/min em '+SEG()+' s.'],
+ ['Regule para <b>uma gota a cada 2 segundos</b>.',()=>SG.get()==30,'60 ÷ 2 = 30 gotas por minuto.',()=>'Agora: uma a cada '+r1(60/SG.get())+' s.'],
+ ['Caíram <b>7 gotas em 15 s</b>. Qual o ritmo?',()=>SG.get()==28&&SEG()==15,'7 × 4 = 28 gotas por minuto.',()=>'Agora: '+r1(SG.get()*SEG()/60)+' gotas em '+SEG()+' s.']]);
+function draw(){const W=340,H=260,g=SG.get(),sg=SEG(),n=g*sg/60;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const cx=110,cy=120,r=80,a=sg/60*2*Math.PI,x2=cx+r*Math.sin(a),y2=cy-r*Math.cos(a);
+ s+=CIR(cx,cy,r,'#fff','stroke="'+NAVY+'" stroke-width="2"');
+ s+=sg==60?CIR(cx,cy,r-2,'#FDE7D3'):`<path d="M${cx} ${cy} L${cx} ${cy-r+2} A${r-2} ${r-2} 0 ${sg>30?1:0} 1 ${cx+(r-2)*Math.sin(a)} ${cy-(r-2)*Math.cos(a)} Z" fill="#FDE7D3"/>`;
+ [0,15,30,45].forEach((t,i)=>s+=TX(cx+(r-16)*Math.sin(i*Math.PI/2),cy-(r-16)*Math.cos(i*Math.PI/2)+4,t,{fs:10}));
+ s+=LN(cx,cy,x2,y2,ORANGE,3)+CIR(cx,cy,4,NAVY);
+ s+=camaraN(270,40,60/g,4);
+ s+=TX(270,140,r1(n)+' gotas',{fs:14,c:ORANGE})+TX(270,158,'em '+sg+' s',{fs:11});
+ s+=TX(W/2,230,r1(n)+' × '+(60/sg)+' = '+g+' gotas por minuto',{fs:13})+TX(W/2,250,'uma gota a cada 60 ÷ '+g+' = '+r1(60/g)+' s',{fs:11,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(n);$('k2').textContent=r1(60/g)+' s';$('k3').textContent='× '+(60/sg);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

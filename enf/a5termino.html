@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O término · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O término</h1></header>
+<main>
+<div class="card"><h2>Quando o soro acaba</h2><p class="muted" style="margin-top:0">Escolha o volume, a vazão e a hora de início (arraste ou use − e +). A linha do tempo mostra a bolsa esvaziando e marca a hora em que ela acaba. Regra: tempo = volume ÷ vazão; término = início + tempo (passou de 24, é o dia seguinte).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume</b><input type="range"><span></span></div><div class="sl" id="sq"><b>Vazão</b><input type="range"><span></span></div><div class="sl" id="si"><b>Início</b><input type="range"><span></span></div><div class="kpi"><div>Tempo de infusão<b id="k1"></b></div><div>Término<b id="k2"></b></div><div class="o">Conferindo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SORO='#D6ECF7',VE='#9FB4C4',AZG='#5B8FD6';
+function bolsaN(x,y,w,h,fr,rot){return RC(x,y,w,h,'#F3F8FB','rx="10" stroke="'+VE+'" stroke-width="2"')+RC(x+4,y+h-4-(h-8)*fr,w-8,(h-8)*fr,SORO,'rx="6"')+(rot?TX(x+w/2,y+h/2,rot,{fs:11}):'');}
+function camaraN(cx,y,per,r){let s=LN(cx,y-10,cx,y,VE,3)+RC(cx-12,y,24,50,'#F3F8FB','rx="5" stroke="'+VE+'" stroke-width="2"')+RC(cx-10,y+38,20,10,SORO,'rx="3"')+LN(cx,y+50,cx,y+62,VE,3);
+ if(per>0&&isFinite(per))s+=`<circle cx="${cx}" cy="${y+6}" r="${r||4}" fill="${AZG}"><animate attributeName="cy" from="${y+4}" to="${y+38}" dur="${Math.max(0.05,per)}s" repeatCount="indefinite"/></circle>`;return s;}
+function gotaN(x,y,r,c){return `<path d="M${x} ${y-r*2.2} L${x+r*0.8} ${y-r*0.5} A${r} ${r} 0 1 1 ${x-r*0.8} ${y-r*0.5} Z" fill="${c||AZG}"/>`;}
+const hm=h=>{let H=Math.floor(h+1e-9),M=Math.round((h-H)*60);if(M==60){H++;M=0;}return H+' h'+(M?' '+M+' min':'');};
+const relH=h=>{const d=Math.floor(h/24),H=((h%24)+24)%24,hh=Math.floor(H+1e-9),mm=Math.round((H-hh)*60);return (mm==60?(hh+1)%24:hh)+'h'+(mm&&mm!=60?String(mm).padStart(2,'0'):'')+(d>0?' (dia seguinte)':'');};
+const f=()=>draw();const SV=SL('sv',100,1000,50,1000,f,v=>v+' mL'),SQ=SL('sq',10,250,1,83,f,v=>v+' mL/h'),SI=SL('si',0,23,1,8,f,v=>v+'h');
+const TT=()=>SV.get()/SQ.get(),FIM=()=>SI.get()+TT();
+MIS.def(()=>[
+ ['Ache o término do <b>Seu Benedito</b>: 1 000 mL a 83 mL/h, ligado às 8h.',()=>SV.get()==1000&&SQ.get()==83&&SI.get()==8,'1 000 ÷ 83 ≈ 12 h; 8h + 12 h ≈ 20h.',()=>'Agora: '+SV.get()+' mL a '+SQ.get()+' mL/h, às '+SI.get()+'h.'],
+ ['<b>500 mL</b> ligados às <b>18h</b> devem acabar às <b>4h</b>. Que vazão?',()=>SV.get()==500&&SI.get()==18&&SQ.get()==50,'18h até 4h = 10 h; 500 ÷ 10 = 50 mL/h.',()=>'Agora acaba às '+relH(FIM())+'.'],
+ ['Ligue um soro às <b>7h</b> que acabe exatamente às <b>19h</b>.',()=>SI.get()==7&&Math.abs(TT()-12)<1e-9,'Doze horas: por exemplo 600 mL a 50 mL/h, ou 900 mL a 75 mL/h.',()=>'Agora dura '+hm(TT())+'.']]);
+function draw(){const W=340,H=260,t=TT(),i0=SI.get(),fim=FIM();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const span=Math.max(12,Math.ceil(t)+2),x0=24,x1=316,px=h=>x0+(x1-x0)*h/span,y=150;
+ s+=LN(x0,y,x1,y,NAVY,2);
+ for(let h=0;h<=span;h++){s+=LN(px(h),y-4,px(h),y+4,NAVY,1);if(h%Math.ceil(span/8)==0)s+=TX(px(h),y+20,((i0+h)%24)+'h',{fs:9});}
+ s+=RC(px(0),y-14,px(t)-px(0),10,'#D6ECF7','rx="3"');
+ s+=CIR(px(0),y,5,ORANGE)+CIR(px(t),y,5,ORANGE)+TX(px(t),y-24,'acaba',{fs:10,c:ORANGE});
+ for(let k=0;k<=4;k++){const h=t*k/4,x=20+k*62;s+=bolsaN(x+10,24,34,60,1-k/4,'')+TX(x+27,100,Math.round(SV.get()*(1-k/4))+'',{fs:9,c:ORANGE});}
+ s+=TX(W/2,204,SV.get()+' ÷ '+SQ.get()+' ≈ '+r2(t)+' h = '+hm(t),{fs:12})+TX(W/2,228,i0+'h + '+hm(t)+' = '+relH(fim),{fs:13,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=hm(t);$('k2').textContent=relH(fim);$('k3').textContent=SQ.get()+' × '+r2(t)+' ≈ '+Math.round(SQ.get()*t)+' mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

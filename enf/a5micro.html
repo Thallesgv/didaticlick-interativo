@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As microgotas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>As microgotas</h1></header>
+<main>
+<div class="card"><h2>Microgotas por minuto = mL por hora</h2><p class="muted" style="margin-top:0">Escolha o volume e o tempo (arraste ou use − e +). Duas câmaras pingam lado a lado: macrogotas à esquerda e microgotas à direita. Regra: microgotas/min = volume ÷ horas = mL/h; gotas/min = volume ÷ (3 × horas).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo</b><input type="range"><span></span></div><div class="kpi"><div>mL por hora<b id="k1"></b></div><div>Microgotas/min<b id="k2"></b></div><div class="o">Gotas/min<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SORO='#D6ECF7',VE='#9FB4C4',AZG='#5B8FD6';
+function bolsaN(x,y,w,h,fr,rot){return RC(x,y,w,h,'#F3F8FB','rx="10" stroke="'+VE+'" stroke-width="2"')+RC(x+4,y+h-4-(h-8)*fr,w-8,(h-8)*fr,SORO,'rx="6"')+(rot?TX(x+w/2,y+h/2,rot,{fs:11}):'');}
+function camaraN(cx,y,per,r){let s=LN(cx,y-10,cx,y,VE,3)+RC(cx-12,y,24,50,'#F3F8FB','rx="5" stroke="'+VE+'" stroke-width="2"')+RC(cx-10,y+38,20,10,SORO,'rx="3"')+LN(cx,y+50,cx,y+62,VE,3);
+ if(per>0&&isFinite(per))s+=`<circle cx="${cx}" cy="${y+6}" r="${r||4}" fill="${AZG}"><animate attributeName="cy" from="${y+4}" to="${y+38}" dur="${Math.max(0.05,per)}s" repeatCount="indefinite"/></circle>`;return s;}
+function gotaN(x,y,r,c){return `<path d="M${x} ${y-r*2.2} L${x+r*0.8} ${y-r*0.5} A${r} ${r} 0 1 1 ${x-r*0.8} ${y-r*0.5} Z" fill="${c||AZG}"/>`;}
+const hm=h=>{let H=Math.floor(h+1e-9),M=Math.round((h-H)*60);if(M==60){H++;M=0;}return H+' h'+(M?' '+M+' min':'');};
+const relH=h=>{const d=Math.floor(h/24),H=((h%24)+24)%24,hh=Math.floor(H+1e-9),mm=Math.round((H-hh)*60);return (mm==60?(hh+1)%24:hh)+'h'+(mm&&mm!=60?String(mm).padStart(2,'0'):'')+(d>0?' (dia seguinte)':'');};
+const f=()=>draw();const SV=SL('sv',50,1000,50,250,f,v=>v+' mL'),ST=SL('st',1,24,1,10,f,v=>v+' h');
+const MLH=()=>SV.get()/ST.get(),GM=()=>MLH()/3;
+MIS.def(()=>[
+ ['Regule o <b>leito 6</b>: 250 mL em 10 horas.',()=>SV.get()==250&&ST.get()==10,'250 ÷ 10 = 25 mL/h = 25 microgotas/min; em macrogotas, só 8 por minuto.',()=>'Agora: '+SV.get()+' mL em '+ST.get()+' h.'],
+ ['Ache um soro que dê <b>100 microgotas por minuto</b>.',()=>Math.abs(MLH()-100)<0.01,'Volume ÷ horas = 100: por exemplo 500 mL em 5 h, ou 1 000 mL em 10 h.',()=>'Agora: '+r1(MLH())+' microgotas/min.'],
+ ['Com <b>500 mL</b>, ache um tempo em que as macrogotas fiquem <b>abaixo de 10 por minuto</b>.',()=>SV.get()==500&&GM()<10,'500 ÷ (3 × t) < 10 a partir de 17 h: 500 ÷ 51 ≈ 9,8.',()=>'Agora: '+r1(GM())+' gotas/min.']]);
+function draw(){const W=340,H=260,q=MLH(),g=GM();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=bolsaN(40,20,70,90,1,'macro')+camaraN(75,122,60/g,4)+bolsaN(230,20,70,90,1,'micro')+camaraN(265,122,60/q,2.5);
+ s+=TX(75,210,r1(g)+' gotas/min',{fs:12,c:ORANGE})+TX(265,210,r1(q)+' microgotas/min',{fs:12,c:ORANGE});
+ s+=TX(170,236,SV.get()+' ÷ '+ST.get()+' = '+r1(q)+' mL/h',{fs:13})+TX(170,254,'microgotas por minuto = mL por hora',{fs:10,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(q);$('k2').textContent=r1(q);$('k3').textContent=r1(g);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
