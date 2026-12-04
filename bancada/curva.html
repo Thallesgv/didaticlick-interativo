@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curvas sob medida · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>Curvas sob medida</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O robô roda motores(esquerda, direita) por um tempo. Com 100% as rodas andam 20 cm/s. Quando uma roda é mais rápida, o robô curva para o lado da mais lenta.</p>
+<div class="duas">
+<label>Roda esquerda: <b id="le"></b><input type="range" id="e" min="-100" max="100" step="5" value="60"></label>
+<label>Roda direita: <b id="ld"></b><input type="range" id="d" min="-100" max="100" step="5" value="30"></label>
+<label>Distância entre as rodas (L): <b id="lL"></b><input type="range" id="L" min="8" max="20" step="0.5" value="13"></label>
+<label>Tempo: <b id="lt"></b><input type="range" id="t" min="0.5" max="10" step="0.1" value="3.4"></label>
+</div>
+<canvas id="cv" width="800" height="520"></canvas>
+<div class="row" style="margin-top:10px"><button id="run" class="or">▶ Rodar</button></div>
+<div class="read"><div>raio do centro (R)<b id="rR"></b></div><div>velocidade do centro<b id="rV"></b></div><div>quanto girou<b id="rG"></b></div></div>
+<div id="passos" style="margin-top:8px"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com motores(60, 30) e L = 13 cm, confira o raio de 19,5 cm. Que tempo faz um quarto de volta?</li><li>Que par de porcentagens dá raio igual a L/2? E raio zero?</li><li>Mantenha a razão 2 : 1 e dobre as duas porcentagens. O raio muda? E o tempo do quarto de volta?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let n=1e9,anim=false;
+function sim(){const pe=+$('e').value,pd=+$('d').value,L=+$('L').value,T=+$('t').value,ve=pe/100*20,vd=pd/100*20,dt=.01;
+ let x=0,y=0,a=Math.PI/2,P=[[0,0,a]];for(let t=0;t<T-1e-9;t+=dt){const v=(ve+vd)/2,w=(vd-ve)/L;x+=v*Math.cos(a)*dt;y+=v*Math.sin(a)*dt;a+=w*dt;P.push([x,y,a]);}
+ return{P,pe,pd,L,T,ve,vd};}
+function draw(){const s=sim(),{pe,pd,L,ve,vd}=s;$('le').textContent=pe+'%';$('ld').textContent=pd+'%';$('lL').textContent=fmt(L,1)+' cm';$('lt').textContent=fmt(s.T,1)+' s';
+ const vc=(ve+vd)/2,gir=(vd-ve)/L*s.T*180/Math.PI;let R=ve===vd?Infinity:L/2*(ve+vd)/(ve-vd);
+ $('rR').textContent=!isFinite(R)?'reta':fmt(Math.abs(R),1)+' cm';$('rV').textContent=fmt(vc,1)+' cm/s';$('rG').textContent=fmt(Math.abs(gir),0)+'°'+(Math.abs(gir)<0.5?'':gir>0?' esq.':' dir.');
+ let h='';const ps=[];ps.push('Velocidade das rodas: esquerda '+pe+'% de 20 = '+fmt(ve,1)+' cm/s; direita '+pd+'% de 20 = '+fmt(vd,1)+' cm/s.');
+ if(ve===vd)ps.push(ve===0?'As duas paradas: o robô não sai do lugar.':'Rodas iguais: o robô anda em <b>linha reta</b>.');
+ else if(ve===-vd)ps.push('Rodas iguais em sentidos opostos: o robô <b>gira no lugar</b> (R = 0).');
+ else{const fo=Math.abs(ve)>Math.abs(vd)?ve:vd,de=fo===ve?vd:ve,k=fo/de,ld=fo===ve?'esquerda':'direita';
+  ps.push('A roda '+ld+' é a mais rápida: fica por fora, e o robô curva para a '+(ld==='esquerda'?'direita':'esquerda')+'.');
+  if(de!==0&&k>0){ps.push('Razão: v fora ÷ v dentro = '+fmt(fo,1)+' ÷ '+fmt(de,1)+' = '+fmt(k,3)+' = (R + '+fmt(L/2,2)+') ÷ (R − '+fmt(L/2,2)+').');
+   ps.push('Multiplicando cruzado: '+fmt(k,3)+'R − '+fmt(k*L/2,2)+' = R + '+fmt(L/2,2)+', então '+(Math.abs(k-2)<1e-9?'':fmt(k-1,3))+'R = '+fmt((k+1)*L/2,2)+(Math.abs(k-2)<1e-9?'':' e R = '+fmt((k+1)*L/2,2)+' ÷ '+fmt(k-1,3))+', ou seja, <b>R = '+fmt(Math.abs(R),2)+' cm</b>.');
+   const q=2*Math.PI*Math.abs(R)/4;ps.push('Um quarto de círculo do centro: 2 × 3,14 × '+fmt(Math.abs(R),1)+' ÷ 4 ≈ '+fmt(q,1)+' cm. Na velocidade do centro, ('+fmt(ve,1)+' + '+fmt(vd,1)+') ÷ 2 = '+fmt(vc,1)+' cm/s, leva '+fmt(q,1)+' ÷ '+fmt(Math.abs(vc),1)+' ≈ <b>'+fmt(q/Math.abs(vc),2)+' s</b>.');}
+  else if(de===0)ps.push('A roda de dentro está parada: o robô gira em volta dela, e R = L/2 = '+fmt(L/2,2)+' cm.');
+  else ps.push('Rodas em sentidos opostos e velocidades diferentes: o centro da curva fica entre as rodas, R = '+fmt(Math.abs(R),2)+' cm.');}
+ $('passos').innerHTML=ps.map(x=>'<div class="msg info" style="margin:4px 0">'+x+'</div>').join('');
+ // escala para caber
+ const P=s.P;let mx=-1e9,Mx=1e9,my=-1e9,My=1e9;mx=Math.max(...P.map(p=>p[0]),20);Mx=Math.min(...P.map(p=>p[0]),-20);my=Math.max(...P.map(p=>p[1]),20);My=Math.min(...P.map(p=>p[1]),-20);
+ const sc=Math.min(700/(mx-Mx),440/(my-My),6),ox=400-(mx+Mx)/2*sc,oy=270+(my+My)/2*sc;const X=p=>ox+p[0]*sc,Y=p=>oy-p[1]*sc;
+ c.clearRect(0,0,800,520);c.strokeStyle='#EEF1F6';const st=10*sc;for(let g=ox%st;g<800;g+=st){c.beginPath();c.moveTo(g,0);c.lineTo(g,520);c.stroke();}for(let g=oy%st;g<520;g+=st){c.beginPath();c.moveTo(0,g);c.lineTo(800,g);c.stroke();}
+ c.fillStyle='#6B7280';c.font='12px Poppins';c.textAlign='left';c.fillText('cada quadrinho = 10 cm',12,510);
+ if(isFinite(R)&&Math.abs(R)>0.01){const cx=R,cy=0;c.setLineDash([5,5]);c.strokeStyle='#9AA3B5';c.beginPath();c.arc(ox+cx*sc,oy,Math.abs(R)*sc,0,7);c.stroke();c.setLineDash([]);
+  c.fillStyle='#9AA3B5';c.beginPath();c.arc(ox+cx*sc,oy,4,0,7);c.fill();c.strokeStyle='#9AA3B5';c.beginPath();c.moveTo(ox+cx*sc,oy);c.lineTo(ox,oy);c.stroke();c.fillStyle='#0E2354';c.textAlign='center';c.fillText('R = '+fmt(Math.abs(R),1)+' cm',ox+cx*sc/2,oy-6);}
+ const Q=P.slice(0,Math.min(n,P.length));
+ ['#2457D6','#1C9C8C'].forEach((cor,j)=>{const sg=j?-1:1;c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();Q.forEach((p,i)=>{const px=p[0]-sg*L/2*Math.sin(p[2])*-1,py=p[1]+sg*L/2*Math.cos(p[2])*-1;const xx=p[0]+sg*L/2*Math.cos(p[2]+Math.PI/2),yy=p[1]+sg*L/2*Math.sin(p[2]+Math.PI/2);i?c.lineTo(ox+xx*sc,oy-yy*sc):c.moveTo(ox+xx*sc,oy-yy*sc);});c.stroke();});
+ c.strokeStyle='#F78D33';c.lineWidth=4;c.beginPath();Q.forEach((p,i)=>i?c.lineTo(X(p),Y(p)):c.moveTo(X(p),Y(p)));c.stroke();c.lineWidth=1;
+ const e=Q[Q.length-1];c.save();c.translate(X(e),Y(e));c.rotate(-e[2]+Math.PI/2);const w=L*sc,hh=Math.max(14,16*sc*0.6);
+ c.fillStyle='rgba(243,246,250,.9)';c.strokeStyle='#0E2354';c.fillRect(-w/2,-hh/2,w,hh);c.strokeRect(-w/2,-hh/2,w,hh);c.fillStyle='#23262E';c.fillRect(-w/2-4,-6,6,12);c.fillRect(w/2-2,-6,6,12);
+ c.fillStyle='#F78D33';c.beginPath();c.moveTo(0,-hh/2-8);c.lineTo(-6,-hh/2);c.lineTo(6,-hh/2);c.fill();c.restore();
+ c.fillStyle='#0E2354';c.font='12px Poppins';c.textAlign='left';c.fillText('laranja: centro · azul: roda esquerda · verde: roda direita',12,20);}
+function loop(){n+=8;draw();if(n<sim().P.length)requestAnimationFrame(loop);else anim=false;}
+$('run').onclick=()=>{if(anim)return;anim=true;n=1;requestAnimationFrame(loop);};
+['e','d','L','t'].forEach(k=>$(k).oninput=()=>{n=1e9;draw();});draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

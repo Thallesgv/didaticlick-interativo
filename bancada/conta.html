@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A conta da placa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>A conta da placa</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Monte uma conta como no código: três números e duas operações. Escolha o tipo de cada número: <b>int</b> (inteiro de 16 bits), <b>long</b> (inteiro grande, com L no fim) ou <b>float</b> (com vírgula, escrito com ponto). A placa faz a conta passo a passo.</p>
+<div class="duas">
+<label>1º número: <b id="la"></b><input type="number" id="a" value="90" style="width:100%"></label><div class="tg" id="ta"></div>
+<label>Operação: <select id="o1"><option>+</option><option>-</option><option selected>*</option><option>/</option></select></label><span></span>
+<label>2º número: <b id="lb"></b><input type="number" id="b" value="2000" style="width:100%"></label><div class="tg" id="tb"></div>
+<label>Operação: <select id="o2"><option value="">(nenhuma)</option><option>+</option><option>-</option><option>*</option><option selected>/</option></select></label><span></span>
+<label>3º número: <b id="lc"></b><input type="number" id="c" value="360" style="width:100%"></label><div class="tg" id="tc"></div>
+</div>
+<div class="card" style="background:#1E2433;color:#E8ECF4;font-family:monospace;font-size:17px;margin:10px 0" id="cod"></div>
+<canvas id="cv" width="800" height="170"></canvas>
+<div id="passos" style="margin-top:8px"></div>
+<div class="read"><div>conta na calculadora<b id="rM"></b></div><div>a placa guarda<b id="rP"></b></div><div>tipo do resultado<b id="rT"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Monte 90 * 2000 / 360 com tudo int. Por que o resultado sai errado? E 90 / 360 * 2000?</li><li>Troque só o 360 para float. O que muda em cada ordem?</li><li>Qual o maior número de segundos que cabe em int t = s * 1000, sem estourar?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const LIM={int:[-32768,32767,65536],long:[-2147483648,2147483647,4294967296]};
+const tipos={a:'int',b:'int',c:'int'};
+['a','b','c'].forEach(k=>{const box=$('t'+k);['int','long','float'].forEach(t=>{const bt=document.createElement('button');bt.textContent=t;bt.className='alt';bt.onclick=()=>{tipos[k]=t;calc();};box.appendChild(bt);});});
+function txt(v,t){if(t==='float'){let s=Number.isInteger(v)?v.toFixed(1):(+v.toFixed(4)).toString();return s;}return String(v)+(t==='long'?'L':'');}
+function br(v,t){return t==='float'?fmt(v,4):v.toLocaleString('pt-BR');}
+function tipoRes(t1,t2){return t1==='float'||t2==='float'?'float':t1==='long'||t2==='long'?'long':'int';}
+function cabe(v,t){if(t==='float')return v;const[mi,ma,M]=LIM[t];let w=((v-mi)%M+M)%M+mi;return w;}
+function op(x,o,y){const t=tipoRes(x.t,y.t);let real,v,nota='';
+ real=o==='+'?x.v+y.v:o==='-'?x.v-y.v:o==='*'?x.v*y.v:x.v/y.v;
+ if(o==='/'&&y.v===0)return{v:NaN,t,real:NaN,nota:'divisão por zero!'};
+ v=real;if(t!=='float'&&o==='/'){v=Math.trunc(real);if(v!==real)nota='dois inteiros: a vírgula é cortada ('+fmt(real,4)+' vira '+v+')';}
+ if(t!=='float'){const w=cabe(v,t);if(w!==v){nota=(nota?nota+'; ':'')+v.toLocaleString('pt-BR')+' não cabe no '+t+' (máximo '+LIM[t][1].toLocaleString('pt-BR')+'): '+v.toLocaleString('pt-BR')+' − '+LIM[t][2].toLocaleString('pt-BR')+' = '+w.toLocaleString('pt-BR');v=w;}}
+ return{v,t,real,nota};}
+function calc(){const N=k=>{let v=+$(k).value||0;if(tipos[k]!=='float')v=Math.trunc(v);return{v,t:tipos[k]};};
+ ['a','b','c'].forEach(k=>{[...$('t'+k).children].forEach(b=>b.classList.toggle('on',b.textContent===tipos[k]));$('l'+k).textContent=tipos[k];});
+ const A=N('a'),B=N('b'),C=N('c'),o1=$('o1').value,o2=$('o2').value;$('c').disabled=!o2;
+ const nome=x=>txt(x.v,x.t);let codigo=nome(A)+' '+o1+' '+nome(B)+(o2?' '+o2+' '+nome(C):'');
+ $('cod').innerHTML='<span style="color:#7FB3FF">resultado</span> = '+codigo+';';
+ let passos=[],res,ord;const pri=o=>o==='*'||o==='/'?2:1;
+ if(!o2){res=op(A,o1,B);passos.push([nome(A)+' '+o1+' '+nome(B),res]);}
+ else if(pri(o2)>pri(o1)){const r1=op(B,o2,C);passos.push([nome(B)+' '+o2+' '+nome(C)+' (vem antes: '+o2+' antes de '+o1+')',r1]);res=op(A,o1,r1);passos.push([nome(A)+' '+o1+' '+txt(r1.v,r1.t),res]);}
+ else{const r1=op(A,o1,B);passos.push([nome(A)+' '+o1+' '+nome(B)+' (da esquerda para a direita)',r1]);res=op(r1,o2,C);passos.push([txt(r1.v,r1.t)+' '+o2+' '+nome(C),res]);}
+ $('passos').innerHTML=passos.map((p,i)=>'<div class="msg '+(p[1].nota?'bad':'ok')+'" style="margin:4px 0"><b>Passo '+(i+1)+':</b> '+p[0]+' = <b>'+(isNaN(p[1].v)?'erro':br(p[1].v,p[1].t))+'</b> ('+p[1].t+')'+(p[1].nota?'<br>'+p[1].nota:'')+'</div>').join('');
+ // valor matemático exato
+ const ex=(x,o,y)=>o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:x/y;let m;
+ if(!o2)m=ex(A.v,o1,B.v);else if(pri(o2)>pri(o1))m=ex(A.v,o1,ex(B.v,o2,C.v));else m=ex(ex(A.v,o1,B.v),o2,C.v);
+ $('rM').textContent=isFinite(m)?fmt(m,4):'erro';$('rP').textContent=isNaN(res.v)?'erro':br(res.v,res.t);$('rT').textContent=res.t;
+ const ok=Math.abs(m-res.v)<1e-6;$('msg').className='msg '+(ok?'ok':'bad');
+ $('msg').innerHTML=ok?'A placa acertou: o resultado é igual ao da calculadora.':'A placa e a calculadora <b>não concordam</b>. Veja nos passos onde a vírgula foi cortada ou o número estourou.';
+ desenha(res);}
+const cv=$('cv'),c=cv.getContext('2d');
+function desenha(res){c.clearRect(0,0,800,170);const t=res.t;c.font='600 14px Poppins';c.fillStyle='#0E2354';c.textAlign='left';
+ if(t==='float'){c.fillText('float: guarda a vírgula (cerca de 7 algarismos certos). Não estoura nas contas do robô.',20,30);}
+ else{const[mi,ma]=LIM[t];c.fillText('A reta do '+t+': de '+mi.toLocaleString('pt-BR')+' a '+ma.toLocaleString('pt-BR')+'. Passou da ponta, volta pela outra.',20,30);
+  const x0=60,x1=740,y=95,X=v=>x0+(v-mi)/(ma-mi)*(x1-x0);c.strokeStyle='#0E2354';c.lineWidth=3;c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();c.lineWidth=1;
+  c.font='12px Poppins';c.textAlign='center';c.fillStyle='#6B7280';[mi,0,ma].forEach(v=>{c.beginPath();c.moveTo(X(v),y-8);c.lineTo(X(v),y+8);c.stroke();c.fillText(v.toLocaleString('pt-BR'),X(v),y+26);});
+  if(!isNaN(res.v)){c.fillStyle='#F78D33';c.beginPath();c.arc(X(res.v),y,9,0,7);c.fill();c.fillStyle='#0E2354';c.font='600 13px Poppins';c.fillText('placa: '+res.v.toLocaleString('pt-BR'),Math.min(700,Math.max(100,X(res.v))),y-18);}
+  c.strokeStyle='#E53935';c.setLineDash([5,4]);c.beginPath();c.moveTo(x1,y+40);c.bezierCurveTo(x1+40,y+70,x0-40,y+70,x0,y+40);c.stroke();c.setLineDash([]);c.fillStyle='#E53935';c.font='12px Poppins';c.fillText('estourou? dá a volta',400,y+66);}}
+['a','b','c','o1','o2'].forEach(k=>$(k).oninput=calc);calc();if(document.fonts)document.fonts.ready.then(calc);
+
+</script>
+</body></html>
