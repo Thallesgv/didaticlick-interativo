@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O valor residual · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O valor residual</h1></header>
+<main>
+<div class="card"><h2>Quota = (custo − residual) ÷ vida útil</h2><p class="muted" style="margin-top:0">Mude o custo, o valor residual (em % do custo) e a vida útil (arraste ou use − e +). A reta azul desce até o residual; a tracejada cinza seria a reta sem residual.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Custo</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Residual (% do custo)</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Vida útil (anos)</b><input type="range"><span></span></div><div class="kpi"><div>Valor residual<b id="k1"></b></div><div>Valor depreciável<b id="k2"></b></div><div class="o">Quota anual<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}
+function EIXO(W,H,x0,y0,w,h,tm,vm){const X=t=>x0+w*t/tm,Y=v=>y0-h*v/vm;let s='';for(let k=0;k<=4;k++){const v=vm*k/4;s+=LN(x0,Y(v),x0+w,Y(v),'#EEF2F6',1)+TX(x0-4,Y(v)+3,fmt(Math.round(v)),{fs:8,a:'end',c:'#6B7280',w:400});}
+ const pa=tm<=12?1:tm<=24?2:5;for(let t=0;t<=tm;t+=pa)s+=TX(X(t),y0+12,t,{fs:8,c:'#6B7280',w:400});return {X,Y,s};}
+const SC=SL('sc',1000,30000,500,6000,()=>draw(),v=>fmt(v)),SR=SL('sr',0,50,1,0,()=>draw(),v=>v+' %'),SV=SL('sv',1,20,1,8,()=>draw(),v=>v);
+const RE=()=>C2(SC.get()*SR.get()/100),DE=()=>C2(SC.get()-RE()),Q=()=>C2(DE()/SV.get());
+MIS.def(()=>[
+ ['Monte a reta da cortadeira: <b>9 000</b>, residual de <b>10 %</b>, <b>10</b> anos.',()=>SC.get()==9000&&SR.get()==10&&SV.get()==10,'Residual 900; depreciável 8 100; quota 810: V(t) = 9 000 − 810t.',()=>'Agora a quota é '+RS(Q())+'.'],
+ ['Com 9 000 e 10 anos, ache o residual que dá quota de <b>R$ 720</b>.',()=>SC.get()==9000&&SV.get()==10&&SR.get()==20,'720 × 10 = 7 200 depreciáveis; residual 1 800 = 20 %.',()=>'Agora a quota é '+RS(Q())+'.'],
+ ['Com 9 000 e residual de 10 %, descubra a vida útil que dá quota de <b>R$ 1 350</b>.',()=>SC.get()==9000&&SR.get()==10&&SV.get()==6,'8 100 ÷ 1 350 = 6 anos.',()=>'Agora a quota é '+RS(Q())+'.']]);
+function draw(){const W=340,H=220,tm=Math.max(SV.get(),5),vm=Math.ceil(SC.get()/1000)*1000,E=EIXO(W,H,48,170,276,140,tm,vm);let s=RC(0,0,W,H,'#fff','rx="10"')+E.s;
+ s+=LN(E.X(0),E.Y(SC.get()),E.X(SV.get()),E.Y(0),'#9CA3AF',1.2,'4 3');s+=LN(E.X(0),E.Y(SC.get()),E.X(SV.get()),E.Y(RE()),'#2E5AA8',2.5);
+ s+=LN(E.X(0),E.Y(RE()),E.X(tm),E.Y(RE()),ORANGE,1,'2 2')+TX(E.X(0)+4,E.Y(RE())-4,'residual: '+F2(RE()),{fs:9,a:'start',c:ORANGE});
+ s+=TX(56,24,'V(t) = '+fmt(SC.get())+' − '+F2(Q()).replace(/,00$/,'')+'t, até '+F2(RE()).replace(/,00$/,''),{fs:11,a:'start',c:'#2E5AA8'});s+=TX(W-12,H-12,'anos de uso (t)',{fs:8,a:'end',c:'#6B7280',w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=RS(RE());$('k2').textContent=RS(DE());$('k3').textContent=RS(Q());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

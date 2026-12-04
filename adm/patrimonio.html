@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O patrimônio · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O patrimônio</h1></header>
+<main>
+<div class="card"><h2>Cada bem tem a sua vida útil</h2><p class="muted" style="margin-top:0">Escolha o tipo de bem, o custo e os anos de uso (arraste ou use − e +). Cada quadradinho é um ano de vida útil, pela tabela da Receita; os cinzas já foram usados. Sem valor residual.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Tipo de bem</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Custo</b><input type="range"><span></span></div><div class="sl" id="su"><b>Anos de uso</b><input type="range"><span></span></div><div class="kpi"><div>Vida útil<b id="k1"></b></div><div>Taxa anual<b id="k2"></b></div><div class="o">Valor que resta<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const BENS=[['cortadeira',10],['máquina de costura',10],['computador',5],['furgão de entregas',4],['móveis de escritório',10],['galpão',25],['terreno',0]];
+const SB=SL('sb',0,6,1,1,()=>draw(),v=>BENS[v][0]),SC=SL('sc',1000,100000,100,3600,()=>draw(),v=>fmt(v)),SU=SL('su',0,30,1,3,()=>draw(),v=>v);
+const VU=()=>BENS[SB.get()][1],TA=()=>VU()?100/VU():0,VR=()=>VU()?Math.max(0,C2(SC.get()-SC.get()*TA()/100*SU.get())):SC.get();
+MIS.def(()=>[
+ ['Registre a cortadeira nova: <b>R$ 9 000</b>, <b>0</b> anos de uso.',()=>SB.get()==0&&SC.get()==9000&&SU.get()==0,'Vida útil de 10 anos, taxa de 10 % ao ano.',()=>'Agora: '+BENS[SB.get()][0]+', '+VU()+' anos.'],
+ ['Ache quanto vale um <b>computador</b> de <b>R$ 4 200</b> com <b>2</b> anos de uso.',()=>SB.get()==2&&SC.get()==4200&&SU.get()==2,'20 % ao ano: 840 por ano; 4 200 − 1 680 = 2 520.',()=>'Agora resta '+RS(VR())+'.'],
+ ['Encontre o bem que <b>nunca se deprecia</b>.',()=>SB.get()==6,'O terreno: vida útil ilimitada (CPC 27).',()=>'Agora: '+BENS[SB.get()][0]+'.']]);
+function draw(){const W=340,H=170,v=VU(),u=SU.get();let s=RC(0,0,W,H,'#fff','rx="10"');s+=TX(16,22,BENS[SB.get()][0]+(v?': '+v+' anos, '+vg(TA())+' % ao ano':': não se deprecia'),{fs:11,a:'start',c:NAVY});
+ if(v){const k=Math.min(28,308/v);for(let j=0;j<v;j++){const x=16+(j%25)*Math.min(k,12.3)*(v>25?1:1),xx=v>11?16+j*(308/v):16+j*k;s+=RC(xx,40,Math.max(2,(v>11?308/v:k)-3),26,j<u?'#D1D5DB':'#2E5AA8','rx="3"');}
+  s+=TX(16,84,'usados: '+Math.min(u,v)+' de '+v+' anos'+(u>v?' (passou da vida útil)':''),{fs:9,a:'start',c:'#6B7280',w:400});}
+ else s+=RC(16,40,308,26,'#DDF0E3','rx="3"')+TX(170,58,'vida útil ilimitada',{fs:10,c:'#15803D'});
+ const w=300*VR()/SC.get();s+=TX(16,110,'valor que resta',{fs:9,a:'start'})+RC(16,116,300,18,'#F3F4F6','rx="3"')+RC(16,116,w,18,ORANGE,'rx="3"');
+ s+=TX(16,156,v?F2(SC.get())+' − '+F2(SC.get()*TA()/100)+' × '+Math.min(u,v)+' = '+F2(VR()):'o terreno continua valendo o custo: '+F2(SC.get()),{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=v?v+' anos':'ilimitada';$('k2').textContent=vg(TA())+' %';$('k3').textContent=RS(VR());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
