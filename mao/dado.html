@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O dado eletrônico · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O dado eletrônico</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Cada toque sorteia números de 1 a 6, como o bloco “número aleatório de 1 até 6”. O gráfico conta quantas vezes saiu cada face.</p>
+<div class="tg"><button id="b1">Sortear 1</button><button id="b10">Sortear 10</button><button id="b100">Sortear 100</button><button id="b0">Zerar</button></div>
+<label>Faces do dado: <b id="lf"></b><input type="range" id="f" min="2" max="12" value="6"></label>
+<canvas id="cv" width="800" height="320"></canvas>
+<div class="read"><div>sorteios<b id="rN">0</b></div><div>último<b id="rU">–</b></div><div>esperado por face<b id="rE">–</b></div></div>
+<div class="msg info" id="msg">Sorteie e veja as barras crescerem.</div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Depois de 6 sorteios, saiu cada face exatamente uma vez? Por quê?</li><li>Depois de 600 sorteios, as barras ficam mais parecidas entre si ou mais diferentes?</li><li>Com um dado de 12 faces, qual é a chance de sair o 7?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let F=6,cont=Array(13).fill(0),n=0,ult=null;
+function sorteia(k){for(let i=0;i<k;i++){ult=1+Math.floor(Math.random()*F);cont[ult]++;n++}draw()}
+function draw(){F=+$('f').value;$('lf').textContent=F;$('rN').textContent=n;$('rU').textContent=ult??'–';$('rE').textContent=n?fmt(n/F,1):'–';
+ c.clearRect(0,0,800,320);const mx=Math.max(5,...cont.slice(1,F+1),n/F),x0=60,bw=700/F,y0=280,gh=220;
+ c.strokeStyle='#E6E9F0';c.fillStyle='#6B7280';c.font='12px Poppins';c.textAlign='right';for(let v=0;v<=mx;v+=Math.max(1,Math.ceil(mx/6))){const y=y0-gh*v/mx;c.beginPath();c.moveTo(x0,y);c.lineTo(760,y);c.stroke();c.fillText(v,x0-6,y+4)}
+ for(let i=1;i<=F;i++){const x=x0+(i-1)*bw,hh=gh*cont[i]/mx;c.fillStyle=i===ult?'#0E2354':'#F78D33';c.fillRect(x+bw*.15,y0-hh,bw*.7,hh);c.fillStyle='#0E2354';c.textAlign='center';c.font='600 13px Poppins';c.fillText(i,x+bw/2,y0+18);
+  if(n)c.fillText(cont[i]+' ('+fmt(cont[i]/n*100,0)+'%)',x+bw/2,y0-hh-6)}
+ if(n){const y=y0-gh*(n/F)/mx;c.setLineDash([6,4]);c.strokeStyle='#2457D6';c.lineWidth=2;c.beginPath();c.moveTo(x0,y);c.lineTo(760,y);c.stroke();c.setLineDash([]);c.lineWidth=1}
+ $('msg').innerHTML=n?'Cada face tem chance de <b>1 em '+F+'</b> = 1 ÷ '+F+' ≈ <b>'+fmt(100/F,1)+'%</b>. Em '+n+' sorteios, o esperado é '+n+' ÷ '+F+' ≈ '+fmt(n/F,1)+' vezes cada face (linha azul). Quanto mais sorteios, mais as barras se aproximam da linha.':'Sorteie e veja as barras crescerem.'}
+$('b1').onclick=()=>sorteia(1);$('b10').onclick=()=>sorteia(10);$('b100').onclick=()=>sorteia(100);$('b0').onclick=()=>{cont=Array(13).fill(0);n=0;ult=null;draw()};
+$('f').oninput=()=>{cont=Array(13).fill(0);n=0;ult=null;draw()};draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

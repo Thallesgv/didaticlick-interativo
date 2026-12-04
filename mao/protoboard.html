@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A protoboard por dentro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>A protoboard por dentro</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Toque num furo. Todos os furos ligados a ele por dentro acendem em laranja. Ponha duas peças em furos acesos ao mesmo tempo e elas ficam conectadas.</p>
+<canvas id="cv" width="800" height="380"></canvas>
+<div class="tg"><button id="todas">Mostrar todas as ligações</button><button id="limpa">Limpar</button></div>
+<div class="read"><div>furo escolhido<b id="rF">–</b></div><div>furos ligados a ele<b id="rN">–</b></div><div>tipo<b id="rT">–</b></div></div>
+<div class="msg info" id="msg">Toque num furo da protoboard.</div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Quantos furos tem cada coluna de cima? E quantas colunas são?</li><li>Por que as duas pernas de um LED NÃO podem ficar na mesma coluna?</li><li>Os trilhos de cima e de baixo são ligados entre si? Toque e confira.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d'),N=30,X0=70,DX=23,LET='abcdefghij';let sel=null,todas=false;
+const Y={tp:30,tm:52,bp:332,bm:354};const yl=j=>j<5?95+j*20:205+(j-5)*20;
+function grupo(f){if(!f)return[];if(f.t=='tr')return [...Array(N).keys()].map(i=>({t:'tr',r:f.r,i}));const ini=f.j<5?0:5;return [0,1,2,3,4].map(k=>({t:'co',i:f.i,j:ini+k}))}
+function pos(f){return f.t=='tr'?[X0+f.i*DX,Y[f.r]]:[X0+f.i*DX,yl(f.j)]}
+function draw(){c.clearRect(0,0,800,380);c.fillStyle='#F4F1E8';c.beginPath();c.roundRect(40,12,740,360,12);c.fill();c.fillStyle='#E4DECF';c.fillRect(50,183,720,14);
+ c.strokeStyle='#E53935';c.lineWidth=2;[Y.tp-11,Y.bp-11].forEach(y=>{c.beginPath();c.moveTo(60,y);c.lineTo(760,y);c.stroke()});c.strokeStyle='#1E88E5';[Y.tm+11,Y.bm+11].forEach(y=>{c.beginPath();c.moveTo(60,y);c.lineTo(760,y);c.stroke()});
+ c.fillStyle='#6B7280';c.font='12px Poppins';c.textAlign='center';for(let i=0;i<N;i+=5)c.fillText(i+1,X0+i*DX,80);for(let j=0;j<10;j++){c.textAlign='right';c.fillText(LET[j],58,yl(j)+4)}
+ c.fillStyle='#E53935';c.textAlign='left';c.font='600 14px Poppins';c.fillText('+',764,Y.tp+5);c.fillText('+',764,Y.bp+5);c.fillStyle='#1E88E5';c.fillText('−',764,Y.tm+5);c.fillText('−',764,Y.bm+5);
+ const on=new Set(grupo(sel).map(f=>JSON.stringify(f)));
+ if(todas){c.lineWidth=5;c.strokeStyle='#F78D3355';for(let i=0;i<N;i++){[[0,4],[5,9]].forEach(([a,b])=>{c.beginPath();c.moveTo(X0+i*DX,yl(a));c.lineTo(X0+i*DX,yl(b));c.stroke()})}['tp','tm','bp','bm'].forEach(r=>{c.beginPath();c.moveTo(X0,Y[r]);c.lineTo(X0+(N-1)*DX,Y[r]);c.stroke()})}
+ const furo=f=>{const [x,y]=pos(f),k=on.has(JSON.stringify(f));c.fillStyle=k?'#F78D33':'#9C9586';const r=k?6:4;c.fillRect(x-r,y-r,2*r,2*r)};
+ for(let i=0;i<N;i++){['tp','tm','bp','bm'].forEach(r=>furo({t:'tr',r,i}));for(let j=0;j<10;j++)furo({t:'co',i,j})}
+ if(sel){const [x,y]=pos(sel);c.strokeStyle='#0E2354';c.lineWidth=2.5;c.strokeRect(x-9,y-9,18,18)}}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*380/r.height;let best=null,d=1e9;
+ for(let i=0;i<N;i++){['tp','tm','bp','bm'].forEach(rr=>{const f={t:'tr',r:rr,i},[a,b]=pos(f),q=Math.hypot(a-x,b-y);if(q<d){d=q;best=f}});for(let j=0;j<10;j++){const f={t:'co',i,j},[a,b]=pos(f),q=Math.hypot(a-x,b-y);if(q<d){d=q;best=f}}}
+ if(d>16)return;sel=best;const g=grupo(sel);
+ if(sel.t=='tr'){const nm={tp:'trilho + de cima',tm:'trilho − de cima',bp:'trilho + de baixo',bm:'trilho − de baixo'}[sel.r];$('rF').textContent=nm+', furo '+(sel.i+1);$('rT').textContent='trilho';
+  $('msg').innerHTML='A linha inteira do <b>'+nm+'</b> é um fio só por dentro: '+g.length+' furos ligados. Use para levar 5 V (+) ou GND (−) a todas as peças.';}
+ else{$('rF').textContent='coluna '+(sel.i+1)+', linha '+LET[sel.j];$('rT').textContent='coluna';
+  $('msg').innerHTML='Os 5 furos da coluna '+(sel.i+1)+', de <b>'+(sel.j<5?'a até e':'f até j')+'</b>, são ligados. A outra metade da coluna ('+(sel.j<5?'f até j':'a até e')+') fica separada pelo sulco do meio.';}
+ $('rN').textContent=g.length;draw()});
+$('todas').onclick=()=>{todas=!todas;$('todas').classList.toggle('on',todas);draw()};$('limpa').onclick=()=>{sel=null;$('rF').textContent=$('rN').textContent=$('rT').textContent='–';draw()};
+draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

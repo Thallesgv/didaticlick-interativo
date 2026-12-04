@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A luz que acende no escuro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>A luz que acende no escuro</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O sensor de luz (LDR) manda para o pino A0 um número de 0 a 1023: mais luz, número maior. O programa compara esse número com o <b>limiar</b>: abaixo dele, o poste acende.</p>
+<div class="duas">
+<label>Luz do dia: <b id="ll"></b><input type="range" id="l" min="0" max="100" value="70"></label>
+<label>Limiar do programa: <b id="lt"></b><input type="range" id="t" min="0" max="1023" value="300"></label>
+</div>
+<canvas id="cv" width="800" height="320"></canvas>
+<div class="read"><div>leitura do sensor<b id="rL"></b></div><div>comparação<b id="rC"></b></div><div>poste<b id="rP"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com o limiar em 300, a partir de que porcentagem de luz o poste apaga?</li><li>O que acontece se o limiar for 0? E 1023?</li><li>Por que é bom escolher o limiar no meio entre a leitura da noite e a leitura do dia?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');
+function leitura(l){return Math.round(1023*Math.pow(l/100,0.8)*0.97+10)}
+function draw(){const l=+$('l').value,t=+$('t').value,v=Math.min(1023,leitura(l)),on=v<t;$('ll').textContent=l+'%';$('lt').textContent=t;
+ $('rL').textContent=v;$('rC').textContent=v+(on?' < ':' ≥ ')+t;$('rP').textContent=on?'aceso':'apagado';
+ $('msg').innerHTML=on?'A leitura <b>'+v+'</b> é menor que o limiar <b>'+t+'</b>: a condição “luz &lt; '+t+'” é verdadeira e o programa acende o LED.':'A leitura <b>'+v+'</b> não é menor que <b>'+t+'</b>: a condição é falsa e o programa apaga o LED (é dia).';
+ const k=l/100;c.clearRect(0,0,800,320);c.fillStyle=`rgb(${20+170*k|0},${30+180*k|0},${70+170*k|0})`;c.fillRect(0,0,460,250);c.fillStyle='#7A8194';c.fillRect(0,250,460,70);
+ if(k>.35){c.fillStyle='#FDD835';c.beginPath();c.arc(380,60,30,0,7);c.fill()}else{c.fillStyle='#EEF1F7';c.beginPath();c.arc(380,60,24,0,7);c.fill();c.fillStyle=c.fillStyle;c.fillStyle=`rgb(${20+170*k|0},${30+180*k|0},${70+170*k|0})`;c.beginPath();c.arc(392,52,20,0,7);c.fill()}
+ if(on){c.fillStyle='rgba(253,216,53,.35)';c.beginPath();c.moveTo(170,92);c.lineTo(100,250);c.lineTo(240,250);c.closePath();c.fill()}
+ c.fillStyle='#2B3244';c.fillRect(120,80,8,170);c.fillRect(120,78,50,8);c.fillStyle=on?'#FDD835':'#CFD6E2';c.beginPath();c.roundRect(150,82,32,12,4);c.fill();
+ const X=v2=>500+270*v2/1023;c.fillStyle='#0E2354';c.font='600 14px Poppins';c.textAlign='left';c.fillText('número no A0 (0 a 1023)',500,60);
+ c.fillStyle='#E6E9F0';c.fillRect(500,90,270,30);c.fillStyle='#F78D33';c.fillRect(500,90,270*v/1023,30);
+ c.strokeStyle='#0E2354';c.lineWidth=3;c.setLineDash([5,4]);c.beginPath();c.moveTo(X(t),78);c.lineTo(X(t),132);c.stroke();c.setLineDash([]);
+ c.font='12px Poppins';c.fillStyle='#0E2354';c.textAlign='center';c.fillText('limiar '+t,X(t),150);c.fillText('0',500,108+30);c.fillText('1023',770,138);
+ c.textAlign='left';c.font='600 15px Poppins';c.fillText('leitura: '+v,500,200);c.fillText(on?'acender o LED':'apagar o LED',500,228)}
+['l','t'].forEach(k=>$(k).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

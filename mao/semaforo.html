@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O ciclo do semáforo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O ciclo do semáforo</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha quanto tempo fica cada cor. O simulador mostra o semáforo funcionando, o tempo de um ciclo e a parte de cada cor.</p>
+<div class="duas" style="grid-template-columns:1fr 1fr 1fr">
+<label>Verde: <b id="lg"></b><input type="range" id="g" min="1" max="60" value="3"></label>
+<label>Amarelo: <b id="ly"></b><input type="range" id="y" min="1" max="10" value="1"></label>
+<label>Vermelho: <b id="lr"></b><input type="range" id="r" min="1" max="60" value="3"></label>
+</div>
+<label>Velocidade da animação: <b id="lv"></b><input type="range" id="v" min="1" max="20" value="1"></label>
+<canvas id="cv" width="800" height="300"></canvas>
+<div class="read"><div>um ciclo<b id="rC"></b></div><div>ciclos por hora<b id="rH"></b></div><div>verde no ciclo<b id="rP"></b></div></div>
+<div id="passos"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Num cruzamento de verdade, o verde dura 30 s, o amarelo 4 s e o vermelho 30 s. Quantos ciclos acontecem em 1 hora?</li><li>Que porcentagem do tempo um carro encontra o sinal fechado (vermelho)?</li><li>Dobre todos os tempos. O que acontece com a porcentagem de verde? E com os ciclos por hora?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let t0=performance.now();
+function draw(ts){const g=+$('g').value,y=+$('y').value,r=+$('r').value,v=+$('v').value,C=g+y+r,t=((ts-t0)/1000*v)%C,cor=t<g?'g':t<g+y?'y':'r';
+ $('lg').textContent=g+' s';$('ly').textContent=y+' s';$('lr').textContent=r+' s';$('lv').textContent=v+'×';
+ $('rC').textContent=C+' s';$('rH').textContent=fmt(3600/C,1);$('rP').textContent=fmt(g/C*100,1)+'%';
+ $('passos').innerHTML='<div class="msg info">Ciclo: '+g+' + '+y+' + '+r+' = <b>'+C+' s</b>. Uma hora tem 60 × 60 = 3 600 s; 3 600 ÷ '+C+' = <b>'+fmt(3600/C,1)+' ciclos</b>. Verde: '+g+' de '+C+' s = '+g+' ÷ '+C+' = <b>'+fmt(g/C*100,1)+'%</b>.</div>';
+ c.clearRect(0,0,800,300);c.fillStyle='#5B6785';c.fillRect(106,200,14,90);c.fillStyle='#1B1F2A';c.beginPath();c.roundRect(68,20,90,190,14);c.fill();
+ [['r','#E53935',60],['y','#FBC02D',115],['g','#43A047',170]].forEach(([k,col,yy])=>{c.fillStyle=cor==k?col:'#3A4152';if(cor==k){c.shadowColor=col;c.shadowBlur=25}c.beginPath();c.arc(113,yy,22,0,7);c.fill();c.shadowBlur=0});
+ const bx=230,bw=530,by=90,bh=50;let x=bx;[['g',g,'#43A047','verde'],['y',y,'#FBC02D','amarelo'],['r',r,'#E53935','vermelho']].forEach(([k,d,col,nm])=>{const w=bw*d/C;c.fillStyle=col;c.fillRect(x,by,w,bh);
+  c.fillStyle='#0E2354';c.font='600 13px Poppins';c.textAlign='center';if(w>50){c.fillText(nm,x+w/2,by+bh+20);c.fillText(fmt(d/C*100,1)+'%',x+w/2,by+bh+38)}x+=w});
+ c.strokeStyle='#0E2354';c.lineWidth=3;const px=bx+bw*t/C;c.beginPath();c.moveTo(px,by-12);c.lineTo(px,by+bh+4);c.stroke();
+ c.fillStyle='#0E2354';c.font='600 15px Poppins';c.textAlign='left';c.fillText('um ciclo de '+C+' s (o traço mostra o momento)',bx,by-22);requestAnimationFrame(draw)}
+['g','y','r'].forEach(k=>$(k).oninput=()=>t0=performance.now());requestAnimationFrame(draw);
+
+</script>
+</body></html>
