@@ -172,5 +172,55 @@ const ORI_LIV = (() => {
         },
       },
     },
+    ori_a3: {
+      T: ['Repita nos 4 cantos', 'Contando as voltas', 'Quando parar?', 'O come-come em fluxograma', 'Projeto: o seu modelo'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = R(2, 9), k = R(1, 4); return { q: `"Repita <b>${v}</b> vezes" tem <b>${k}</b> instrução(ões) no corpo. Quantas instruções são executadas?`, a: v * k, exp: `${v} voltas × ${k} = ${v * k}.` }; }
+          if (t == 1) { const d = P([2, 3, 4, 5, 6, 8, 10, 12]); return { q: `A cada repetição o papel gira <b>1/${d}</b> de volta. Quantas repetições até ele voltar à posição do começo?`, a: d, exp: `${d} × 1/${d} = 1 volta inteira.` }; }
+          const v = R(2, 8), k = R(1, 4);
+          return { q: `Um algoritmo tem "Repita ${v} vezes:" com ${k} instrução(ões) no corpo. Quantas linhas ele ocupa escrito, contando a linha do "Repita"?`, a: k + 1, exp: `1 linha do "Repita" + ${k} do corpo = ${k + 1}. (O número de voltas não muda o tamanho do texto.)` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const c = R(0, 30), s = R(1, 5); return { q: `c vale <b>${c}</b>. Depois de "c ← c + ${s}", quanto vale c?`, a: c + s, exp: `${c} + ${s} = ${c + s}.` }; }
+          if (t == 1) { const L = R(2, 12); return { q: `Um laço começa com c ← 0, faz c ← c + 1 em cada volta e repete enquanto "c < ${L}?" responder sim. Quantas voltas?`, a: L, exp: `c vale 1, 2, ..., ${L}; quando c = ${L}, "${L} < ${L}" é falso. ${L} voltas.` }; }
+          const s = R(2, 5), L = s * R(2, 6);
+          return { q: `Um laço começa com c ← 0, faz c ← c + ${s} e para quando "c < ${L}?" responde não. Quantas voltas?`, a: L / s,
+            exp: `c vale ${[...Array(L / s).keys()].map(i => (i + 1) * s).join(', ')}. Em ${L} o laço para: ${L / s} voltas.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const k = R(2, 7), Lc = 2 ** k; return { q: `Uma tira de <b>${Lc} cm</b> é dobrada ao meio enquanto tiver mais de 1 cm. Quantas dobras?`, a: k, exp: `${[...Array(k + 1).keys()].map(i => Lc / 2 ** i).join(' → ')}: ${k} dobras.` }; }
+          if (t == 1) { const n = R(2, 10); return { q: `Quantas camadas há depois de <b>${n}</b> dobras ao meio?`, a: 2 ** n, exp: `2 multiplicado por ele mesmo ${n} vezes: ${2 ** n}.` }; }
+          const n = R(3, 10);
+          return { q: `Uma folha tem 0,1 mm de espessura. Depois de <b>${n}</b> dobras ao meio, qual a espessura da pilha, em mm?`, a: 2 ** n / 10, tol: .05,
+            exp: `${2 ** n} camadas × 0,1 mm = ${fmt(2 ** n / 10)} mm.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const cor = P(['AZUL', 'ROXO', 'VERDE', 'ROSA', 'AMARELO', 'LARANJA', 'BRANCO', 'PRETO', 'CINZA']);
+            return { q: `No jogo do come-come, o colega escolhe <b>${cor}</b>. Quantos movimentos de abrir e fechar você faz?`, a: cor.length, exp: `${cor.split('').join(', ')}: ${cor.length} letras.` };
+          }
+          if (t == 1) { const a = R(2, 6), b = R(2, 6); return { q: `Um laço de fora repete <b>${a}</b> vezes e, dentro dele, outro laço repete <b>${b}</b> vezes. Quantas vezes o corpo de dentro é executado?`, a: a * b, exp: `${a} × ${b} = ${a * b}.` }; }
+          const n = R(3, 9);
+          return { q: `Você faz <b>${n}</b> movimentos de abrir e fechar, começando fechado. O come-come termina aberto ou fechado?`, opts: ['aberto', 'fechado'], a: n % 2 ? 'aberto' : 'fechado',
+            exp: `Os movimentos se alternam: com um número ${n % 2 ? 'ímpar' : 'par'} (${n}), termina ${n % 2 ? 'aberto' : 'fechado'}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1, 5), v = R(2, 6), k = R(1, 4); return { q: `Um algoritmo tem <b>${a}</b> dobra(s) antes de um laço de <b>${v}</b> voltas com <b>${k}</b> dobra(s) em cada volta. Quantas dobras ao todo?`, a: a + v * k, exp: `${a} + ${v} × ${k} = ${a} + ${v * k} = ${a + v * k}.` }; }
+          if (t == 1) {
+            const it = P([['retângulos em fila, ligados por setas', 'sequência'], ['losango com duas saídas que seguem em frente', 'decisão'], ['losango com uma seta que volta para cima', 'repetição']]);
+            return { q: `Que estrutura é: <b>${it[0]}</b>?`, opts: ['sequência', 'decisão', 'repetição'], a: it[1], exp: 'Sequência, decisão e repetição formam qualquer algoritmo.' };
+          }
+          const v1 = R(2, 5), k1 = R(1, 3), v2 = R(2, 5), k2 = R(1, 3), s = v1 * k1, n = v2 * k2;
+          return { q: `No caminho "sim" o laço dá ${v1} voltas com ${k1} dobra(s); no "não", ${v2} voltas com ${k2} dobra(s). Quantas dobras o caminho "sim" tem a mais que o "não"? (Pode ser negativo.)`, a: s - n,
+            exp: `Sim: ${v1} × ${k1} = ${s}. Não: ${v2} × ${k2} = ${n}. Diferença: ${s} − ${n} = ${s - n}.` };
+        },
+      },
+    },
   };
 })();
