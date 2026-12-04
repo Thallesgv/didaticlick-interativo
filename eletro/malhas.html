@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As duas malhas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>As duas malhas</h1></header>
+<main>
+<div class="card"><h2>Lei das malhas</h2><p class="muted" style="margin-top:0">Mude a fonte de comando, a bateria, a resistência de cada lado e a do ramo do meio (arraste ou use − e +). As leis de Kirchhoff dão um sistema; a tela mostra as três correntes. Se a corrente da bateria sai negativa, ela está recebendo carga.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>Fonte de comando</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Bateria</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Resistência de cada lado</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Resistência do meio</b><input type="range"><span></span></div><div class="kpi"><div>I1 (fonte)<b id="k1"></b></div><div>I2 (bateria)<b id="k2"></b></div><div class="o">I3 (meio)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NE=(a,b)=>Math.abs(a-b)<1e-6;
+const GR=(x0,y0,W,H,xm,ym,nx,ny)=>{nx=nx||7;ny=ny||5;let s=LN(x0,y0,x0+W,y0,NAVY,1)+LN(x0,y0,x0,y0-H,NAVY,1);for(let a=0;a<=xm;a+=xm/nx)s+=TX(x0+a/xm*W,y0+13,Math.round(a),{fs:8,c:'#6B7280'});for(let b=0;b<=ym;b+=ym/ny)s+=TX(x0-4,y0-b/ym*H+3,Math.round(b),{fs:8,a:'end',c:'#6B7280'});return s;};const SE=SL('se',12,36,1,24,()=>draw(),v=>v+' V'),SV=SL('sv',0,24,1,12,()=>draw(),v=>v+' V'),SR=SL('sr',1,10,1,2,()=>draw(),v=>v+' Ω'),SM=SL('sm',1,10,1,4,()=>draw(),v=>v+' Ω');
+function sol(){const r=SR.get(),m=SM.get(),e=SE.get(),b=SV.get(),a11=r+m,a12=m,a21=m,a22=r+m,D=a11*a22-a12*a21;const i1=(e*a22-a12*b)/D,i2=(a11*b-a21*e)/D;return[i1,i2,i1+i2];}
+const R2=x=>Math.round(x*100)/100,ST=()=>{const i2=R2(sol()[1]);return i2<0?'recebendo carga':i2>0?'fornecendo':'parada (0 A)';};
+MIS.def(()=>[
+ ['Monte o painel da Sandra: 24 V, 12 V, 2 Ω de cada lado e 4 Ω no meio.',()=>SE.get()==24&&SV.get()==12&&SR.get()==2&&SM.get()==4,'I1 = 4,8 A; I2 = −1,2 A (a bateria recebe carga); I3 = 3,6 A.',()=>'Confira os quatro valores.'],
+ ['Sem mudar o resto, ache a tensão da bateria em que a corrente dela é <b>zero</b>.',()=>SE.get()==24&&SR.get()==2&&SM.get()==4&&R2(sol()[1])==0,'16 V: com I2 = 0, I1 = 24 ÷ (2 + 4) = 4 A, e o meio fica com 4 × 4 = 16 V, igual à bateria.',()=>'I2 agora: '+vg(R2(sol()[1]))+' A.'],
+ ['Ache a <b>menor</b> tensão inteira de bateria em que ela passa a <b>fornecer</b> corrente.',()=>SE.get()==24&&SR.get()==2&&SM.get()==4&&SV.get()==17,'17 V: acima de 16 V, I2 fica positiva.',()=>'Bateria '+SV.get()+' V: '+ST()+'.']]);
+function draw(){const W=340,H=220,[i1,i2,i3]=sol();let s=RC(0,0,W,H,'#fff','rx="10"');const xl=40,xm=170,xr=300,yt=50,yb=180;
+ s+=LN(xl,yt,xr,yt,NAVY,2)+LN(xl,yb,xr,yb,NAVY,2)+LN(xl,yt,xl,yb,NAVY,2)+LN(xr,yt,xr,yb,NAVY,2)+LN(xm,yt,xm,yb,NAVY,2);
+ [[xl,SE.get()+' V'],[xr,SV.get()+' V']].forEach(([x,t])=>{s+=RC(x-14,105,28,22,'#fff')+LN(x-14,108,x+14,108,NAVY,3)+LN(x-8,120,x+8,120,NAVY,5)+TX(x+(x<xm?20:-20),118,t,{fs:11,a:x<xm?'start':'end',c:ORANGE});});
+ s+=RC(85,yt-8,40,16,'#fff','stroke="'+COBRE+'" stroke-width="2"')+RC(215,yt-8,40,16,'#fff','stroke="'+COBRE+'" stroke-width="2"')+RC(xm-8,95,16,40,'#fff','stroke="'+COBRE+'" stroke-width="2"');
+ s+=TX(105,yt-14,SR.get()+' Ω',{fs:10,c:COBRE})+TX(235,yt-14,SR.get()+' Ω',{fs:10,c:COBRE})+TX(xm+14,118,SM.get()+' Ω',{fs:10,a:'start',c:COBRE});
+ const ar=(x,y,dx,c,t)=>LN(x,y,x+dx,y,c,3)+`<polygon points="${x+dx},${y-5} ${x+dx+(dx>0?8:-8)},${y} ${x+dx},${y+5}" fill="${c}"/>`+TX(x+dx/2,y+18,t,{fs:10,c:c});
+ s+=ar(135,yt,i1>=0?20:-20,VERM,'I1 = '+vg(R2(i1)));s+=ar(205,yt,i2>=0?-20:20,i2<0?'#2457D6':VERM,'I2 = '+vg(R2(i2)));s+=TX(xm-12,160,'I3 = '+vg(R2(i3)),{fs:10,a:'end',c:VERM});
+ s+=TX(xr,205,'bateria: '+ST()+(R2(i2)<0?' (I2 ao contrário da seta da figura do livro)':''),{fs:9,a:'end',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(R2(i1))+' A';$('k2').textContent=vg(R2(i2))+' A';$('k3').textContent=vg(R2(i3))+' A';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
