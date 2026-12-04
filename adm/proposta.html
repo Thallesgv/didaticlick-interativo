@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A proposta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A proposta</h1></header>
+<main>
+<div class="card"><h2>A proposta comercial</h2><p class="muted" style="margin-top:0">Mude a quantidade, o preço de tabela, o desconto, o custo variável e o custo fixo (arraste ou use − e +). O imposto é 6 % da receita. A planilha calcula receita, imposto, custo, lucro e margem. A barra fica vermelha se houver prejuízo.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sq"><b>Quantidade</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Preço de tabela</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Desconto</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Custo variável por peça</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Custo fixo do período</b><input type="range"><span></span></div><div class="kpi"><div>Receita<b id="k1"></b></div><div>Lucro<b id="k2"></b></div><div class="o">Margem<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SQ=SL('sq',1000,30000,500,18000,()=>draw(),v=>fmt(v)),SPr=SL('sp',20,50,0.5,32.5,()=>draw(),v=>'R$ '+vg(v)),SD=SL('sd',0,30,1,4,()=>draw(),v=>v+' %'),SV=SL('sv',10,35,0.5,23,()=>draw(),v=>'R$ '+vg(v)),SF=SL('sf',0,100000,1000,54000,()=>draw(),v=>'R$ '+fmt(v));
+const PR=()=>SPr.get()*(1-SD.get()/100),REC=()=>PR()*SQ.get(),IMP=()=>0.06*REC(),CUS=()=>SV.get()*SQ.get()+SF.get(),LUC=()=>REC()-IMP()-CUS();
+MIS.def(()=>[
+ ['Monte a proposta da Fio de Ouro: 18 000 camisas, R$ 32,50, desconto de 4 %, variável R$ 23, fixo R$ 54 000.',()=>SQ.get()==18000&&SPr.get()==32.5&&SD.get()==4&&SV.get()==23&&SF.get()==54000,'Receita R$ 561 600; imposto R$ 33 696; custo R$ 468 000; lucro R$ 59 904 (10,7 %).',()=>'Agora o lucro é R$ '+fmt(Math.round(LUC()))+'.'],
+ ['Com a proposta da Fio de Ouro, aumente o desconto até o <b>maior valor que ainda dá lucro</b>.',()=>SQ.get()==18000&&SPr.get()==32.5&&SV.get()==23&&SF.get()==54000&&LUC()>0&&(SPr.get()*(1-(SD.get()+1)/100)*SQ.get()*0.94-CUS())<=0,'Com 14 % ainda há lucro; com 15 %, prejuízo. O preço mínimo é 26 ÷ 0,94 ≈ R$ 27,66.',()=>'Agora o desconto é '+SD.get()+' % e o lucro R$ '+fmt(Math.round(LUC()))+'.'],
+ ['Volte ao desconto de 4 % e baixe a encomenda para <b>9 000</b> camisas. O que acontece com o lucro?',()=>SQ.get()==9000&&SPr.get()==32.5&&SD.get()==4&&SV.get()==23&&SF.get()==54000,'Cai para R$ 2 952: o fixo de R$ 54 000 pesa o dobro em cada camisa.',()=>'Agora são '+fmt(SQ.get())+' camisas.']]);
+function draw(){const W=340,H=230;let s=RC(0,0,W,H,'#FFFDF8','rx="10" stroke="#D9CFC0"');
+ const L=[['Preço com desconto','R$ '+r2(PR())],['Receita ('+fmt(SQ.get())+' × '+r2(PR())+')','R$ '+fmt(Math.round(REC()))],['Imposto (6 %)','− R$ '+fmt(Math.round(IMP()))],['Custo variável','− R$ '+fmt(Math.round(SV.get()*SQ.get()))],['Custo fixo','− R$ '+fmt(SF.get())]];
+ L.forEach((l,i)=>{const y=26+i*24;s+=TX(12,y,l[0],{fs:11,a:'start'})+TX(328,y,l[1],{fs:11,a:'end'});});
+ const lu=LUC(),ok=lu>=0;s+=LN(12,140,328,140,NAVY,1)+TX(12,162,'Lucro',{fs:13,a:'start'})+TX(328,162,'R$ '+fmt(Math.round(lu)),{fs:13,a:'end',c:ok?'#15803D':'#B91C1C'});
+ const m=lu/REC();s+=RC(12,180,316,22,'#EEF2F6','rx="4"')+RC(12,180,Math.max(0,Math.min(1,Math.abs(m)/0.3))*316,22,ok?'#15803D':'#B91C1C','rx="4"')+TX(170,196,'margem '+r1(m*100)+' %',{fs:11,c:'#fff'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent='R$ '+fmt(Math.round(REC()));$('k2').textContent='R$ '+fmt(Math.round(lu));$('k3').textContent=r1(m*100)+' %';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
