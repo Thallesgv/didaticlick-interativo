@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curva ou reta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>Curva ou reta</h1></header>
+<main>
+<div class="card"><h2>A exponencial e a reta pelos mesmos pontos</h2><p class="muted" style="margin-top:0">Escolha a concentração inicial, a meia-vida e a hora (arraste ou use − e +). A curva laranja tira metade a cada meia-vida; a reta azul passa pelos mesmos dois primeiros pontos e tira sempre a mesma quantidade. Regra: a exponencial tira sempre a mesma fração e nunca zera.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Concentração inicial (mcg/mL)</b><input type="range"><span></span></div><div class="sl" id="st"><b>Meia-vida T (h)</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Hora (h)</b><input type="range"><span></span></div><div class="kpi"><div>Curva<b id="k1"></b></div><div>Reta<b id="k2"></b></div><div class="o">Diferença<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A';
+const EX=(c0,T,t)=>c0*Math.pow(0.5,t/T);
+const r3=v=>Math.round(v*1000)/1000;
+const SUPX=(b,e)=>b+'<tspan dy="-6" font-size="70%">'+e+'</tspan><tspan dy="6"></tspan>';
+const EIXOS=(x0,y0,w,h,xs,ys,fx,fy,rx,ry)=>{let s=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5);xs.forEach(v=>s+=TX(fx(v),y0+13,fmt(v),{fs:8}));ys.forEach(v=>s+=TX(x0-6,fy(v)+3,fmt(v),{fs:8,a:'end'}));
+ return s+TX(x0+w/2,y0+28,rx,{fs:9,c:CZ})+TX(x0+2,y0-h-6,ry,{fs:9,a:'start',c:CZ});};
+const CURVA=(f,a,b,fx,fy,cor,w,dash)=>{let d='';for(let i=0;i<=200;i++){const t=a+(b-a)*i/200;d+=(i?'L':'M')+fx(t).toFixed(1)+','+fy(f(t)).toFixed(1);}return '<path d="'+d+'" fill="none" stroke="'+cor+'" stroke-width="'+(w||2.5)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';};
+const f=()=>draw();const SC=SL('sc',10,60,5,30,f,v=>v),ST=SL('st',2,18,1,6,f,v=>v+' h'),SH=SL('sh',0,36,1,12,f,v=>v+' h');
+const CU=()=>EX(SC.get(),ST.get(),SH.get()),RE=()=>SC.get()-SC.get()/2/ST.get()*SH.get();
+MIS.def(()=>[
+ ['Para o Seu Geraldo (30, meia-vida 6 h), ache a hora em que a <b>reta zera</b>.',()=>SC.get()==30&&ST.get()==6&&SH.get()==12,'A reta tira 2,5 por hora: zera em 12 h. A curva ainda vale 7,5.',()=>'Agora a reta vale '+fmt(r2(RE()))+'.'],
+ ['Ache a hora em que a curva vale <b>1/8 do começo</b>.',()=>Math.abs(CU()*8-SC.get())<1e-9,'Três meias-vidas: t = 3T. Com T = 6, às 18 h. A reta já estaria negativa.',()=>'Agora a curva vale '+fmt(r3(CU()/SC.get()))+' do começo.'],
+ ['Mude a meia-vida para <b>12 h</b> e veja a curva deitar.',()=>ST.get()==12,'Com T maior, a curva cai mais devagar: às 12 h ainda há metade.',()=>'Agora: T = '+ST.get()+' h.']]);
+function draw(){const W=340,H=230,c0=SC.get(),T=ST.get(),t=SH.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=40,y0=170,w=280,h=130,fx=x=>x0+w*x/36,fy=c=>y0-h*c/60;
+ s+=EIXOS(x0,y0,w,h,[0,6,12,18,24,30,36],[0,20,40,60],fx,fy,'tempo (h)','mcg/mL');
+ s+=CURVA(x=>EX(c0,T,x),0,36,fx,fy,ORANGE);const tz=2*T;s+=CURVA(x=>c0-c0/2/T*x,0,Math.min(36,tz),fx,fy,AZD,2,'6 4');
+ if(tz<=36)s+=CIR(fx(tz),fy(0),4,AZD)+TX(fx(tz),y0-8,'zera',{fs:9,c:AZD});
+ const cu=CU(),re=RE();s+=LN(fx(t),y0,fx(t),y0-h,CZ,1,'2 3')+CIR(fx(t),fy(cu),5,ORANGE);if(re>=0)s+=CIR(fx(t),fy(re),5,AZD);
+ s+=TX(W/2,20,'às '+t+' h: curva '+fmt(r2(cu))+' · reta '+(re>=0?fmt(r2(re)):fmt(r2(re))+' (impossível)'),{fs:11,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r2(cu));$('k2').textContent=fmt(r2(re))+(re<0?' (negativa)':'');$('k3').textContent=fmt(r2(cu-re));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

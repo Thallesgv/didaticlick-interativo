@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doses repetidas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>Doses repetidas</h1></header>
+<main>
+<div class="card"><h2>A soma das sobras: o platô</h2><p class="muted" style="margin-top:0">Escolha quanto cada dose soma à concentração, a meia-vida e o intervalo entre doses (arraste ou use − e +). O gráfico mostra seis doses se acumulando; as linhas tracejadas são o platô do pico e do vale. Regra: pico do platô = dose ÷ (1 − fração que sobra); vale = pico × fração.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Cada dose soma (mcg/mL)</b><input type="range"><span></span></div><div class="sl" id="st"><b>Meia-vida (h)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Intervalo (h)</b><input type="range"><span></span></div><div class="kpi"><div>Fração que sobra<b id="k1"></b></div><div>Pico do platô<b id="k2"></b></div><div class="o">Vale do platô<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A';
+const EX=(c0,T,t)=>c0*Math.pow(0.5,t/T);
+const r3=v=>Math.round(v*1000)/1000;
+const SUPX=(b,e)=>b+'<tspan dy="-6" font-size="70%">'+e+'</tspan><tspan dy="6"></tspan>';
+const EIXOS=(x0,y0,w,h,xs,ys,fx,fy,rx,ry)=>{let s=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5);xs.forEach(v=>s+=TX(fx(v),y0+13,fmt(v),{fs:8}));ys.forEach(v=>s+=TX(x0-6,fy(v)+3,fmt(v),{fs:8,a:'end'}));
+ return s+TX(x0+w/2,y0+28,rx,{fs:9,c:CZ})+TX(x0+2,y0-h-6,ry,{fs:9,a:'start',c:CZ});};
+const CURVA=(f,a,b,fx,fy,cor,w,dash)=>{let d='';for(let i=0;i<=200;i++){const t=a+(b-a)*i/200;d+=(i?'L':'M')+fx(t).toFixed(1)+','+fy(f(t)).toFixed(1);}return '<path d="'+d+'" fill="none" stroke="'+cor+'" stroke-width="'+(w||2.5)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';};
+const f=()=>draw();const SD=SL('sd',10,50,5,30,f,v=>v),ST=SL('st',2,24,1,6,f,v=>v+' h'),SI=SL('si',4,48,2,12,f,v=>v+' h');
+const Q=()=>Math.pow(0.5,SI.get()/ST.get()),PK=()=>SD.get()/(1-Q()),VL=()=>PK()*Q();
+MIS.def(()=>[
+ ['Monte o caso do <b>Seu Geraldo</b>: soma 30, meia-vida 6 h, de 12 em 12 h.',()=>SD.get()==30&&ST.get()==6&&SI.get()==12,'Sobra 1/4: pico 30 ÷ 3/4 = 40; vale 10.',()=>'Agora: pico '+fmt(r1(PK()))+', vale '+fmt(r1(VL()))+'.'],
+ ['Com soma 30 e meia-vida 6 h, ache o intervalo que deixa o pico do platô em <b>60</b>.',()=>SD.get()==30&&ST.get()==6&&SI.get()==6,'De 6 em 6 h sobra 1/2: 30 ÷ 1/2 = 60.',()=>'Agora: pico '+fmt(r1(PK()))+'.'],
+ ['Ache um caso com <b>vale entre 5 e 15</b> e <b>pico abaixo de 40</b>.',()=>VL()>=5&&VL()<=15&&PK()<40,'Ex.: soma 25, meia-vida 6 h, 12 em 12 h: pico ≈ 33,3, vale ≈ 8,3.',()=>'Agora: pico '+fmt(r1(PK()))+', vale '+fmt(r1(VL()))+'.']]);
+function draw(){const W=340,H=230,d=SD.get(),T=ST.get(),I=SI.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const tm=6*I,mxc=Math.max(60,Math.ceil(PK()/20)*20),x0=40,y0=180,w=280,h=140,fx=x=>x0+w*x/tm,fy=c=>y0-h*Math.min(c,mxc)/mxc;
+ s+=EIXOS(x0,y0,w,h,[0,2*I,4*I,6*I],[0,mxc/2,mxc],fx,fy,'tempo (h)','mcg/mL');
+ s+=LN(x0,fy(PK()),x0+w,fy(PK()),VERM,1,'4 3')+LN(x0,fy(VL()),x0+w,fy(VL()),VERM,1,'4 3');
+ let path='',c=0;for(let k=0;k<6;k++){c+=d;for(let i=0;i<=40;i++){const tt=k*I+I*i/40;path+=(path?'L':'M')+fx(tt).toFixed(1)+','+fy(c*Math.pow(0.5,(I*i/40)/T)).toFixed(1);}c*=Q();}
+ s+='<path d="'+path+'" fill="none" stroke="'+ORANGE+'" stroke-width="2"/>';
+ s+=TX(x0+w,fy(PK())-5,'pico '+fmt(r1(PK())),{fs:9,a:'end',c:VERM})+TX(x0+w,fy(VL())+12,'vale '+fmt(r1(VL())),{fs:9,a:'end',c:VERM});
+ s+=TX(W/2,22,'sobra '+fmt(r3(Q()))+' · platô = '+d+' ÷ (1 − '+fmt(r3(Q()))+')',{fs:11,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r3(Q()));$('k2').textContent=fmt(r1(PK()))+' mcg/mL';$('k3').textContent=fmt(r1(VL()))+' mcg/mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

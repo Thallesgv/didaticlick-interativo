@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A função · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A função</h1></header>
+<main>
+<div class="card"><h2>C(t) = C₀ × (1/2) elevado a t/T</h2><p class="muted" style="margin-top:0">Escolha a concentração inicial, a meia-vida e a hora (arraste ou use − e +). O ponto anda sobre a curva e a conta mostra o expoente t/T, que pode ter vírgula. Regra: o tempo vai no expoente.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Concentração inicial (mcg/mL)</b><input type="range"><span></span></div><div class="sl" id="st"><b>Meia-vida T (h)</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Hora t (h)</b><input type="range"><span></span></div><div class="kpi"><div>Expoente t/T<b id="k1"></b></div><div>(1/2) elevado a t/T<b id="k2"></b></div><div class="o">C(t)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A';
+const EX=(c0,T,t)=>c0*Math.pow(0.5,t/T);
+const r3=v=>Math.round(v*1000)/1000;
+const SUPX=(b,e)=>b+'<tspan dy="-6" font-size="70%">'+e+'</tspan><tspan dy="6"></tspan>';
+const EIXOS=(x0,y0,w,h,xs,ys,fx,fy,rx,ry)=>{let s=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5);xs.forEach(v=>s+=TX(fx(v),y0+13,fmt(v),{fs:8}));ys.forEach(v=>s+=TX(x0-6,fy(v)+3,fmt(v),{fs:8,a:'end'}));
+ return s+TX(x0+w/2,y0+28,rx,{fs:9,c:CZ})+TX(x0+2,y0-h-6,ry,{fs:9,a:'start',c:CZ});};
+const CURVA=(f,a,b,fx,fy,cor,w,dash)=>{let d='';for(let i=0;i<=200;i++){const t=a+(b-a)*i/200;d+=(i?'L':'M')+fx(t).toFixed(1)+','+fy(f(t)).toFixed(1);}return '<path d="'+d+'" fill="none" stroke="'+cor+'" stroke-width="'+(w||2.5)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';};
+const f=()=>draw();const SC=SL('sc',10,60,5,30,f,v=>v),ST=SL('st',2,12,1,6,f,v=>v+' h'),SH=SL('sh',0,36,0.5,3,f,v=>fmt(v)+' h');
+const E=()=>SH.get()/ST.get(),C=()=>EX(SC.get(),ST.get(),SH.get());
+MIS.def(()=>[
+ ['Ache a concentração do <b>Seu Geraldo</b> (30, meia-vida 6 h) às <b>3 h</b>.',()=>SC.get()==30&&ST.get()==6&&SH.get()==3,'Expoente 0,5: 30 × 0,707 ≈ 21,2 (não 22,5).',()=>'Agora: C = '+fmt(r1(C()))+'.'],
+ ['Com 30 mcg/mL, ache uma hora em que a concentração vale <b>15</b>.',()=>SC.get()==30&&Math.abs(C()-15)<1e-9,'Exatamente uma meia-vida: t = T.',()=>'Agora: C = '+fmt(r1(C()))+'.'],
+ ['Ache uma hora em que o expoente vale <b>2,5</b>.',()=>Math.abs(E()-2.5)<1e-9,'t = 2,5 × T: com T = 6, t = 15 h. C = C₀ × (1/2)^2,5 ≈ C₀ × 0,177.',()=>'Agora o expoente é '+fmt(r2(E()))+'.']]);
+function draw(){const W=340,H=230,c0=SC.get(),T=ST.get(),t=SH.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=40,y0=170,w=280,h=130,fx=x=>x0+w*x/36,fy=c=>y0-h*c/60;
+ s+=EIXOS(x0,y0,w,h,[0,6,12,18,24,30,36],[0,20,40,60],fx,fy,'tempo (h)','mcg/mL');
+ s+=CURVA(x=>EX(c0,T,x),0,36,fx,fy,ORANGE);const c=C();
+ s+=LN(fx(t),y0,fx(t),fy(c),CZ,1,'3 3')+LN(x0,fy(c),fx(t),fy(c),CZ,1,'3 3')+CIR(fx(t),fy(c),6,NAVY);
+ s+=TX(W/2,20,'C('+fmt(t)+') = '+c0+' × '+SUPX('(1/2)',fmt(r2(E())))+' = '+fmt(r1(c)),{fs:13,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r2(E()));$('k2').textContent=fmt(r3(Math.pow(0.5,E())));$('k3').textContent=fmt(r1(c))+' mcg/mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

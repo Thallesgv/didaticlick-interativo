@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A meia-vida muda · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A meia-vida muda</h1></header>
+<main>
+<div class="card"><h2>Rim normal, rim parado</h2><p class="muted" style="margin-top:0">Escolha a meia-vida e o intervalo entre as doses (arraste ou use − e +). A barra mostra quanto sobra entre duas doses, e o platô aparece em "vezes a dose". Regra: sobra (1/2) elevado a intervalo ÷ meia-vida; platô = 1 ÷ (1 − sobra).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Meia-vida</b><input type="range"><span></span></div><div class="sl" id="si"><b>Intervalo entre doses</b><input type="range"><span></span></div><div class="kpi"><div>Intervalo ÷ meia-vida<b id="k1"></b></div><div>Sobra entre doses<b id="k2"></b></div><div class="o">Platô<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A';
+const EX=(c0,T,t)=>c0*Math.pow(0.5,t/T);
+const r3=v=>Math.round(v*1000)/1000;
+const SUPX=(b,e)=>b+'<tspan dy="-6" font-size="70%">'+e+'</tspan><tspan dy="6"></tspan>';
+const EIXOS=(x0,y0,w,h,xs,ys,fx,fy,rx,ry)=>{let s=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5);xs.forEach(v=>s+=TX(fx(v),y0+13,fmt(v),{fs:8}));ys.forEach(v=>s+=TX(x0-6,fy(v)+3,fmt(v),{fs:8,a:'end'}));
+ return s+TX(x0+w/2,y0+28,rx,{fs:9,c:CZ})+TX(x0+2,y0-h-6,ry,{fs:9,a:'start',c:CZ});};
+const CURVA=(f,a,b,fx,fy,cor,w,dash)=>{let d='';for(let i=0;i<=200;i++){const t=a+(b-a)*i/200;d+=(i?'L':'M')+fx(t).toFixed(1)+','+fy(f(t)).toFixed(1);}return '<path d="'+d+'" fill="none" stroke="'+cor+'" stroke-width="'+(w||2.5)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';};
+const TS=[3,6,12,24,48,96,168],IS=[6,8,12,24,48,72,168,336];const NM=h=>h%24==0&&h>=48?(h/24)+' dias':h+' h';
+const f=()=>draw();const ST=SL('st',0,6,1,1,f,v=>NM(TS[v])),SI=SL('si',0,7,1,2,f,v=>NM(IS[v]));
+const R=()=>IS[SI.get()]/TS[ST.get()],Q=()=>Math.pow(0.5,R()),PL=()=>1/(1-Q());
+MIS.def(()=>[
+ ['Ponha o <b>rim normal</b> (meia-vida de 6 h) de <b>12 em 12 h</b>.',()=>ST.get()==1&&SI.get()==2,'2 meias-vidas: sobra 1/4, platô 1 ÷ 3/4 ≈ 1,33 vez a dose.',()=>'Agora: platô '+fmt(r2(PL()))+' vezes.'],
+ ['Ponha a meia-vida de <b>7 dias</b> com doses de <b>12 em 12 h</b>.',()=>ST.get()==6&&SI.get()==2,'Sobra ≈ 95%: platô ≈ 21 vezes a dose. Por isso não é assim.',()=>'Agora: sobra '+fmt(r1(100*Q()))+'%.'],
+ ['Com 7 dias, ache o intervalo que volta a dar platô de <b>2 vezes</b>.',()=>ST.get()==6&&SI.get()==6,'Uma dose por semana: 1 meia-vida, sobra 1/2, platô 2. É o que diz a bula.',()=>'Agora: platô '+fmt(r2(PL()))+' vezes.']]);
+function draw(){const W=340,H=200,q=Q();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=TX(W/2,28,'meia-vida '+NM(TS[ST.get()])+' · dose a cada '+NM(IS[SI.get()]),{fs:12,c:NAVY});
+ s+=RC(30,60,280,30,'#EEF1F6','rx="6"')+RC(30,60,280*q,30,ORANGE,'rx="6"')+TX(170,80,'sobram '+fmt(r1(100*q))+'%',{fs:12,c:q>0.4?'#fff':NAVY});
+ const pl=PL(),bw=Math.min(280,28*pl);s+=TX(30,122,'platô (vezes a dose):',{fs:10,a:'start',c:CZ});
+ s+=RC(30,132,bw,22,pl>4?VERM:AZD,'rx="4"')+TX(Math.min(30+bw+6,250),148,fmt(r2(pl))+(bw>=280?' (fora da escala)':''),{fs:12,a:'start',c:pl>4?VERM:NAVY});
+ s+=TX(W/2,184,'intervalo ÷ meia-vida = '+fmt(r3(R())),{fs:10,c:CZ});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r3(R()));$('k2').textContent=fmt(r1(100*q))+'%';$('k3').textContent=fmt(r2(pl))+' vezes';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
