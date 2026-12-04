@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recursão e fractais · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script>
+<style>.chips button{padding:5px 11px;font-size:13px;margin:2px}#cv svg{width:100%;height:auto;max-width:520px;display:block;margin:auto}
+.big{font-size:17px;line-height:1.5}.big b{color:#F7821F}#pilha{font-family:monospace;font-size:14px;line-height:1.5;background:#F8FAFC;padding:8px;border-radius:8px}#pilha div:last-child{color:#F7821F;font-weight:700}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Algoritmos</div><h1 id="titulo">Recursão e fractais</h1></header>
+<main>
+<div class="card"><div class="chips" id="tipos"></div>
+<label class="l">Nível da recursão (n): <b id="vn"></b><input type="range" id="n" min="0" max="7" value="3" style="width:100%"></label>
+<p class="big" id="txt"></p>
+<div id="cv"></div>
+<label class="l">Chamadas já executadas: <b id="vk"></b><input type="range" id="k" min="0" value="0" style="width:100%"></label>
+<div class="row" style="justify-content:center"><button class="alt" id="ant">◀ Uma chamada</button><button id="play">▶ Executar</button><button class="alt" id="prox">Uma chamada ▶</button></div></div>
+<div class="card"><h2>A pilha de chamadas agora</h2><div id="pilha"></div><p class="muted">Cada linha é uma chamada que ainda não terminou. A de baixo, em laranja, é a que está rodando. Quando ela termina, sai da pilha e a de cima continua.</p></div>
+<div class="card"><h2>Mexa no que quiser</h2><div id="extra"></div></div>
+<div class="card"><h2>O algoritmo</h2><pre id="pseudo" style="font-size:14px;background:#F8FAFC;padding:8px;border-radius:8px;white-space:pre-wrap"></pre></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const qs=new URLSearchParams(location.search);let tipo=qs.get('f')||'sierpinski',anim=null;
+const T={
+ sierpinski:{nome:'Triângulo de Sierpinski',ex:'<label class="l">Cor <select id="c1"><option value="#F7821F">laranja</option><option value="#2457D6">azul</option><option value="#15803D">verde</option></select></label>',
+  pseudo:'procedimento triangulo(n, A, B, C)\n    se n = 0 então\n        pinte o triângulo ABC        (caso base)\n    senão\n        M1, M2, M3 ← pontos médios dos lados\n        triangulo(n − 1, A, M1, M3)\n        triangulo(n − 1, M1, B, M2)\n        triangulo(n − 1, M3, M2, C)\n    fim-se\nfim-procedimento',
+  chamadas(n){const L=[];const r=(n0,A,B,C,pil)=>{const me=[...pil,`triangulo(n = ${n0})`];L.push({pil:me,pinta:n0==0?[A,B,C]:null});if(n0>0){const m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],a=m(A,B),b=m(B,C),c=m(A,C);r(n0-1,A,a,c,me);r(n0-1,a,B,b,me);r(n0-1,c,b,C,me);}};
+   r(n,[10,440],[510,440],[260,7],[]);return L;},
+  conta(n){return `Triângulos pintados: <b>3${'⁰¹²³⁴⁵⁶⁷'[n]} = ${3**n}</b>. Área pintada: (3/4)${'⁰¹²³⁴⁵⁶⁷'[n]} = <b>${(100*(3/4)**n).toFixed(1).replace('.',',')}%</b> do triângulo. Chamadas ao todo: <b>${(3**(n+1)-1)/2}</b>.`;}},
+ arvore:{nome:'Árvore de dobras',ex:'<label class="l">Ângulo dos galhos: <b id="vg"></b>°<input type="range" id="g" min="5" max="90" value="30" style="width:100%"></label><label class="l">Cada galho mede <b id="vr"></b>% do anterior<input type="range" id="r" min="40" max="85" value="68" style="width:100%"></label>',
+  pseudo:'procedimento galho(n, tamanho)\n    desenhe uma linha de comprimento "tamanho"\n    se n > 0 então\n        gire para a esquerda e chame galho(n − 1, tamanho × razão)\n        gire para a direita e chame galho(n − 1, tamanho × razão)\n    fim-se\nfim-procedimento',
+  chamadas(n){const L=[],g=(+($('g')?.value||30))*Math.PI/180,rz=(+($('r')?.value||68))/100;
+   const r=(n0,x,y,d,t,pil)=>{const me=[...pil,`galho(n = ${n0})`],x2=x+t*Math.cos(d),y2=y-t*Math.sin(d);L.push({pil:me,linha:[x,y,x2,y2,n0]});if(n0>0){r(n0-1,x2,y2,d+g,t*rz,me);r(n0-1,x2,y2,d-g,t*rz,me);}};
+   r(n,260,440,Math.PI/2,130,[]);return L;},
+  conta(n){return `Galhos desenhados: 1 + 2 + 4 + ... + 2${'⁰¹²³⁴⁵⁶⁷'[n]} = <b>${2**(n+1)-1}</b>. Pontas (as folhas da árvore): <b>2${'⁰¹²³⁴⁵⁶⁷'[n]} = ${2**n}</b>. Como na tira dobrada: ${2**n} segmentos e ${2**n-1} vincos.`;}},
+ tapete:{nome:'Tapete de quadrados',ex:'<label class="l">Pintar o quadrado do meio <input type="checkbox" id="meio"></label>',
+  pseudo:'procedimento tapete(n, quadrado)\n    se n = 0 então\n        pinte o quadrado        (caso base)\n    senão\n        divida o quadrado em 3 × 3 partes iguais\n        para cada uma das 8 partes de fora faça\n            tapete(n − 1, parte)\n    fim-se\nfim-procedimento',
+  chamadas(n){const L=[],meio=$('meio')?.checked;n=Math.min(n,4);const r=(n0,x,y,s,pil)=>{const me=[...pil,`tapete(n = ${n0})`];L.push({pil:me,quad:n0==0?[x,y,s]:null});
+   if(n0>0){const t=s/3;for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(i==1&&j==1&&!meio)continue;r(n0-1,x+i*t,y+j*t,t,me);}}};r(n,30,10,430,[]);return L;},
+  conta(n){n=Math.min(n,4);return `Quadrados pintados: <b>8${'⁰¹²³⁴'[n]} = ${8**n}</b>. Área pintada: (8/9)${'⁰¹²³⁴'[n]} = <b>${(100*(8/9)**n).toFixed(1).replace('.',',')}%</b> (aqui o nível vai até 4).`;}}};
+let L=[];
+function monta(){const t=T[tipo];$('titulo').textContent=t.nome;document.title=t.nome+' · DidatiClick';$('extra').innerHTML=t.ex+'<p class="muted">Mude o nível e veja: cada figura é feita de cópias menores dela mesma. Isso é um <b>fractal</b>.</p>';
+ $('pseudo').textContent=t.pseudo;$('tipos').innerHTML=Object.entries(T).map(([k,v])=>`<button class="${k==tipo?'on':''}" data-k="${k}">${v.nome}</button>`).join('');
+ document.querySelectorAll('#tipos button').forEach(b=>b.onclick=()=>{tipo=b.dataset.k;history.replaceState(null,'','?f='+tipo);monta();});
+ ['g','r','meio','c1'].forEach(k=>{if($(k)){$(k)[k=='meio'||k=='c1'?'onchange':'oninput']=()=>recalc(true);}});recalc(false);}
+function recalc(manter){const n=+$('n').value;L=T[tipo].chamadas(n);$('k').max=L.length;if(!manter||+$('k').value>L.length)$('k').value=L.length;desenha();}
+function desenha(){const n=+$('n').value,k=+$('k').value,cor=$('c1')?.value||'#F7821F';$('vn').textContent=n;$('vk').textContent=k+' de '+L.length;
+ if($('vg'))$('vg').textContent=$('g').value;if($('vr'))$('vr').textContent=$('r').value;let g='';
+ if(tipo=='sierpinski')g+=`<polygon points="10,440 510,440 260,7" fill="none" stroke="#CBD5E1"/>`;
+ if(tipo=='tapete')g+=`<rect x="30" y="10" width="430" height="430" fill="none" stroke="#CBD5E1"/>`;
+ L.slice(0,k).forEach((c,i)=>{const nova=i==k-1;
+  if(c.pinta)g+=`<polygon points="${c.pinta.map(p=>p.join(',')).join(' ')}" fill="${nova?'#0E2354':cor}" stroke="#fff" stroke-width=".5"/>`;
+  if(c.linha){const [x,y,x2,y2,nn]=c.linha;g+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${nova?'#F7821F':nn==0?'#15803D':'#7C4A1E'}" stroke-width="${Math.max(1,nn*1.6+1)}" stroke-linecap="round"/>`;}
+  if(c.quad){const [x,y,s]=c.quad;g+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${nova?'#0E2354':'#2457D6'}" stroke="#fff" stroke-width=".4"/>`;}});
+ $('cv').innerHTML=`<svg viewBox="0 0 520 450" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+ $('txt').innerHTML=T[tipo].conta(n);
+ const at=k?L[k-1].pil:[];$('pilha').innerHTML=at.length?at.map((s,i)=>`<div>${'&nbsp;&nbsp;'.repeat(i)}${s}</div>`).join(''):'<div>(vazia: nada rodando)</div>';}
+$('n').oninput=()=>recalc(false);$('k').oninput=desenha;
+$('prox').onclick=()=>{$('k').value=Math.min(L.length,+$('k').value+1);desenha();};$('ant').onclick=()=>{$('k').value=Math.max(0,+$('k').value-1);desenha();};
+$('play').onclick=()=>{if(anim){clearInterval(anim);anim=null;$('play').textContent='▶ Executar';return;}if(+$('k').value>=L.length)$('k').value=0;$('play').textContent='⏸ Pausar';
+ const dt=Math.max(15,Math.min(400,6000/L.length));anim=setInterval(()=>{const v=+$('k').value+1;$('k').value=v;desenha();if(v>=L.length){clearInterval(anim);anim=null;$('play').textContent='▶ Executar';}},dt);};
+if(qs.get('n'))$('n').value=qs.get('n');
+monta();
+})();
+</script>
+</body>
+</html>

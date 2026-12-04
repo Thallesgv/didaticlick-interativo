@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maekawa e Kawasaki num vértice · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script>
+<style>svg text{pointer-events:none}.chips button{padding:5px 11px;font-size:13px;margin:2px}#cv svg{width:100%;max-width:440px;height:auto;display:block;margin:auto;touch-action:none}
+.ok{color:#15803D;font-weight:700}.no{color:#B91C1C;font-weight:700}.big{font-size:16px;line-height:1.55}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Matemática</div><h1>Um vértice de vincos: Maekawa e Kawasaki</h1></header>
+<main>
+<div class="card"><div class="chips" id="pre"></div>
+<div id="cv"></div>
+<p class="muted" style="text-align:center">Arraste a bolinha da ponta de um vinco para mudar os ângulos. Toque no vinco para trocar entre <b style="color:#F7821F">vale</b> e <b style="color:#2457D6">montanha</b>.</p>
+<div class="row" style="justify-content:center"><button class="alt" id="mais">+ vinco</button><button class="alt" id="menos">− vinco</button><button class="alt" id="arred">Arredondar ângulos</button></div></div>
+<div class="card"><h2>As duas condições</h2><div class="big" id="res"></div></div>
+<div class="card"><h2>Mexa no que quiser</h2>
+<label><input type="checkbox" id="setores" checked> pintar os setores alternados</label>
+<label><input type="checkbox" id="rot" checked> mostrar os ângulos</label>
+<p class="muted">Para o papel ficar <b>plano</b> depois de dobrado, um vértice precisa das duas condições: <b>Maekawa</b> (a diferença entre montanhas e vales é 2) e <b>Kawasaki</b> (somando um ângulo sim, outro não, dá 180°).</p></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const PRE={'Dobrar ao meio':[[0,'V'],[180,'V']],'Dobrar ao meio 2 vezes':[[0,'V'],[90,'V'],[180,'V'],[270,'M']],'Vértice Miura':[[0,'M'],[70,'V'],[180,'M'],[290,'M']],
+ 'Estrela de 6':[[0,'V'],[60,'V'],[120,'M'],[180,'V'],[240,'V'],[300,'M']],'Errado: 4 iguais':[[0,'V'],[90,'V'],[180,'V'],[270,'V']],'Errado: ângulos':[[0,'V'],[80,'V'],[180,'V'],[250,'M']]};
+let R=JSON.parse(JSON.stringify(PRE[new URLSearchParams(location.search).get('p')]||PRE['Dobrar ao meio 2 vezes'])),drag=-1;
+const W=440,C=220,RR=170,rad=a=>a*Math.PI/180,P=(a,r)=>[C+r*Math.cos(rad(a)),C-r*Math.sin(rad(a))];
+function ord(){R.sort((a,b)=>a[0]-b[0]);}
+function angs(){ord();return R.map((r,i)=>((R[(i+1)%R.length][0]-r[0]+360)%360)||360);}
+function desenha(){ord();const A=angs();let g=`<circle cx="${C}" cy="${C}" r="${RR}" fill="#FFF8EC" stroke="#E5E7EB"/>`;
+ if($('setores').checked)R.forEach((r,i)=>{const a0=r[0],a1=a0+A[i],p0=P(a0,RR),p1=P(a1,RR),big=A[i]>180?1:0;
+  g+=`<path d="M${C},${C} L${p0[0]},${p0[1]} A${RR},${RR} 0 ${big} 0 ${p1[0]},${p1[1]} Z" fill="${i%2?'#DBEAFE':'#FDE7D3'}" stroke="none"/>`;});
+ if($('rot').checked)R.forEach((r,i)=>{const m=P(r[0]+A[i]/2,RR*0.62);g+=TX(m[0],m[1]+4,Math.round(A[i]*10)/10+'°',{fs:13,c:i%2?'#1D4ED8':'#C2410C'});});
+ R.forEach((r,i)=>{const p=P(r[0],RR),v=r[1]=='V';g+=`<line x1="${C}" y1="${C}" x2="${p[0]}" y2="${p[1]}" stroke="${v?'#F7821F':'#2457D6'}" stroke-width="4" stroke-dasharray="${v?'10 6':'14 5 3 5'}" data-i="${i}" class="vn" style="cursor:pointer"/>
+  <line x1="${C}" y1="${C}" x2="${p[0]}" y2="${p[1]}" stroke="transparent" stroke-width="18" data-i="${i}" class="vn" style="cursor:pointer"/>
+  <circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${v?'#F7821F':'#2457D6'}" data-h="${i}" style="cursor:grab"/>`+TX(p[0],p[1]+4,r[1],{fs:11,c:'#fff'});});
+ g+=`<circle cx="${C}" cy="${C}" r="5" fill="#0E2354"/>`;
+ $('cv').innerHTML=`<svg viewBox="0 0 ${W} ${W}" id="sv" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+ const sv=$('sv');sv.querySelectorAll('.vn').forEach(l=>l.onclick=()=>{const i=+l.dataset.i;R[i][1]=R[i][1]=='V'?'M':'V';desenha();});
+ sv.querySelectorAll('[data-h]').forEach(h=>h.onpointerdown=e=>{drag=+h.dataset.h;sv.setPointerCapture(e.pointerId);});
+ window.onpointermove=e=>{if(drag<0)return;const b=$('sv').getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width-C,y=C-(e.clientY-b.top)*W/b.height;
+  let a=(Math.atan2(y,x)*180/Math.PI+360)%360;a=Math.round(a);const k=R[drag];if(R.some((r,j)=>j!=drag&&Math.abs(((r[0]-a+540)%360)-180)<3))return;k[0]=a;desenha();drag=R.indexOf(k);
+  };
+ window.onpointerup=()=>{drag=-1;};
+ const M=R.filter(r=>r[1]=='M').length,V=R.length-M,mk=Math.abs(M-V)==2;
+ const imp=A.filter((a,i)=>i%2==0),par=A.filter((a,i)=>i%2==1),si=imp.reduce((x,y)=>x+y,0),sp=par.reduce((x,y)=>x+y,0),fm=v=>Math.round(v*10)/10;
+ const kw=R.length%2==0&&Math.abs(si-180)<0.05;
+ $('res').innerHTML=`<p><b>Maekawa:</b> ${M} montanha${M==1?'':'s'} e ${V} vale${V==1?'':'s'}. M − V = ${M} − ${V} = ${String(M-V).replace('-','−')}. ${mk?'<span class="ok">✓ a diferença é 2</span>':'<span class="no">✗ a diferença precisa ser 2 (ou −2)</span>'}</p>
+ <p><b>Kawasaki:</b> <span style="color:#C2410C">${imp.map(fm).join(' + ')} = ${fm(si)}°</span> e <span style="color:#1D4ED8">${par.map(fm).join(' + ')||'0'} = ${fm(sp)}°</span>. ${R.length%2?'<span class="no">✗ com número ímpar de vincos não há como alternar</span>':kw?'<span class="ok">✓ cada soma dá 180°</span>':'<span class="no">✗ cada soma precisa dar 180°</span>'}</p>
+ <p>${mk&&kw?'<span class="ok">Este vértice pode ficar plano depois de dobrado.</span>':'<span class="no">Assim, o papel não fica plano neste vértice.</span>'} Vincos: ${R.length} (${R.length%2?'ímpar':'par'}).</p>`;
+ $('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-k="${k}">${k}</button>`).join('');document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{R=JSON.parse(JSON.stringify(PRE[b.dataset.k]));desenha();});}
+$('mais').onclick=()=>{const A=angs();let i=A.indexOf(Math.max(...A));R.push([(R[i][0]+A[i]/2)%360,'V']);desenha();};
+$('menos').onclick=()=>{if(R.length>1){R.pop();desenha();}};
+$('arred').onclick=()=>{R.forEach(r=>r[0]=Math.round(r[0]/5)*5);desenha();};['setores','rot'].forEach(k=>$(k).onchange=desenha);
+desenha();
+})();
+</script>
+</body>
+</html>
