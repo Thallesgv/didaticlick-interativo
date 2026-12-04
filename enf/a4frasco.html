@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O frasco · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O frasco</h1></header>
+<main>
+<div class="card"><h2>Quantas doses rende um frasco</h2><p class="muted" style="margin-top:0">Escolha a quantidade do frasco, a dose, quantas vezes por dia e o prazo depois de aberto (arraste ou use − e +). O frasco se divide em doses completas; a conta mostra quantos frascos abrir por dia (arredondando para cima) e quantos dias um frasco dura (o menor entre a quantidade e o prazo).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sq"><b>Quantidade no frasco</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Dose</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Vezes por dia</b><input type="range"><span></span></div><div class="sl" id="sz"><b>Prazo depois de aberto</b><input type="range"><span></span></div><div class="kpi"><div>Doses completas por frasco<b id="k1"></b></div><div>Frascos por dia<b id="k2"></b></div><div class="o">Um frasco dura<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const f=()=>draw();const SQ=SL('sq',100,5000,100,1000,f,v=>fmt(v)+' un.'),SD=SL('sd',5,2000,5,20,f,v=>fmt(v)+' un.'),SN=SL('sn',1,6,1,1,f,v=>v+'×'),SZ=SL('sz',1,60,1,28,f,v=>v+' dias');
+const DC=()=>Math.floor(SQ.get()/SD.get()+1e-9),DIA=()=>SD.get()*SN.get(),FR=()=>Math.ceil(DIA()/SQ.get()-1e-9),DQ=()=>SQ.get()/DIA(),DUR=()=>Math.min(DQ(),SZ.get());
+MIS.def(()=>[
+ ['Seu Benedito (em milhares de UI): frasco <b>5 000</b>, dose <b>2 000</b>, <b>6</b> vezes ao dia. Quantos frascos por dia?',()=>SQ.get()==5000&&SD.get()==2000&&SN.get()==6,'6 × 2 000 = 12 000. 12 000 ÷ 5 000 = 2,4 → 3 frascos.',()=>'Agora: '+FR()+' frasco(s) por dia.'],
+ ['Insulina: frasco de <b>1 000 UI</b>, <b>20 UI</b> uma vez por dia, prazo de <b>28 dias</b>. Quanto dura?',()=>SQ.get()==1000&&SD.get()==20&&SN.get()==1&&SZ.get()==28,'1 000 ÷ 20 = 50 dias de insulina, mas o frasco aberto vale 28: dura 28 dias e sobram 440 UI.',()=>'Agora dura '+vg(Math.round(DUR()*10)/10)+' dias.'],
+ ['Com o frasco de 1 000 UI e prazo de 28 dias, ache um uso diário em que a <b>insulina acaba antes</b> do prazo.',()=>SQ.get()==1000&&SZ.get()==28&&DQ()<28,'A partir de 36 UI por dia: 1 000 ÷ 36 ≈ 27,8 dias.',()=>'Agora: '+fmt(DIA())+' por dia, '+vg(Math.round(DQ()*10)/10)+' dias de insulina.']]);
+function draw(){const W=340,H=250;let s=RC(0,0,W,H,'#fff','rx="10"');const n=DC(),q=SQ.get(),d=SD.get();
+ const x0=20,w=300,y=40;s+=RC(x0,y,w,40,'#EEF2F6','stroke="#9FB4C4"');const show=Math.min(n,40);
+ for(let k=0;k<show;k++){const ww=w*d/q;s+=RC(x0+k*ww+1,y+2,ww-2,36,ORANGE,'rx="3"');}
+ if(n>40)s+=TX(W/2,y+26,n+' doses',{fs:12,c:'#fff'});else if(n<=12)for(let k=0;k<n;k++)s+=TX(x0+(k+0.5)*w*d/q,y+25,k+1,{fs:10,c:'#fff'});
+ s+=TX(x0,y-8,'frasco: '+fmt(q)+' · dose: '+fmt(d)+' · sobra '+fmt(Math.round((q-n*d)*100)/100),{fs:10,a:'start'});
+ s+=TX(20,120,'Doses completas: '+fmt(q)+' ÷ '+fmt(d)+' = '+vg(Math.round(q/d*100)/100)+' → '+n,{fs:11,a:'start'});
+ s+=TX(20,146,'Por dia: '+SN.get()+' × '+fmt(d)+' = '+fmt(DIA())+' → '+vg(Math.round(DIA()/q*100)/100)+' frasco → abrir '+FR(),{fs:11,a:'start'});
+ s+=TX(20,172,'Quantidade: '+fmt(q)+' ÷ '+fmt(DIA())+' = '+vg(Math.round(DQ()*10)/10)+' dias; prazo: '+SZ.get()+' dias',{fs:11,a:'start'});
+ s+=TX(20,204,'Um frasco dura '+vg(Math.round(DUR()*10)/10)+' dias ('+(DQ()<SZ.get()?'acaba o remédio':'vence o prazo')+')',{fs:12.5,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=n;$('k2').textContent=FR();$('k3').textContent=vg(Math.round(DUR()*10)/10)+' dias';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
