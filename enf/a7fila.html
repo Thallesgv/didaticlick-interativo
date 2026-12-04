@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A fila · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A fila</h1></header>
+<main>
+<div class="card"><h2>A fila do pronto-socorro</h2><p class="muted" style="margin-top:0">Mude a cor e a hora de chegada de quatro pacientes (arraste ou use − e +). O simulador calcula o prazo de cada um (chegada + tempo da cor) e reordena a fila. Em empate de prazo, vai antes a cor mais urgente.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="c0"><b>A · cor</b><input type="range"><span></span></div><div class="sl" id="h0"><b>A · chegada</b><input type="range"><span></span></div><div class="sl" id="c1"><b>B · cor</b><input type="range"><span></span></div><div class="sl" id="h1"><b>B · chegada</b><input type="range"><span></span></div><div class="sl" id="c2"><b>C · cor</b><input type="range"><span></span></div><div class="sl" id="h2"><b>C · chegada</b><input type="range"><span></span></div><div class="sl" id="c3"><b>D · cor</b><input type="range"><span></span></div><div class="sl" id="h3"><b>D · chegada</b><input type="range"><span></span></div><div class="kpi"><div>Primeiro<b id="k1"></b></div><div>Último<b id="k2"></b></div><div class="o">Prazo do primeiro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CORN=['vermelho','laranja','amarelo','verde','azul'],CORC=['#DC2626','#F97316','#FACC15','#22C55E','#3B82F6'],CORT=[0,10,50,120,240];
+const VERDE='#E6F4EA',AMAR='#FFF4D6',ROSA='#FDE2DC',LAR='#FED7AA',VERM='#FCA5A5',CZ='#6B7280';
+const hh=m=>{const d=Math.floor(m/1440),r=((m%1440)+1440)%1440;return Math.floor(r/60)+'h'+String(r%60).padStart(2,'0')+(d>0?' (dia seguinte)':'');};
+function barra(x,y,w,lo,hi,faixas,val,lab){let s='';const px=v=>x+w*(v-lo)/(hi-lo);faixas.forEach(([a,b,c,n])=>{s+=RC(px(a),y,px(b)-px(a),22,c)+TX(px((a+b)/2),y-6,n,{fs:9});});
+ s+=LN(px(val),y-2,px(val),y+26,NAVY,4)+TX(Math.min(x+w-40,Math.max(x+40,px(val))),y+44,lab,{fs:12,c:ORANGE})+TX(x+3,y+15,lo+'',{fs:9,a:'start',c:CZ})+TX(x+w-3,y+15,hi+'',{fs:9,a:'end',c:CZ});return s;}
+const f=()=>draw();const IC=[2,3,2,1],IH=[860,870,885,900];
+const C=IC.map((v,i)=>SL('c'+i,0,4,1,v,f,x=>CORN[x])),Hh=IH.map((v,i)=>SL('h'+i,840,1020,5,v,f,x=>hh(x)));const NM=['A','B','C','D'];
+const ORD=()=>[0,1,2,3].map(i=>({i,p:Hh[i].get()+CORT[C[i].get()],c:C[i].get(),h:Hh[i].get()})).sort((a,b)=>a.p-b.p||a.c-b.c);
+MIS.def(()=>[
+ ['Monte a tarde do Caio: A amarelo 14h20, B verde 14h30, C amarelo 14h45, D laranja 15h00.',()=>C.map(c=>c.get()).join()=='2,3,2,1'&&Hh.map(h=>h.get()).join()=='860,870,885,900','Prazos: A 15h10, B 16h30, C 15h35, D 15h10. Empate: D (laranja) antes de A.',()=>'Primeiro agora: '+NM[ORD()[0].i]+'.'],
+ ['Faça quem <b>chegou por último</b> ser o <b>primeiro</b> da fila.',()=>{const o=ORD(),u=[0,1,2,3].reduce((a,b)=>Hh[b].get()>Hh[a].get()?b:a,0);return o[0].i==u&&new Set(Hh.map(h=>h.get())).size==4;},'Dê a ele uma cor bem mais urgente: o prazo é que manda.',()=>'Primeiro agora: '+NM[ORD()[0].i]+'.'],
+ ['Deixe <b>dois pacientes</b> com o <b>mesmo prazo</b> e cores diferentes.',()=>{const o=ORD();for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)if(o[a].p==o[b].p&&o[a].c!=o[b].c)return true;return false;},'Ex.: amarelo às 14h20 e laranja às 15h00: os dois até 15h10.',()=>'Procure prazos iguais.']]);
+function draw(){const W=340,H=230,o=ORD();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=TX(20,22,'ordem',{fs:10,a:'start',c:CZ})+TX(90,22,'paciente',{fs:10,a:'start',c:CZ})+TX(170,22,'chegada',{fs:10,a:'start',c:CZ})+TX(250,22,'prazo',{fs:10,a:'start',c:CZ});
+ o.forEach((r,k)=>{const y=40+k*44;s+=RC(14,y,312,34,k==0?'#FDE7D3':'#F3F4F6','rx="8"')+TX(30,y+22,(k+1)+'º',{fs:13})+RC(80,y+8,16,16,CORC[r.c],'rx="3"')+TX(104,y+22,NM[r.i],{fs:13,a:'start'})+TX(170,y+22,hh(r.h),{fs:12,a:'start'})+TX(250,y+22,hh(r.p),{fs:13,a:'start',c:ORANGE});});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=NM[o[0].i]+' ('+CORN[o[0].c]+')';$('k2').textContent=NM[o[3].i]+' ('+CORN[o[3].c]+')';$('k3').textContent=hh(o[0].p);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

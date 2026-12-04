@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morse · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>Morse</h1></header>
+<main>
+<div class="card"><h2>A escala de Morse</h2><p class="muted" style="margin-top:0">Escolha a resposta de cada fator (arraste ou use − e +). A barra soma os pontos de 0 a 125 e mostra a faixa: 0 a 24 baixo; 25 a 44 médio; 45 ou mais alto. Aqui, quanto maior o total, maior o risco de queda.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="a"><b>Caiu nos últimos 3 meses</b><input type="range"><span></span></div><div class="sl" id="b"><b>Outra doença (diagnóstico secundário)</b><input type="range"><span></span></div><div class="sl" id="c"><b>Auxílio para andar</b><input type="range"><span></span></div><div class="sl" id="d"><b>Soro ou cateter na veia</b><input type="range"><span></span></div><div class="sl" id="e"><b>Marcha</b><input type="range"><span></span></div><div class="sl" id="g"><b>Estado mental</b><input type="range"><span></span></div><div class="kpi"><div>Total<b id="k1"></b></div><div>Faixa<b id="k2"></b></div><div class="o">Até o risco alto<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CORN=['vermelho','laranja','amarelo','verde','azul'],CORC=['#DC2626','#F97316','#FACC15','#22C55E','#3B82F6'],CORT=[0,10,50,120,240];
+const VERDE='#E6F4EA',AMAR='#FFF4D6',ROSA='#FDE2DC',LAR='#FED7AA',VERM='#FCA5A5',CZ='#6B7280';
+const hh=m=>{const d=Math.floor(m/1440),r=((m%1440)+1440)%1440;return Math.floor(r/60)+'h'+String(r%60).padStart(2,'0')+(d>0?' (dia seguinte)':'');};
+function barra(x,y,w,lo,hi,faixas,val,lab){let s='';const px=v=>x+w*(v-lo)/(hi-lo);faixas.forEach(([a,b,c,n])=>{s+=RC(px(a),y,px(b)-px(a),22,c)+TX(px((a+b)/2),y-6,n,{fs:9});});
+ s+=LN(px(val),y-2,px(val),y+26,NAVY,4)+TX(Math.min(x+w-40,Math.max(x+40,px(val))),y+44,lab,{fs:12,c:ORANGE})+TX(x+3,y+15,lo+'',{fs:9,a:'start',c:CZ})+TX(x+w-3,y+15,hi+'',{fs:9,a:'end',c:CZ});return s;}
+const OP=[[[0,'não'],[25,'sim']],[[0,'não'],[15,'sim']],[[0,'nenhum / acamado'],[15,'bengala, muleta'],[30,'apoia nos móveis']],[[0,'não'],[20,'sim']],[[0,'normal'],[10,'fraca'],[20,'prejudicada']],[[0,'orientado'],[15,'superestima']]];
+const f=()=>draw();const SS=['a','b','c','d','e','g'].map((k,i)=>SL(k,0,OP[i].length-1,1,0,f,v=>OP[i][v][1]+' ('+OP[i][v][0]+')'));
+const PT=()=>SS.map((s,i)=>OP[i][s.get()][0]),TOT=()=>PT().reduce((a,b)=>a+b,0),FX=t=>t<25?'baixo':t<45?'médio':'alto';
+MIS.def(()=>[
+ ['Monte a <b>Dona Lurdes</b>: caiu, outra doença, bengala, soro, marcha fraca, orientada.',()=>PT().join()=='25,15,15,20,10,0','25 + 15 + 15 + 20 + 10 + 0 = 85: alto.',()=>'Agora: '+TOT()+'.'],
+ ['Ache o <b>menor total</b> que já é <b>risco alto</b>.',()=>TOT()==45,'45: por exemplo queda (25) + soro (20).',()=>'Agora: '+TOT()+' ('+FX(TOT())+').'],
+ ['Monte uma pessoa só com <b>soro na veia</b>. Qual a faixa?',()=>PT().join()=='0,0,0,20,0,0','20: risco baixo (0 a 24).',()=>'Agora: '+TOT()+'.']]);
+function draw(){const W=340,H=200,p=PT(),t=TOT();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const u=300/125,cs=['#1F3A5F','#5B8FD6','#F28C28','#F2C14E','#9FB4C4','#15803D'];let x=20;p.forEach((v,i)=>{if(v){s+=RC(x,40,v*u,30,cs[i],'stroke="#fff" stroke-width="1"')+TX(x+v*u/2,60,v,{fs:10,c:'#fff'});x+=v*u;}});
+ s+=RC(20,40,300,30,'none','stroke="'+NAVY+'" stroke-width="1.5"')+TX(W/2,28,p.join(' + ')+' = '+t,{fs:12,c:ORANGE});
+ s+=barra(20,120,300,0,125,[[0,25,VERDE,'baixo'],[25,45,AMAR,'médio'],[45,125,ROSA,'alto']],t,'Morse '+t);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=t;$('k2').textContent=FX(t);$('k3').textContent=t>=45?'já é alto':(45-t)+' pontos';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
