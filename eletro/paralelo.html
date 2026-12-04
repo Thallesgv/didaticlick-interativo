@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Série e paralelo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Série e paralelo</h1></header>
+<main>
+<div class="card"><h2>O túnel de encolhimento</h2><p class="muted" style="margin-top:0">Mude a tensão, a resistência, a ligação e ligue ou desligue cada uma das três resistências (arraste ou use − e +). Em paralelo, cada resistência recebe a tensão inteira e puxa I = U ÷ R; o alicate no cabo de entrada lê a soma (lei dos nós). Em série, a mesma corrente passa pelas três, I = U ÷ (3 × R), e uma aberta apaga todas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Tensão U</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Cada resistência R</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Ligação</b><input type="range"><span></span></div><div class="sl" id="s1"><b>Resistência 1</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Resistência 2</b><input type="range"><span></span></div><div class="sl" id="s3"><b>Resistência 3</b><input type="range"><span></span></div><div class="kpi"><div>Alicate<b id="k1"></b></div><div>Potência total<b id="k2"></b></div><div class="o">Por resistência<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ON=v=>v?'boa':'aberta',SU=SL('su',12,380,1,220,()=>draw(),v=>v+' V'),SR=SL('sr',5,100,1,22,()=>draw(),v=>v+' Ω'),SM=SL('sm',0,1,1,0,()=>draw(),v=>v?'série':'paralelo');
+const S1=SL('s1',0,1,1,1,()=>draw(),ON),S2=SL('s2',0,1,1,1,()=>draw(),ON),S3=SL('s3',0,1,1,1,()=>draw(),ON);
+const BOAS=()=>[S1.get(),S2.get(),S3.get()],IR=()=>{const b=BOAS(),u=SU.get(),r=SR.get();if(SM.get()==0)return b.map(x=>x?u/r:0);const i=b.every(x=>x)?u/(3*r):0;return b.map(()=>i);};
+const IT=()=>SM.get()==0?IR().reduce((a,b)=>a+b,0):IR()[0],PT=()=>SU.get()*IT(),LIV=()=>SU.get()==220&&SR.get()==22;
+MIS.def(()=>[
+ ['Monte o túnel bom: <b>220 V</b>, <b>22 Ω</b>, em paralelo, as três boas. O alicate deve ler <b>30 A</b>.',()=>LIV()&&SM.get()==0&&BOAS().every(x=>x),'10 + 10 + 10 = 30 A e 6 600 W.',()=>'Agora o alicate lê '+r1(IT())+' A.'],
+ ['Simule o defeito: uma resistência <b>aberta</b>, e o alicate lendo <b>20 A</b>.',()=>LIV()&&SM.get()==0&&BOAS().filter(x=>x).length==2,'10 + 10 + 0 = 20 A: falta exatamente uma resistência, e o túnel fica com 4 400 W.',()=>'Agora: '+r1(IT())+' A.'],
+ ['Passe o túnel bom para <b>série</b> (220 V, 22 Ω, as três boas). Quantas vezes a potência caiu?',()=>LIV()&&SM.get()==1&&BOAS().every(x=>x),'Em série: 66 Ω, 3,33 A e cerca de 733 W, nove vezes menos que os 6 600 W em paralelo.',()=>'Agora: '+fmt(Math.round(PT()))+' W.']]);
+function draw(){const W=340,H=230,u=SU.get(),ir=IR(),pmax=u*u/SR.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const ser=SM.get()==1;s+=CIR(30,115,18,'#fff','stroke="'+NAVY+'" stroke-width="2"')+TX(30,119,u+' V',{fs:9});
+ s+=LN(30,97,30,40,NAVY,2)+LN(30,133,30,190,NAVY,2);
+ const zig=(x,y1,y2,c,w,op)=>{let p=[];for(let j=0;j<=8;j++)p.push([x+(j%2?8:-8)*(j&&j<8?1:0),y1+(y2-y1)*j/8]);return PL(p,c,w)+(op>0?RC(x-14,y1,28,y2-y1,ORANGE,`opacity="${op.toFixed(2)}" rx="6"`):'');};
+ if(!ser){s+=LN(30,40,300,40,NAVY,2)+LN(30,190,300,190,NAVY,2);
+  ir.forEach((i,j)=>{const x=130+j*80,b=BOAS()[j],op=b?0.5*Math.min(1,u*i/2500):0;s+=LN(x,40,x,80,NAVY,2)+LN(x,150,x,190,NAVY,2)+(b?zig(x,80,150,COBRE,2.5,op):zig(x,80,105,VERM,2.5,0)+zig(x,125,150,VERM,2.5,0))+TX(x+12,118,b?r1(i)+' A':'aberta',{fs:10,a:'start',c:b?NAVY:VERM});});}
+ else{s+=LN(30,40,60,40,NAVY,2)+LN(30,190,300,190,NAVY,2)+LN(300,40,300,190,NAVY,2);
+  ir.forEach((i,j)=>{const x0=60+j*80,b=BOAS()[j],op=b&&i>0?0.5*Math.min(1,i*i*SR.get()/2500):0;let p=[];for(let q=0;q<=8;q++)p.push([x0+q*7.5,40+(q%2?-8:8)*(q&&q<8?1:0)]);
+   s+=b?PL(p,COBRE,2.5)+(op>0?RC(x0,28,60,24,ORANGE,`opacity="${op.toFixed(2)}" rx="6"`):''):PL(p.slice(0,4),VERM,2.5)+PL(p.slice(5),VERM,2.5);s+=LN(x0+60,40,x0+80,40,NAVY,2);
+   s+=TX(x0+30,72,b?SR.get()+' Ω':'aberta',{fs:10,c:b?NAVY:VERM});});}
+ s+=CIR(70,ser?40:40,13,'none','stroke="'+ORANGE+'" stroke-width="3"')+TX(70,20,'alicate: '+r1(IT())+' A',{fs:12,c:ORANGE});
+ s+=TX(170,220,'P = '+u+' × '+r1(IT())+' ≈ '+fmt(Math.round(PT()))+' W',{fs:12});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(IT())+' A';$('k2').textContent=fmt(Math.round(PT()))+' W';$('k3').textContent=ser?r1(ir[0])+' A em todas':r1(u/SR.get())+' A (boa)';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

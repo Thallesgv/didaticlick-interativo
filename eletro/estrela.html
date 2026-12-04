@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estrela ou triângulo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Estrela ou triângulo</h1></header>
+<main>
+<div class="card"><h2>Ligar o motor 220/380 V</h2><p class="muted" style="margin-top:0">Mude a tensão da rede e a ligação das bobinas (arraste ou use − e +). Cada bobina foi feita para cerca de 220 V. Em estrela, ela recebe U ÷ √3; em triângulo, recebe U inteira. À esquerda, as três setas das fases giram a 120° uma da outra; a linha laranja é a tensão entre duas fases.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Tensão da rede</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Ligação</b><input type="range"><span></span></div><div class="kpi"><div>Tensão na bobina<b id="k1"></b></div><div>Resultado<b id="k2"></b></div><div class="o">Corrente de partida<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const UU=[220,380,440],SU=SL('su',0,2,1,1,()=>MIS.ver('m'),v=>UU[v]+' V'),SG=SL('sl',0,1,1,0,()=>MIS.ver('m'),v=>v?'triângulo (Δ)':'estrela (Y)');
+const UB=()=>SG.get()?UU[SU.get()]:UU[SU.get()]/Math.sqrt(3),RES=()=>UB()<200?'gira fraco':UB()<=240?'certo':'queima',COR=()=>RES()=='certo'?'#15803D':RES()=='queima'?VERM:ORANGE;
+MIS.def(()=>[
+ ['Ligue certo o motor 220/380 V numa rede de <b>380 V</b>.',()=>SU.get()==1&&SG.get()==0,'Estrela: 380 ÷ 1,732 ≈ 219,4 V em cada bobina.',()=>'Agora: '+r1(UB())+' V na bobina ('+RES()+').'],
+ ['Agora ligue certo numa rede de <b>220 V</b>.',()=>SU.get()==0&&SG.get()==1,'Triângulo: cada bobina fica entre duas fases e recebe 220 V.',()=>'Agora: '+r1(UB())+' V na bobina ('+RES()+').'],
+ ['Ache a ligação que <b>queima</b> o motor numa rede de 380 V.',()=>SU.get()==1&&SG.get()==1,'Triângulo em 380 V: 380 V em bobinas de 220 V, cerca de 73 % acima. Queima em minutos.',()=>'Agora: '+r1(UB())+' V na bobina.']]);
+let t0=performance.now();
+function draw(t){const W=340,H=230,a0=((t-t0)/1000)*60,uf=UU[SU.get()]/Math.sqrt(3),R=70*uf/254;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const cx=85,cy=115,pt=[];for(let f=0;f<3;f++){const a=(a0+f*120)*Math.PI/180,x=cx+R*Math.cos(a),y=cy-R*Math.sin(a);pt.push([x,y]);s+=LN(cx,cy,x,y,[NAVY,ORANGE,VERDE_M][f],3)+CIR(x,y,4,[NAVY,ORANGE,VERDE_M][f]);}
+ s+=LN(pt[0][0],pt[0][1],pt[1][0],pt[1][1],ORANGE,2,'4 3')+TX(85,215,'fase '+r1(uf)+' V · entre fases '+UU[SU.get()]+' V',{fs:10});
+ const bx=255,by=110,r=55,c=COR(),w=2+Math.min(6,UB()/60);
+ if(SG.get()==0){for(let f=0;f<3;f++){const a=(90+120*f)*Math.PI/180;s+=LN(bx,by,bx+r*Math.cos(a),by-r*Math.sin(a),c,w)+CIR(bx+r*Math.cos(a),by-r*Math.sin(a),5,NAVY);}s+=CIR(bx,by,5,NAVY)+TX(bx,30,'ESTRELA (Y)',{fs:12});}
+ else{const q=[0,1,2].map(f=>{const a=(90+120*f)*Math.PI/180;return[bx+r*Math.cos(a),by-r*Math.sin(a)];});s+=PG(q,'none','stroke="'+c+'" stroke-width="'+w+'"')+q.map(p=>CIR(p[0],p[1],5,NAVY)).join('')+TX(bx,30,'TRIÂNGULO (Δ)',{fs:12});}
+ s+=TX(bx,190,'bobina: '+r1(UB())+' V',{fs:13,c:c})+TX(bx,212,RES(),{fs:14,c:c});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(UB())+' V';$('k2').textContent=RES();$('k3').textContent=SG.get()?'cheia (Δ)':'cerca de 1/3';requestAnimationFrame(draw);}
+requestAnimationFrame(draw);setTimeout(()=>MIS.ver('m'),50);
+})();
+</script>
+</body>
+</html>

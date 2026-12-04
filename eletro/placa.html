@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O motor por dentro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O motor por dentro</h1></header>
+<main>
+<div class="card"><h2>Campo girante e escorregamento</h2><p class="muted" style="margin-top:0">Mude a frequência da rede, o número de polos e a carga no eixo (arraste ou use − e +). As setas laranja (o campo magnético) giram na rotação síncrona ns = 120 × f ÷ polos; o rotor azul gira um pouco atrás. Quanto mais carga, maior o escorregamento (neste modelo, o escorregamento vai de 0,5 % sem carga a cerca de 2,2 % com carga cheia, como no motor da bomba).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Frequência f</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Número de polos</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Carga no eixo</b><input type="range"><span></span></div><div class="kpi"><div>Síncrona ns<b id="k1"></b></div><div>Rotação n<b id="k2"></b></div><div class="o">Escorregamento<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SF=SL('sf',40,70,1,60,()=>0,v=>v+' Hz'),SP=SL('sp',0,4,1,1,()=>0,v=>[2,4,6,8,10][v]+' polos'),SC=SL('sc',0,120,5,100,()=>0,v=>v+' %');
+const PO=()=>[2,4,6,8,10][SP.get()],NS=()=>120*SF.get()/PO(),SS=()=>0.5+1.7*SC.get()/100,N=()=>NS()*(1-SS()/100);
+MIS.def(()=>[
+ ['Monte o motor da bomba: <b>60 Hz</b>, <b>4 polos</b> e <b>carga cheia</b> (100 %). Confira os 1 760 rpm da placa.',()=>SF.get()==60&&PO()==4&&SC.get()==100,'ns = 120 × 60 ÷ 4 = 1 800 rpm; com 2,2 % de escorregamento, n ≈ 1 760 rpm.',()=>'Agora: '+SF.get()+' Hz, '+PO()+' polos, carga '+SC.get()+' %.'],
+ ['Em 60 Hz, ache o motor que gira perto de <b>1 200 rpm</b> síncronos.',()=>SF.get()==60&&PO()==6,'120 × 60 ÷ 6 = 1 200 rpm: 6 polos.',()=>SF.get()!=60?'Ponha 60 Hz.':'Agora ns = '+fmt(NS())+' rpm.'],
+ ['Ponha o motor da bomba em <b>50 Hz</b> (como na Europa). Que síncrona ele teria?',()=>SF.get()==50&&PO()==4,'120 × 50 ÷ 4 = 1 500 rpm. A bomba giraria 1/6 mais devagar: por isso a frequência vem na placa.',()=>'Agora: '+SF.get()+' Hz e '+PO()+' polos.']]);
+let ac=0,ar=0,tp=performance.now();function loop(t){const dt=(t-tp)/1000;tp=t;ac+=NS()/60*360*dt/60;ar+=N()/60*360*dt/60;draw();requestAnimationFrame(loop);}
+function draw(){const W=340,H=250;let s=RC(0,0,W,H,'#fff','rx="10"');const cx=130,cy=125;
+ s+=CIR(cx,cy,105,VERDE_M)+CIR(cx,cy,85,'#fff');
+ const p=PO();for(let k=0;k<p;k++){const a=(ac+k*360/p)*Math.PI/180,x=cx+95*Math.cos(a),y=cy+95*Math.sin(a);s+=CIR(x,y,7,k%2?NAVY:ORANGE)+TX(x,y+4,k%2?'S':'N',{fs:8,c:'#fff'});}
+ s+=CIR(cx,cy,70,'#D5DBE1','stroke="'+METAL_E+'" stroke-width="2"');
+ for(let k=0;k<12;k++){const a=(ar+k*30)*Math.PI/180;s+=LN(cx+20*Math.cos(a),cy+20*Math.sin(a),cx+66*Math.cos(a),cy+66*Math.sin(a),'#2457D6',3);}
+ s+=CIR(cx,cy,12,NAVY);
+ s+=TX(290,60,'campo',{fs:11,c:ORANGE})+TX(290,78,fmt(Math.round(NS()))+' rpm',{fs:13,c:ORANGE});
+ s+=TX(290,120,'rotor',{fs:11,c:'#2457D6'})+TX(290,138,fmt(Math.round(N()))+' rpm',{fs:13,c:'#2457D6'});
+ s+=TX(290,190,'s = '+r1(SS())+' %',{fs:13})+TX(170,244,'(animação 60 vezes mais lenta)',{fs:9,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(NS()))+' rpm';$('k2').textContent=fmt(Math.round(N()))+' rpm';$('k3').textContent=r1(SS())+' %';}
+setInterval(()=>MIS.ver('m'),300);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
