@@ -179,5 +179,42 @@ const BAN_LIV = (() => {
         },
       },
     },
+    ban5: {
+      N: 'Seção',
+      T: ['A lista de compras', 'O orçamento da turma', 'Comparar lojas e kits', 'Montagem e conferência', 'Diário de calibração', 'Pilhas, manutenção e custo por aula'],
+      G: {
+        1: () => {
+          const t = R(0, 1);
+          if (t == 0) { const n = R(2, 12); return { q: `O robô completo custa R$ 208,00. Quanto custam <b>${n}</b> robôs? (R$)`, a: 208 * n, exp: `208 × ${n} = ${208 * n}.` }; }
+          const q = R(2, 9), pr = P([2.9, 3.5, 4.9, 5, 10.9, 15.5]); return { q: `Quanto custam <b>${q}</b> unidades de R$ ${F(pr)}? (R$)`, a: q * pr, tol: 0.01, exp: `${q} × ${F(pr)} = ${F(q * pr)}.` };
+        },
+        2: () => {
+          const t = R(0, 1);
+          if (t == 0) { const v = R(50, 300) * 10; return { q: `Reserva de 10% sobre <b>R$ ${v},00</b>: quanto? (R$)`, a: v / 10, tol: 0.01, exp: `0,10 × ${v} = ${F(v / 10)}.` }; }
+          const n = R(20, 36), k = P([3, 4, 5]), e = Math.floor(n / k); return { q: `<b>${n} alunos</b> em equipes de ${k} (quem sobra entra numa equipe que já existe). Quantas equipes?`, a: e, exp: `${n} ÷ ${k} = ${e}, resto ${n % k}. São ${e} equipes${n % k ? `; ${n % k} equipe${n % k > 1 ? 's ficam' : ' fica'} com ${k + 1}` : ''}.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = R(20, 200), d = P([5, 10, 15, 20, 25]); return { q: `Desconto de <b>${d}%</b> em R$ ${v},00: quanto se paga? (R$)`, a: v * (100 - d) / 100, tol: 0.01, exp: `${(100 - d)}% de ${v}: ${F((100 - d) / 100)} × ${v} = ${F(v * (100 - d) / 100)}.` }; }
+          if (t == 1) { const a = R(20, 60), b = a - R(2, 10); return { q: `O preço caiu de <b>R$ ${a},00</b> para <b>R$ ${b},00</b>. Desconto de quantos %? (1 casa)`, a: (a - b) / a * 100, tol: 0.06, exp: `${a} − ${b} = ${a - b}; ${a - b} ÷ ${a} ≈ ${F((a - b) / a, 4)} = ${F((a - b) / a * 100, 1)}%.` }; }
+          const q = P([4, 8, 10, 12, 16, 20, 40]), v = R(10, 60) + 0.9; return { q: `Pacote com <b>${q}</b> unidades por R$ ${F(v)}. Preço de cada unidade? (2 casas)`, a: v / q, tol: 0.006, exp: `${F(v)} ÷ ${q} ≈ ${F(v / q)}.` };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const c = P([1800, 2000, 2400, 2600]), i = P([200, 250, 300, 400, 500, 600]); return { q: `Pilhas de <b>${c} mAh</b> e robô puxando <b>${i} mA</b>: quantas horas? (2 casas)`, a: c / i, tol: 0.006, exp: `${c} ÷ ${i} ≈ ${F(c / i)} h.` }; }
+          const n = R(4, 8), pw = R(10, 25) * 10; return { q: `${n} pilhas de 1,5 V, queda de 1,8 V na ponte H e PWM ${pw}. Tensão média no motor? (1 casa)`, a: (n * 1.5 - 1.8) * pw / 255, tol: 0.06, exp: `${n} × 1,5 − 1,8 = ${F(n * 1.5 - 1.8, 1)} V; × ${pw} ÷ 255 ≈ ${F((n * 1.5 - 1.8) * pw / 255, 1)} V.` };
+        },
+        5: () => {
+          const t = R(0, 1), b = R(30, 45), v = [b, b + R(-2, 2), b + R(-2, 2), b + R(-2, 2), b + R(-2, 2)], s = v.reduce((x, y) => x + y, 0);
+          if (t == 0) return { q: `Distâncias em 2 s: <b>${v.join('; ')}</b> cm. Qual a velocidade (média ÷ 2)? (2 casas)`, a: s / 5 / 2, tol: 0.006, exp: `Soma ${s}; média ${s} ÷ 5 = ${F(s / 5)}; velocidade ${F(s / 5)} ÷ 2 = ${F(s / 10)} cm/s.` };
+          const T = R(16, 26) * 100, g = R(75, 105); return { q: `Com <b>${T / 4} ms</b> o robô girou <b>${g}°</b>. Tempo para 90°? (inteiro)`, a: Math.round(T / 4 * 90 / g), tol: 0.6, exp: `${T / 4} × 90 ÷ ${g} = ${T / 4 * 90} ÷ ${g} ≈ ${Math.round(T / 4 * 90 / g)} ms.` };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const p = P([12, 15, 18]), c = P([60, 80, 100]), tr = 21, tot = 6 * p + c; return { q: `Recarregáveis: 6 de R$ ${p},00 e carregador de R$ ${c},00. Alcalinas: R$ 21,00 por troca. A partir de quantas trocas as recarregáveis ficam mais baratas?`, a: Math.floor(tot / tr) + 1, exp: `6 × ${p} + ${c} = ${tot}. ${tot} ÷ 21 ≈ ${F(tot / 21)}: a partir da ${Math.floor(tot / tr) + 1}ª troca.` }; }
+          const v = P([155.1, 208]), a = R(20, 40), y = R(1, 3); return { q: `Robô de R$ ${F(v)} usado em ${a} aulas por ano durante ${y} ano(s). Custo por aula? (2 casas)`, a: v / (a * y), tol: 0.006, exp: `${a} × ${y} = ${a * y} aulas; ${F(v)} ÷ ${a * y} ≈ ${F(v / (a * y))}.` };
+        },
+      },
+    },
   };
 })();
