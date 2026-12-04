@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O quadrado da corrente · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O quadrado da corrente</h1></header>
+<main>
+<div class="card"><h2>Perda = R × I²</h2><p class="muted" style="margin-top:0">Mude a corrente e a resistência do fio (arraste ou use − e +). O quadrado de lado I mostra I²; a curva mostra a perda para cada corrente, e o fio fica mais vermelho quanto mais esquenta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="si"><b>Corrente I</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Resistência R</b><input type="range"><span></span></div><div class="kpi"><div>I²<b id="k1"></b></div><div>Perda R × I²<b id="k2"></b></div><div class="o">Comparada a 10 A<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SUPS=n=>String(n).split('').map(c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),P10=n=>'10'+SUPS(n);
+const EXT=n=>n>=0?'1'+'0'.repeat(n).replace(/(?=(\d{3})+$)/g,' ').replace(/^ /,''):'0,'+'0'.repeat(-n-1)+'1';
+const PREF={9:'G (giga)',6:'M (mega)',3:'k (quilo)',0:'(sem prefixo)','-3':'m (mili)','-6':'µ (micro)','-9':'n (nano)'};
+const SCI=(x,c)=>{if(x==0)return'0';const n=Math.floor(Math.log10(Math.abs(x))+1e-9),a=x/Math.pow(10,n);return vg(Math.round(a*Math.pow(10,c||2))/Math.pow(10,c||2))+' × '+P10(n);};const SI=SL('si',0,150,1,10,()=>draw(),v=>v+' A'),SR=SL('sr',0.1,5,0.1,2,()=>draw(),v=>vg(v)+' Ω');
+const PD=()=>SR.get()*SI.get()**2;
+MIS.def(()=>[
+ ['Monte <b>100 A</b> num fio de <b>2 Ω</b>.',()=>SI.get()==100&&Math.abs(SR.get()-2)<1e-9,'2 × 100² = 2 × 10⁴ = 20 000 W.',()=>'Agora: '+SI.get()+' A, '+vg(SR.get())+' Ω.'],
+ ['Num fio de <b>2 Ω</b>, monte <b>40 A</b>, o dobro de 20 A, e compare as perdas.',()=>SI.get()==40&&Math.abs(SR.get()-2)<1e-9,'De 20 A (800 W) para 40 A (3 200 W): 4 vezes.',()=>'Agora: '+SI.get()+' A, '+vg(SR.get())+' Ω.'],
+ ['Ache a corrente que dá <b>800 W</b> num fio de <b>0,5 Ω</b>.',()=>Math.abs(SR.get()-0.5)<1e-9&&SI.get()==40,'0,5 × 40² = 0,5 × 1 600 = 800 W.',()=>'Perda agora: '+fmt(Math.round(PD()))+' W.']]);
+function draw(){const W=340,H=230,I=SI.get(),R=SR.get(),pd=PD();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=0.9,q=I*k;s+=RC(20,200-9,9,9,'none','stroke="#9CA3AF" stroke-dasharray="2 2"')+RC(20,200-q,q,q,ORANGE,'opacity="0.85"');
+ if(I>=10)for(let j=10;j<I;j+=10){s+=LN(20+j*k,200-q,20+j*k,200,'#fff',0.6)+LN(20,200-j*k,20+q,200-j*k,'#fff',0.6);}
+ s+=TX(20+Math.max(q,60)/2,214,'I = '+I+' A · I² = '+fmt(I*I),{fs:10,c:ORANGE});
+ const gx=175,gy=190,gw=150,gh=130;
+ s+=LN(gx,gy,gx+gw,gy,NAVY,1)+LN(gx,gy,gx,gy-gh,NAVY,1);const pts=[];for(let i=0;i<=150;i+=3)pts.push([gx+i/150*gw,gy-(i/150)**2*gh]);s+=PL(pts,NAVY,2);
+ s+=CIR(gx+I/150*gw,gy-(I/150)**2*gh,6,'#D9452F')+TX(gx+gw,gy+14,'I (A), até 150',{fs:9,a:'end',c:'#6B7280'})+TX(gx+4,gy-gh-4,'perda',{fs:9,a:'start',c:'#6B7280'});
+ const t=Math.min(1,pd/20000);s+=LN(20,26,150,26,`rgb(${Math.round(199+56*t)},${Math.round(120-90*t)},${Math.round(58-30*t)})`,4+8*t)+TX(85,50,'o fio: '+fmt(Math.round(pd))+' W de calor',{fs:11,c:'#D9452F'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(I*I);$('k2').textContent=fmt(Math.round(pd))+' W';$('k3').textContent=I?r2(I*I/100)+' × a de 10 A':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

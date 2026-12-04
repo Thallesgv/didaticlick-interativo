@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do LED à usina · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Do LED à usina</h1></header>
+<main>
+<div class="card"><h2>Ordens de grandeza</h2><p class="muted" style="margin-top:0">Escolha dois aparelhos da lista (arraste ou use − e +). Os dois aparecem na régua de potências de 10, e a tela diz quantas vezes o maior cabe no menor, em notação científica e em ordens de grandeza. As potências do LED, do celular e do chuveiro são valores típicos; a de Itaipu é a da Itaipu Binacional.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Aparelho A</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Aparelho B</b><input type="range"><span></span></div><div class="kpi"><div>Potência de A<b id="k1"></b></div><div>Potência de B<b id="k2"></b></div><div class="o">Maior ÷ menor<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SUPS=n=>String(n).split('').map(c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),P10=n=>'10'+SUPS(n);
+const EXT=n=>n>=0?'1'+'0'.repeat(n).replace(/(?=(\d{3})+$)/g,' ').replace(/^ /,''):'0,'+'0'.repeat(-n-1)+'1';
+const PREF={9:'G (giga)',6:'M (mega)',3:'k (quilo)',0:'(sem prefixo)','-3':'m (mili)','-6':'µ (micro)','-9':'n (nano)'};
+const SCI=(x,c)=>{if(x==0)return'0';const n=Math.floor(Math.log10(Math.abs(x))+1e-9),a=x/Math.pow(10,n);return vg(Math.round(a*Math.pow(10,c||2))/Math.pow(10,c||2))+' × '+P10(n);};const AP=[['LED do painel',0.1],['carregador de celular',10],['lâmpada',100],['chuveiro',5500],['motor da bomba',7500],['transformador da fábrica',750000],['unidade de Itaipu',7e8],['Itaipu inteira',1.4e10]];
+const SA=SL('sa',0,7,1,7,()=>draw(),i=>AP[i][0]),SB=SL('sb',0,7,1,5,()=>draw(),i=>AP[i][0]);
+const A=()=>AP[SA.get()],B=()=>AP[SB.get()],RZ=()=>Math.max(A()[1],B()[1])/Math.min(A()[1],B()[1]),OG=x=>{const n=Math.floor(Math.log10(x)+1e-9),a=x/Math.pow(10,n);return a<3.16?n:n+1;};
+MIS.def(()=>[
+ ['Compare <b>Itaipu inteira</b> com o <b>transformador da fábrica</b>.',()=>[SA.get(),SB.get()].sort().join()=='5,7','1,4 × 10¹⁰ ÷ 7,5 × 10⁵ ≈ 1,9 × 10⁴: quase 20 000 fábricas.',()=>'Agora: '+A()[0]+' e '+B()[0]+'.'],
+ ['Compare o <b>motor da bomba</b> com o <b>LED do painel</b>.',()=>[SA.get(),SB.get()].sort().join()=='0,4','7,5 × 10³ ÷ 10⁻¹ = 7,5 × 10⁴.',()=>'Agora: '+A()[0]+' e '+B()[0]+'.'],
+ ['Ache dois aparelhos separados por exatamente <b>3 ordens de grandeza</b>.',()=>Math.abs(OG(A()[1])-OG(B()[1]))==3,()=>'Ordens 10'+SUPS(OG(A()[1]))+' e 10'+SUPS(OG(B()[1]))+': 3 degraus.',()=>'Ordens agora: 10'+SUPS(OG(A()[1]))+' e 10'+SUPS(OG(B()[1]))+'.']]);
+function draw(){const W=340,H=200;let s=RC(0,0,W,H,'#fff','rx="10"');const x0=20,x1=320,X=v=>x0+(Math.log10(v)+1)/11*(x1-x0),y=110;
+ s+=LN(x0,y,x1,y,NAVY,2);for(let n=-1;n<=10;n++){s+=LN(X(Math.pow(10,n)),y-5,X(Math.pow(10,n)),y+5,NAVY,1);s+=TX(X(Math.pow(10,n)),y+20,P10(n),{fs:8,c:'#6B7280'});}
+ [[A(),ORANGE,-1],[B(),'#2457D6',1]].forEach(([o,c,sg])=>{const x=X(o[1]);s+=CIR(x,y,8,c)+LN(x,y-8*sg,x,y-36*sg,c,1.5)+TX(Math.max(90,Math.min(250,x)),y-44*sg+(sg<0?8:0),o[0]+' · '+SCI(o[1],2)+' W',{fs:10,c:c});});
+ s+=TX(170,24,'o maior cabe '+SCI(RZ(),2)+' vezes no menor',{fs:12,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=SCI(A()[1],2)+' W';$('k2').textContent=SCI(B()[1],2)+' W';$('k3').textContent=SCI(RZ(),2)+' ('+Math.abs(OG(A()[1])-OG(B()[1]))+' ordens)';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
