@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A conta de energia · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>A conta de energia</h1></header>
+<main>
+<div class="card"><h2>Quilowatt-hora e reais</h2><p class="muted" style="margin-top:0">Mude a potência, as horas de uso por dia, os dias e o preço do kWh (arraste ou use − e +). O disco do medidor gira mais rápido com mais potência. Energia = kW × horas × dias; custo = energia × preço.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Potência</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Horas por dia</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Dias</b><input type="range"><span></span></div><div class="sl" id="st"><b>Preço do kWh</b><input type="range"><span></span></div><div class="kpi"><div>Energia<b id="k1"></b></div><div>Custo<b id="k2"></b></div><div class="o">Por hora<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const MV=()=>MIS.ver('m');
+const SP=SL('sp',0.1,20,0.1,7.5,MV,v=>vg(v)+' kW'),SH=SL('sh',0.5,24,0.5,16,MV,v=>vg(v)+' h'),SD=SL('sd',1,31,1,1,MV,v=>v+(v==1?' dia':' dias')),ST=SL('st',0.4,1.5,0.05,0.8,MV,v=>'R$ '+v.toFixed(2).replace('.',','));
+const KWH=()=>SP.get()*SH.get()*SD.get(),RS=()=>KWH()*ST.get(),rs=v=>'R$ '+(Math.round(v*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+MIS.def(()=>[
+ ['Monte <b>um dia</b> da bomba: 7,5 kW, 16 h, R$ 0,80. Quanto custa?',()=>Math.abs(SP.get()-7.5)<1e-9&&SH.get()==16&&SD.get()==1&&Math.abs(ST.get()-0.8)<1e-9,'7,5 × 16 = 120 kWh; 120 × 0,80 = R$ 96,00.',()=>'Agora: '+vg(KWH())+' kWh, '+rs(RS())+'.'],
+ ['Agora um mês de <b>26 dias</b> de bomba.',()=>Math.abs(SP.get()-7.5)<1e-9&&SH.get()==16&&SD.get()==26&&Math.abs(ST.get()-0.8)<1e-9,'120 × 26 = 3 120 kWh; × 0,80 = R$ 2 496,00.',()=>'Agora: '+vg(KWH())+' kWh, '+rs(RS())+'.'],
+ ['Em <b>1 dia</b>, com a bomba e R$ 0,80, ache as horas que custam <b>R$ 48,00</b>.',()=>Math.abs(SP.get()-7.5)<1e-9&&SD.get()==1&&Math.abs(ST.get()-0.8)<1e-9&&SH.get()==8,'48 ÷ 0,80 = 60 kWh; 60 ÷ 7,5 = 8 h.',()=>'Agora: '+rs(RS())+'.']]);
+let ang=0,last=performance.now();
+function loop(t){const dt=(t-last)/1000;last=t;ang=(ang+dt*SP.get()*40)%360;draw();requestAnimationFrame(loop);}
+function draw(){const W=340,H=240;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(20,30,130,190,'#EEF1F4','rx="10" stroke="'+METAL_E+'"')+RC(35,50,100,34,PRETO,'rx="4"')+TX(85,73,String(Math.round(KWH())).padStart(5,'0'),{fs:16,c:'#7CFC9A'})+TX(85,100,'kWh',{fs:10});
+ s+=CIR(85,160,40,METAL_C,'stroke="'+METAL_E+'" stroke-width="2"');const a=ang*Math.PI/180;s+=LN(85,160,85+38*Math.cos(a),160+38*Math.sin(a),ORANGE,4)+CIR(85,160,5,NAVY);
+ s+=TX(245,60,vg(SP.get())+' kW × '+vg(SH.get())+' h × '+SD.get(),{fs:12})+TX(245,85,'= '+vg(Math.round(KWH()*100)/100)+' kWh',{fs:14,c:NAVY});
+ s+=TX(245,125,'× R$ '+ST.get().toFixed(2).replace('.',','),{fs:12})+TX(245,155,'= '+rs(RS()),{fs:18,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(KWH()*100)/100)+' kWh';$('k2').textContent=rs(RS());$('k3').textContent=rs(SP.get()*ST.get());}
+requestAnimationFrame(loop);MIS.ver('m');
+})();
+</script>
+</body>
+</html>

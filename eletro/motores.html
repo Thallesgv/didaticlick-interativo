@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os três motores · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Os três motores</h1></header>
+<main>
+<div class="card"><h2>cv, HP e kW na mesma régua</h2><p class="muted" style="margin-top:0">Mude o número da placa e a unidade (cv, HP ou kW) de cada um dos três motores reservas (arraste ou use − e +). As barras mostram os três em kW: cv × 0,736, HP × 0,746, kW × 1. A linha laranja é o mínimo da bomba: 10 cv = 7,36 kW.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="a1"><b>Motor A: número</b><input type="range"><span></span></div><div class="sl" id="u1"><b>Motor A: unidade</b><input type="range"><span></span></div><div class="sl" id="a2"><b>Motor B: número</b><input type="range"><span></span></div><div class="sl" id="u2"><b>Motor B: unidade</b><input type="range"><span></span></div><div class="sl" id="a3"><b>Motor C: número</b><input type="range"><span></span></div><div class="sl" id="u3"><b>Motor C: unidade</b><input type="range"><span></span></div><div class="kpi"><div>Motor A<b id="k1"></b></div><div>Motor B<b id="k2"></b></div><div class="o">Motor C<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const UN=['cv','HP','kW'],F=[0.736,0.746,1];
+const A=[],Uu=[];[[8,1],[5,2],[5,0]].forEach(([v,u],i)=>{A[i]=SL('a'+(i+1),0.5,20,0.5,v,()=>draw(),x=>vg(x));Uu[i]=SL('u'+(i+1),0,2,1,u,()=>draw(),x=>UN[x]);});
+const KW=i=>A[i].get()*F[Uu[i].get()],MIN=7.36;
+MIS.def(()=>[
+ ['Monte os três reservas: <b>A = 10 HP</b>, <b>B = 7,5 kW</b> e <b>C = 7,5 cv</b>. Quais servem?',()=>A[0].get()==10&&Uu[0].get()==1&&A[1].get()==7.5&&Uu[1].get()==2&&A[2].get()==7.5&&Uu[2].get()==0,'A (7,46 kW) e B (7,5 kW) passam da linha; C (5,52 kW) não.',()=>'A: '+vg(A[0].get())+' '+UN[Uu[0].get()]+', B: '+vg(A[1].get())+' '+UN[Uu[1].get()]+', C: '+vg(A[2].get())+' '+UN[Uu[2].get()]+'.'],
+ ['Deixe o motor A em <b>HP</b> e ache o <b>menor</b> número (de meio em meio) que ainda serve.',()=>Uu[0].get()==1&&KW(0)>=MIN&&(A[0].get()-0.5)*0.746<MIN,'10 HP = 7,46 kW serve; 9,5 HP = 7,09 kW não.',()=>Uu[0].get()!=1?'Ponha o motor A em HP.':'Agora A tem '+r2(KW(0))+' kW.'],
+ ['Deixe o motor C em <b>cv</b> e ache o <b>menor</b> número que ainda serve.',()=>Uu[2].get()==0&&KW(2)>=MIN-1e-9&&(A[2].get()-0.5)*0.736<MIN,'10 cv = 7,36 kW, exatamente o mínimo.',()=>Uu[2].get()!=0?'Ponha o motor C em cv.':'Agora C tem '+r2(KW(2))+' kW.']]);
+function draw(){const W=340,H=250;let s=RC(0,0,W,H,'#fff','rx="10"');const x0=70,esc=12,yb=[60,120,180];
+ for(let k=0;k<=20;k+=2){const x=x0+k*esc;s+=LN(x,40,x,215,GRAYL,1)+TX(x,232,String(k),{fs:9,c:'#6B7280'});}
+ s+=TX(x0+120,248,'kW',{fs:10,c:'#6B7280'});
+ for(let i=0;i<3;i++){const kw=KW(i),ok=kw>=MIN-1e-9;s+=TX(10,yb[i]+5,'ABC'[i],{fs:16,a:'start'})+TX(10,yb[i]+22,vg(A[i].get())+' '+UN[Uu[i].get()],{fs:10,a:'start',c:'#6B7280'});
+  s+=RC(x0,yb[i]-12,Math.min(250,kw*esc),26,ok?'#2E7D4F':'#D9452F','rx="4"')+TX(Math.max(x0+Math.min(250,kw*esc),x0+MIN*esc)+5,yb[i]+5,r2(kw)+(ok?' serve':' não serve'),{fs:11,a:'start',c:ok?'#2E7D4F':'#D9452F'});}
+ s+=LN(x0+MIN*esc,30,x0+MIN*esc,215,ORANGE,2.5)+TX(x0+MIN*esc,24,'mínimo 7,36 kW',{fs:10,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);for(let i=0;i<3;i++)$('k'+(i+1)).textContent=r2(KW(i))+' kW';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
