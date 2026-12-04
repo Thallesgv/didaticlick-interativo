@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A imunidade coletiva · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A imunidade coletiva</h1></header>
+<main>
+<div class="card"><h2>Quando cada caso gera menos de um</h2><p class="muted" style="margin-top:0">Escolha o R0 da doença e a porcentagem da população imune (arraste ou use − e +). A árvore mostra três gerações de contágio a partir de um caso; com R menor que 1, ela se apaga. Regra: R = R0 × (1 − v); limite v = 1 − 1 ÷ R0.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sr"><b>R0 da doença</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Imunes na população</b><input type="range"><span></span></div><div class="kpi"><div>R efetivo<b id="k1"></b></div><div>Limite do modelo<b id="k2"></b></div><div class="o">3ª geração<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C',GR='#E5E7EB';
+const INP=id=>$(id).querySelector('input'),LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const P1=v=>fmt(Math.round(v*10)/10),P2=v=>fmt(Math.round(v*100)/100);
+const f=()=>draw();const SR=SL('sr',10,200,5,30,f,v=>fmt(v/10)),SV=SL('sv',0,100,1,50,f,v=>v+'%');
+const R0=()=>SR.get()/10,RE=()=>R0()*(1-SV.get()/100),LM=()=>100*(1-1/R0());
+MIS.def(()=>[
+ ['Ponha o <b>sarampo</b> (R0 = 15) com a cobertura de Rio Claro (92%).',()=>SR.get()==150&&SV.get()==92,'R = 15 × 0,08 = 1,2: ainda cresce.',()=>'Agora: R = '+P2(RE())+'.'],
+ ['Com R0 = 15, ache a <b>menor porcentagem inteira</b> de imunes que deixa R abaixo de 1.',()=>SR.get()==150&&SV.get()==94,'94%: R = 15 × 0,06 = 0,9. Com 93%, R = 1,05.',()=>'Agora: R = '+P2(RE())+'.'],
+ ['Ache o R0 de uma doença para a qual <b>80% de imunes</b> é exatamente o limite.',()=>SR.get()==50,'1 − 1/5 = 0,8: R0 = 5.',()=>'Agora: limite '+P1(LM())+'%.']]);
+function draw(){const W=340,H=230,r=RE();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const g=[1];for(let k=1;k<=3;k++)g.push(g[k-1]*r);
+ g.forEach((n,k)=>{const x=40+k*90,cnt=Math.min(30,Math.round(n));s+=TX(x,24,k==0?'caso inicial':'geração '+k,{fs:9,c:CZ});
+  for(let j=0;j<Math.max(cnt,k==0?1:0);j++){const y=40+(j+0.5)*(150/Math.max(1,cnt));s+=CIR(x,y,Math.min(7,60/Math.max(1,cnt)),k==0?NAVY:(r>=1?ORANGE:VERDE));}
+  if(cnt==0)s+=TX(x,120,'0',{fs:12,c:VERDE});s+=TX(x,206,P1(n),{fs:10,c:NAVY});});
+ s+=TX(W/2,224,'R = '+fmt(R0())+' × '+P2(1-SV.get()/100)+' = '+P2(r)+(r<1?': a doença se apaga':r>1?': a doença cresce':': fica estável'),{fs:10,c:r<1?VERDE:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=P2(r);$('k2').textContent=R0()<=1?'0%':P1(LM())+'%';$('k3').textContent=P1(g[3])+' casos';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

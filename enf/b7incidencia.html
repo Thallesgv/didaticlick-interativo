@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A incidência · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A incidência</h1></header>
+<main>
+<div class="card"><h2>Casos por 100 mil habitantes</h2><p class="muted" style="margin-top:0">Escolha os casos e a população de duas cidades (arraste ou use − e +). As barras da esquerda comparam os casos; as da direita, a taxa por 100 mil. Regra: incidência = casos × 100 000 ÷ população.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="c1"><b>Casos da cidade A</b><input type="range"><span></span></div><div class="sl" id="p1"><b>População da cidade A</b><input type="range"><span></span></div><div class="sl" id="c2"><b>Casos da cidade B</b><input type="range"><span></span></div><div class="sl" id="p2"><b>População da cidade B</b><input type="range"><span></span></div><div class="kpi"><div>Taxa A<b id="k1"></b></div><div>Taxa B<b id="k2"></b></div><div class="o">Maior risco<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C',GR='#E5E7EB';
+const INP=id=>$(id).querySelector('input'),LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const P1=v=>fmt(Math.round(v*10)/10),P2=v=>fmt(Math.round(v*100)/100);
+const f=()=>draw();const C1=SL('c1',0,1500,10,100,f,v=>fmt(v)),P1_=SL('p1',10000,600000,10000,100000,f,v=>fmt(v)),C2=SL('c2',0,1500,10,300,f,v=>fmt(v)),P2_=SL('p2',10000,600000,10000,200000,f,v=>fmt(v));
+const T1=()=>C1.get()*100000/P1_.get(),T2=()=>C2.get()*100000/P2_.get();
+MIS.def(()=>[
+ ['Monte <b>Rio Claro</b> (A: 240 casos, 80 000) e <b>Serra Alta</b> (B: 900 casos, 450 000).',()=>C1.get()==240&&P1_.get()==80000&&C2.get()==900&&P2_.get()==450000,'Rio Claro 300, Serra Alta 200: menos casos, mais risco.',()=>'Agora: A = '+P1(T1())+', B = '+P1(T2())+'.'],
+ ['Faça as duas cidades terem a <b>mesma taxa</b>, com populações diferentes.',()=>P1_.get()!=P2_.get()&&C1.get()>0&&Math.abs(T1()-T2())<1e-9,'Casos proporcionais à população: mesma taxa.',()=>'Agora: A = '+P1(T1())+', B = '+P1(T2())+'.'],
+ ['Faça a cidade com <b>menos casos</b> ter a <b>taxa maior</b>, por mais que o dobro.',()=>{const a=C1.get(),b=C2.get();return (a<b&&T1()>2*T2())||(b<a&&T2()>2*T1());},'A cidade pequena tem pouca gente no denominador.',()=>'Agora: A = '+P1(T1())+', B = '+P1(T2())+'.']]);
+function draw(){const W=340,H=220,t1=T1(),t2=T2(),c1=C1.get(),c2=C2.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const mc=Math.max(1,c1,c2),mt=Math.max(1,t1,t2),y0=170,bh=120;
+ s+=TX(85,20,'casos',{fs:11,c:NAVY})+TX(255,20,'por 100 mil',{fs:11,c:ORANGE});
+ [[c1,t1,'A',0],[c2,t2,'B',1]].forEach(([c,t,n,i])=>{const xa=40+i*50,xb=210+i*50;
+  s+=RC(xa,y0-bh*c/mc,36,bh*c/mc,i?CL:AZD,'rx="3"')+TX(xa+18,y0-bh*c/mc-4,fmt(c),{fs:9})+TX(xa+18,y0+14,n,{fs:11});
+  s+=RC(xb,y0-bh*t/mt,36,bh*t/mt,i?CL:ORANGE,'rx="3"')+TX(xb+18,y0-bh*t/mt-4,P1(t),{fs:9})+TX(xb+18,y0+14,n,{fs:11});});
+ s+=LN(25,y0,145,y0,NAVY,1)+LN(195,y0,315,y0,NAVY,1)+LN(170,30,170,190,GR,1);
+ s+=TX(W/2,206,'A: '+fmt(c1)+' × 100 000 ÷ '+fmt(P1_.get())+' = '+P1(t1),{fs:10,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=P1(t1);$('k2').textContent=P1(t2);$('k3').textContent=Math.abs(t1-t2)<1e-9?'empate':(t1>t2?'cidade A':'cidade B');MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

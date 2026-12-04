@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os denominadores · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>Os denominadores</h1></header>
+<main>
+<div class="card"><h2>Letalidade e mortalidade</h2><p class="muted" style="margin-top:0">Escolha a população, os casos, os casos graves e os óbitos (arraste ou use − e +). Os conjuntos ficam um dentro do outro, e as três taxas usam o mesmo numerador com denominadores diferentes. Regra: letalidade = óbitos ÷ casos × 100; mortalidade = óbitos ÷ população × 100 000.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>População</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Casos</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Casos graves</b><input type="range"><span></span></div><div class="sl" id="so"><b>Óbitos</b><input type="range"><span></span></div><div class="kpi"><div>Letalidade<b id="k1"></b></div><div>Entre os graves<b id="k2"></b></div><div class="o">Mortalidade<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C',GR='#E5E7EB';
+const INP=id=>$(id).querySelector('input'),LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const P1=v=>fmt(Math.round(v*10)/10),P2=v=>fmt(Math.round(v*100)/100);
+const f=()=>draw();const SP=SL('sp',10000,500000,10000,50000,f,v=>fmt(v)),SC=SL('sc',1,2000,1,100,f,v=>fmt(v)),SG=SL('sg',1,200,1,10,f,v=>v),SO=SL('so',0,20,1,0,f,v=>v);
+const LE=()=>100*SO.get()/SC.get(),LG=()=>100*SO.get()/SG.get(),MO=()=>SO.get()*100000/SP.get();
+MIS.def(()=>[
+ ['Monte <b>Rio Claro</b>: 80 000 habitantes, 240 casos, 12 graves, 1 óbito.',()=>SP.get()==80000&&SC.get()==240&&SG.get()==12&&SO.get()==1,'Letalidade ≈ 0,42%; graves ≈ 8,3%; mortalidade 1,25 por 100 mil.',()=>'Agora: letalidade '+P2(LE())+'%.'],
+ ['Ache uma situação com letalidade de <b>exatamente 1%</b>.',()=>SO.get()>0&&Math.abs(LE()-1)<1e-9,'Óbitos = 1% dos casos: 1 em 100, 2 em 200...',()=>'Agora: '+P2(LE())+'%.'],
+ ['Com <b>2 casos graves ou menos</b> e pelo menos 1 óbito, veja a letalidade dos graves.',()=>SG.get()<=2&&SO.get()>=1,'Com denominador tão pequeno, cada óbito pula 50 pontos ou mais: a taxa fica instável.',()=>'Agora: graves '+SG.get()+'.']]);
+function draw(){LIM(SG,'sg',1,Math.max(1,Math.min(200,SC.get())));LIM(SO,'so',0,Math.min(20,SG.get()));const W=340,H=220;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const sc=Math.sqrt,R0=95,rc=R0*Math.max(0.5,Math.min(0.85,sc(SC.get()/2000))),rg=rc*Math.max(0.4,Math.min(0.8,sc(SG.get()/SC.get())));
+ s+=CIR(110,112,R0,PEL)+CIR(110,112+R0-rc,rc,CL)+CIR(110,112+R0-rg,rg,ORANGE);
+ for(let k=0;k<SO.get();k++)s+=CIR(110-((SO.get()-1)*7)/2+k*7,112+R0-rg/2,3,NAVY);
+ s+=TX(110,30,'população '+fmt(SP.get()),{fs:9})+TX(110,112+R0-2*rc+14,'casos '+fmt(SC.get()),{fs:9})+TX(110,112+R0-2*rg+13,'graves '+SG.get(),{fs:8,c:'#fff'});
+ s+=TX(216,50,'letalidade',{fs:10,a:'start'})+TX(216,68,SO.get()+' ÷ '+fmt(SC.get())+' = '+P2(LE())+'%',{fs:11,a:'start',c:ORANGE});
+ s+=TX(216,100,'entre os graves',{fs:10,a:'start'})+TX(216,118,SO.get()+' ÷ '+SG.get()+' = '+P1(LG())+'%',{fs:11,a:'start',c:ORANGE});
+ s+=TX(216,150,'mortalidade',{fs:10,a:'start'})+TX(216,168,P2(MO())+' por 100 mil',{fs:11,a:'start',c:ORANGE});
+ s+=TX(216,196,'(círculos fora de escala)',{fs:8,a:'start',c:CZ});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=P2(LE())+'%';$('k2').textContent=P1(LG())+'%';$('k3').textContent=P2(MO());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

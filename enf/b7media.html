@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A média móvel · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A média móvel</h1></header>
+<main>
+<div class="card"><h2>Casos por semana epidemiológica</h2><p class="muted" style="margin-top:0">Mude os casos de cada semana epidemiológica e o tamanho da janela (arraste ou use − e +). As barras são as semanas; a linha é a média móvel. Regra: média móvel = média da semana com as anteriores da janela.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s0"><b>SE 25</b><input type="range"><span></span></div><div class="sl" id="s1"><b>SE 26</b><input type="range"><span></span></div><div class="sl" id="s2"><b>SE 27</b><input type="range"><span></span></div><div class="sl" id="s3"><b>SE 28</b><input type="range"><span></span></div><div class="sl" id="s4"><b>SE 29</b><input type="range"><span></span></div><div class="sl" id="s5"><b>SE 30</b><input type="range"><span></span></div><div class="sl" id="s6"><b>SE 31</b><input type="range"><span></span></div><div class="sl" id="sj"><b>Janela (semanas)</b><input type="range"><span></span></div><div class="kpi"><div>Média da SE 31<b id="k1"></b></div><div>Média da SE 30<b id="k2"></b></div><div class="o">Tendência<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C',GR='#E5E7EB';
+const INP=id=>$(id).querySelector('input'),LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const P1=v=>fmt(Math.round(v*10)/10),P2=v=>fmt(Math.round(v*100)/100);
+const RC_=[8,10,15,14,22,27,35],DAT=['21–27/6','28/6–4/7','5–11/7','12–18/7','19–25/7','26/7–1/8','2–8/8'];
+const f=()=>draw();const S=[0,1,2,3,4,5,6].map(i=>SL('s'+i,0,60,1,[10,10,12,12,14,14,16][i],f,v=>v)),SJ=SL('sj',1,5,1,2,f,v=>v==1?'1 (sem média)':v);
+const V=()=>S.map(s=>s.get()),MM=i=>{const j=SJ.get(),v=V();if(i<j-1)return null;let t=0;for(let k=i-j+1;k<=i;k++)t+=v[k];return t/j;};
+MIS.def(()=>[
+ ['Monte o boletim de <b>Rio Claro</b> (8, 10, 15, 14, 22, 27, 35) com janela de <b>3</b>.',()=>V().every((x,i)=>x==RC_[i])&&SJ.get()==3,'Médias 11, 13, 17, 21, 28: alta, mesmo com a queda da SE 28.',()=>'Agora: média da SE 31 = '+(MM(6)==null?'—':P1(MM(6)))+'.'],
+ ['Com janela 3 e as outras semanas de Rio Claro, ache a SE 31 que deixa a média dela <b>igual à da SE 30</b>.',()=>SJ.get()==3&&V().slice(0,6).every((x,i)=>x==RC_[i])&&V()[6]==14,'Para a média ficar em 21, a SE 31 tem de repor o 14 que saiu: 14.',()=>'Agora: SE 30 = '+P1(MM(5))+', SE 31 = '+P1(MM(6))+'.'],
+ ['Com os dados de Rio Claro, ponha a janela em <b>5</b> e veja a linha.',()=>SJ.get()==5&&V().every((x,i)=>x==RC_[i]),'Médias 13,8; 17,6; 22,6: mais lisa e mais atrasada.',()=>'Agora: janela '+SJ.get()+'.']]);
+function draw(){const W=340,H=240,v=V(),mx=Math.max(40,...v);let s=RC(0,0,W,H,'#fff','rx="10"');
+ const y0=180,fy=x=>y0-140*x/mx,bw=42;let pts=[];
+ v.forEach((x,i)=>{const bx=24+i*44;s+=RC(bx,fy(x),bw-6,y0-fy(x),i==6?ORANGE:CL,'rx="3"')+TX(bx+18,fy(x)-4,x,{fs:9})+TX(bx+18,y0+13,'SE '+(25+i),{fs:8,c:CZ})+TX(bx+18,y0+25,DAT[i],{fs:6.5,c:CZ});
+  const m=MM(i);if(m!=null&&SJ.get()>1)pts.push([bx+18,fy(m)]);});
+ if(pts.length>1)s+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+NAVY+'" stroke-width="2.5"/>';
+ pts.forEach(p=>s+=CIR(p[0],p[1],3.5,NAVY));s+=LN(18,y0,326,y0,NAVY,1);
+ const a=MM(6),b=MM(5);s+=TX(W/2,18,SJ.get()>1?'linha: média móvel de '+SJ.get()+' semanas':'janela 1: só as barras',{fs:11,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=a==null?'—':P1(a);$('k2').textContent=b==null?'—':P1(b);$('k3').textContent=a==null||b==null?'—':(a>b?'alta':a<b?'queda':'estável');MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
