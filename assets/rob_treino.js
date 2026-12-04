@@ -222,6 +222,44 @@ const ROB_LIV = (() => {
         },
       },
     },
+    rob_b2: {
+      T: ['Liga-desliga', 'Controle proporcional', 'Seguidor com dois sensores', 'Ruído e média', 'Projeto: a corrida na pista'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const alvo = P([15, 20, 25, 30, 40]), m = R(5, 120); return { q: `O alvo é <b>${alvo} cm</b> e o sensor mede <b>${m} cm</b>. Qual o erro (medida − alvo)?`, a: m - alvo, neg: true, exp: `${m} − ${alvo} = ${m - alvo}.` }; }
+          if (t == 1) { const p = R(1, 10) * 10, dt = P([0.1, 0.2, 0.5]); const v = p * 0.3; return { q: `A <b>${p}%</b> (100% = 30 cm/s), quantos cm o robô anda entre duas medidas de um sensor que mede a cada <b>${String(dt).replace('.', ',')} s</b>?`, a: +(v * dt).toFixed(2), tol: 0.01, exp: `${p}% = ${String(v).replace('.', ',')} cm/s. ${String(v).replace('.', ',')} × ${String(dt).replace('.', ',')} = ${String(+(v * dt).toFixed(2)).replace('.', ',')} cm.` }; }
+          const n = P([2, 4, 5, 10, 20]); return { q: `Um sensor mede <b>${n} vezes por segundo</b>. De quanto em quanto tempo ele mede, em segundos?`, a: 1 / n, tol: 0.001, exp: `1 ÷ ${n} = ${String(1 / n).replace('.', ',')} s.` };
+        },
+        2: () => {
+          const t = R(0, 1), k = P([0.5, 1, 2, 3, 4]), alvo = P([20, 25, 30]);
+          if (t == 0) { const d = alvo + R(-5, 40), m = Math.max(-100, Math.min(100, k * (d - alvo)));
+            return { q: `Controle proporcional: motor = ${String(k).replace('.', ',')} × (distância − ${alvo}), limitado entre −100 e 100. Quanto vale o motor (em %) quando a distância é <b>${d} cm</b>?`, a: m, neg: true, tol: 0.01, exp: `Erro: ${d} − ${alvo} = ${d - alvo}. ${String(k).replace('.', ',')} × ${d - alvo} = ${String(k * (d - alvo)).replace('.', ',')}${Math.abs(k * (d - alvo)) > 100 ? ', que passa do limite: ' + m + '%' : '%'}.` }; }
+          const kk = P([2, 3, 4, 5]); return { q: `Escreva motor = ${kk} × (d − ${alvo}) como função afim: motor = ${kk}d − <b>?</b>`, a: kk * alvo, exp: `Distributiva: ${kk} × d − ${kk} × ${alvo} = ${kk}d − ${kk * alvo}.` };
+        },
+        3: () => {
+          const t = R(0, 1);
+          if (t == 0) { const a = R(20, 40), b = R(12, a - 2); const red = Math.round((a - b) / a * 1000) / 10;
+            return { q: `Um programa fazia a volta em <b>${a} s</b> e o novo faz em <b>${b} s</b>. Qual a redução do tempo, em porcentagem? (uma casa decimal)`, a: red, tol: 0.06, exp: `${a} − ${b} = ${a - b}; ${a - b} ÷ ${a} ≈ ${String(red).replace('.', ',')}%.` }; }
+          const v = P([15, 18, 20, 24, 25]), tt = R(12, 30); return { q: `Uma pista tem <b>${v * tt} cm</b> e o robô faz a volta em <b>${tt} s</b>. Qual a velocidade média, em cm/s?`, a: v, exp: `${v * tt} ÷ ${tt} = ${v} cm/s.` };
+        },
+        4: () => {
+          const n = R(4, 6), m = R(20, 60); let v = Array.from({ length: n - 1 }, () => m + R(-6, 6)); v.push(n * m - v.reduce((x, y) => x + y, 0));
+          if (Math.abs(v[n - 1] - m) > 8) { v[n - 1] = m; v[0] = n * m - v.slice(1).reduce((x, y) => x + y, 0); }
+          v = E(v); const t = R(0, 1);
+          if (t == 0) return { q: `Leituras de um sensor com ruído: <b>${v.join(', ')}</b> cm. Qual a média?`, a: m, exp: `Soma: ${v.join(' + ')} = ${n * m}. Média: ${n * m} ÷ ${n} = ${m} cm.` };
+          return { q: `Leituras de um sensor com ruído: <b>${v.join(', ')}</b> cm. Qual a amplitude?`, a: Math.max(...v) - Math.min(...v), exp: `${Math.max(...v)} − ${Math.min(...v)} = ${Math.max(...v) - Math.min(...v)} cm.` };
+        },
+        5: () => {
+          const t = R(0, 1);
+          if (t == 0) { const le = R(15, 100), ld = R(15, 100); return { q: `Luz esquerda <b>${le}</b> e luz direita <b>${ld}</b>. Qual o erro (esquerda − direita)?`, a: le - ld, neg: true, exp: `${le} − ${ld} = ${le - ld}.` }; }
+          const base = P([60, 70, 80]), k = P([0.5, 1]), e = R(-30, 30), lado = P(['esquerdo', 'direito']);
+          const m = lado == 'esquerdo' ? base + k * e : base - k * e, mm = Math.max(-100, Math.min(100, m));
+          return { q: `Base ${base}, k = ${String(k).replace('.', ',')}, erro = <b>${e}</b>. Quanto vale o motor <b>${lado}</b>? (esquerdo = base + k × erro; direito = base − k × erro; limite 100)`, a: mm, neg: true, tol: 0.01,
+            exp: `${lado == 'esquerdo' ? `${base} + ${String(k).replace('.', ',')} × (${e})` : `${base} − ${String(k).replace('.', ',')} × (${e})`} = ${String(m).replace('.', ',')}${m > 100 ? ' → 100 (limite)' : ''}.` };
+        },
+      },
+    },
     rob_a4: {
       N: 'Seção',
       T: ['Andar, girar e medir', 'Repetir e desenhar', 'Sensores em ação', 'Linha, giroscópio e aspirador', 'Decisões e variáveis', 'Acaso, medidas e projeto'],
