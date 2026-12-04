@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A campainha ding-dong · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>A campainha ding-dong</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">A campainha toca duas notas seguidas. Escolha as notas e quanto tempo dura cada uma. Toque em <b>Tocar</b> para ouvir e ver a linha do tempo.</p>
+<div class="duas">
+<label>1ª nota (ding): <select id="n1"></select></label><label>2ª nota (dong): <select id="n2"></select></label>
+<label>Duração da 1ª: <b id="l1"></b><input type="range" id="d1" min="100" max="1500" step="50" value="400"></label>
+<label>Duração da 2ª: <b id="l2"></b><input type="range" id="d2" min="100" max="1500" step="50" value="600"></label>
+</div>
+<button id="toca" style="width:100%">▶ Tocar</button>
+<canvas id="cv" width="800" height="240"></canvas>
+<div class="read"><div>tempo total<b id="rT"></b></div><div>parte da 1ª nota<b id="rP"></b></div><div>razão das notas<b id="rR"></b></div></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Escolha mi e dó. Qual é mais aguda? Quantos Hz de diferença?</li><li>Com ding de 400 ms e dong de 600 ms, que porcentagem do tempo é o ding?</li><li>Escolha dó e dó agudo: a 2ª nota tem quase o dobro de Hz. Como ela soa?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const N=[['dó',262],['ré',294],['mi',330],['fá',349],['sol',392],['lá',440],['si',494],['dó agudo',523]];
+['n1','n2'].forEach((k,j)=>{$(k).innerHTML=N.map((n,i)=>`<option value="${n[1]}" ${i==(j?0:2)?'selected':''}>${n[0]} (${n[1]} Hz)</option>`).join('')});
+const cv=$('cv'),c=cv.getContext('2d');let ac=null,t0=-1;
+function draw(ts){const f1=+$('n1').value,f2=+$('n2').value,d1=+$('d1').value,d2=+$('d2').value,T=d1+d2;$('l1').textContent=d1+' ms';$('l2').textContent=d2+' ms';
+ $('rT').textContent=T+' ms';$('rP').textContent=fmt(d1/T*100,1)+'%';$('rR').textContent=fmt(f1/f2,2);
+ c.clearRect(0,0,800,240);const X=t=>60+700*t/T;c.fillStyle='#F78D33';c.fillRect(X(0),60,X(d1)-X(0),60);c.fillStyle='#2457D6';c.fillRect(X(d1),60,X(T)-X(d1),60);
+ c.fillStyle='#fff';c.font='600 15px Poppins';c.textAlign='center';c.fillText(f1+' Hz',(X(0)+X(d1))/2,96);c.fillText(f2+' Hz',(X(d1)+X(T))/2,96);
+ c.fillStyle='#0E2354';c.font='13px Poppins';c.fillText(d1+' ms',(X(0)+X(d1))/2,140);c.fillText(d2+' ms',(X(d1)+X(T))/2,140);c.fillText('total: '+d1+' + '+d2+' = '+T+' ms',410,190);
+ if(t0>=0){const e=ts-t0;if(e<=T){c.strokeStyle='#0E2354';c.lineWidth=3;c.beginPath();c.moveTo(X(e),45);c.lineTo(X(e),130);c.stroke()}else t0=-1}requestAnimationFrame(draw)}
+$('toca').onclick=()=>{const f1=+$('n1').value,f2=+$('n2').value,d1=+$('d1').value/1000,d2=+$('d2').value/1000;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.08;o.type='square';o.connect(g).connect(ac.destination);
+ const t=ac.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.setValueAtTime(f2,t+d1);o.start(t);o.stop(t+d1+d2)}catch(e){}t0=performance.now()};
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

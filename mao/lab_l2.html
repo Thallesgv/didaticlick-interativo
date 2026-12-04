@@ -140,6 +140,11 @@ const evs=k=>S.log.filter(e=>e.k===k);
 const subidas=(c,t0,t1)=>S.log.filter(e=>e.k==='led'&&e.c===c&&e.v>0&&e.t>=t0&&e.t<t1&&!e.ja).length;
 
 const MISSOES=[
+ {id:'botao',g:'Livro 2 · Botões e sons',nome:'O botão que acende',pecas:['vd'],botoes:'A',cena:'leds',
+  txt:'<strong>Missão:</strong> o LED verde deve ficar aceso <strong>só enquanto</strong> o botão A estiver apertado. Solte o botão e ele apaga. Hoje ele acende e não apaga mais!',
+  dica:'Use o “se … senão”: se o botão A está apertado, acender; senão, apagar. Segure o botão na tela (ou a tecla A) e depois solte.',
+  ini:xmlIni(sempre(se(bot('A'),led('ON','vd')))),
+  passo(){let on=0,off=0,depois=0,bad=0;for(const a of S.am){if(a.t<100)continue;const p=a.bt.includes('A'),l=a.led.vd>0;if(p===l){if(p)on++;else{off++;if(on>=10)depois++}}else bad++}return on>=10&&off>=10&&depois>=10&&bad<=4}},
  {id:'campainha',g:'Livro 2 · Botões e sons',nome:'A campainha',pecas:['bz'],botoes:'A',cena:'porta',
   txt:'<strong>Missão:</strong> ao apertar o <strong>botão A</strong>, a campainha deve tocar <strong>“ding-dong”</strong>: a nota mi e depois a nota dó. Hoje ela só faz “dong”. Toque a campainha 2 vezes.',
   dica:'Coloque um bloco de nota mi ANTES da nota dó, dentro do “se”. Aperte o botão na tela ou a tecla A.',
@@ -177,7 +182,7 @@ function setLed(c,v){v=Math.max(0,Math.min(255,Math.round(v)));if(S.led[c]===v)r
 function aperta(b,v){if(ent.btn[b]===v)return;ent.btn[b]=v;if(b==='A'){if(v){S.pA++;S.prA=S.t}else S.soltouA=S.t}if(rodando)S.log.push({t:S.t,k:'btn',b,v});
   const el=document.querySelector(`.bt[data-b="${b}"]`);if(el){el.classList.toggle('on',!!v);el.setAttribute('aria-pressed',v?'true':'false')}if(!rodando)desenha()}
 function avancaServo(dt){const d=S.sA-S.sP,p=0.6*dt;S.sP=Math.abs(d)<=p?S.sA:S.sP+Math.sign(d)*p}
-function amostra(){if(S.t+1e-9<S.nAm)return;S.nAm+=50;if(S.am.length<20000)S.am.push({t:S.t,luz:ent.luz,dist:ent.dist,led:{...S.led},tom:!!S.tom,srv:S.sP})}
+function amostra(){if(S.t+1e-9<S.nAm)return;S.nAm+=50;if(S.am.length<20000)S.am.push({t:S.t,luz:ent.luz,dist:ent.dist,led:{...S.led},tom:!!S.tom,srv:S.sP,bt:btTxt()})}
 function vitoria(){venceu=true;S.tV=S.t;document.getElementById('ok').classList.add('on')}
 
 /* ---------- som ---------- */
@@ -486,7 +491,7 @@ window.addEventListener('hashchange',()=>abre(location.hash.slice(1)));
 ws.addChangeListener(e=>{if(e.isUiEvent||abrindo)return;guarda();atualizaArd()});
 const bOrig=document.createElement('button');bOrig.textContent='Programa original';bOrig.style.cssText='min-height:34px;padding:0 12px;font-size:13px';
 bOrig.onclick=()=>{try{localStorage.removeItem(chave(M.id))}catch(e){}abre(M.id)};document.getElementById('titB').appendChild(bOrig);
-abre(location.hash.slice(1)||'campainha');
+abre(location.hash.slice(1)||'botao');
 window.__dc={S:()=>S,abre,executa,ws,MISSOES,vel:v=>vel=v,venceu:()=>venceu,ard:ardCodigo,aperta,luz:v=>ent.luz=v,dist:v=>ent.dist=v,parar:()=>{parar=true;if(libera)libera()},serial:()=>serial.textContent,rodando:()=>rodando};
 });
 </script>

@@ -11,7 +11,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 LIVROS = {
     1: ('Livro 1 · Primeiras luzes', ['pisca', 'semaforo', 'escuro', 'dado', 'livre1'],
         ['ard_botao', 'ard_distancia', 'ard_nota', 'ard_som', 'ard_silencio', 'ard_servo']),
-    2: ('Livro 2 · Botões e sons', ['campainha', 'gaveta', 'piano', 'reflexo', 'livre2'],
+    2: ('Livro 2 · Botões e sons', ['botao', 'campainha', 'gaveta', 'piano', 'reflexo', 'livre2'],
         ['ard_distancia', 'ard_servo']),
     3: ('Livro 3 · Coisas que se mexem', ['servo', 'cancela', 'estaciona', 'lixeira', 'comedouro', 'livre3'], []),
 }
