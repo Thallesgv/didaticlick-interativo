@@ -15,7 +15,7 @@ const ROB_LIV = (() => {
     }
     return { casa: (i >= 0 && i < 6 && j >= 1 && j <= 6) ? COLS[i] + j : null, dir: DIR[k], passos };
   }
-  return {
+  const L = {
     rob_a1: {
       T: ['A história dos robôs', 'Sensor, cérebro e motor', 'Comandos em sequência', 'Repetir e polígonos', 'O robô humano no papel', 'Projeto: o robô entregador'],
       G: {
@@ -177,5 +177,18 @@ const ROB_LIV = (() => {
         },
       },
     },
+    rob_a4: {
+      N: 'Seção',
+      T: ['Andar, girar e medir', 'Repetir e desenhar', 'Sensores em ação', 'Linha, giroscópio e aspirador', 'Decisões e variáveis', 'Acaso, medidas e projeto'],
+      G: {
+        1: () => P([() => L.rob_a1.G[3](), () => L.rob_a1.G[5]()])(),
+        2: () => L.rob_a1.G[4](),
+        3: () => P([() => L.rob_a2.G[1](), () => L.rob_a2.G[2](), () => L.rob_a2.G[3]()])(),
+        4: () => P([() => L.rob_a2.G[4](), () => L.rob_a2.G[5](), () => L.rob_a2.G[6]()])(),
+        5: () => P([() => L.rob_a3.G[1](), () => L.rob_a3.G[2](), () => L.rob_a3.G[3]()])(),
+        6: () => P([() => L.rob_a3.G[4](), () => L.rob_a3.G[5](), () => L.rob_a3.G[6]()])(),
+      },
+    },
   };
+  return L;
 })();
