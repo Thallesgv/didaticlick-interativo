@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A glicada · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A glicada</h1></header>
+<main>
+<div class="card"><h2>Da glicada à glicemia média estimada</h2><p class="muted" style="margin-top:0">Escolha o valor da hemoglobina glicada (arraste ou use − e +). O ponto anda sobre os segmentos da tabela da diretriz, e a interpolação aparece passo a passo. Regra: y = y₁ + (x − x₁) ÷ (x₂ − x₁) × (y₂ − y₁).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Hemoglobina glicada (%)</b><input type="range"><span></span></div><div class="kpi"><div>Trecho da tabela<b id="k1"></b></div><div>Média estimada<b id="k2"></b></div><div class="o">Meta (< 7%)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C';
+const SOMA=a=>a.reduce((x,y)=>x+y,0),MED=a=>SOMA(a)/a.length,ORD=a=>a.slice().sort((x,y)=>x-y);
+const MEDIANA=a=>{const o=ORD(a),n=o.length;return n%2?o[(n-1)/2]:(o[n/2-1]+o[n/2])/2;};
+const DPP=a=>{const m=MED(a);return Math.sqrt(MED(a.map(v=>(v-m)*(v-m))));};
+const IG=(a,b)=>a.length==b.length&&ORD(a).every((v,i)=>v==ORD(b)[i]);
+const NEIDE=[142,128,135,210,131,126,138],DIAS=['seg','ter','qua','qui','sex','sáb','dom'];
+const TB=[[5,97],[6,126],[7,154],[8,183],[9,212],[10,240]];const f=()=>draw();const SA=SL('sa',50,100,1,70,f,v=>fmt(v/10)+'%');
+const A=()=>SA.get()/10,TR=()=>Math.min(4,Math.floor(A()-5+1e-9)),GE=()=>{const i=TR(),[x1,y1]=TB[i],[x2,y2]=TB[i+1];return y1+(A()-x1)/(x2-x1)*(y2-y1);};
+MIS.def(()=>[
+ ['Ache a média estimada da <b>Dona Neide</b> (7,8%).',()=>SA.get()==78,'154 + 0,8 × 29 = 177,2 mg/dL.',()=>'Agora: '+fmt(r1(GE()))+' mg/dL.'],
+ ['Ache a glicada que dá cerca de <b>140 mg/dL</b>.',()=>Math.abs(GE()-140)<0.5,'6,5%: no meio entre 126 e 154.',()=>'Agora: '+fmt(r1(GE()))+' mg/dL.'],
+ ['Ache a <b>maior glicada ainda abaixo da meta</b> (com uma casa decimal).',()=>SA.get()==69,'6,9%: abaixo de 7%. Média estimada ≈ 151,2.',()=>'Agora: '+fmt(A())+'%.']]);
+function draw(){const W=340,H=230,a=A(),g=GE(),i=TR();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=40,y0=180,fx=x=>x0+280*(x-5)/5,fy=y=>y0-150*(y-80)/180;
+ s+=LN(x0,y0,x0+280,y0,NAVY,1.5)+LN(x0,y0,x0,y0-150,NAVY,1.5);[5,6,7,8,9,10].forEach(x=>s+=TX(fx(x),y0+13,x+'%',{fs:8}));[100,150,200,250].forEach(y=>s+=TX(x0-6,fy(y)+3,y,{fs:8,a:'end'}));
+ s+=RC(x0,y0-150,fx(7)-x0,150,'rgba(21,128,61,0.08)');
+ for(let k=0;k<5;k++)s+=LN(fx(TB[k][0]),fy(TB[k][1]),fx(TB[k+1][0]),fy(TB[k+1][1]),k==i?ORANGE:CL,k==i?3:1.5);
+ TB.forEach(([x,y])=>s+=CIR(fx(x),fy(y),3.5,NAVY));
+ s+=LN(fx(a),y0,fx(a),fy(g),VERM,1,'3 3')+LN(x0,fy(g),fx(a),fy(g),VERM,1,'3 3')+CIR(fx(a),fy(g),6,VERM);
+ const [x1,y1]=TB[i],[x2,y2]=TB[i+1];s+=TX(W/2,18,y1+' + '+fmt(r1(a-x1))+' × '+(y2-y1)+' ≈ '+fmt(r1(g))+' mg/dL',{fs:12,c:ORANGE});
+ s+=TX(x0+6,fy(80)-136,'verde: abaixo de 7%',{fs:8,a:'start',c:VERDE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=x1+'% a '+x2+'%';$('k2').textContent=fmt(r1(g))+' mg/dL';$('k3').textContent=a<7?'dentro':'acima';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

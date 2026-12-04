@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempo no alvo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>Tempo no alvo</h1></header>
+<main>
+<div class="card"><h2>288 leituras, quatro faixas</h2><p class="muted" style="margin-top:0">Escolha quantas das 288 leituras do dia caíram abaixo de 54, entre 54 e 69 e acima de 180 (arraste ou use − e +). O resto fica no alvo, de 70 a 180. A barra do dia se divide em cores e cada porcentagem é comparada com a meta. Regra: % = leituras ÷ 288 × 100.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Abaixo de 54</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Entre 54 e 69</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Acima de 180</b><input type="range"><span></span></div><div class="kpi"><div>No alvo<b id="k1"></b></div><div>Abaixo de 70<b id="k2"></b></div><div class="o">Abaixo de 54<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C';
+const SOMA=a=>a.reduce((x,y)=>x+y,0),MED=a=>SOMA(a)/a.length,ORD=a=>a.slice().sort((x,y)=>x-y);
+const MEDIANA=a=>{const o=ORD(a),n=o.length;return n%2?o[(n-1)/2]:(o[n/2-1]+o[n/2])/2;};
+const DPP=a=>{const m=MED(a);return Math.sqrt(MED(a.map(v=>(v-m)*(v-m))));};
+const IG=(a,b)=>a.length==b.length&&ORD(a).every((v,i)=>v==ORD(b)[i]);
+const NEIDE=[142,128,135,210,131,126,138],DIAS=['seg','ter','qua','qui','sex','sáb','dom'];
+const f=()=>draw();const SA=SL('sa',0,30,1,2,f,v=>v),SB=SL('sb',0,40,1,7,f,v=>v),SC=SL('sc',0,200,1,63,f,v=>v);
+const AL=()=>Math.max(0,288-SA.get()-SB.get()-SC.get()),PC=n=>100*n/288;
+MIS.def(()=>[
+ ['Monte o <b>dia da Júlia</b>: 2, 7 e 63.',()=>SA.get()==2&&SB.get()==7&&SC.get()==63,'216 no alvo = 75%; abaixo de 70, 3,1%; abaixo de 54, 0,7%.',()=>'Agora: '+AL()+' no alvo.'],
+ ['Ache o <b>menor número de leituras no alvo</b> que ainda passa de 70%.',()=>AL()==202,'70% de 288 = 201,6: são precisas 202.',()=>'Agora: '+AL()+' no alvo ('+fmt(r1(PC(AL())))+'%).'],
+ ['Monte um dia que passe de 70% no alvo e fique abaixo de 4% sob 70, mas <b>falhe</b> no limite abaixo de 54.',()=>PC(AL())>70&&PC(SA.get()+SB.get())<4&&PC(SA.get())>=1,'Ex.: 3 abaixo de 54 (≈ 1,04%) e poucas entre 54 e 69.',()=>'Agora: abaixo de 54 = '+fmt(r1(PC(SA.get())))+'%.']]);
+function draw(){const W=340,H=200,a=SA.get(),b=SB.get(),c=SC.get(),al=AL(),tot=a+b+c+al;let s=RC(0,0,W,H,'#fff','rx="10"');
+ let x=20;[[a,VERM],[b,'#F28B82'],[al,VERDE],[c,AMAR]].forEach(([n,cor])=>{const w=300*n/Math.max(288,tot);s+=RC(x,50,w,36,cor);x+=w;});
+ s+=TX(W/2,30,(tot>288?'passou de 288: diminua alguma faixa':'cada leitura = 5 minutos'),{fs:10,c:tot>288?VERM:CZ});
+ const ok=(t,v,m)=>TX(30,t,v,{fs:11,a:'start',c:m?VERDE:VERM});
+ s+=ok(116,'no alvo: '+al+' = '+fmt(r1(PC(al)))+'% (meta > 70%)',PC(al)>70);
+ s+=ok(140,'abaixo de 70: '+(a+b)+' = '+fmt(r1(PC(a+b)))+'% (meta < 4%)',PC(a+b)<4);
+ s+=ok(164,'abaixo de 54: '+a+' = '+fmt(r1(PC(a)))+'% (meta < 1%)',PC(a)<1);
+ s+=TX(30,186,'no alvo: '+fmt(r1(24*al/288))+' horas do dia',{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r1(PC(al)))+'%';$('k2').textContent=fmt(r1(PC(a+b)))+'%';$('k3').textContent=fmt(r1(PC(a)))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
