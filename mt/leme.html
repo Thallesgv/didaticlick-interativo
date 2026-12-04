@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O leme de Minorsky · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O leme de Minorsky</h1></header>
+<main>
+<div class="card"><h2>O erro cai em progressão geométrica</h2><p class="muted" style="margin-top:0">O piloto automático mede o rumo e compara com o desejado. A cada passo, o leme corrige Kp × erro; com a parte integral, também Ki × (soma dos erros). Um vento empurra o navio para o lado. Sem vento e sem integral, o erro novo = (1 − Kp) × erro velho: uma progressão geométrica. Mude tudo e veja.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sr"><b>Rumo desejado</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Ganho Kp</b><input type="range"><span></span></div><div class="sl" id="si"><b>Ganho Ki</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Vento (graus por passo)</b><input type="range"><span></span></div><div class="kpi"><div>Erro no passo 4<b id="k1"></b></div><div>Erro final<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+function tacho(o){let T=o.T0,S=0,prev=o.u0||0;const hist=[];for(let i=0;i<o.d;i++)hist.push(o.u0||0);const Ts=[],es=[],us=[];
+ for(let t=0;t<=o.n;t++){const e=o.alvo-T;let u;
+  if(o.oo){u=T<o.alvo-o.h?100:(T>o.alvo+o.h?0:prev);prev=u;}
+  else{const S2=S+e,uu=o.Kp*e+o.Ki*S2;u=clamp(uu,0,100);if(u==uu)S=S2;}
+  Ts.push(T);es.push(e);us.push(u);hist.push(u);const ue=hist.shift();T=T+0.1*ue-o.b*(T-24);}
+ return{T:Ts,e:es,u:us,max:Math.max(...Ts),min:Math.min(...Ts)};}
+function graf(W,H,arr,alvo,n,lo,hi,extra){const ox=40,oy=H-30,gw=W-55,gh=H-50,X=t=>ox+t/n*gw,Y=v=>oy-(clamp(v,lo,hi)-lo)/(hi-lo)*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+24,'minutos',{fs:9,a:'end'});
+ for(let m=0;m<=n;m+=(n>30?10:5))s+=TX(X(m),oy+12,m,{fs:8});for(let v=lo;v<=hi;v+=(hi-lo)/4)s+=TX(ox-4,Y(v)+3,Math.round(v),{fs:8,a:'end'});
+ if(110>lo&&110<hi)s+=RC(ox,Y(hi),gw,Y(110)-Y(hi),'#FDECEC')+TX(ox+4,Y(110)-4,'acima de 110 °C: queima o fundo',{fs:8,a:'start',c:VERM});
+ s+=LN(ox,Y(alvo),ox+gw,Y(alvo),ORANGE,1.5,'5 4')+TX(ox+gw,Y(alvo)+12,'ponto '+alvo+' °C',{fs:9,c:ORANGE,a:'end'});
+ s+=(extra||'')+PL(arr.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);return s;}
+const SR=SL('sr',0,90,5,30,()=>draw(),v=>v+'°'),SK=SL('sk',0,2,0.05,0.3,()=>draw(),v=>vg(v)),SI=SL('si',0,0.3,0.01,0,()=>draw(),v=>vg(v)),SV=SL('sv',-4,4,0.5,1,()=>draw(),v=>vg(v)+'°');
+function sim(){let r=0,s=0;const o=[r];for(let t=0;t<40;t++){const e=SR.get()-r;s+=e;r=r+SK.get()*e+SI.get()*s-SV.get();o.push(r);}return o;}
+const ef=()=>SR.get()-sim()[40],e4=()=>SR.get()-sim()[4];
+MIS.def(()=>[
+ ['Sem vento e sem integral, rumo <b>40°</b> e Kp = <b>0,5</b>. Qual o erro depois de 4 passos?',()=>SR.get()==40&&SK.get()==0.5&&SV.get()==0&&SI.get()==0,'40, 20, 10, 5, 2,5: cada passo multiplica o erro por 0,5. No passo 4, 2,5°.',()=>'Agora, passo 4: '+fx(e4())+'°.'],
+ ['Ligue um vento de <b>2°</b> (Kp = 0,5, Ki = 0). Que erro sobra?',()=>SR.get()==40&&SK.get()==0.5&&SV.get()==2&&SI.get()==0,'No fim, a correção 0,5 × erro empata com o vento 2: erro = 2 ÷ 0,5 = 4°.',()=>'Agora, erro final: '+fx(ef())+'°.'],
+ ['Com o mesmo vento de 2°, ligue o <b>integral</b> e zere o erro final.',()=>SV.get()==2&&SI.get()>0&&Math.abs(ef())<0.3,'Enquanto sobra erro, a soma cresce e o leme vira mais, até o erro sumir. Foi o que Minorsky propôs em 1922.',()=>'Agora, erro final: '+fx(ef())+'°.']]);
+function draw(){const W=340,H=240,o=sim(),ox=36,oy=210,gw=290,gh=120,mx=Math.max(90,...o.map(Math.abs)),X=t=>ox+t/40*gw,Y=v=>oy-v/mx*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+24,'passos',{fs:9,a:'end'});
+ [0,10,20,30,40].forEach(t=>s+=TX(X(t),oy+12,t,{fs:8}));
+ s+=LN(ox,Y(SR.get()),ox+gw,Y(SR.get()),ORANGE,1.5,'5 4')+TX(ox+gw,Y(SR.get())-5,'rumo desejado',{fs:9,c:ORANGE,a:'end'})+PL(o.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);
+ for(let t=0;t<5;t++)s+=CIR(X(t),Y(o[t]),3,VERM);
+ const rr=o[40]*RAD,bx=60,by=45,L=26;s+=CIR(bx,by,34,'#EAF2FB')+LN(bx,by,bx+34*Math.sin(SR.get()*RAD),by-34*Math.cos(SR.get()*RAD),ORANGE,2,'4 3');
+ s+=`<polygon points="${bx+L*Math.sin(rr)},${by-L*Math.cos(rr)} ${bx+8*Math.cos(rr)-L*0.6*Math.sin(rr)},${by+8*Math.sin(rr)+L*0.6*Math.cos(rr)} ${bx-8*Math.cos(rr)-L*0.6*Math.sin(rr)},${by-8*Math.sin(rr)+L*0.6*Math.cos(rr)}" fill="${NAVY}"/>`;
+ s+=TX(110,30,'erros: '+[0,1,2,3,4].map(t=>fx(SR.get()-o[t])).join(' · '),{fs:9,a:'start',c:VERM})+TX(110,48,'rumo final: '+fx(o[40])+'°',{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);const e=ef();$('k1').textContent=fx(e4())+'°';$('k2').textContent=fx(e)+'°';$('k3').textContent=Math.abs(e)<0.3?'no rumo':Math.abs(e)>60?'instável':'com erro';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

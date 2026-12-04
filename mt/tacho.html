@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O tacho no ponto · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O tacho no ponto</h1></header>
+<main>
+<div class="card"><h2>Proporcional + integral</h2><p class="muted" style="margin-top:0">O controle completo: fogo = Kp × erro + Ki × (soma dos erros), entre 0 e 100 %. O tacho começa em 104 °C, onde o proporcional parou. Mude os dois ganhos, o ponto e o atraso. A faixa vermelha é onde o fundo queima.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sk"><b>Kp (% por °C)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Ki (% por °C somado)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Ponto (°C)</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Atraso (min)</b><input type="range"><span></span></div><div class="kpi"><div>Temperatura aos 10 min<b id="k1"></b></div><div>Máxima<b id="k2"></b></div><div class="o">Erro aos 30 min<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+function tacho(o){let T=o.T0,S=0,prev=o.u0||0;const hist=[];for(let i=0;i<o.d;i++)hist.push(o.u0||0);const Ts=[],es=[],us=[];
+ for(let t=0;t<=o.n;t++){const e=o.alvo-T;let u;
+  if(o.oo){u=T<o.alvo-o.h?100:(T>o.alvo+o.h?0:prev);prev=u;}
+  else{const S2=S+e,uu=o.Kp*e+o.Ki*S2;u=clamp(uu,0,100);if(u==uu)S=S2;}
+  Ts.push(T);es.push(e);us.push(u);hist.push(u);const ue=hist.shift();T=T+0.1*ue-o.b*(T-24);}
+ return{T:Ts,e:es,u:us,max:Math.max(...Ts),min:Math.min(...Ts)};}
+function graf(W,H,arr,alvo,n,lo,hi,extra){const ox=40,oy=H-30,gw=W-55,gh=H-50,X=t=>ox+t/n*gw,Y=v=>oy-(clamp(v,lo,hi)-lo)/(hi-lo)*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+24,'minutos',{fs:9,a:'end'});
+ for(let m=0;m<=n;m+=(n>30?10:5))s+=TX(X(m),oy+12,m,{fs:8});for(let v=lo;v<=hi;v+=(hi-lo)/4)s+=TX(ox-4,Y(v)+3,Math.round(v),{fs:8,a:'end'});
+ if(110>lo&&110<hi)s+=RC(ox,Y(hi),gw,Y(110)-Y(hi),'#FDECEC')+TX(ox+4,Y(110)-4,'acima de 110 °C: queima o fundo',{fs:8,a:'start',c:VERM});
+ s+=LN(ox,Y(alvo),ox+gw,Y(alvo),ORANGE,1.5,'5 4')+TX(ox+gw,Y(alvo)+12,'ponto '+alvo+' °C',{fs:9,c:ORANGE,a:'end'});
+ s+=(extra||'')+PL(arr.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);return s;}
+const SK=SL('sk',0,30,0.5,5,()=>draw(),v=>vg(v)),SI=SL('si',0,25,0.5,1,()=>draw(),v=>vg(v)),SA=SL('sa',100,115,1,108,()=>draw(),v=>v+' °C'),SD=SL('sd',0,3,1,0,()=>draw(),v=>v+' min');
+const run=()=>tacho({T0:104,n:30,alvo:SA.get(),Kp:SK.get(),Ki:SI.get(),b:0.05,d:SD.get(),u0:40}),ok10=()=>run().e.slice(10).every(e=>Math.abs(e)<0.5);
+MIS.def(()=>[
+ ['Só o proporcional: Kp = <b>10</b>, Ki = <b>0</b>, ponto 108, sem atraso. O doce sai do 104?',()=>SK.get()==10&&SI.get()==0&&SA.get()==108&&SD.get()==0,'Não: fogo 40 % segura 104 °C e o erro de 4 fica para sempre.',()=>'Agora, aos 10 min: '+fx(run().T[10])+' °C.'],
+ ['Com Kp = 10, ponto 108, sem atraso, ache um Ki que deixe o erro <b>abaixo de 0,5 °C a partir do minuto 10</b>, sem passar de 108,5 °C.',()=>SK.get()==10&&SI.get()>0&&SA.get()==108&&SD.get()==0&&ok10()&&run().max<=108.5,'Ki = 3 funciona: a soma cresce até 14 e 3 × 14 = 42 % de fogo, o que segura 108 °C com erro zero.',()=>'Agora: erro aos 10 min '+fx(run().e[10])+' °C, máxima '+fx(run().max)+' °C.'],
+ ['"Quanto mais Ki, melhor"? Com Kp = 10, ponto 108, sem atraso, ache um Ki que faça o doce <b>passar de 110 °C</b>.',()=>SK.get()==10&&SA.get()==108&&SD.get()==0&&run().max>110,'Ki grande demais: a soma pesa tanto que cada minuto corrige demais. Ki = 20 chega a 112,85 °C e o fundo queima.',()=>'Máxima agora: '+fx(run().max)+' °C.']]);
+function draw(){const W=340,H=230,r=run(),p=tacho({T0:104,n:30,alvo:SA.get(),Kp:SK.get(),Ki:0,b:0.05,d:SD.get(),u0:40});
+ const ox=40,gw=W-55,gh=H-50,oy=H-30,lo=98,hi=118,X=t=>ox+t/30*gw,Y=v=>oy-(clamp(v,lo,hi)-lo)/(hi-lo)*gh;
+ const s=graf(W,H,r.T,SA.get(),30,lo,hi,PL(p.T.map((v,t)=>[X(t),Y(v)]),GRAY,1.2,'3 3')+TX(ox+gw,Y(p.T[30])-5,'só Kp',{fs:8,a:'end',c:GRAY}));
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fx(r.T[10])+' °C';$('k2').textContent=fx(r.max)+' °C';$('k3').textContent=fx(r.e[30])+' °C';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

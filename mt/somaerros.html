@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A soma dos erros · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A soma dos erros</h1></header>
+<main>
+<div class="card"><h2>Progressão aritmética e geométrica</h2><p class="muted" style="margin-top:0">Cada barra é o erro de um minuto: o primeiro é e₀ e cada um é o anterior vezes q. Com q = 1, os erros são iguais e a soma cresce como uma progressão aritmética; com q menor que 1, os erros caem em progressão geométrica e a soma se aproxima de e₀ ÷ (1 − q). A linha laranja é a soma; Ki × soma é o fogo que ela pede.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>Primeiro erro e₀</b><input type="range"><span></span></div><div class="sl" id="sq"><b>Razão q</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Minutos</b><input type="range"><span></span></div><div class="sl" id="si"><b>Ki</b><input type="range"><span></span></div><div class="kpi"><div>Soma dos erros<b id="k1"></b></div><div>Ki × soma (fogo)<b id="k2"></b></div><div class="o">Limite e₀ ÷ (1 − q)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+function tacho(o){let T=o.T0,S=0,prev=o.u0||0;const hist=[];for(let i=0;i<o.d;i++)hist.push(o.u0||0);const Ts=[],es=[],us=[];
+ for(let t=0;t<=o.n;t++){const e=o.alvo-T;let u;
+  if(o.oo){u=T<o.alvo-o.h?100:(T>o.alvo+o.h?0:prev);prev=u;}
+  else{const S2=S+e,uu=o.Kp*e+o.Ki*S2;u=clamp(uu,0,100);if(u==uu)S=S2;}
+  Ts.push(T);es.push(e);us.push(u);hist.push(u);const ue=hist.shift();T=T+0.1*ue-o.b*(T-24);}
+ return{T:Ts,e:es,u:us,max:Math.max(...Ts),min:Math.min(...Ts)};}
+function graf(W,H,arr,alvo,n,lo,hi,extra){const ox=40,oy=H-30,gw=W-55,gh=H-50,X=t=>ox+t/n*gw,Y=v=>oy-(clamp(v,lo,hi)-lo)/(hi-lo)*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+24,'minutos',{fs:9,a:'end'});
+ for(let m=0;m<=n;m+=(n>30?10:5))s+=TX(X(m),oy+12,m,{fs:8});for(let v=lo;v<=hi;v+=(hi-lo)/4)s+=TX(ox-4,Y(v)+3,Math.round(v),{fs:8,a:'end'});
+ if(110>lo&&110<hi)s+=RC(ox,Y(hi),gw,Y(110)-Y(hi),'#FDECEC')+TX(ox+4,Y(110)-4,'acima de 110 °C: queima o fundo',{fs:8,a:'start',c:VERM});
+ s+=LN(ox,Y(alvo),ox+gw,Y(alvo),ORANGE,1.5,'5 4')+TX(ox+gw,Y(alvo)+12,'ponto '+alvo+' °C',{fs:9,c:ORANGE,a:'end'});
+ s+=(extra||'')+PL(arr.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);return s;}
+const SE=SL('se',0,10,0.5,6,()=>draw(),v=>vg(v)+' °C'),SQ=SL('sq',0,1,0.01,0.8,()=>draw(),v=>vg(v)),SN=SL('sn',1,30,1,10,()=>draw(),v=>v),SI=SL('si',0,5,0.5,1,()=>draw(),v=>vg(v));
+const es=()=>{const a=[];for(let k=0;k<SN.get();k++)a.push(SE.get()*SQ.get()**k);return a;},S=()=>es().reduce((a,b)=>a+b,0);
+MIS.def(()=>[
+ ['Erro parado em <b>4 °C</b> (q = 1) por <b>10</b> minutos. Quanto dá a soma?',()=>SE.get()==4&&SQ.get()==1&&SN.get()==10,'4 + 4 + ... + 4, dez vezes: 40. Com erro parado, a soma cresce 4 por minuto, sem parar.',()=>'Soma agora: '+fx(S())+'.'],
+ ['Agora o erro cai pela metade a cada minuto: e₀ = 4, <b>q = 0,5</b>, 10 minutos. A soma passa de 8?',()=>SE.get()==4&&SQ.get()==0.5&&SN.get()==10,'4 + 2 + 1 + 0,5 + ... ≈ 7,99. Chega perto de 4 ÷ (1 − 0,5) = 8, mas não passa.',()=>'Soma agora: '+fx(S())+'.'],
+ ['Com e₀ = 4, Ki = <b>3</b> e 30 minutos, ache a razão q em que a soma pede cerca de <b>42 %</b> de fogo (±2), o que segura o tacho em 108 °C.',()=>SE.get()==4&&SI.get()==3&&SN.get()==30&&Math.abs(3*S()-42)<=2,'Soma ≈ 14: 4 ÷ (1 − q) = 14 dá q ≈ 0,71. É a razão com que os erros do tacho caíram.',()=>'Fogo agora: '+fx(3*S())+' %.']]);
+function draw(){const W=340,H=230,a=es(),n=a.length,ox=36,oy=195,gw=290,gh=165;let acc=0;const cs=a.map(v=>acc+=v),top=Math.max(10,...cs),X=k=>ox+(k+0.5)/n*gw,Y=v=>oy-v/top*gh,bw=Math.max(2,gw/n*0.6);
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+26,'minuto',{fs:9,a:'end'});
+ a.forEach((v,k)=>{s+=RC(X(k)-bw/2,Y(v),bw,oy-Y(v),BLUE);if(n<=12||k%5==0)s+=TX(X(k),oy+12,k+1,{fs:8});});
+ s+=PL(cs.map((v,k)=>[X(k),Y(v)]),ORANGE,2.5);cs.forEach((v,k)=>s+=CIR(X(k),Y(v),2.5,ORANGE));
+ if(SQ.get()<1){const L=SE.get()/(1-SQ.get());if(L<=top*1.01)s+=LN(ox,Y(L),ox+gw,Y(L),VERM,1,'4 3')+TX(ox+4,Y(L)-4,'limite '+fx(L),{fs:8,a:'start',c:VERM});}
+ s+=TX(ox+6,18,'soma = '+fx(S()),{fs:11,a:'start',c:ORANGE})+TX(ox+gw,18,'barras: erros',{fs:9,a:'end',c:BLUE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fx(S());$('k2').textContent=fx(SI.get()*S())+' %';$('k3').textContent=SQ.get()<1?fx(SE.get()/(1-SQ.get())):'sem limite';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
