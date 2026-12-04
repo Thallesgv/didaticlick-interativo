@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O gráfico de controle · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O gráfico de controle</h1></header>
+<main>
+<div class="card"><h2>Limites = p̄ ± 3 × √(p̄ × (1 − p̄) ÷ n)</h2><p class="muted" style="margin-top:0">Mude o tamanho da amostra diária e o número de defeituosas do 7º dia (arraste ou use − e +). O centro fica em p̄ = 0,05; os limites mudam com a amostra, e os pontos fora ficam vermelhos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Camisas por dia (n)</b><input type="range"><span></span></div><div class="sl" id="s7"><b>Defeituosas no 7º dia</b><input type="range"><span></span></div><div class="kpi"><div>Fração do 7º dia<b id="k1"></b></div><div>Limite superior<b id="k2"></b></div><div class="o">Limite inferior<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const PC=(v,c)=>vg(Math.round(v*Math.pow(10,c||1))/Math.pow(10,c||1))+' %',D3=v=>vg(Math.round(v*1000)/1000);
+const DIAS=[8,12,9,10,7,11,22,9,6,6];
+const SN=SL('sn',50,1000,50,100,()=>draw(),v=>fmt(v)),S7=SL('s7',0,60,1,10,()=>draw(),v=>v);
+const SIG=()=>Math.sqrt(0.05*0.95/SN.get()),LSC=()=>0.05+3*SIG(),LIC=()=>Math.max(0,0.05-3*SIG()),F7=()=>S7.get()/SN.get();
+const PTS=()=>DIAS.map((q,i)=>i==6?F7():q/200);
+MIS.def(()=>[
+ ['Monte o gráfico da Fio de Ouro: <b>200</b> camisas por dia e <b>22</b> defeituosas no 7º dia.',()=>SN.get()==200&&S7.get()==22,'22 ÷ 200 = 0,11, acima do limite de 0,096: causa especial.',()=>'Agora o 7º dia vale '+D3(F7())+'.'],
+ ['Com 200 camisas, ache o <b>maior</b> número de defeituosas do 7º dia que ainda fica <b>dentro</b> do limite.',()=>SN.get()==200&&S7.get()==19,'19 ÷ 200 = 0,095, abaixo de 0,096. Com 20, a fração é 0,10 e fica fora.',()=>F7()>LSC()?'Agora o ponto está fora: diminua.':'Agora está dentro. Será que cabe mais um?'],
+ ['Mude a amostra para <b>800</b> camisas por dia e veja o limite superior.',()=>SN.get()==800,'√(0,0475 ÷ 800) ≈ 0,0077; 0,05 + 3 × 0,0077 ≈ 0,073: amostras maiores, limites mais apertados.',()=>'Agora o limite superior é '+D3(LSC())+'.']]);
+function draw(){const W=340,H=210,x0=40,y0=170,w=262,h=146,mx=Math.max(0.15,F7()*1.1),X=i=>x0+w*(i+0.5)/10,Y=p=>y0-h*Math.min(p,mx)/mx;let s=RC(0,0,W,H,'#fff','rx="10"');
+ for(let k=0;k<=5;k++){const v=mx*k/5;s+=LN(x0,Y(v),x0+w,Y(v),'#EEF2F6',1)+TX(x0-4,Y(v)+3,D3(v),{fs:7,a:'end',c:'#6B7280',w:400});}
+ s+=LN(x0,Y(LSC()),x0+w,Y(LSC()),'#D9452F',1.5,'5 3')+TX(x0+w,Y(LSC())-4,'LSC '+D3(LSC()),{fs:9,a:'end',c:'#D9452F'});
+ s+=LN(x0,Y(0.05),x0+w,Y(0.05),'#15803D',1.5)+TX(x0+w,Y(0.05)-4,'p̄ 0,05',{fs:9,a:'end',c:'#15803D'});
+ s+=LN(x0,Y(LIC()),x0+w,Y(LIC()),'#D9452F',1.5,'5 3')+TX(x0+w,Y(LIC())-4,'LIC '+D3(LIC()),{fs:9,a:'end',c:'#D9452F'});
+ const p=PTS();s+=PL(p.map((v,i)=>[X(i),Y(v)]),'#2E5AA8',1.5);
+ p.forEach((v,i)=>{const fora=v>LSC()||v<LIC();s+=CIR(X(i),Y(v),fora?5:3.5,fora?'#D9452F':'#2E5AA8')+TX(X(i),y0+14,(i+1)+'º',{fs:8,c:'#6B7280',w:400});});
+ s+=TX(16,H-8,'os outros dias ficam com as frações da Fio de Ouro',{fs:8,a:'start',c:'#6B7280',w:400});
+ s+=TX(16,16,'fração defeituosa por dia',{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=D3(F7());$('k2').textContent=D3(LSC());$('k3').textContent=D3(LIC());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
