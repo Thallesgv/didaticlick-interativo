@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O custo do funcionário · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O custo do funcionário</h1></header>
+<main>
+<div class="card"><h2>Custo = bruto + FGTS + provisões</h2><p class="muted" style="margin-top:0">Mude o salário bruto e a alíquota do FGTS (arraste ou use − e +). A barra empilha o salário, o FGTS, o 13º (1/12), as férias com 1/3 e o FGTS das provisões.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Salário bruto</b><input type="range"><span></span></div><div class="sl" id="sf"><b>FGTS</b><input type="range"><span></span></div><div class="kpi"><div>FGTS do mês<b id="k1"></b></div><div>Custo total<b id="k2"></b></div><div class="o">Fator de custo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const SS=SL('ss',1620,8000,10,2410,()=>draw(),v=>fmt(v)),SF=SL('sf',2,8,1,8,()=>draw(),v=>v+' %');
+function K(s,f){const fg=C2(s*f/100),d=C2(s/12),fe=C2(s/12*4/3),fp=C2((d+fe)*f/100);return {fg,d,fe,fp,t:C2(s+fg+d+fe+fp)};}const cur=()=>K(SS.get(),SF.get());
+MIS.def(()=>[
+ ['Monte o custo da Marlene: <b>R$ 2 410</b>, FGTS de <b>8 %</b>.',()=>SS.get()==2410&&SF.get()==8,'2 410 + 192,80 + 200,83 + 267,78 + 37,49 = 3 108,90: fator 1,29.',()=>'Agora o custo é '+RS(cur().t)+'.'],
+ ['Com FGTS de 8 %, ache o salário (de 10 em 10) cujo custo fica <b>mais perto de R$ 5 000</b>.',()=>SF.get()==8&&SS.get()==3880,'5 000 ÷ 1,29 ≈ 3 876: com 3 880, o custo é 5 005,20; com 3 870, 4 992,30.',()=>'Agora o custo é '+RS(cur().t)+'.'],
+ ['Veja o fator de custo de um <b>aprendiz</b>, que tem FGTS de <b>2 %</b>.',()=>SF.get()==2,'Fator ≈ 1,22: o FGTS menor baixa o custo em cerca de 7 pontos.',()=>'Agora o fator é '+vg(Math.round(cur().t/SS.get()*1000)/1000)+'.']]);
+function draw(){const c=cur(),W=340,H=170,x0=16,w=308;let s=RC(0,0,W,H,'#fff','rx="10"'),x=x0;
+ const P=[['salário',SS.get(),'#2E5AA8'],['FGTS',c.fg,ORANGE],['13º',c.d,'#15803D'],['férias + 1/3',c.fe,'#7C5CBF'],['FGTS provisões',c.fp,'#FBB57A']];
+ P.forEach(([n,v,col],i)=>{const ww=w*v/c.t;s+=RC(x,20,ww,36,col,'stroke="#fff"');x+=ww;const xl=16+(i%3)*108,yl=78+Math.floor(i/3)*22;s+=RC(xl,yl-9,10,10,col)+TX(xl+14,yl,n+': '+F2(v),{fs:9,a:'start'});});
+ s+=TX(16,H-16,'custo ÷ bruto = '+F2(c.t)+' ÷ '+F2(SS.get())+' ≈ '+vg(Math.round(c.t/SS.get()*1000)/1000),{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=RS(c.fg);$('k2').textContent=RS(c.t);$('k3').textContent=vg(Math.round(c.t/SS.get()*1000)/1000);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

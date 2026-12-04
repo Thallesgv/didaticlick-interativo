@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O contracheque · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O contracheque</h1></header>
+<main>
+<div class="card"><h2>Líquido = proventos − descontos</h2><p class="muted" style="margin-top:0">Mude o salário, as horas extras e os dias úteis e de descanso do mês (arraste ou use − e +). As barras mostram os proventos (verde), os descontos (vermelho) e o líquido (azul). Sem dependentes.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Salário</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Horas extras (50 %)</b><input type="range"><span></span></div><div class="sl" id="su"><b>Dias úteis</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Domingos e feriados</b><input type="range"><span></span></div><div class="kpi"><div>Bruto<b id="k1"></b></div><div>Descontos<b id="k2"></b></div><div class="o">Líquido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const SS=SL('ss',1620,8000,10,2200,()=>draw(),v=>fmt(v)),SH=SL('sh',0,48,1,12,()=>draw(),v=>v+' h'),SU=SL('su',20,27,1,24,()=>draw(),v=>v),SD=SL('sd',4,9,1,4,()=>draw(),v=>v);
+function C(s,h){const he=C2(s/220*1.5*h),dsr=C2(he/SU.get()*SD.get()),b=C2(s+he+dsr),r=IR(b,0);return {he,dsr,b,i:r.i,ir:r.f,l:C2(b-r.i-r.f)};}
+const cur=()=>C(SS.get(),SH.get());
+MIS.def(()=>[
+ ['Monte o contracheque de fevereiro da Marlene: salário <b>2 200</b>, <b>12</b> horas extras, <b>24</b> dias úteis e <b>4</b> domingos.',()=>SS.get()==2200&&SH.get()==12&&SU.get()==24&&SD.get()==4,'Bruto 2 410,00; INSS 192,59; líquido 2 217,41.',()=>'Agora o líquido é '+RS(cur().l)+'.'],
+ ['Sem horas extras, ache o <b>menor salário</b> (de 10 em 10) com líquido acima de <b>R$ 3 000</b>.',()=>SH.get()==0&&C(SS.get(),0).l>3000&&C(SS.get()-10,0).l<=3000,'R$ 3 290: o INSS de 283,40 deixa 3 006,60. Com 3 280, o líquido é 2 997,80.',()=>'Agora: salário '+fmt(SS.get())+', líquido '+RS(C(SS.get(),SH.get()).l)+'.'],
+ ['Volte ao salário de <b>2 200</b> e ao fevereiro (24 e 4). Ache o <b>menor número</b> de horas extras que deixa o bruto acima de <b>R$ 2 600</b>.',()=>SS.get()==2200&&SU.get()==24&&SD.get()==4&&cur().b>2600&&C(2200,SH.get()-1).b<=2600,'23 horas: 345 de horas extras + 57,50 de DSR = bruto de 2 602,50.',()=>'Agora o bruto é '+RS(cur().b)+'.']]);
+function draw(){const c=cur(),W=340,H=200,mx=Math.max(c.b,1),w=180,x0=96;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const pv=[[SS.get(),'salário'],[c.he,'horas extras'],[c.dsr,'DSR']],cs=['#15803D','#4CAF7A','#9AD3AE'];let x=x0;
+ s+=TX(x0-6,32,'proventos',{fs:10,a:'end',c:'#15803D'});pv.forEach(([v,n],i)=>{const ww=w*v/mx;s+=RC(x,18,ww,24,cs[i]);x+=ww;});s+=TX(x0+w+4,35,F2(c.b),{fs:9,a:'start',c:'#15803D'});
+ s+=TX(x0-6,72,'descontos',{fs:10,a:'end',c:'#D9452F'});s+=RC(x0,58,w*c.i/mx,24,'#D9452F')+RC(x0+w*c.i/mx,58,w*c.ir/mx,24,'#F2A091');s+=TX(x0+w*(c.i+c.ir)/mx+4,75,F2(C2(c.i+c.ir)),{fs:9,a:'start',c:'#D9452F'});
+ s+=TX(x0-6,112,'líquido',{fs:10,a:'end',c:'#2E5AA8'});s+=RC(x0,98,w*c.l/mx,24,'#2E5AA8');s+=TX(x0+w*c.l/mx+4,115,F2(c.l),{fs:9,a:'start',c:'#2E5AA8'});
+ s+=TX(16,148,'horas extras: '+F2(c.he)+' · DSR: '+F2(c.dsr),{fs:9,a:'start',c:'#6B7280',w:400})+TX(16,166,'INSS: '+F2(c.i)+' · imposto de renda: '+F2(c.ir),{fs:9,a:'start',c:'#6B7280',w:400});
+ s+=TX(16,184,'salário-hora: '+F2(C2(SS.get()/220))+' · hora extra: '+F2(C2(SS.get()/220*1.5)),{fs:9,a:'start',c:'#6B7280',w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=RS(c.b);$('k2').textContent=RS(c.i+c.ir);$('k3').textContent=RS(c.l);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

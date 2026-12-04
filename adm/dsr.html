@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O DSR das horas extras · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O DSR das horas extras</h1></header>
+<main>
+<div class="card"><h2>DSR = horas extras ÷ dias úteis × domingos e feriados</h2><p class="muted" style="margin-top:0">Mude o número de dias do mês, os feriados (que caem em dias de semana) e o valor das horas extras (arraste ou use − e +). O calendário começa num domingo: azul é dia útil, vermelho é descanso.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Dias do mês</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Feriados</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Horas extras do mês (R$)</b><input type="range"><span></span></div><div class="kpi"><div>Dias úteis<b id="k1"></b></div><div>Domingos e feriados<b id="k2"></b></div><div class="o">DSR<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const SM=SL('sm',28,31,1,28,()=>draw(),v=>v),SF=SL('sf',0,4,1,0,()=>draw(),v=>v),SV=SL('sv',0,600,10,180,()=>draw(),v=>fmt(v));
+const FER=[3,12,21,25];const dom=d=>(d-1)%7==0,fer=d=>FER.slice(0,SF.get()).includes(d);
+const DES=()=>{let k=0;for(let d=1;d<=SM.get();d++)if(dom(d)||fer(d))k++;return k;},UT=()=>SM.get()-DES(),DSR=()=>C2(SV.get()/UT()*DES());
+MIS.def(()=>[
+ ['Monte o fevereiro da Marlene: <b>28</b> dias, sem feriados, R$ <b>180</b> de horas extras.',()=>SM.get()==28&&SF.get()==0&&SV.get()==180,'24 dias úteis, 4 domingos: 180 ÷ 24 × 4 = 30.',()=>'Agora o DSR é '+RS(DSR())+'.'],
+ ['Com 28 dias e R$ 180, faça o DSR passar de <b>R$ 40</b> só pondo feriados.',()=>SM.get()==28&&SV.get()==180&&DSR()>40,'Com 2 feriados: 22 úteis e 6 de descanso, 180 ÷ 22 × 6 ≈ 49,09. Com 1, ainda 39,13.',()=>'Agora o DSR é '+RS(DSR())+'.'],
+ ['Em fevereiro (28 dias, sem feriados), ache o valor de horas extras que dá DSR de <b>R$ 50</b>.',()=>SM.get()==28&&SF.get()==0&&SV.get()==300,'300 ÷ 24 × 4 = 50, ou seja, 20 horas de R$ 15.',()=>'Agora o DSR é '+RS(DSR())+'.']]);
+function draw(){const W=340,n=SM.get(),rows=Math.ceil(n/7),s0=34,H=60+rows*s0+40;let s=RC(0,0,W,H,'#fff','rx="10"');
+ ['dom','seg','ter','qua','qui','sex','sáb'].forEach((t,j)=>{s+=TX(30+j*s0+s0/2,30,t,{fs:9,c:j==0?'#D9452F':'#6B7280'});});
+ for(let d=1;d<=n;d++){const i=Math.floor((d-1)/7),j=(d-1)%7,x=30+j*s0,y=38+i*s0,r=dom(d)||fer(d);s+=RC(x+2,y+2,s0-4,s0-4,r?'#F9DEDA':'#DCE6F7','stroke="'+(r?'#D9452F':'#2E5AA8')+'" rx="4"')+TX(x+s0/2,y+s0/2+4,d+(fer(d)?'*':''),{fs:10,c:r?'#D9452F':'#2E5AA8'});}
+ s+=TX(16,H-14,F2(SV.get())+' ÷ '+UT()+' × '+DES()+' = '+RS(DSR())+(SF.get()?'   (* feriado)':''),{fs:11,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=UT();$('k2').textContent=DES();$('k3').textContent=RS(DSR());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
