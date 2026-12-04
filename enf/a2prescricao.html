@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A prescrição · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A prescrição</h1></header>
+<main>
+<div class="card"><h2>Da prescrição à seringa</h2><p class="muted" style="margin-top:0">Escolha a dose prescrita, a concentração e o volume da ampola (arraste ou use − e +). A conta aparece passo a passo: converter para mg, volume = dose ÷ concentração, quantas ampolas abrir e a menor seringa que cabe o volume. Os números são de treino: quem decide a dose é quem prescreve.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Dose prescrita</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Concentração da ampola</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Volume da ampola</b><input type="range"><span></span></div><div class="kpi"><div>Volume a aspirar<b id="k1"></b></div><div>Ampolas<b id="k2"></b></div><div class="o">Seringa<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CZ='#6B7280';
+const SRG=[{cap:1,sub:0.01,num:0.1},{cap:5,sub:0.2,num:1},{cap:10,sub:0.2,num:1},{cap:20,sub:1,num:5},{cap:60,sub:1,num:10}];
+function seringa(x,y,L,h,S,v){const f=Math.min(1,v/S.cap);let s=RC(x,y,L,h,'#F3F8FB','stroke="#9FB4C4" stroke-width="2"')+RC(x,y+3,L*f,h-6,ORANGE);
+ s+=RC(x+L*f,y+1,5,h-2,CZ)+LN(x+L*f+5,y+h/2,x+L+16,y+h/2,CZ,3)+RC(x+L+16,y-5,5,h+10,CZ)+LN(x,y+h/2,x-14,y+h/2,CZ,1.5);
+ const n=Math.round(S.cap/S.sub);for(let k=0;k<=n;k++){const xx=x+L*k/n,val=k*S.sub,big=Math.abs(val/S.num-Math.round(val/S.num))<1e-9;
+  s+=LN(xx,y,xx,y+(big?10:5),NAVY,big?1.2:0.5);if(big)s+=TX(xx,y-5,vg(Math.round(val*100)/100),{fs:8.5});}
+ return s;}
+const CC=[4,10,50,100,250,500],AV=[1,2,5,10];const f=()=>draw();
+const SD=SL('sd',50,4000,50,1000,f,v=>v>=1000?vg(v/1000)+' g':v+' mg'),SC=SL('sc',0,5,1,5,f,v=>CC[v]+' mg/mL'),SA=SL('sa',0,3,1,1,f,v=>AV[v]+' mL');
+const VOL=()=>SD.get()/CC[SC.get()],AMP=()=>Math.ceil(VOL()/AV[SA.get()]-1e-9),SR=()=>SRG.find(o=>o.cap>=VOL()-1e-9);
+MIS.def(()=>[
+ ['Prepare <b>dipirona 1 g</b> com ampola de <b>500 mg/mL</b> e <b>2 mL</b>.',()=>SD.get()==1000&&CC[SC.get()]==500&&AV[SA.get()]==2,'1 g = 1 000 mg. 1 000 ÷ 500 = 2 mL: uma ampola inteira, na seringa de 5 mL.',()=>'Agora: '+vg(r2n(VOL()))+' mL.'],
+ ['Agora prepare <b>0,5 g</b> da mesma dipirona.',()=>SD.get()==500&&CC[SC.get()]==500,'0,5 g = 500 mg. 500 ÷ 500 = 1 mL: meia ampola, na seringa de 1 mL.',()=>'Agora: dose de '+SD.get()+' mg.'],
+ ['Escolha uma dose que precise de <b>mais de uma ampola</b>.',()=>AMP()>=2,'Ampolas = volume ÷ volume da ampola, arredondando para cima: não se abre meia ampola a menos.',()=>'Agora: '+AMP()+' ampola(s).']]);
+const r2n=x=>Math.round(x*100)/100;
+function draw(){const W=340,H=300,d=SD.get(),c=CC[SC.get()],v=VOL(),sr=SR();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const L=[['Converter',(d>=1000?vg(d/1000)+' g = '+vg(d/1000)+' × 1 000 = ':'')+fmt(d)+' mg'],['Calcular',fmt(d)+' ÷ '+c+' = '+vg(r2n(v))+' mL'+(Math.abs(v-r2n(v))>1e-9?' (arredondado)':'')],
+  ['Ampolas',vg(r2n(v))+' ÷ '+AV[SA.get()]+' mL → '+AMP()+' ampola(s)'],['Seringa',sr?'a menor que cabe: '+sr.cap+' mL':'mais de 60 mL: usar bomba ou bolsa'],['Conferir',vg(r2n(v))+' × '+c+' = '+fmt(Math.round(v*c))+' mg']];
+ L.forEach(([a,b],i)=>{const y=30+i*30;s+=RC(14,y-15,74,22,i==1?ORANGE:NAVY,'rx="5"')+TX(51,y,a,{fs:9.5,c:'#fff'})+TX(96,y,b,{fs:10.5,a:'start',c:i==1?ORANGE:NAVY});});
+ if(sr)s+=seringa(30,214,260,34,sr,v);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(r2n(v))+' mL';$('k2').textContent=AMP();$('k3').textContent=sr?sr.cap+' mL':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

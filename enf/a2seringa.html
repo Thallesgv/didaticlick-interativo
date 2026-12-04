@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A seringa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A seringa</h1></header>
+<main>
+<div class="card"><h2>A régua da seringa</h2><p class="muted" style="margin-top:0">Escolha a seringa e mexa no volume (arraste ou use − e +). A escala é a do catálogo de um hospital universitário: a de 1 mL marca de 0,01 em 0,01; as de 5 e 10 mL, de 0,2 em 0,2; as de 20 e 60 mL, de 1 em 1. Valor do risco = diferença entre dois números ÷ espaços entre eles.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Seringa</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Volume</b><input type="range"><span></span></div><div class="kpi"><div>Valor de cada risco<b id="k1"></b></div><div>Leitura<b id="k2"></b></div><div class="o">Dá para medir?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CZ='#6B7280';
+const SRG=[{cap:1,sub:0.01,num:0.1},{cap:5,sub:0.2,num:1},{cap:10,sub:0.2,num:1},{cap:20,sub:1,num:5},{cap:60,sub:1,num:10}];
+function seringa(x,y,L,h,S,v){const f=Math.min(1,v/S.cap);let s=RC(x,y,L,h,'#F3F8FB','stroke="#9FB4C4" stroke-width="2"')+RC(x,y+3,L*f,h-6,ORANGE);
+ s+=RC(x+L*f,y+1,5,h-2,CZ)+LN(x+L*f+5,y+h/2,x+L+16,y+h/2,CZ,3)+RC(x+L+16,y-5,5,h+10,CZ)+LN(x,y+h/2,x-14,y+h/2,CZ,1.5);
+ const n=Math.round(S.cap/S.sub);for(let k=0;k<=n;k++){const xx=x+L*k/n,val=k*S.sub,big=Math.abs(val/S.num-Math.round(val/S.num))<1e-9;
+  s+=LN(xx,y,xx,y+(big?10:5),NAVY,big?1.2:0.5);if(big)s+=TX(xx,y-5,vg(Math.round(val*100)/100),{fs:8.5});}
+ return s;}
+const f=()=>draw();const SS=SL('ss',0,4,1,1,f,v=>SRG[v].cap+' mL'),SV=SL('sv',0,60,0.01,2.6,f,v=>vg(v)+' mL');
+const S=()=>SRG[SS.get()],V=()=>Math.round(SV.get()*100)/100,EXATO=()=>{const k=V()/S().sub;return Math.abs(k-Math.round(k))<1e-6;};
+MIS.def(()=>[
+ ['Ponha <b>2,6 mL</b> na seringa de <b>5 mL</b>. Em que risco depois do 2 para o êmbolo?',()=>S().cap==5&&V()==2.6,'Cada risco vale (3 − 2) ÷ 5 = 0,2 mL. 2,6 = 2 + 3 × 0,2: o 3º risco depois do 2.',()=>'Agora: '+vg(V())+' mL na de '+S().cap+' mL.'],
+ ['Escolha a seringa de <b>20 mL</b> e ache quanto vale cada risco.',()=>S().cap==20,'Entre 10 e 15 há 5 espaços: (15 − 10) ÷ 5 = 1 mL por risco.',()=>'Agora: seringa de '+S().cap+' mL.'],
+ ['Tente pôr <b>0,54 mL</b> na seringa de <b>5 mL</b>. Dá? Qual seringa resolve?',()=>S().cap==5&&V()==0.54,'0,54 fica entre os riscos 0,4 e 0,6: a de 5 mL não mede. A de 1 mL marca centésimos e mede 0,54.',()=>'Agora: '+vg(V())+' mL na de '+S().cap+' mL.']]);
+function draw(){const W=340,H=230,s0=S(),v=V();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=TX(W/2,26,'seringa de '+s0.cap+' mL · número de '+vg(s0.num)+' em '+vg(s0.num)+' · risco de '+vg(s0.sub)+' mL',{fs:10.5});
+ s+=seringa(30,70,260,40,s0,v);
+ let msg,cor=NAVY;if(v>s0.cap+1e-9){msg='Não cabe: a seringa vai só até '+s0.cap+' mL.';cor='#B91C1C';}
+ else if(!EXATO()){const a=Math.floor(v/s0.sub+1e-9)*s0.sub,b=a+s0.sub;msg='Fica entre os riscos '+vg(Math.round(a*100)/100)+' e '+vg(Math.round(b*100)/100)+': esta seringa não mede '+vg(v)+' mL.';cor='#B91C1C';}
+ else{const nb=Math.floor(v/s0.num+1e-9)*s0.num,k=Math.round((v-nb)/s0.sub);msg=vg(v)+' mL = '+vg(Math.round(nb*100)/100)+(k?' + '+k+' × '+vg(s0.sub):'')+(k?' ('+k+'º risco depois do '+vg(Math.round(nb*100)/100)+')':' (um número da escala)');cor=ORANGE;}
+ s+=TX(W/2,160,msg,{fs:10.5,c:cor});
+ s+=TX(W/2,190,'valor do risco = '+vg(s0.num)+' ÷ '+Math.round(s0.num/s0.sub)+' espaços = '+vg(s0.sub)+' mL',{fs:10,c:CZ,w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(s0.sub)+' mL';$('k2').textContent=vg(v)+' mL';$('k3').textContent=v>s0.cap+1e-9?'não cabe':EXATO()?'sim':'não: entre dois riscos';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
