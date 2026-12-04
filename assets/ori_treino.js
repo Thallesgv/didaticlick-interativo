@@ -479,5 +479,53 @@ const ORI_LIV = (() => {
         },
       },
     },
+    ori_b4: {
+      T: ['Os ângulos de um vinco', 'Os axiomas de Huzita-Hatori', 'O teorema de Maekawa', 'O teorema de Kawasaki', 'Dividir em 3 sem régua', 'Origami na engenharia'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = 2 * R(10, 85); return { q: `Um ângulo de <b>${a}°</b> é dobrado ao meio (bissetriz). Quanto mede cada parte, em graus?`, a: a / 2, exp: `${a} ÷ 2 = ${a / 2}°.` }; }
+          if (t == 1) { const k = R(1, 4); let v = 90; const l = [90]; for (let i = 0; i < k; i++) { v /= 2; l.push(v); }
+            return { q: `Partindo de um canto de 90°, faça <b>${k}</b> bissetriz(es) seguidas. Quanto mede o ângulo final?`, a: v, tol: .001, exp: l.map(fmt).join(' → ') + '.' }; }
+          const a = R(20, 90), b = R(20, 150 - a); return { q: `Um triângulo de papel tem ângulos de <b>${a}°</b> e <b>${b}°</b>. Quanto mede o terceiro?`, a: 180 - a - b, exp: `180 − ${a} − ${b} = ${180 - a - b}°.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const it = P([['leve um ponto sobre outro', '2'], ['leve uma reta sobre outra', '3'], ['passe por dois pontos', '1'], ['passe por um ponto, perpendicular a uma reta', '4'], ['leve p1 sobre a reta 1 e p2 sobre a reta 2', '6']]);
+            return { q: `Qual axioma diz que existe uma dobra que <b>${it[0]}</b>?`, opts: ['1', '2', '3', '4', '6'], a: it[1], exp: `É o axioma ${it[1]}.` }; }
+          if (t == 1) { const a = R(1, 10), b = a + 2 * R(1, 8); return { q: `Numa tira, p1 está em <b>${a} cm</b> e p2 em <b>${b} cm</b>. Onde fica a dobra que leva p1 sobre p2 (em cm)?`, a: (a + b) / 2, exp: `No meio: (${a} + ${b}) ÷ 2 = ${(a + b) / 2} cm.` }; }
+          const tr = P([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15]]);
+          return { q: `Axioma 5: p1 está a <b>${tr[2]} cm</b> de p2, e p2 está a <b>${tr[0]} cm</b> da reta. A que distância do pé da perpendicular p1 vai parar (em cm)?`, a: tr[1],
+            exp: `${tr[0]}² + x² = ${tr[2]}²: ${tr[0] ** 2} + x² = ${tr[2] ** 2}; x² = ${tr[1] ** 2}; x = ${tr[1]}.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const V = R(1, 6), d = P([2, -2, 0, 4]), M = Math.max(0, V + d), ok = Math.abs(M - V) == 2;
+            return { q: `Um vértice tem <b>${M}</b> montanha(s) e <b>${V}</b> vale(s). Ele obedece ao teorema de Maekawa?`, opts: ['sim', 'não'], a: ok ? 'sim' : 'não', exp: `M − V = ${M} − ${V} = ${M - V}. ${ok ? 'A diferença é 2.' : 'Precisava ser 2 ou −2.'}` }; }
+          if (t == 1) { const n = 2 * R(2, 6); return { q: `Um vértice plano tem <b>${n}</b> vincos e mais montanhas que vales. Quantas montanhas?`, a: n / 2 + 1, exp: `M + V = ${n} e M − V = 2: 2M = ${n + 2}, M = ${n / 2 + 1}.` }; }
+          const n = R(3, 11); return { q: `Um vértice de um modelo plano pode ter <b>${n}</b> vincos?`, opts: ['sim', 'não'], a: n % 2 ? 'não' : 'sim', exp: n % 2 ? 'Não: M + V é sempre par.' : 'Sim: o número é par.' };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const a1 = R(30, 150), a2 = R(30, 150), a3 = 180 - a1; return { q: `Um vértice de 4 vincos tem, em ordem, <b>${a1}°, ${a2}° e ${a3}°</b>. Quanto deve medir o 4º ângulo?`, a: 180 - a2,
+            exp: `Ímpares: ${a1} + ${a3} = 180 ✓. Pares: ${a2} + α4 = 180, α4 = ${180 - a2}°.` }; }
+          const a = R(40, 140), b = R(40, 140), c = P([180 - a, 180 - a + 10, 180 - a - 10]), d = 360 - a - b - c, ok = a + c == 180;
+          return { q: `O vértice <b>${a}°, ${b}°, ${c}°, ${d}°</b> obedece ao teorema de Kawasaki?`, opts: ['sim', 'não'], a: ok ? 'sim' : 'não', exp: `Ímpares: ${a} + ${c} = ${a + c}. ${ok ? 'Dá 180°.' : 'Precisava dar 180°.'}` };
+        },
+        5: () => {
+          const t = R(0, 1);
+          if (t == 0) { const L = 3 * R(4, 12); return { q: `Dobra de Haga num quadrado de <b>${L} cm</b>, com P no meio da borda de cima. Quanto mede DQ (em cm)?`, a: L * 2 / 3, exp: `DQ = 2/3 do lado: ${L} × 2 ÷ 3 = ${L * 2 / 3} cm.` }; }
+          const s = P([[1, 5], [1, 4], [1, 3], [1, 2], [2, 3], [3, 4]]), num = 2 * s[0], den = s[0] + s[1], g = (a, b) => b ? g(b, a % b) : a, k = g(num, den);
+          return { q: `Dobra de Haga com PC = <b>${s[0]}/${s[1]}</b> do lado. Que fração do lado é DQ?`, a: `${num / k}/${den / k}`, opts: E([...new Set([`${num / k}/${den / k}`, `${s[0]}/${s[1] + 1}`, `${s[1] - s[0]}/${s[1]}`, '2/3', '1/2'])]),
+            exp: `DQ = 2s ÷ (1 + s) = (${2 * s[0]}/${s[1]}) ÷ (${den}/${s[1]}) = ${num}/${den} = ${num / k}/${den / k}.` };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const f = P([10, 20, 25, 50]), a = f * R(2, 8), b = f * R(2, 8); return { q: `Um painel de <b>${a} cm × ${b} cm</b> é dobrado no padrão Miura em faixas de <b>${f} cm</b>. Quantos paralelogramos ele tem?`, a: (a / f) * (b / f),
+            exp: `${a} ÷ ${f} = ${a / f} e ${b} ÷ ${f} = ${b / f}: ${a / f} × ${b / f} = ${(a / f) * (b / f)}.` }; }
+          const a1 = R(55, 85); return { q: `Num vértice do Miura, α1 = <b>${a1}°</b> e α2 = α3. Quanto mede α2?`, a: 180 - a1, exp: `Kawasaki: α3 = 180 − ${a1} = ${180 - a1}°; α2 = α3.` };
+        },
+      },
+    },
   };
 })();
