@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A senha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A senha</h1></header>
+<main>
+<div class="card"><h2>Cores e algarismos</h2><p class="muted" style="margin-top:0">Escolha quantas cores, quantas casas e quantas opções por casa a senha tem, e se os algarismos podem repetir (arraste ou use − e +). O painel mostra uma senha de exemplo e a conta do total. Regra: com repetição, n × n × ... = n<sup>k</sup>.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Cores</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Casas</b><input type="range"><span></span></div><div class="sl" id="so"><b>Opções por casa</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Pode repetir?</b><input type="range"><span></span></div><div class="kpi"><div>Senhas<b id="k1"></b></div><div>Por cor<b id="k2"></b></div><div class="o">A conta<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C',LARJ='#F97316',AZC='#3B82F6';
+const TEC=['Jonas','Bete','Caio','Lia','Rui','Ana','Davi','Gil'],ENF=['Cláudia','Paulo','Rosa','Tânia'],LET='ABCDE';
+const FAT=n=>n<=1?1:n*FAT(n-1),ARR=(n,p)=>p>n?0:FAT(n)/FAT(n-p),CMB=(n,p)=>p>n?0:Math.round(ARR(n,p)/FAT(p));
+const GRUPOS=(n,p)=>{const r=[],g=[];(function rec(i){if(g.length==p){r.push(g.slice());return;}for(let k=i;k<n;k++){g.push(k);rec(k+1);g.pop();}})(0);return r;};
+const PERMS=a=>a.length<=1?[a.slice()]:a.flatMap((x,i)=>PERMS(a.filter((_,j)=>j!=i)).map(r=>[x].concat(r)));
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),INP=id=>$(id).querySelector('input'),ROT=(id,t)=>{$(id).querySelector('b').textContent=t;},VIS=(id,v)=>{$(id).style.display=v?'':'none';};
+const LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const COR=[[VERM,'vermelho'],[LARJ,'laranja'],[AMAR,'amarelo'],[VERDE,'verde'],[AZC,'azul']];
+const f=()=>draw();const SC=SL('sc',1,5,1,3,f,v=>v),SK=SL('sk',1,7,1,2,f,v=>v),SO=SL('so',2,10,1,10,f,v=>v+' (0 a '+(v-1)+')'),SR=SL('sr',0,1,1,1,f,v=>v?'sim':'não');
+const CASA=()=>{const k=SK.get(),o=SO.get(),r=SR.get(),a=[];for(let i=0;i<k;i++)a.push(r?o:Math.max(0,o-i));return a;},PC=()=>CASA().reduce((a,b)=>a*b,1),TOT=()=>SC.get()*PC();
+MIS.def(()=>[
+ ['Monte a senha do pronto-socorro: <b>5 cores</b>, <b>3 casas</b> de 0 a 9, podendo repetir.',()=>SC.get()==5&&SK.get()==3&&SO.get()==10&&SR.get()==1,'5 × 10 × 10 × 10 = 5 000 senhas.',()=>'Agora: '+fmt(TOT())+'.'],
+ ['Com 5 cores e algarismos de 0 a 9 que repetem, ache o <b>menor número de casas</b> que passa de 1 milhão.',()=>SC.get()==5&&SO.get()==10&&SR.get()==1&&SK.get()==6,'5 × 10⁵ = 500 000 não passa; 5 × 10⁶ = 5 000 000 passa.',()=>'Agora: '+fmt(TOT())+'.'],
+ ['Com 3 casas de 0 a 9, <b>desligue a repetição</b> e compare.',()=>SK.get()==3&&SO.get()==10&&SR.get()==0,'10 × 9 × 8 = 720 por cor, em vez de 1 000: 280 números tinham algarismo repetido.',()=>'Agora: '+fmt(PC())+' por cor.']]);
+function draw(){const c=SC.get(),k=SK.get(),o=SO.get(),r=SR.get(),cs=CASA(),W=340,H=210;let s=RC(0,0,W,H,'#fff','rx="10"');
+ let sd=c*31+k*17+o*7+r;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
+ const ci=Math.floor(rnd()*c),dg=[];for(let i=0;i<k;i++){let x;do{x=Math.floor(rnd()*o);}while(!r&&dg.includes(x)&&dg.length<o);dg.push(x);}
+ const bw=Math.min(36,(W-110)/k);let x=(W-(60+k*(bw+6)))/2;
+ s+=RC(x,40,54,50,COR[ci][0],'rx="6"')+TX(x+27,70,COR[ci][1],{fs:8,c:'#fff'});x+=60;
+ cs.forEach((v,i)=>{s+=RC(x,40,bw,50,'#fff','rx="6" stroke="'+NAVY+'" stroke-width="1.5"')+TX(x+bw/2,72,!r&&o<k?'—':dg[i],{fs:18,c:NAVY})+TX(x+bw/2,106,v,{fs:9,c:ORANGE});x+=bw+6;});
+ for(let i=0;i<c;i++)s+=RC((W-c*18)/2+i*18,118,14,8,COR[i][0],'rx="2"');
+ s+=TX(W/2,150,c+' × '+cs.join(' × ')+' = '+fmt(TOT()),{fs:14,c:ORANGE});
+ s+=TX(W/2,174,r?'com repetição: cada casa tem as '+o+' opções':(o<k?'sem repetição não cabem '+k+' algarismos diferentes':'sem repetição: cada casa tem uma opção a menos'),{fs:10,c:CZ});
+ s+=TX(W/2,24,'exemplo de senha (os números laranja são as opções de cada casa)',{fs:9,c:CZ});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(TOT());$('k2').textContent=fmt(PC());$('k3').textContent=c+' × '+(r?o+SUP(k):cs.join(' × '));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

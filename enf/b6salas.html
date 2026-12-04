@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As salas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>As salas</h1></header>
+<main>
+<div class="card"><h2>Um técnico em cada sala</h2><p class="muted" style="margin-top:0">Escolha quantos técnicos e quantas salas há, e se a mesma pessoa pode ser escolhida de novo (arraste ou use − e +). Cada sala mostra quantas opções tem, e a fórmula se monta. Regra: A(n, p) = n × (n − 1) × ... com p fatores.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Técnicos</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Salas</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Pode repetir?</b><input type="range"><span></span></div><div class="kpi"><div>Distribuições<b id="k1"></b></div><div>A conta<b id="k2"></b></div><div class="o">Fórmula<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C',LARJ='#F97316',AZC='#3B82F6';
+const TEC=['Jonas','Bete','Caio','Lia','Rui','Ana','Davi','Gil'],ENF=['Cláudia','Paulo','Rosa','Tânia'],LET='ABCDE';
+const FAT=n=>n<=1?1:n*FAT(n-1),ARR=(n,p)=>p>n?0:FAT(n)/FAT(n-p),CMB=(n,p)=>p>n?0:Math.round(ARR(n,p)/FAT(p));
+const GRUPOS=(n,p)=>{const r=[],g=[];(function rec(i){if(g.length==p){r.push(g.slice());return;}for(let k=i;k<n;k++){g.push(k);rec(k+1);g.pop();}})(0);return r;};
+const PERMS=a=>a.length<=1?[a.slice()]:a.flatMap((x,i)=>PERMS(a.filter((_,j)=>j!=i)).map(r=>[x].concat(r)));
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),INP=id=>$(id).querySelector('input'),ROT=(id,t)=>{$(id).querySelector('b').textContent=t;},VIS=(id,v)=>{$(id).style.display=v?'':'none';};
+const LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const SAL=[['vermelha',VERM],['laranja',LARJ],['amarela',AMAR],['verde',VERDE],['azul',AZC],['observação',CZ]];
+const f=()=>draw();const SN=SL('sn',1,8,1,4,f,v=>v),SP=SL('sp',1,6,1,2,f,v=>v),SR=SL('sr',0,1,1,0,f,v=>v?'sim':'não');
+const OP=()=>{const n=SN.get(),p=SP.get(),r=SR.get(),o=[];for(let k=0;k<p;k++)o.push(r?n:Math.max(0,n-k));return o;},TOT=()=>OP().reduce((a,b)=>a*b,1);
+MIS.def(()=>[
+ ['Monte o pronto-socorro: <b>5 técnicos, 3 salas</b>, sem repetir.',()=>SN.get()==5&&SP.get()==3&&!SR.get(),'5 × 4 × 3 = 60 distribuições.',()=>'Agora: '+TOT()+'.'],
+ ['Ache técnicos e salas com exatamente <b>20 arranjos</b>, sem repetir.',()=>TOT()==20&&!SR.get(),'A(5, 2) = 5 × 4 = 20.',()=>'Agora: '+TOT()+'.'],
+ ['Faça <b>5 técnicos em 5 salas</b>, sem repetir, e compare com 5!.',()=>SN.get()==5&&SP.get()==5&&!SR.get(),'5 × 4 × 3 × 2 × 1 = 120 = 5!: arranjar todos é permutar.',()=>'Agora: '+TOT()+'.']]);
+function draw(){const W=340,H=220,o=OP(),p=o.length,r=SR.get(),n=SN.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const bw=Math.min(70,(300-(p-1)*16)/p),x0=(W-(p*bw+(p-1)*16))/2;
+ o.forEach((v,k)=>{const x=x0+k*(bw+16);s+=RC(x,50,bw,70,'#fff','rx="8" stroke="'+SAL[k][1]+'" stroke-width="3"');
+  s+=TX(x+bw/2,70,SAL[k][0],{fs:bw<50?7:9,c:NAVY})+TX(x+bw/2,102,v,{fs:20,c:v?ORANGE:VERM});
+  if(k<p-1)s+=TX(x+bw+8,92,'×',{fs:14,c:NAVY});});
+ s+=TX(W/2,28,n+' técnicos, '+p+(p>1?' salas':' sala')+(r?', podendo repetir':', sem repetir'),{fs:11,c:CZ});
+ s+=TX(W/2,156,o.join(' × ')+' = '+fmt(TOT()),{fs:14,c:ORANGE});
+ s+=TX(W/2,184,!r&&p>n?'faltam técnicos: alguma sala fica sem ninguém':(r?'a mesma pessoa em duas salas: não existe no plantão':'cada escolha tira uma pessoa da próxima'),{fs:10,c:!r&&p>n||r?VERM:CZ});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(TOT());$('k2').textContent=o.join(' × ');$('k3').textContent=r?n+SUP(p):'A('+n+', '+p+') = '+n+'! ÷ '+Math.max(0,n-p)+'!';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

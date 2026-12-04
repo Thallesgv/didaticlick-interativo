@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A fila · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A fila</h1></header>
+<main>
+<div class="card"><h2>A ordem das visitas</h2><p class="muted" style="margin-top:0">Escolha quantos leitos a Duda vai visitar e, se quiser, fixe o primeiro (arraste ou use − e +). A árvore abre um galho para cada escolha, as ordens aparecem embaixo e o produto se monta. Regra: n! = n × (n − 1) × ... × 1.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Leitos</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Primeiro leito</b><input type="range"><span></span></div><div class="kpi"><div>Ordens<b id="k1"></b></div><div>A conta<b id="k2"></b></div><div class="o">Fatorial<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',AMAR='#F2C94C',LARJ='#F97316',AZC='#3B82F6';
+const TEC=['Jonas','Bete','Caio','Lia','Rui','Ana','Davi','Gil'],ENF=['Cláudia','Paulo','Rosa','Tânia'],LET='ABCDE';
+const FAT=n=>n<=1?1:n*FAT(n-1),ARR=(n,p)=>p>n?0:FAT(n)/FAT(n-p),CMB=(n,p)=>p>n?0:Math.round(ARR(n,p)/FAT(p));
+const GRUPOS=(n,p)=>{const r=[],g=[];(function rec(i){if(g.length==p){r.push(g.slice());return;}for(let k=i;k<n;k++){g.push(k);rec(k+1);g.pop();}})(0);return r;};
+const PERMS=a=>a.length<=1?[a.slice()]:a.flatMap((x,i)=>PERMS(a.filter((_,j)=>j!=i)).map(r=>[x].concat(r)));
+const SUP=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),INP=id=>$(id).querySelector('input'),ROT=(id,t)=>{$(id).querySelector('b').textContent=t;},VIS=(id,v)=>{$(id).style.display=v?'':'none';};
+const LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const f=()=>draw();const SN=SL('sn',1,5,1,2,f,v=>v),SF=SL('sf',0,5,1,0,f,v=>v==0?'livre':LET[v-1]);
+const TOT=()=>{const n=SN.get();return SF.get()?FAT(n-1):FAT(n);};
+MIS.def(()=>[
+ ['Ache quantas ordens têm <b>3 leitos</b>, com o primeiro livre.',()=>SN.get()==3&&!SF.get(),'3 × 2 × 1 = 6: ABC, ACB, BAC, BCA, CAB, CBA.',()=>'Agora: '+TOT()+' ordens.'],
+ ['Descubra com quantos leitos as ordens passam de <b>100</b>.',()=>SN.get()==5&&!SF.get(),'4! = 24 ainda não; 5! = 120 passa.',()=>'Agora: '+TOT()+' ordens.'],
+ ['Ache quantas ordens de <b>4 leitos começam pelo A</b>.',()=>SN.get()==4&&SF.get()==1,'O A está fixo; sobram 3 leitos: 3! = 6.',()=>'Agora: '+TOT()+' ordens.']]);
+function draw(){const n=SN.get();LIM(SF,'sf',0,n);const fx=SF.get(),W=340,H=260;let s=RC(0,0,W,H,'#fff','rx="10"');
+ let cont=[1];for(let k=1;k<=n;k++)cont.push(k==1&&fx?1:cont[k-1]*(n-k+1));
+ const ly=k=>22+k*(130/n),px=(k,j)=>20+300*(j+0.5)/cont[k];
+ for(let k=1;k<=n;k++){const fil=k==1&&fx?1:n-k+1;for(let j=0;j<cont[k];j++){const pj=Math.floor(j/fil);s+=LN(px(k-1,pj),ly(k-1),px(k,j),ly(k),CL,cont[k]>40?0.5:1);}}
+ for(let k=0;k<=n;k++)for(let j=0;j<cont[k];j++)s+=CIR(px(k,j),ly(k),cont[k]>40?1.6:cont[k]>12?2.5:4,k==0?NAVY:k==n?ORANGE:AZD);
+ for(let k=1;k<=n;k++)s+=TX(334,ly(k)+3,(k==1&&fx?1:n-k+1)+'',{fs:9,a:'end',c:CZ});
+ const L=LET.slice(0,n).split('');let P=PERMS(L);if(fx)P=P.filter(p=>p[0]==LET[fx-1]);
+ const pl=Math.floor(310/((n+1)*5.6)),y=ly(n)+20;for(let l=0;l<2;l++){const ch=P.slice(l*pl,(l+1)*pl);if(!ch.length)break;
+  s+=TX(W/2,y+l*13,ch.map(p=>p.join('')).join(' ')+(l==1&&P.length>2*pl?' …':''),{fs:9,c:NAVY});}
+ const fat=[];for(let k=1;k<=n;k++)fat.push(k==1&&fx?1:n-k+1);
+ s+=TX(W/2,y+38,fat.join(' × ')+' = '+TOT()+' ordens',{fs:13,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=TOT();$('k2').textContent=fat.join(' × ');$('k3').textContent=fx?(n-1)+'! = '+FAT(n-1):n+'! = '+FAT(n);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
