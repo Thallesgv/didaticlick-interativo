@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A tabela · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A tabela</h1></header>
+<main>
+<div class="card"><h2>A tabela dos sinais vitais</h2><p class="muted" style="margin-top:0">Escolha o horário (a linha) e o sinal (a coluna), arrastando ou usando − e +. A linha e a coluna se acendem na tabela do prontuário, e o valor aparece com a faixa do adulto. Faixas: FC 60 a 100 bpm; FR 12 a 20 irpm; temperatura axilar afebril de 35,5 a 36,9 °C.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sl"><b>Horário (linha)</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Sinal (coluna)</b><input type="range"><span></span></div><div class="kpi"><div>Valor<b id="k1"></b></div><div>Faixa do adulto<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const VERDE='#E6F4EA',AMAR='#FFF4D6',ROSA='#FDE2DC',AZC='#DCEBFA',VERM='#B91C1C',CZ='#6B7280';
+const cls=t=>t<35.5?'hipotermia':t<37?'afebril':t<37.8?'subfebril':'febre';
+const v1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',','),v2=x=>vg(Math.round(x*100)/100);
+const HR=['6h','12h','18h'],SN=['Temp. (°C)','FC (bpm)','FR (irpm)','PA (mmHg)','Sat. (%)'];
+const D=[['37,0',88,20,'130 × 80',94],['36,8',84,18,'126 × 78',95],['36,6',80,18,'122 × 76',96]];
+const FX=['afebril: 35,5 a 36,9','60 a 100','12 a 20','ótima: abaixo de 120 × 80','(ver protocolo)'];
+const f=()=>draw();const SLi=SL('sl',0,2,1,0,f,v=>HR[v]),SC=SL('sc',0,4,1,0,f,v=>SN[v]);
+const fora=(l,c)=>c==0?parseFloat(D[l][0].replace(',','.'))>=37:c==1?(D[l][1]<60||D[l][1]>100):c==2?(D[l][2]<12||D[l][2]>20):c==3?true:false;
+let visto=false;
+MIS.def(()=>[
+ ['Ache o <b>pulso das 12h</b>.',()=>SLi.get()==1&&SC.get()==1,'Linha 12h, coluna FC: 84 bpm, dentro da faixa.',()=>'Agora: '+HR[SLi.get()]+', '+SN[SC.get()]+'.'],
+ ['Ache o horário em que a <b>saturação foi 96%</b>.',()=>SC.get()==4&&SLi.get()==2,'18h: 96%.',()=>'Agora a coluna é '+SN[SC.get()]+'.'],
+ ['Ache um sinal que ficou <b>fora da faixa</b> do adulto no dia 17.',()=>{const l=SLi.get(),c=SC.get();return (c==0&&l==0)||c==3;},'Temperatura das 6h (37,0: subfebril) e a pressão, acima de 120 × 80 nos três horários.',()=>'Procure: '+SN[SC.get()]+' às '+HR[SLi.get()]+'.']]);
+function draw(){const W=340,H=230,l=SLi.get(),c=SC.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=10,y0=20,cw=[44,56,52,52,74,50],rh=34;let xs=[x0];cw.forEach(w=>xs.push(xs[xs.length-1]+w));
+ s+=RC(xs[c+1],y0,cw[c+1],rh*4,'#FDE7D3')+RC(x0,y0+rh*(l+1),xs[6]-x0,rh,'#FDE7D3')+RC(xs[c+1],y0+rh*(l+1),cw[c+1],rh,ORANGE,'opacity="0.55"');
+ ['Dia 17'].concat(SN).forEach((t,i)=>s+=TX(xs[i]+cw[i]/2,y0+21,t,{fs:8.5}));
+ for(let i=0;i<3;i++){s+=TX(xs[0]+cw[0]/2,y0+rh*(i+1)+21,HR[i],{fs:10});D[i].forEach((v,j)=>s+=TX(xs[j+1]+cw[j+1]/2,y0+rh*(i+1)+21,String(v),{fs:10}));}
+ for(let i=0;i<=4;i++)s+=LN(x0,y0+rh*i,xs[6],y0+rh*i,'#CBD5E1',1);
+ const val=D[l][c];s+=TX(W/2,y0+rh*4+30,SN[c]+' às '+HR[l]+': '+val,{fs:13,c:ORANGE})+TX(W/2,y0+rh*4+52,'faixa: '+FX[c],{fs:11});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=String(val);$('k2').textContent=FX[c];$('k3').textContent=c==4?'—':fora(l,c)?'fora da faixa':'dentro';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A vírgula · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A vírgula</h1></header>
+<main>
+<div class="card"><h2>A vírgula que vale dez vezes</h2><p class="muted" style="margin-top:0">Escolha um número e a operação (arraste ou use − e +). As casas ficam paradas e os algarismos andam: multiplicar por 10 leva cada algarismo uma casa para a esquerda, o que é o mesmo que a vírgula andar uma casa para a direita. Embaixo, escolha como a dose foi escrita e veja o que um leitor apressado, que não enxerga a vírgula, entende.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Número</b><input type="range"><span></span></div><div class="sl" id="so"><b>Operação</b><input type="range"><span></span></div><div class="sl" id="se"><b>Como a dose foi escrita</b><input type="range"><span></span></div><div class="kpi"><div>Resultado<b id="k1"></b></div><div>A vírgula andou<b id="k2"></b></div><div class="o">Leitor apressado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NS=[0.5,0.25,0.045,1.5,4.8,25,75,8],OP=[['× 10',10],['× 100',100],['× 1 000',1000],['÷ 10',0.1],['÷ 100',0.01],['÷ 1 000',0.001]];
+const ES=[['0,5 mg',0.5,0.5,'certo: zero à esquerda'],[',5 mg',0.5,5,'sem o zero, a vírgula some'],['1 mg',1,1,'certo: inteiro sem vírgula'],['1,0 mg',1,10,'o zero à direita vira dezena'],['10mg',10,100,'o m grudado parece mais zeros']];
+const f=()=>draw();const SN=SL('sn',0,7,1,0,f,v=>vg(NS[v])),SO=SL('so',0,5,1,1,f,v=>OP[v][0]),SE=SL('se',0,4,1,0,f,v=>ES[v][0]);
+const RES=()=>Math.round(NS[SN.get()]*OP[SO.get()][1]*1e6)/1e6;
+MIS.def(()=>[
+ ['Transforme <b>0,5</b> em <b>50</b>.',()=>NS[SN.get()]==0.5&&OP[SO.get()][1]==100,'0,5 × 100 = 50: a vírgula andou duas casas para a direita.',()=>'Agora: '+vg(NS[SN.get()])+' '+OP[SO.get()][0]+' = '+vg(RES())+'.'],
+ ['Transforme <b>25</b> em <b>0,025</b>.',()=>NS[SN.get()]==25&&OP[SO.get()][1]==0.001,'25 ÷ 1 000 = 0,025: três casas para a esquerda, completando com zero.',()=>'Agora: '+vg(RES())+'.'],
+ ['Escolha a dose escrita como <b>1,0 mg</b>. Quantas vezes maior fica para o leitor apressado?',()=>SE.get()==3,'Sem ver a vírgula, 1,0 vira 10: 10 ÷ 1 = 10 vezes a dose. Por isso a regra: inteiro sem ,0.',()=>'Agora: '+ES[SE.get()][0]+'.']]);
+const PL0=[3,2,1,0,-1,-2,-3,-4],NM=['milhar','centena','dezena','unidade','décimo','centésimo','milésimo','déc. de mil.'];
+function linha(s,v,y,cor){const t=Math.round(v*1e4);let ini=-1,fim=-1;PL0.forEach((p,j)=>{const dg=Math.floor(t/10**(p+4))%10;if(dg&&ini<0)ini=j;if(dg)fim=j;});
+ PL0.forEach((p,j)=>{const x=22+j*38+(p<0?10:0),dg=Math.floor(t/10**(p+4))%10,on=(j>=Math.min(ini,3)&&j<=Math.max(fim,3));s.v+=RC(x,y,32,32,on?'#FFF4D6':'#F6F8FB','rx="4"')+TX(x+16,y+23,on?dg:'',{fs:17,c:cor});});
+ s.v+=TX(22+4*38+3,y+28,',',{fs:22,c:ORANGE});}
+function draw(){const W=340,H=300,n=NS[SN.get()],o=OP[SO.get()],r=RES(),e=ES[SE.get()];const s={v:RC(0,0,W,H,'#fff','rx="10"')};
+ PL0.forEach((p,j)=>{s.v+=TX(22+j*38+(p<0?10:0)+16,18,NM[j],{fs:6.5,c:'#6B7280',w:400});});
+ linha(s,n,26,NAVY);const k=Math.round(Math.log10(o[1]));
+ s.v+=TX(W/2,84,o[0]+(k>0?': cada algarismo anda '+k+' casa(s) para a esquerda':': cada algarismo anda '+(-k)+' casa(s) para a direita'),{fs:9.5,c:ORANGE});linha(s,r,94,ORANGE);
+ s.v+=TX(W/2,150,vg(n)+' '+o[0]+' = '+vg(r),{fs:13});
+ s.v+=RC(14,172,W-28,112,'#EEF2F6','rx="8"')+TX(W/2,192,'Como a dose foi escrita',{fs:10,c:'#6B7280',w:400});
+ const ok=e[1]==e[2];s.v+=TX(90,230,e[0],{fs:20,c:ok?'#15803D':'#B91C1C'})+LN(160,224,196,224,ok?'#15803D':'#B91C1C',2)+TX(258,230,vg(e[2])+' mg',{fs:20,c:ok?'#15803D':'#B91C1C'});
+ s.v+=TX(W/2,262,e[3]+(ok?'':' · '+vg(e[2]/e[1])+' vezes a dose'),{fs:10,c:ok?'#15803D':'#B91C1C'});
+ $('fig').innerHTML=SVG(W,H,s.v);$('k1').textContent=vg(r);$('k2').textContent=Math.abs(k)+' casa(s) para a '+(k>0?'direita':'esquerda');$('k3').textContent=ok?'leu certo':'leu '+vg(e[2])+' mg ('+vg(e[2]/e[1])+' vezes)';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

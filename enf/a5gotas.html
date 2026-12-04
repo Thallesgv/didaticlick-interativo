@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As gotas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>As gotas</h1></header>
+<main>
+<div class="card"><h2>O tamanho de uma gota</h2><p class="muted" style="margin-top:0">Escolha o volume e o tipo de equipo (arraste ou use − e +). Cada mililitro se enche de gotas: 20 no equipo de macrogotas, 60 no de microgotas. Regra: gotas = mL × 20; microgotas = mL × 60; 1 gota = 3 microgotas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume</b><input type="range"><span></span></div><div class="sl" id="se"><b>Equipo</b><input type="range"><span></span></div><div class="kpi"><div>Gotas<b id="k1"></b></div><div>Microgotas<b id="k2"></b></div><div class="o">Em mL<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SORO='#D6ECF7',VE='#9FB4C4',AZG='#5B8FD6';
+function bolsaN(x,y,w,h,fr,rot){return RC(x,y,w,h,'#F3F8FB','rx="10" stroke="'+VE+'" stroke-width="2"')+RC(x+4,y+h-4-(h-8)*fr,w-8,(h-8)*fr,SORO,'rx="6"')+(rot?TX(x+w/2,y+h/2,rot,{fs:11}):'');}
+function camaraN(cx,y,per,r){let s=LN(cx,y-10,cx,y,VE,3)+RC(cx-12,y,24,50,'#F3F8FB','rx="5" stroke="'+VE+'" stroke-width="2"')+RC(cx-10,y+38,20,10,SORO,'rx="3"')+LN(cx,y+50,cx,y+62,VE,3);
+ if(per>0&&isFinite(per))s+=`<circle cx="${cx}" cy="${y+6}" r="${r||4}" fill="${AZG}"><animate attributeName="cy" from="${y+4}" to="${y+38}" dur="${Math.max(0.05,per)}s" repeatCount="indefinite"/></circle>`;return s;}
+function gotaN(x,y,r,c){return `<path d="M${x} ${y-r*2.2} L${x+r*0.8} ${y-r*0.5} A${r} ${r} 0 1 1 ${x-r*0.8} ${y-r*0.5} Z" fill="${c||AZG}"/>`;}
+const hm=h=>{let H=Math.floor(h+1e-9),M=Math.round((h-H)*60);if(M==60){H++;M=0;}return H+' h'+(M?' '+M+' min':'');};
+const relH=h=>{const d=Math.floor(h/24),H=((h%24)+24)%24,hh=Math.floor(H+1e-9),mm=Math.round((H-hh)*60);return (mm==60?(hh+1)%24:hh)+'h'+(mm&&mm!=60?String(mm).padStart(2,'0'):'')+(d>0?' (dia seguinte)':'');};
+const f=()=>draw();const SV=SL('sv',0.5,10,0.5,1,f,v=>vg(v)+' mL'),SE=SL('se',20,60,40,20,f,v=>v==20?'macrogotas (20/mL)':'microgotas (60/mL)');
+MIS.def(()=>[
+ ['Conte as gotas de <b>5 mL</b> em macrogotas.',()=>SV.get()==5&&SE.get()==20,'5 × 20 = 100 gotas.',()=>'Agora: '+vg(SV.get())+' mL, '+(SE.get()==20?'macro':'micro')+'.'],
+ ['Ache o volume de <b>120 microgotas</b>.',()=>SE.get()==60&&SV.get()*60==120,'120 ÷ 60 = 2 mL.',()=>'Agora: '+fmt(SV.get()*SE.get())+(SE.get()==60?' microgotas':' gotas')+'.'],
+ ['10 gotas são 0,5 mL. Quantas <b>microgotas</b> cabem nesse volume?',()=>SE.get()==60&&SV.get()==0.5,'0,5 × 60 = 30 microgotas: 10 gotas = 30 microgotas, 3 para cada gota.',()=>'Escolha 0,5 mL e microgotas.']]);
+function draw(){const W=340,H=260,v=SV.get(),e=SE.get(),n=Math.round(v*e);let s=RC(0,0,W,H,'#fff','rx="10"');
+ const por=e==20?10:20,r=e==20?5:2.6,dx=e==20?28:14,dy=e==20?30:16;const ml=Math.min(10,Math.ceil(v));
+ s+=camaraN(30,40,e==20?0.8:0.35,e==20?4:2.5);
+ let shown=0;const max=e==20?200:600,rows=Math.ceil(Math.min(n,max)/por);
+ const sc=Math.min(1,170/(rows*dy+1));
+ s+='<g transform="translate(70,30) scale('+sc+')">';
+ for(let k=0;k<Math.min(n,max);k++){const row=Math.floor(k/por),col=k%por;s+=gotaN(10+col*dx,14+row*dy,r);}
+ s+='</g>';
+ s+=TX(W/2,222,vg(v)+' mL × '+e+' = '+fmt(n)+(e==20?' gotas':' microgotas'),{fs:13,c:ORANGE})+TX(W/2,244,e==20?'em microgotas seriam '+fmt(v*60):'em gotas seriam '+fmt(v*20),{fs:11});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(v*20);$('k2').textContent=fmt(v*60);$('k3').textContent=vg(v)+' mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

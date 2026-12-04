@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A faixa da bula · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A faixa da bula</h1></header>
+<main>
+<div class="card"><h2>A dose máxima</h2><p class="muted" style="margin-top:0">Mude o peso, a dose por quilo e quantas vezes por dia (arraste ou use − e +). As caixas azuis são as faixas da bula da dipirona injetável de 500 mg/mL, em mL por vez, para cada peso. O ponto laranja é a conta: dose por quilo × peso ÷ 500. Ele está dentro, abaixo ou acima da faixa?</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Peso</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Dose por quilo</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Vezes por dia</b><input type="range"><span></span></div><div class="kpi"><div>Volume por vez<b id="k1"></b></div><div>Faixa da bula<b id="k2"></b></div><div class="o">Total no dia<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const FX=[[5,8,0.1,0.2],[9,15,0.2,0.5],[16,23,0.3,0.8],[24,30,0.4,1.0],[31,45,0.5,1.5],[46,53,0.8,1.8]];
+const faixa=p=>FX.find(f=>p>=f[0]&&p<=f[1]+0.999);
+function crianca(x,chao,h,c){return CIR(x,chao-h+8,8,NAVY)+RC(x-8,chao-h+18,16,h*0.45,c||ORANGE,'rx="4"')+LN(x-4,chao-h+18+h*0.45,x-5,chao,NAVY,4)+LN(x+4,chao-h+18+h*0.45,x+5,chao,NAVY,4);}
+const f=()=>draw();const SP=SL('sp',5,53,1,20,f,v=>v+' kg'),SK=SL('sk',5,40,1,15,f,v=>v+' mg/kg'),SN=SL('sn',1,6,1,4,f,v=>v+'×');
+const VOL=()=>SP.get()*SK.get()/500,FA=()=>faixa(SP.get()),EST=()=>{const fa=FA(),v=Math.round(VOL()*1000)/1000;return v<fa[2]?'abaixo':v>fa[3]?'acima':'dentro';};
+MIS.def(()=>[
+ ['Confira o <b>Davi</b>: 20 kg, 15 mg/kg.',()=>SP.get()==20&&SK.get()==15,'300 mg = 0,6 mL. Faixa de 16 a 23 kg: 0,3 a 0,8 mL. Dentro.',()=>'Agora: '+r2(VOL())+' mL, '+EST()+'.'],
+ ['Para 20 kg, ache uma dose por quilo que passe do <b>máximo</b> da faixa.',()=>SP.get()==20&&EST()=='acima','Acima de 0,8 mL: 0,8 × 500 = 400 mg; 400 ÷ 20 = 20 mg/kg. Qualquer valor acima de 20 mg/kg passa.',()=>'Agora: '+r2(VOL())+' mL.'],
+ ['Para 20 kg, calcule o total do dia com <b>4 doses</b> do máximo da faixa (0,8 mL). Ajuste a dose por quilo para dar 0,8 mL.',()=>SP.get()==20&&Math.abs(VOL()-0.8)<1e-9&&SN.get()==4,'0,8 mL = 400 mg, que é 20 mg/kg. No dia: 4 × 0,8 = 3,2 mL = 1 600 mg.',()=>'Agora: '+r2(VOL())+' mL × '+SN.get()+'.']]);
+function draw(){const W=340,H=280,x0=44,y0=240,w=280,h=200,p=SP.get(),v=VOL();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const X=q=>x0+w*q/55,Y=m=>y0-h*Math.min(m,2.4)/2.4;
+ for(let m=0;m<=2.4;m+=0.4){s+=LN(x0,Y(m),x0+w,Y(m),'#EEF2F6',1)+TX(x0-5,Y(m)+3,vg(Math.round(m*10)/10),{fs:8,a:'end',c:'#6B7280',w:400});}
+ for(let q=0;q<=50;q+=10)s+=TX(X(q),y0+14,q,{fs:8,c:'#6B7280',w:400});
+ FX.forEach(([a,b,lo,hi])=>{const sel=p>=a&&p<=b;s+=RC(X(a),Y(hi),X(b+1)-X(a)-1,Y(lo)-Y(hi),sel?'#CFE0F7':'#EEF3FB','stroke="#5B8FD6" stroke-width="'+(sel?2:0.6)+'"');});
+ s+=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5)+TX(x0+w,y0+28,'peso (kg)',{fs:9,a:'end'})+TX(x0,30,'mL por vez',{fs:9,a:'start'});
+ const e=EST(),c=e=='dentro'?'#15803D':'#B91C1C';s+=CIR(X(p+0.5),Y(v),6,ORANGE,'stroke="#fff" stroke-width="2"')+TX(X(p+0.5)+8,Y(v)-8,r2(v)+' mL: '+e,{fs:10,a:X(p)>230?'end':'start',c:c});
+ const fa=FA();$('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(v)+' mL ('+SP.get()*SK.get()+' mg)';$('k2').textContent=fa[0]+' a '+fa[1]+' kg: '+vg(fa[2])+' a '+vg(fa[3])+' mL';
+ $('k3').textContent=r2(v*SN.get())+' mL = '+fmt(Math.round(v*SN.get()*500))+' mg';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

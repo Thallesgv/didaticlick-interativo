@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A curva · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A curva</h1></header>
+<main>
+<div class="card"><h2>A curva da temperatura</h2><p class="muted" style="margin-top:0">Mude as temperaturas de seis horários (arraste ou use − e +). Os pontos sobem e descem no gráfico de linha, sobre as faixas da temperatura axilar. O último controle muda o começo do eixo: em 36 °C as diferenças parecem grandes; em 0 °C, a curva fica quase reta.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="t0"><b>6h · dia 15</b><input type="range"><span></span></div><div class="sl" id="t1"><b>18h · dia 15</b><input type="range"><span></span></div><div class="sl" id="t2"><b>6h · dia 16</b><input type="range"><span></span></div><div class="sl" id="t3"><b>18h · dia 16</b><input type="range"><span></span></div><div class="sl" id="t4"><b>6h · dia 17</b><input type="range"><span></span></div><div class="sl" id="t5"><b>18h · dia 17</b><input type="range"><span></span></div><div class="sl" id="se"><b>Eixo começa em</b><input type="range"><span></span></div><div class="kpi"><div>Maior<b id="k1"></b></div><div>Menor<b id="k2"></b></div><div class="o">Medidas com febre<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const VERDE='#E6F4EA',AMAR='#FFF4D6',ROSA='#FDE2DC',AZC='#DCEBFA',VERM='#B91C1C',CZ='#6B7280';
+const cls=t=>t<35.5?'hipotermia':t<37?'afebril':t<37.8?'subfebril':'febre';
+const v1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',','),v2=x=>vg(Math.round(x*100)/100);
+const f=()=>draw();const INI=[38.6,38.2,37.9,37.6,37.0,36.6];const TS=INI.map((v,i)=>SL('t'+i,35,40,0.1,v,f,x=>v1(x)+' °C'));
+const SE=SL('se',0,1,1,0,f,v=>v?'0 °C':'36 °C');const T=()=>TS.map(s=>s.get());
+MIS.def(()=>[
+ ['Desenhe uma febre que só começa a cair <b>no dia 16 às 18h</b> (as três primeiras com febre, as três últimas sem).',()=>{const t=T();return t[0]>=37.8&&t[1]>=37.8&&t[2]>=37.8&&t[3]<37.8&&t[4]<37.8&&t[5]<37.8;},'Três pontos na faixa rosa e três abaixo de 37,8: a febre quebrou entre o dia 16 às 6h e às 18h.',()=>'Febre em '+T().filter(x=>x>=37.8).length+' medidas.'],
+ ['Faça a curva ficar <b>toda na faixa afebril</b> (35,5 a 36,9).',()=>T().every(x=>x>=35.5&&x<37),'Todos os pontos na faixa verde.',()=>'Fora do verde: '+T().filter(x=>x<35.5||x>=37).length+'.'],
+ ['Mude o <b>eixo para começar no zero</b> e veja a curva achatar.',()=>SE.get()==1,'Com o eixo de 0 a 40, uma diferença de 2 °C ocupa só 5% da altura.',()=>'Agora o eixo começa em '+(SE.get()?0:36)+' °C.']]);
+function draw(){const W=340,H=260,t=T(),lo=SE.get()?0:35,hi=40;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=44,y0=220,w=280,h=190,py=v=>y0-h*(Math.max(lo,v)-lo)/(hi-lo),px=i=>x0+w*(i+0.5)/6;
+ [[lo,35.5,AZC],[35.5,37,VERDE],[37,37.8,AMAR],[37.8,hi,ROSA]].forEach(([a,b,c])=>{if(b>lo)s+=RC(x0,py(b),w,py(Math.max(a,lo))-py(b),c);});
+ s+=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5);
+ (SE.get()?[0,10,20,30,40]:[35,36,37,38,39,40]).forEach(v=>s+=TX(x0-6,py(v)+4,v+'',{fs:9,a:'end'}));
+ let d='';t.forEach((v,i)=>d+=(i?' L':'M')+px(i)+' '+py(v));s+='<path d="'+d+'" fill="none" stroke="'+ORANGE+'" stroke-width="3"/>';
+ const lab=['6h d15','18h d15','6h d16','18h d16','6h d17','18h d17'];
+ t.forEach((v,i)=>s+=CIR(px(i),py(v),5,NAVY)+TX(px(i),py(v)-10,v1(v),{fs:9})+TX(px(i),y0+16,lab[i],{fs:8}));
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=v1(Math.max(...t))+' °C';$('k2').textContent=v1(Math.min(...t))+' °C';$('k3').textContent=t.filter(x=>x>=37.8).length+' de 6';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
