@@ -260,6 +260,51 @@ const ROB_LIV = (() => {
         },
       },
     },
+    rob_b3: {
+      T: ['Onde estou? Seno e cosseno', 'O mapa em grade', 'O caminho mais curto', 'Funções: os seus próprios blocos', 'Projeto: o resgate completo'],
+      G: {
+        1: () => {
+          const V = n => String(n).replace('.', ','), t = R(0, 2);
+          if (t == 2) { const a = P([0, 30, 45, 90]), e = P([30, 45, 60, 90]), d = P([30, 45, 60, 90, 120]), fim = a + e - d;
+            return { q: `O ângulo do robô é <b>${a}°</b>. Ele gira <b>${e}° à esquerda</b> e depois <b>${d}° à direita</b>. Qual o ângulo no fim?`, a: fim, neg: true, exp: `Esquerda soma, direita subtrai: ${a} + ${e} − ${d} = ${fim}°.` }; }
+          const T = { 0: [1, 0], 30: [0.866, 0.5], 60: [0.5, 0.866], 90: [0, 1], 180: [-1, 0] }, ang = P([0, 30, 60, 90, 180]), d = P([20, 40, 50, 60, 80, 100]);
+          const [c, sn] = T[ang], eixo = t == 0 ? 'x' : 'y', f = t == 0 ? c : sn, r = +(d * f).toFixed(2);
+          return { q: `O robô anda <b>${d} cm</b> na direção de <b>${ang}°</b>. Quanto muda o <b>${eixo}</b>? (cos ${ang}° = ${V(c)}; sen ${ang}° = ${V(sn)})`, a: r, neg: true, tol: 0.06,
+            exp: `${eixo} muda ${d} × ${t == 0 ? 'cos' : 'sen'} ${ang}° = ${d} × ${V(f)} = ${V(r)} cm.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const c = R(0, 9), l = R(0, 6), e = P(['x', 'y']), v = 20 * (e == 'x' ? c : l) + 10;
+            return { q: `Casas de 20 cm. Qual o <b>${e}</b> do centro da casa <b>(${c}, ${l})</b>, em cm?`, a: v, exp: `20 × ${e == 'x' ? c : l} + 10 = ${v} cm.` }; }
+          if (t == 1) { const a = [R(0, 4), R(0, 3)], b = [R(5, 9), R(3, 6)], n = (b[0] - a[0]) + (b[1] - a[1]);
+            return { q: `Andando só na horizontal e na vertical, quantas casas no mínimo de <b>(${a[0]}, ${a[1]})</b> até <b>(${b[0]}, ${b[1]})</b>, sem paredes?`, a: n, exp: `(${b[0]} − ${a[0]}) + (${b[1]} − ${a[1]}) = ${b[0] - a[0]} + ${b[1] - a[1]} = ${n} casas.` }; }
+          const [p, q, h] = P([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 6, 10]]);
+          return { q: `Qual a distância <b>em linha reta</b>, em casas, de (0, 0) até <b>(${p}, ${q})</b>?`, a: h, exp: `${p}² + ${q}² = ${p * p} + ${q * q} = ${h * h}; √${h * h} = ${h} casas.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const c = R(0, 7), l = R(0, 5);
+            return { q: `Numa grade sem paredes, as ondas começam com 0 na casa (0, 0). Que número recebe a casa <b>(${c}, ${l})</b>?`, a: c + l, exp: `Sem paredes, o número é ${c} + ${l} = ${c + l}.` }; }
+          const n = R(8, 25);
+          if (t == 1) return { q: `A chegada recebeu o número <b>${n}</b> nas ondas. Quantos cm tem o caminho mais curto (casas de 20 cm)?`, a: 20 * n, exp: `${n} × 20 = ${20 * n} cm.` };
+          const tm = Math.round(20 * n / 18 * 10) / 10;
+          return { q: `O caminho mais curto tem <b>${n} casas</b> de 20 cm. A 18 cm/s, quantos segundos o robô leva andando, sem contar os giros? (uma casa decimal)`, a: tm, tol: 0.06, exp: `${n} × 20 = ${20 * n} cm; ${20 * n} ÷ 18 ≈ ${String(tm).replace('.', ',')} s.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = P([3, 4, 5, 6, 8, 9, 10, 12]); return { q: `Uma flor de <b>${n}</b> quadrados deve fechar uma volta. Qual o giro entre um quadrado e outro, em graus?`, a: 360 / n, exp: `360 ÷ ${n} = ${360 / n}°.` }; }
+          if (t == 1) { const n = R(3, 8), l = P([10, 15, 20, 25, 30]); return { q: `A flor tem <b>${n}</b> quadrados feitos com quadrado(<b>${l}</b>). Qual o traço total, em cm?`, a: 4 * l * n, exp: `${n} × 4 × ${l} = ${4 * l * n} cm.` }; }
+          const p = P([5, 10, 15, 20]), s0 = p * R(3, 7); let soma = 0, lados = []; for (let x = s0; x > 0; x -= p) { soma += x; lados.push(x); }
+          return { q: `espiral(lado): se lado &gt; 0, anda lado, gira 90° e chama espiral(lado − ${p}). Qual o traço total de <b>espiral(${s0})</b>, em cm?`, a: soma, exp: `Lados ${lados.join(', ')}. Soma: ${soma} cm.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const k = R(1, 9), c = P([20, 25, 30]); return { q: `função frente(casas): mover ${c} × casas cm. Quantos cm anda <b>frente(${k})</b>?`, a: c * k, exp: `${c} × ${k} = ${c * k} cm.` }; }
+          if (t == 1) { const g = P([270, 360, 450, 540, 720]); return { q: `Os giros de um percurso somam <b>${g}°</b>. A 120° por segundo, quantos segundos levam?`, a: g / 120, tol: 0.01, exp: `${g} ÷ 120 = ${String(g / 120).replace('.', ',')} s.` }; }
+          const n = P([9, 12, 15, 18]); return { q: `A ida até a vítima tem <b>${n} casas</b> de 20 cm. Ida e volta pelo mesmo caminho somam quantos cm?`, a: 2 * n * 20, exp: `${n} + ${n} = ${2 * n} casas; ${2 * n} × 20 = ${40 * n} cm.` };
+        },
+      },
+    },
     rob_a4: {
       N: 'Seção',
       T: ['Andar, girar e medir', 'Repetir e desenhar', 'Sensores em ação', 'Linha, giroscópio e aspirador', 'Decisões e variáveis', 'Acaso, medidas e projeto'],

@@ -46,7 +46,6 @@ button:focus-visible,select:focus-visible{outline:3px solid #7fb2ff;outline-offs
 .sens span{font-weight:700;color:var(--nav);font-size:17px;white-space:nowrap}
 #cod{margin:0;padding:12px 14px;background:#0E2354;color:#fde9d8;font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:240px;display:none}
 #cod.on{display:block}
-#ardBox{display:none}#ardBox.on{display:block}#ard{margin:0;padding:12px 14px;background:#10182F;color:#E6F1FF;font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:340px}
 .st{font-size:13px;color:var(--mut);font-weight:500}
 .graf{display:none;border-top:1px solid var(--line);padding:8px 12px 12px}
 .graf.on{display:block}
@@ -68,10 +67,9 @@ footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
 </section>
 <main>
   <section class="painel">
-    <div class="tit">Programa em blocos <span style="display:flex;gap:6px;flex-wrap:wrap"><select id="modo" aria-label="Tipo de texto"><option value="p">Pseudocódigo</option><option value="py">Python</option></select><button id="vt" style="min-height:34px;padding:0 12px;font-size:13px">Ver como texto</button><button id="ga" style="min-height:34px;padding:0 12px;font-size:13px">Gerar código Arduino</button></span></div>
+    <div class="tit">Programa em blocos <span style="display:flex;gap:6px;flex-wrap:wrap"><select id="modo" aria-label="Tipo de texto"><option value="p">Pseudocódigo</option><option value="py">Python</option></select><button id="vt" style="min-height:34px;padding:0 12px;font-size:13px">Ver como texto</button></span></div>
     <div id="blk"></div>
     <pre id="cod"></pre>
-    <div id="ardBox"><div class="tit" style="border-top:1px solid var(--line)">Código Arduino (.ino) <span><button id="aCopia" style="min-height:30px;padding:0 10px;font-size:13px">Copiar</button> <button id="aBaixa" style="min-height:30px;padding:0 10px;font-size:13px">Baixar .ino</button></span></div><pre id="ard"></pre></div>
   </section>
   <section class="painel arena">
     <div class="tit">Arena <span class="st" id="st">Parado</span></div>
@@ -454,72 +452,6 @@ function gDesenha(){if(!graf.classList.contains('on'))return;const r=gcv.getBoun
 document.getElementById('bGraf').onclick=()=>{graf.classList.toggle('on');gOpcoes();gDesenha()};
 gsel.onchange=gDesenha;new ResizeObserver(gDesenha).observe(gcv);
 
-/* ---------- código Arduino (Robótica na Bancada, Livro 2) ---------- */
-const ARD_COR={preto:'PRETO',branco:'BRANCO',vermelho:'VERMELHO',verde:'VERDE',azul:'AZUL',amarelo:'AMARELO'};
-let ardUsa={};
-function ardNome(t){return (t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_]/g,'_').replace(/^(\d)/,'_$1'))||'v'}
-function ardVal(b){if(!b)return '0';const v=n=>ardVal(b.getInputTargetBlock(n));switch(b.type){
- case 'math_number':return String(b.getFieldValue('NUM'));
- case 'math_arithmetic':{const o=b.getFieldValue('OP');return o==='POWER'?`pow(${v('A')}, ${v('B')})`:`(${v('A')} ${{ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/'}[o]} ${v('B')})`}
- case 'math_random_int':return `random(${v('FROM')}, ${v('TO')} + 1)`;
- case 'logic_compare':return `${v('A')} ${{EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='}[b.getFieldValue('OP')]} ${v('B')}`;
- case 'logic_operation':return `(${v('A')} ${b.getFieldValue('OP')==='AND'?'&&':'||'} ${v('B')})`;case 'logic_negate':return `!(${v('BOOL')})`;
- case 'logic_boolean':return b.getFieldValue('BOOL')==='TRUE'?'true':'false';case 'variables_get':return ardNome(b.getField('VAR').getText());
- case 'rob_distancia':ardUsa.dist=1;return 'distancia()';
- case 'rob_linha':ardUsa.linha=1;return b.getFieldValue('L')==='E'?'linhaEsq()':'linhaDir()';
- case 'rob_cor':ardUsa.cor=1;return `corEmbaixo() == ${ARD_COR[b.getFieldValue('C')]}`;
- case 'rob_toque':ardUsa.toque=1;return 'paraChoque()';
- case 'rob_giro':ardUsa.giro=1;return '0 /* o robô da bancada não tem giroscópio */';default:return '0'}}
-function ardSeq(b,i){let o='';while(b){o+=ardBlk(b,i);b=b.getNextBlock()}return o}
-function ardBlk(b,i){const p='  '.repeat(i),v=n=>ardVal(b.getInputTargetBlock(n)),s=n=>ardSeq(b.getInputTargetBlock(n),i+1);switch(b.type){
- case 'rob_mover':return `${p}andar(${b.getFieldValue('DIR')==='F'?'':'-'}${v('N')});\n`;
- case 'rob_girar':return `${p}${b.getFieldValue('DIR')==='R'?'virarDireita':'virarEsquerda'}(${v('N')});\n`;
- case 'rob_motores':return `${p}motores(${v('E')}, ${v('D')});\n`;case 'rob_parar':return `${p}parar();\n`;
- case 'rob_esperar':{const n=v('N');return `${p}delay(${/^[\d.]+$/.test(n)?Math.round(n*1000):n+' * 1000'});   // ${n.replace('.',',')} s\n`}
- case 'rob_esperar_ate':return `${p}while (!(${v('C')})) { delay(5); }   // espera até a condição\n`;
- case 'rob_sempre':return `${p}while (true) {   // repetir para sempre\n${s('DO')}${p}}\n`;
- case 'controls_repeat_ext':{const c='ijkmn'[i%5]||'i';return `${p}for (int ${c} = 0; ${c} < ${v('TIMES')}; ${c}++) {\n${s('DO')}${p}}\n`}
- case 'controls_whileUntil':return b.getFieldValue('MODE')==='UNTIL'?`${p}while (!(${v('BOOL')})) {   // repetir até\n${s('DO')}${p}}\n`:`${p}while (${v('BOOL')}) {\n${s('DO')}${p}}\n`;
- case 'controls_if':{let o='',k=0;while(b.getInput('IF'+k)){o+=`${p}${k?'} else if':'if'} (${v('IF'+k)}) {\n${s('DO'+k)}`;k++}if(b.getInput('ELSE'))o+=`${p}} else {\n${s('ELSE')}`;return o+`${p}}\n`}
- case 'variables_set':return `${p}${ardNome(b.getField('VAR').getText())} = ${v('VALUE')};\n`;
- case 'math_change':{const n=ardNome(b.getField('VAR').getText());return `${p}${n} = ${n} + ${v('DELTA')};\n`}
- case 'rob_zerar_giro':return `${p}// zerar giroscópio: o robô da bancada não tem giroscópio\n`;
- case 'rob_caneta':return `${p}// ${b.getFieldValue('P')==='DOWN'?'abaixar':'levantar'} a caneta: no robô da bancada, faça à mão\n`;
- case 'rob_cor_caneta':return `${p}// trocar a cor da caneta: faça à mão\n`;default:return `${p}// (bloco sem tradução)\n`}}
-function ardCodigo(){ardUsa={};const h=ws.getTopBlocks(true).find(b=>b.type==='rob_inicio');if(!h)return '// Coloque os blocos embaixo de "quando iniciar".';
- const corpo=ardSeq(h.getNextBlock(),1);const vs=(ws.getVariableMap?ws.getVariableMap().getAllVariables():ws.getAllVariables()).map(x=>ardNome(x.getName?x.getName():x.name));const L=[];
- L.push('// Gerado pelo Laboratório de Robótica DidatiClick · Robótica na Bancada, Livro 2','// Missão: '+M.nome,'// Robô: Arduino Uno + ponte H L298N + 2 motores (ligações do Livro 1, Módulo 4)','',
-  '// ===== CALIBRE: troque pelos números do SEU robô (Livro 1, Módulo 5) =====','const float VEL = 20.0;      // cm por segundo com PWM_MAX','const int   T_VOLTA = 2000;  // ms para uma volta inteira (360°) com PWM_GIRO',
-  'const int   PWM_MAX = 200;   // velocidade máxima (até cerca de 5,6 V no motor)','const int   PWM_GIRO = 150;  // velocidade nos giros','','// ===== pinos =====','const int ENA = 5, IN1 = 7, IN2 = 8;   // motor esquerdo','const int ENB = 6, IN3 = 9, IN4 = 10;  // motor direito');
- if(ardUsa.dist)L.push('const int TRIG = 11, ECHO = 12;        // sensor de ultrassom');
- if(ardUsa.linha)L.push('const int LINHA_E = A0, LINHA_D = A1;  // sensores de linha');
- if(ardUsa.toque)L.push('const int TOQUE = 2;                   // para-choque (chave de fim de curso)');
- if(ardUsa.cor)L.push('const int COR_S2 = A2, COR_S3 = A3, COR_OUT = 4;  // sensor de cor','enum { PRETO, BRANCO, VERMELHO, VERDE, AZUL, AMARELO };');
- if(vs.length)L.push('','// ===== variáveis =====',...vs.map(n=>`float ${n} = 0;`));
- L.push('','// ===== motores =====','void roda(int en, int a, int b, int pct) {   // pct de -100 a 100','  pct = constrain(pct, -100, 100);','  digitalWrite(a, pct > 0 ? HIGH : LOW);','  digitalWrite(b, pct < 0 ? HIGH : LOW);','  analogWrite(en, abs(pct) * PWM_MAX / 100);','}',
-  'void motores(int esq, int dir) { roda(ENA, IN1, IN2, esq); roda(ENB, IN3, IN4, dir); }','void parar() { motores(0, 0); }',
-  'void andar(float cm) {                      // cm negativo = de ré','  int s = cm >= 0 ? 100 : -100;','  motores(s, s);','  delay(abs(cm) / VEL * 1000);             // tempo = distância ÷ velocidade','  parar(); delay(200);','}',
-  'void virarDireita(float graus) {','  int p = PWM_GIRO * 100 / PWM_MAX;','  motores(p, -p);','  delay(graus / 360.0 * T_VOLTA);           // a parte da volta inteira','  parar(); delay(200);','}',
-  'void virarEsquerda(float graus) {','  int p = PWM_GIRO * 100 / PWM_MAX;','  motores(-p, p);','  delay(graus / 360.0 * T_VOLTA);','  parar(); delay(200);','}');
- if(ardUsa.dist)L.push('','// ===== ultrassom: d = v · t / 2 =====','float distancia() {','  digitalWrite(TRIG, LOW); delayMicroseconds(2);','  digitalWrite(TRIG, HIGH); delayMicroseconds(10);   // grito de 10 microssegundos','  digitalWrite(TRIG, LOW);','  long t = pulseIn(ECHO, HIGH, 30000);              // tempo de ida e volta, em microssegundos','  if (t == 0) return 999;                           // nenhum eco: nada à frente','  return t * 0.0343 / 2;                            // som: 0,0343 cm por microssegundo','}');
- if(ardUsa.linha)L.push('','// ===== linha: no módulo comum, a saída fica HIGH sobre o preto (confira no Livro 3) =====','bool linhaEsq() { return digitalRead(LINHA_E) == HIGH; }','bool linhaDir() { return digitalRead(LINHA_D) == HIGH; }');
- if(ardUsa.toque)L.push('','// ===== para-choque: com INPUT_PULLUP, apertado = LOW =====','bool paraChoque() { return digitalRead(TOQUE) == LOW; }');
- if(ardUsa.cor)L.push('','// ===== cor: pulso CURTO = muita luz daquela cor (calibre ESCURO e CLARO no Livro 3) =====','const long ESCURO = 200, CLARO = 40;',
-  'long filtro(int s2, int s3) { digitalWrite(COR_S2, s2); digitalWrite(COR_S3, s3); delay(4); return pulseIn(COR_OUT, LOW, 20000); }',
-  'int corEmbaixo() {','  long r = filtro(LOW, LOW), g = filtro(HIGH, HIGH), b = filtro(LOW, HIGH);','  if (r > ESCURO && g > ESCURO && b > ESCURO) return PRETO;','  if (r < CLARO && g < CLARO && b < CLARO) return BRANCO;',
-  '  if (r < b && g < b && abs(r - g) < (b - min(r, g)) / 2) return AMARELO;','  if (r <= g && r <= b) return VERMELHO;','  if (g <= r && g <= b) return VERDE;','  return AZUL;','}');
- L.push('','void setup() {','  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);','  pinMode(ENB, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);');
- if(ardUsa.dist)L.push('  pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT);');if(ardUsa.linha)L.push('  pinMode(LINHA_E, INPUT); pinMode(LINHA_D, INPUT);');
- if(ardUsa.toque)L.push('  pinMode(TOQUE, INPUT_PULLUP);');if(ardUsa.cor)L.push('  pinMode(COR_S2, OUTPUT); pinMode(COR_S3, OUTPUT); pinMode(COR_OUT, INPUT);');
- if(ws.getAllBlocks(false).some(b=>b.type==='math_random_int'))L.push('  randomSeed(analogRead(A5));   // sorteios diferentes a cada vez');
- L.push('  delay(1000);   // 1 segundo para tirar a mão do robô','','  // ===== o seu programa (os blocos) =====');
- return L.join('\n')+'\n'+(corpo||'  // (nenhum bloco embaixo de "quando iniciar")\n')+'}\n\nvoid loop() {\n  // vazio: o programa roda uma vez no setup()\n}\n';}
-const ardBox=document.getElementById('ardBox'),ard=document.getElementById('ard');
-function atualizaArd(){if(ardBox.classList.contains('on'))ard.textContent=ardCodigo()}
-document.getElementById('ga').onclick=e=>{ardBox.classList.toggle('on');e.target.textContent=ardBox.classList.contains('on')?'Esconder Arduino':'Gerar código Arduino';atualizaArd();setTimeout(()=>Blockly.svgResize(ws),0)};
-document.getElementById('aCopia').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(ard.textContent).then(()=>{document.getElementById('aCopia').textContent='Copiado!';setTimeout(()=>document.getElementById('aCopia').textContent='Copiar',1500)})};
-document.getElementById('aBaixa').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ard.textContent],{type:'text/plain'}));a.download=(M.id||'robo')+'.ino';a.click()};
-
 /* ---------- controles ---------- */
 const bRun=document.getElementById('bRun'),bStep=document.getElementById('bStep'),bStop=document.getElementById('bStop');
 const st=t=>document.getElementById('st').textContent=t;
@@ -548,12 +480,12 @@ function abre(id,inicial){
   document.getElementById('txt').innerHTML=(id&&!achou?'<b style="color:#c0392b">A missão "'+String(id).replace(/[<>&"]/g,'')+'" não faz parte deste Laboratório. Confira o QR code do seu livro ou escolha uma missão na lista.</b><br>':'')+M.txt;document.getElementById('dica').textContent=M.dica;
   let x=inicial?null:null;try{x=localStorage.getItem(chave(M.id))}catch(e){}
   ws.clear();Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(x||M.ini),ws);
-  reset();st('Parado');atualizaTexto();G=[];gProx=0;gOpcoes();if(M.graf){graf.classList.add('on');gsel.value=M.graf}gDesenha();atualizaArd();
+  reset();st('Parado');atualizaTexto();G=[];gProx=0;gOpcoes();if(M.graf){graf.classList.add('on');gsel.value=M.graf}gDesenha();
   try{if(location.hash!=='#'+M.id)history.replaceState(null,'','#'+M.id)}catch(e){}
 }
 sel.onchange=()=>abre(sel.value);
 window.addEventListener('hashchange',()=>abre(location.hash.slice(1)));
-ws.addChangeListener(e=>{if(e.isUiEvent)return;guarda();atualizaTexto();atualizaArd()});
+ws.addChangeListener(e=>{if(e.isUiEvent)return;guarda();atualizaTexto()});
 const bOrig=document.createElement('button');bOrig.textContent='Programa original';bOrig.style.cssText='min-height:34px;padding:0 12px;font-size:13px';
 bOrig.onclick=()=>{try{localStorage.removeItem(chave(M.id))}catch(e){}abre(M.id)};document.querySelector('.tit').appendChild(bOrig);
 abre(location.hash.slice(1)||MISSOES[0].id);
