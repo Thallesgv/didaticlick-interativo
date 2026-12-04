@@ -58,5 +58,50 @@ const BAN_LIV = (() => {
         },
       },
     },
+    ban2: {
+      T: ['Dos blocos ao código', 'setup, loop e funções', 'Tempo e distância no motor', 'Girar com precisão', 'Achar o erro no robô real', 'Projeto: o mesmo programa nos dois'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = R(2, 16) * 5, v = P([15, 18, 20, 25]); return { q: `O bloco "mover <b>${d} cm</b>" vira andar(${d}). Com VEL = ${v}, quantos ms o motor fica ligado? (inteiro)`, a: Math.round(d / v * 1000), tol: 0.6, exp: `t = d ÷ v = ${d} ÷ ${v} = ${F(d / v, 3)} s; × 1000 = ${Math.round(d / v * 1000)} ms.` }; }
+          if (t == 1) { const n = R(3, 8), lado = R(2, 8) * 5; return { q: `Um bloco "repita <b>${n}</b> vezes" tem dentro "mover ${lado} cm" e "girar". Quantas vezes andar(${lado}) é executada?`, a: n, exp: `O laço for repete o que está dentro ${n} vezes: andar(${lado}) roda ${n} vezes, andando ${n} × ${lado} = ${n * lado} cm no total.` }; }
+          const g = P([30, 45, 60, 90, 120, 180]), T = P([1800, 2000, 2400]); return { q: `O bloco "girar <b>${g}°</b> à direita" vira virarDireita(${g}). Com T_VOLTA = ${T}, quantos ms o robô gira?`, a: g / 360 * T, tol: 0.6, exp: `${g} ÷ 360 = ${F(g / 360, 4)} da volta; × ${T} = ${F(g / 360 * T, 1)} ms.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = R(2, 16) * 5, v = P([16, 20, 25]), pa = 200, ms = d / v * 1000; return { q: `Com VEL = ${v}, quanto tempo leva andar(${d}) inteira, contando a pausa de 200 ms? (ms)`, a: ms + pa, tol: 0.6, exp: `${d} ÷ ${v} × 1000 = ${F(ms, 1)} ms; mais 200 = ${F(ms + pa, 1)} ms.` }; }
+          if (t == 1) { const a = R(2, 5), f = R(1, a - 1); return { q: `Um trecho de código abre <b>${a}</b> chaves { e fecha <b>${f}</b> chaves }. Quantas chaves faltam fechar?`, a: a - f, exp: `${a} − ${f} = ${a - f}. A conta tem que dar zero.` }; }
+          const n = P([3, 4, 5, 6]), lado = R(4, 8) * 5, v = 20, T = 2000, g = 360 / n, tl = lado / v * 1000 + 200, tg = g / 360 * T + 200;
+          return { q: `A função poligono(${n}, ${lado}) repete ${n} vezes: andar(${lado}) e virarDireita(${F(g, 1)}). Com VEL = 20, T_VOLTA = 2000 e pausa de 200 ms em cada movimento, quanto tempo leva? (ms)`, a: n * (tl + tg), tol: 1, exp: `Lado: ${lado} ÷ 20 × 1000 + 200 = ${F(tl, 1)} ms. Giro: ${F(g, 2)} ÷ 360 × 2000 + 200 = ${F(tg, 1)} ms. Total: ${n} × (${F(tl, 1)} + ${F(tg, 1)}) = ${F(n * (tl + tg), 1)} ms.` };
+        },
+        3: () => {
+          const t = R(0, 3);
+          if (t == 0) { const a = R(5, 99), b = R(2, 9); return { q: `Para a placa, quanto dá <b>${a} / ${b}</b> (dois int)?`, a: Math.trunc(a / b), exp: `${a} ÷ ${b} = ${F(a / b, 3)}; entre inteiros a placa corta a vírgula: ${Math.trunc(a / b)}.` }; }
+          if (t == 1) { const pc = R(2, 19) * 5, M = P([180, 200, 220, 255]); return { q: `Com PWM_MAX = ${M}, que PWM recebe a roda em motores(${pc}, ${pc})?`, a: pc * M / 100, tol: 0.01, exp: `${pc} × ${M} ÷ 100 = ${pc * M} ÷ 100 = ${F(pc * M / 100)}.` }; }
+          if (t == 2) { const a = R(33, 60) * 1000, w = a - 65536; return { q: `Num int do Uno (−32 768 a 32 767), a conta dá <b>${a}</b>. Que número a placa guarda?`, a: w, exp: `${a} passa de 32 767: dá a volta. ${a} − 65 536 = ${w}.` }; }
+          const d = R(4, 20) * 5, v = P([10, 15, 20, 25, 30]); return { q: `Com VEL = ${v}, quantos ms para andar ${d} cm? (inteiro)`, a: Math.round(d / v * 1000), tol: 0.6, exp: `${d} ÷ ${v} × 1000 = ${F(d / v * 1000, 1)} ms.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const T = P([1800, 2000, 2400, 3600]), g = P([30, 45, 60, 90, 135, 180, 270]); return { q: `Com T_VOLTA = ${T}, quantos ms para girar <b>${g}°</b>?`, a: g / 360 * T, tol: 0.6, exp: `${g} ÷ 360 = ${F(g / 360, 4)}; × ${T} = ${F(g / 360 * T, 1)} ms.` }; }
+          if (t == 1) { const T = 2000, ms = R(2, 18) * 50; return { q: `Com T_VOLTA = 2000, quantos graus o robô gira em <b>${ms} ms</b>?`, a: ms / T * 360, tol: 0.05, exp: `${ms} ÷ 2000 = ${F(ms / T, 3)} da volta; × 360 = ${F(ms / T * 360, 1)}°.` }; }
+          const L = P([12, 13, 14]), k = P([2, 3, 4]), d = P([20, 25, 30]), e = d * k;
+          const R0 = L / 2 * (k + 1) / (k - 1);
+          return { q: `motores(${e}, ${d}) num robô com rodas a <b>L = ${L} cm</b>. Qual o raio R da curva do centro? (cm)`, a: R0, tol: 0.06, exp: `${e} ÷ ${d} = ${k} = (R + ${F(L / 2)}) ÷ (R − ${F(L / 2)}). ${k}R − ${F(k * L / 2)} = R + ${F(L / 2)}; ${k - 1}R = ${F((k + 1) * L / 2)}; R = ${F(R0, 2)} cm.` };
+        },
+        5: () => {
+          const t = R(0, 2), n = 5, base = R(3, 9), e = Array.from({ length: n }, () => base + R(-2, 2));
+          const soma = e.reduce((a, b) => a + b, 0);
+          if (t == 0) return { q: `Erros de chegada: <b>${e.join('; ')}</b> cm. Qual a média?`, a: soma / n, tol: 0.01, exp: `Soma: ${e.join(' + ')} = ${soma}. Média: ${soma} ÷ ${n} = ${F(soma / n)} cm.` };
+          if (t == 1) { const o = [...e].sort((a, b) => a - b); return { q: `Erros de chegada: <b>${e.join('; ')}</b> cm. Qual a mediana?`, a: o[2], exp: `Em ordem: ${o.join(', ')}. O do meio (3º) é ${o[2]} cm.` }; }
+          const a = R(6, 15), b = R(1, a - 1); return { q: `O erro médio caiu de <b>${a} cm</b> para <b>${b} cm</b>. De quantos por cento foi a queda?`, a: (a - b) / a * 100, tol: 0.06, exp: `Caiu ${a} − ${b} = ${a - b} cm. ${a - b} ÷ ${a} = ${F((a - b) / a, 4)} = ${F((a - b) / a * 100, 1)}%.` };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const c = R(5, 20) * 10, e = R(2, 9); return { q: `Erro de <b>${e} cm</b> num caminho de <b>${c} cm</b>. Qual o erro percentual?`, a: e / c * 100, tol: 0.06, exp: `${e} ÷ ${c} = ${F(e / c, 4)} = ${F(e / c * 100, 2)}%.` }; }
+          const d = R(8, 15) * 10, f = d - R(2, 8) * 2, v = 20; return { q: `O robô devia andar ${d} cm em linha reta, mas andou só <b>${f} cm</b>. VEL estava 20. Qual o VEL certo? (1 casa)`, a: v * f / d, tol: 0.06, exp: `Ele é mais lento do que o programa pensa: 20 × ${f} ÷ ${d} = ${F(v * f, 0)} ÷ ${d} ≈ ${F(v * f / d, 1)}.` };
+        },
+      },
+    },
   };
 })();
