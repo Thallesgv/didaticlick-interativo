@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montagem a quente · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Montagem a quente</h1></header>
+<main>
+<div class="card"><h2>Dilatação e aperto</h2><p class="muted" style="margin-top:0">Mude o diâmetro do furo, o aperto (quanto o eixo é maior que o furo frio), a temperatura da oficina e a do aquecedor (arraste ou use − e +). O anel de aço cresce ΔD = 10,5 × 10⁻⁶ × D × ΔT. O anel só entra se crescer mais que o aperto; e a NSK pede não passar de 120 °C.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Diâmetro do furo</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Aperto</b><input type="range"><span></span></div><div class="sl" id="so"><b>Temperatura da oficina</b><input type="range"><span></span></div><div class="sl" id="st"><b>Temperatura do anel</b><input type="range"><span></span></div><div class="kpi"><div>Quanto o furo cresce<b id="k1"></b></div><div>Sobra para entrar<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AL=10.5e-6;const SD=SL('sd',10,120,1,35,()=>draw(),v=>v+' mm'),SA=SL('sa',5,60,1,20,()=>draw(),v=>v+' µm'),SO=SL('so',10,40,1,25,()=>draw(),v=>v+' °C'),ST=SL('st',10,160,1,60,()=>draw(),v=>v+' °C');
+const DT=()=>ST.get()-SO.get(),CR=()=>AL*SD.get()*DT()*1000,SOB=()=>CR()-SA.get(),TMIN=()=>SO.get()+SA.get()/(AL*SD.get()*1000);
+const SIT=()=>ST.get()>120?'quente demais: passou de 120 °C':SOB()<0?'não entra: falta '+r1(-SOB())+' µm':ST.get()<TMIN()+20?'entra, mas esfria e trava rápido':'entra com margem';
+MIS.def(()=>[
+ ['Ø35, aperto de 20 µm e oficina a 25 °C: ache a <b>menor</b> temperatura em que o anel <b>entra</b> (sobra ≥ 0).',()=>SD.get()==35&&SA.get()==20&&SO.get()==25&&SOB()>=0&&(ST.get()-1-SO.get())*AL*35*1000<20,'Cerca de 80 °C: ΔT = 20 ÷ 0,3675 ≈ 54 °C acima dos 25.',()=>'Agora: cresce '+r1(CR())+' µm.'],
+ ['No mesmo caso, siga a NSK: 20 a 30 °C acima da mínima, e sem passar de 120 °C.',()=>SD.get()==35&&SA.get()==20&&SO.get()==25&&ST.get()>=TMIN()+20&&ST.get()<=TMIN()+30&&ST.get()<=120,'Entre cerca de 100 e 109 °C: entra com folga para o tempo de montagem.',()=>'Mínima ≈ '+r1(TMIN())+' °C; agora '+ST.get()+' °C.'],
+ ['Ø35, oficina a 25 °C, anel a 120 °C: ache o <b>maior aperto</b> que ainda entra.',()=>SD.get()==35&&SO.get()==25&&ST.get()==120&&SOB()>=0&&SOB()<1,'0,3675 × 95 ≈ 34,9: até 34 µm. O s6 (até 59 µm) não dá para montar só aquecendo a 120 °C.',()=>'Sobra agora: '+r1(SOB())+' µm.']]);
+function draw(){const W=340,H=230;let s=RC(0,0,W,H,'#fff','rx="10"');const cx=120,cy=115,R0=60,g=Math.max(-20,Math.min(20,CR()/2));
+ const hot=Math.max(0,Math.min(1,(ST.get()-20)/120));const cor=`rgb(${Math.round(174+81*hot)},${Math.round(182-80*hot)},${Math.round(191-150*hot)})`;
+ s+=CIR(cx,cy,R0+28+g,cor,'stroke="'+METAL_E+'"')+CIR(cx,cy,R0+g,'#fff','stroke="'+METAL_E+'"');
+ const re=R0+SA.get()/2;s+=CIR(cx,cy,re,'none','stroke="'+NAVY+'" stroke-width="2" stroke-dasharray="5 3"');
+ s+=TX(cx,cy-4,'eixo',{fs:10,c:NAVY})+TX(cx,cy+12,SOB()>=0?'entra':'não entra',{fs:11,c:SOB()>=0?'#2E8B57':VERM});
+ const tx=260,ty=30,th=170,Y=t=>ty+th-(t-10)/150*th;s+=RC(tx-6,ty,12,th,'#F3F4F6','rx="6"')+RC(tx-6,Y(ST.get()),12,ty+th-Y(ST.get()),ST.get()>120?VERM:ORANGE,'rx="6"');
+ s+=LN(tx-14,Y(120),tx+14,Y(120),VERM,2)+TX(tx+18,Y(120)+4,'120',{fs:10,a:'start',c:VERM});
+ s+=LN(tx-14,Y(TMIN()),tx+14,Y(TMIN()),'#2E8B57',2,'3 2')+TX(tx+18,Y(TMIN())+4,'mín '+Math.round(TMIN()),{fs:9,a:'start',c:'#2E8B57'});
+ s+=TX(170,220,'tracejado: o eixo; anel desenhado com o crescimento exagerado',{fs:9,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(CR())+' µm';$('k2').textContent=r1(SOB())+' µm';$('k3').textContent=SIT();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
