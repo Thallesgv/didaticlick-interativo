@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dobrar em partes iguais · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script>
+<style>.chips button{padding:5px 11px;font-size:13px;margin:2px}#tira svg{width:100%;height:auto;max-width:640px;display:block;margin:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border-bottom:1px solid #E5E7EB;padding:4px 6px;text-align:center}table.t tr.on td{background:#FDE7D3;font-weight:700}
+.big{font-size:17px;line-height:1.45}.big b{color:#F7821F}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Algoritmos</div><h1>Dobrar em partes iguais sem régua</h1></header>
+<main>
+<div class="card"><div class="chips" id="qs"></div>
+<p class="big" id="txt"></p>
+<div id="tira"></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="alt" id="ant">◀ Voltar</button><button id="prox">Próxima dobra ▶</button><button class="alt" id="ini">⟲ Recomeçar</button></div>
+<p class="muted" id="info" style="text-align:center"></p></div>
+<div class="card"><h2>Mexa no que quiser</h2>
+<label class="l">Comprimento da tira: <b id="vL"></b> cm<input type="range" id="L" min="10" max="40" step="1" value="21" style="width:100%"></label>
+<label class="l">Seu chute para o primeiro vinco: <b id="vX"></b> cm da borda esquerda<input type="range" id="X" min="0" max="1000" value="300" style="width:100%"></label>
+<label class="l">Mostrar quantas dobras na tabela: <b id="vN"></b><input type="range" id="N" min="4" max="24" value="12" style="width:100%"></label>
+<p class="muted">Cada dobra leva uma borda (a da esquerda ou a da direita) até o último vinco e marca o meio. A ordem das bordas depende da fração escolhida e se repete em ciclo. O erro de cada vinco é a <b>metade</b> do erro do anterior.</p></div>
+<div class="card"><h2>O algoritmo e o teste de mesa</h2><pre id="pseudo" style="font-size:14px;background:#F8FAFC;padding:8px;border-radius:8px;white-space:pre-wrap"></pre>
+<table class="t" id="tab"></table></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const qs=new URLSearchParams(location.search);let q=+(qs.get('q')||3);if(![3,5,7,9,11].includes(q))q=3;let i=0;
+const f2=v=>v.toFixed(2).replace('.',','),f3=v=>v.toFixed(3).replace('.',',');
+function ciclo(q){let p=1;while((2**p-1)%q)p++;const N=(2**p-1)/q;return [...Array(p).keys()].map(j=>(N>>j)&1);} // m1 = bit menos significativo
+function seq(){const L=+$('L').value,x0=L*$('X').value/1000,m=ciclo(q),n=+$('N').value,out=[{x:x0,lado:null}];let x=x0;
+ for(let k=0;k<n;k++){const mk=m[k%m.length];x=(x+mk*L)/2;out.push({x,lado:mk?'direita':'esquerda'});}return {L,out,m};}
+function desenha(){const {L,out,m}=seq(),alvo=L/q,W=640,H=150,mg=20,s=(W-2*mg)/L,X=v=>mg+v*s;i=Math.min(i,out.length-1);
+ let g=`<rect x="${mg}" y="40" width="${W-2*mg}" height="60" fill="#FFF3C4" stroke="#0E2354" stroke-width="1.5"/>`;
+ for(let k=1;k<q;k++)g+=`<line x1="${X(k*L/q)}" y1="32" x2="${X(k*L/q)}" y2="108" stroke="#15803D" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+ g+=TX(X(alvo),26,'alvo: '+f2(alvo)+' cm',{fs:11,c:'#15803D'});
+ for(let k=0;k<=i;k++){const v=out[k].x,on=k==i;g+=`<line x1="${X(v)}" y1="40" x2="${X(v)}" y2="100" stroke="${on?'#F7821F':'#9CA3AF'}" stroke-width="${on?3:1}"/>`;}
+ if(i>0){const a=out[i-1].x,b=out[i].x,borda=out[i].lado=='direita'?L:0;const y=118;
+  g+=`<path d="M${X(borda)},${y} Q${(X(borda)+X(a))/2},${y+26} ${X(a)},${y}" fill="none" stroke="#2457D6" stroke-width="2" marker-end="url(#pt)"/>`;
+  g+=TX(X(b),y+28,'meio: '+f2(b)+' cm',{fs:11,c:'#F7821F'});}
+ g+=TX(X(0),118,'0',{fs:10,c:'#6B7280'})+TX(X(L),118,f2(L).replace(',00',''),{fs:10,c:'#6B7280'});
+ $('tira').innerHTML=`<svg viewBox="0 0 ${W} ${H+10}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="pt" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2457D6"/></marker></defs>${g}</svg>`;
+ const e=out[i].x-(Math.round(out[i].x/(L/q))*(L/q));
+ const perto=Math.round(out[i].x/(L/q)),frac=perto==0?'0':perto+'/'+q;
+ $('txt').innerHTML=i==0?`<b>Chute:</b> o primeiro vinco fica a ${f2(out[0].x)} cm da borda esquerda. O alvo mais próximo é ${frac} da tira.`:
+  `<b>Dobra ${i}.</b> Leve a borda da <b>${out[i].lado}</b> até o vinco de ${f2(out[i-1].x)} cm. O novo vinco fica no meio: (${f2(out[i-1].x)} + ${out[i].lado=='direita'?f2(L):'0'}) ÷ 2 = <b>${f2(out[i].x)} cm</b>.`;
+ $('info').innerHTML=`Distância até o vinco certo mais próximo (${frac}): <b>${f3(Math.abs(e))} cm</b>`;
+ $('vL').textContent=L;$('vX').textContent=f2(out[0].x);$('vN').textContent=out.length-1;
+ const ord=m.map(b=>b?'direita':'esquerda');
+ $('pseudo').textContent=`entrada: L (comprimento), x (chute)\nordem ← [${ord.join(', ')}]   (para 1/${q})\nk ← 1\nenquanto o erro for grande faça\n    se ordem[k] = direita então x ← (x + L) ÷ 2\n    senão x ← x ÷ 2\n    k ← k + 1 (volta ao início da ordem depois de ${ord.length})\nfim-enquanto\nsaída: x, perto de L × (fração de 1/${q})`;
+ let t='<tr><th>Dobra</th><th>Borda levada</th><th>Vinco (cm)</th><th>Erro (cm)</th></tr>';
+ out.forEach((o,k)=>{const r=Math.round(o.x/(L/q))*(L/q);t+=`<tr class="${k==i?'on':''}" data-k="${k}" style="cursor:pointer"><td>${k||'chute'}</td><td>${o.lado||'—'}</td><td>${f3(o.x)}</td><td>${f3(Math.abs(o.x-r))}</td></tr>`;});
+ $('tab').innerHTML=t;document.querySelectorAll('#tab tr[data-k]').forEach(tr=>tr.onclick=()=>{i=+tr.dataset.k;desenha();});
+ $('qs').innerHTML=[3,5,7,9,11].map(v=>`<button class="${v==q?'on':''}" data-q="${v}">1/${v}</button>`).join('');
+ document.querySelectorAll('#qs button').forEach(b=>b.onclick=()=>{q=+b.dataset.q;i=0;history.replaceState(null,'','?q='+q);desenha();});}
+$('prox').onclick=()=>{i++;desenha();};$('ant').onclick=()=>{i=Math.max(0,i-1);desenha();};$('ini').onclick=()=>{i=0;desenha();};
+['L','X','N'].forEach(k=>$(k).oninput=desenha);
+desenha();
+})();
+</script>
+</body>
+</html>

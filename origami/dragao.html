@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A curva do dragão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script>
+<style>#cv svg{width:100%;height:auto;max-width:560px;display:block;margin:auto;background:#FCFCFD;border-radius:10px}
+.big{font-size:17px;line-height:1.5}.big b{color:#F7821F}#seq{font-family:monospace;font-size:15px;word-break:break-all;line-height:1.6}#seq .v{color:#F7821F;font-weight:700}#seq .m{color:#2457D6;font-weight:700}#seq .novo{background:#FDE7D3}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Algoritmos</div><h1>A curva do dragão</h1></header>
+<main>
+<div class="card">
+<label class="l">Dobras ao meio (n): <b id="vn"></b><input type="range" id="n" min="1" max="14" value="4" style="width:100%"></label>
+<label class="l">Ângulo de cada vinco: <b id="va"></b>°<input type="range" id="a" min="0" max="180" value="90" style="width:100%"></label>
+<div class="row" style="justify-content:center"><button id="abre">▶ Abrir a tira devagar</button><button class="alt" id="fecha">Fechar</button></div>
+<p class="big" id="txt"></p>
+<div id="cv"></div></div>
+<div class="card"><h2>Mexa no que quiser</h2>
+<label><input type="checkbox" id="cor" checked> colorir do começo (escuro) ao fim (laranja)</label>
+<label><input type="checkbox" id="quatro"> juntar 4 dragões pelo mesmo ponto</label>
+<label><input type="checkbox" id="arred"> cantos arredondados</label>
+<p class="muted">A tira foi dobrada ao meio <b>n</b> vezes, sempre para o mesmo lado. Desdobrando e deixando cada vinco no ângulo escolhido, aparece a curva. Com 0° a tira fica reta; com 180° ela volta a ficar dobrada; com 90° aparece o dragão.</p></div>
+<div class="card"><h2>A sequência dos vincos</h2><p class="muted"><b style="color:#F7821F">V</b> = vale, <b style="color:#2457D6">M</b> = montanha. Em destaque, o que a última dobra acrescentou.</p>
+<div id="seq"></div>
+<pre id="regra" style="font-size:14px;background:#F8FAFC;padding:8px;border-radius:8px;white-space:pre-wrap"></pre></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const qs=new URLSearchParams(location.search);if(qs.get('n'))$('n').value=qs.get('n');let anim=null;
+function vincos(n){let s=[];for(let k=0;k<n;k++){const r=s.slice().reverse().map(c=>c=='V'?'M':'V');s=[...s,'V',...r];}return s;}
+function pontos(seq,ang){let x=0,y=0,d=0;const P=[[0,0]],a=ang*Math.PI/180;seq.forEach(c=>{x+=Math.cos(d);y+=Math.sin(d);P.push([x,y]);d+=(c=='V'?1:-1)*a;});x+=Math.cos(d);y+=Math.sin(d);P.push([x,y]);return P;}
+function cor(t){const c0=[14,35,84],c1=[247,130,31];return `rgb(${c0.map((v,k)=>Math.round(v+(c1[k]-v)*t)).join(',')})`;}
+function desenha(){const n=+$('n').value,ang=+$('a').value,seq=vincos(n);$('vn').textContent=n;$('va').textContent=ang;
+ const rot=$('quatro').checked?[0,90,180,270]:[0];let curvas=rot.map(r=>pontos(seq,ang).map(([x,y])=>{const t=r*Math.PI/180;return [x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)];}));
+ const all=curvas.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const W=560,mg=16,e=Math.min((W-2*mg)/Math.max(x1-x0,1e-6),(W-2*mg)/Math.max(y1-y0,1e-6)),H=Math.max(120,(y1-y0)*e+2*mg);
+ const X=x=>mg+(x-x0)*e+((W-2*mg)-(x1-x0)*e)/2,Y=y=>H-mg-(y-y0)*e;const lw=Math.max(1,Math.min(6,e*0.35));let g='';
+ const CR=['#0E2354','#F7821F','#2457D6','#15803D'];
+ curvas.forEach((P,ci)=>{const m=P.length-1;
+  if($('arred').checked){let d=`M${X(P[0][0])},${Y(P[0][1])}`;for(let k=1;k<m;k++){const a=P[k],b=P[k+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;d+=` Q${X(a[0])},${Y(a[1])} ${X(mx)},${Y(my)}`;}d+=` L${X(P[m][0])},${Y(P[m][1])}`;
+   g+=`<path d="${d}" fill="none" stroke="${rot.length>1?CR[ci]:'#F7821F'}" stroke-width="${lw}" stroke-linecap="round"/>`;}
+  else for(let k=0;k<m;k++)g+=`<line x1="${X(P[k][0])}" y1="${Y(P[k][1])}" x2="${X(P[k+1][0])}" y2="${Y(P[k+1][1])}" stroke="${rot.length>1?CR[ci]:($('cor').checked?cor(k/Math.max(m-1,1)):'#F7821F')}" stroke-width="${lw}" stroke-linecap="round"/>`;});
+ g+=`<circle cx="${X(curvas[0][0][0])}" cy="${Y(curvas[0][0][1])}" r="${Math.max(3,lw)}" fill="#15803D"/>`;
+ $('cv').innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+ const nv=seq.filter(c=>c=='V').length;
+ $('txt').innerHTML=`Com <b>${n}</b> dobra${n>1?'s':''}: a tira tem <b>2${String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')} = ${2**n}</b> segmentos e <b>${2**n-1}</b> vincos (${nv} vales e ${seq.length-nv} montanhas).`;
+ const ant=n>1?2**(n-1)-1:0;
+ $('seq').innerHTML=n<=7?seq.map((c,k)=>`<span class="${c=='V'?'v':'m'} ${k>=ant?'novo':''}">${c}</span>`).join(' '):`(${seq.length} vincos: escolha n ≤ 7 para ver a lista)`;
+ $('regra').textContent=`procedimento vincos(n)\n    se n = 0 então retorne a lista vazia\n    S ← vincos(n − 1)\n    retorne S, depois V, depois S de trás para a frente com V e M trocados\nfim-procedimento\n\nvincos(1) = V\nvincos(2) = V V M\nvincos(3) = V V M V V M M`;}
+$('abre').onclick=()=>{if(anim)clearInterval(anim);let a=180;$('a').value=a;anim=setInterval(()=>{a-=3;if(a<=90){a=90;clearInterval(anim);anim=null;}$('a').value=a;desenha();},40);};
+$('fecha').onclick=()=>{if(anim)clearInterval(anim);let a=+$('a').value;anim=setInterval(()=>{a+=3;if(a>=180){a=180;clearInterval(anim);anim=null;}$('a').value=a;desenha();},40);};
+['n','a','cor','quatro','arred'].forEach(k=>$(k)[k=='n'||k=='a'?'oninput':'onchange']=desenha);
+desenha();
+})();
+</script>
+</body>
+</html>

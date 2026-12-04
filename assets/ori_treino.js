@@ -420,5 +420,64 @@ const ORI_LIV = (() => {
         },
       },
     },
+    ori_b3: {
+      T: ['Dobrar em partes iguais', 'Dobrar ao meio n vezes', 'A curva do dragão', 'Recursão e fractais', 'Projeto: o seu algoritmo'],
+      G: {
+        1: () => {
+          const t = R(0, 2), sp = k => String(k).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+          if (t == 0) { const L = 2 * R(8, 20), x = R(3, L - 3), lado = P(['direita', 'esquerda']), v = lado == 'direita' ? (x + L) / 2 : x / 2;
+            return { q: `Uma tira de <b>${L} cm</b> tem um vinco em x = <b>${x} cm</b>. Levando a borda da <b>${lado}</b> até o vinco, onde fica o novo vinco (em cm)?`, a: v, tol: .01,
+              exp: lado == 'direita' ? `(x + L) ÷ 2 = (${x} + ${L}) ÷ 2 = ${x + L} ÷ 2 = ${fmt(v)} cm.` : `x ÷ 2 = ${x} ÷ 2 = ${fmt(v)} cm.` }; }
+          if (t == 1) { const e = P([1, 2, 3, 4]), n = R(2, 6), r = e / 2 ** n;
+            return { q: `O chute errou o vinco certo por <b>${e} cm</b>. Cada dobra do algoritmo corta o erro pela metade. Qual o erro depois de <b>${n}</b> dobras, em cm?`, a: r, tol: .0001,
+              exp: `${e} ÷ 2${sp(n)} = ${e} ÷ ${2 ** n} = ${fmt(r)} cm.` }; }
+          const L = 3 * R(6, 14), x = L / 3 - R(1, 3), a = (x + L) / 2, b = a / 2;
+          return { q: `Terços: tira de <b>${L} cm</b>, chute x = <b>${fmt(x)}</b>. Faça "direita" e depois "esquerda". Onde fica o vinco (em cm)? O alvo é ${L / 3}.`, a: b, tol: .01,
+            exp: `Direita: (${fmt(x)} + ${L}) ÷ 2 = ${fmt(a)}. Esquerda: ${fmt(a)} ÷ 2 = ${fmt(b)}. Erro: ${fmt(Math.abs(L / 3 - b))} (era ${fmt(L / 3 - x)}; caiu a 1/4).` };
+        },
+        2: () => {
+          const t = R(0, 3), sp = k => String(k).split('').map(c => c == '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+          if (t == 0) { const a = R(2, 6), b = R(2, 6); return { q: `Calcule 2${sp(a)} × 2${sp(b)}.`, a: 2 ** (a + b), exp: `Some os expoentes: 2${sp(a + b)} = ${2 ** (a + b)}. Conferindo: ${2 ** a} × ${2 ** b} = ${2 ** (a + b)}.` }; }
+          if (t == 1) { const n = R(5, 12), e = P([0.05, 0.1, 0.2]), h = Math.round(2 ** n * e * 100) / 100;
+            return { q: `Uma folha de <b>${fmt(e)} mm</b> é dobrada ao meio <b>${n}</b> vezes. Qual a espessura da pilha, em mm?`, a: h, tol: .01,
+              exp: `2${sp(n)} = ${2 ** n} camadas; ${2 ** n} × ${fmt(e)} = ${fmt(h)} mm.` }; }
+          if (t == 2) { const A = 25 * R(8, 40), n = R(1, 4), r = A / 2 ** n;
+            return { q: `Uma folha de <b>${A} cm²</b> é dobrada ao meio <b>${n}</b> vezes. Qual a área de cada camada, em cm²?`, a: r, tol: .01,
+              exp: `${A} ÷ 2${sp(n)} = ${A} ÷ ${2 ** n} = ${fmt(r)} cm².` }; }
+          const lim = P([100, 500, 1000, 5000, 10000, 50000]); let n = 0; while (2 ** n <= lim) n++;
+          return { q: `Depois de quantas dobras ao meio o número de camadas passa de <b>${fmt(lim)}</b>?`, a: n, exp: `2${sp(n - 1)} = ${fmt(2 ** (n - 1))} (ainda não); 2${sp(n)} = ${fmt(2 ** n)} (passou): ${n} dobras.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(2, 10), q = P(['segmentos', 'vincos']); return { q: `Uma tira é dobrada ao meio <b>${n}</b> vezes e aberta. Quantos <b>${q}</b> ela tem?`, a: q == 'segmentos' ? 2 ** n : 2 ** n - 1,
+            exp: `Segmentos: 2${String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')} = ${2 ** n}. Vincos: um a menos, ${2 ** n - 1}.` }; }
+          if (t == 1) { const L = P([32, 64, 100, 128, 200]), n = R(2, 5), r = L / 2 ** n;
+            return { q: `Uma tira de <b>${L} cm</b> é dobrada ao meio <b>${n}</b> vezes e aberta. Quanto mede cada segmento, em cm?`, a: r, tol: .001, exp: `${2 ** n} segmentos: ${L} ÷ ${2 ** n} = ${fmt(r)} cm.` }; }
+          const v = s => s.slice().reverse().map(c => c == 'V' ? 'M' : 'V'); let s = []; const n = R(2, 3); for (let k = 0; k < n; k++) s = [...s, 'V', ...v(s)];
+          const certo = [...s, 'V', ...v(s)].join(' '), e1 = [...s, 'V', ...s].join(' '), e2 = [...s, 'M', ...v(s)].join(' '), e3 = [...s, 'V', ...s.slice().reverse()].join(' ');
+          return { q: `A sequência depois de ${n} dobras é <b>${s.join(' ')}</b>. Qual é a sequência depois de ${n + 1} dobras?`, opts: E([...new Set([certo, e1, e2, e3])]), a: certo,
+            exp: `A anterior, depois V, depois a anterior de trás para a frente com V e M trocados (${v(s).join(' ')}).` };
+        },
+        4: () => {
+          const t = R(0, 2), sp = k => String(k).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+          if (t == 0) { const n = R(1, 6); return { q: `Quantos triângulos pintados tem o triângulo de Sierpinski de nível <b>${n}</b>?`, a: 3 ** n, exp: `3${sp(n)} = ${Array(n).fill(3).join(' × ')} = ${3 ** n}.` }; }
+          if (t == 1) { const n = R(1, 8), b = P([2, 3]); return { q: `A função f(n) devolve 1 se n = 0, senão devolve ${b} × f(n − 1). Quanto vale f(${n})?`, a: b ** n,
+            exp: `f(0) = 1; cada chamada multiplica por ${b}: ${[...Array(n + 1).keys()].map(k => b ** k).join(' → ')}.` }; }
+          const n = R(1, 4); let s = 0; for (let k = 0; k <= n; k++) s += 3 ** k;
+          return { q: `Para desenhar o Sierpinski de nível <b>${n}</b>, quantas chamadas de triangulo() acontecem ao todo?`, a: s, exp: `Uma por triângulo de cada nível: ${[...Array(n + 1).keys()].map(k => 3 ** k).join(' + ')} = ${s}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const L = 2 * R(4, 15), n = R(1, 4), A = L * L, r = A / 2 ** n;
+            return { q: `Espiral de bases: L = <b>${L}</b> e n = <b>${n}</b>. Qual é a saída A, em cm²?`, a: r, tol: .01, exp: `${L} × ${L} = ${A}; ${[...Array(n + 1).keys()].map(k => fmt(A / 2 ** k)).join(' → ')}.` }; }
+          if (t == 1) { const A = 25 * 2 ** R(2, 6), n = R(1, 4), r = A / 2 ** n;
+            return { q: `Calcule espiral(${n}, ${A}), sabendo que espiral(n, A) devolve A se n = 0 e, senão, espiral(n − 1, A ÷ 2).`, a: r, tol: .01,
+              exp: `${[...Array(n + 1).keys()].map(k => `espiral(${n - k}, ${fmt(A / 2 ** k)})`).join(' = ')} = ${fmt(r)}.` }; }
+          const it = P([['Um colega segue o algoritmo sem ajuda para achar erros.', 'depurar'], ['Escrever o que o algoritmo recebe e o que produz.', 'entrada e saída'],
+            ['Usar menos passos ou uma sub-rotina.', 'melhorar'], ['Anotar o valor de cada variável a cada linha.', 'testar']]);
+          return { q: `Em que etapa do projeto se faz isto: <b>${it[0]}</b>`, opts: E(['depurar', 'entrada e saída', 'melhorar', 'testar']), a: it[1], exp: `Essa é a etapa "${it[1]}".` };
+        },
+      },
+    },
   };
 })();
