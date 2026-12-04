@@ -87,5 +87,90 @@ const ORI_LIV = (() => {
         },
       },
     },
+    ori_a2: {
+      T: ['O losango do sim ou não', 'Bases como blocos prontos', 'Gato, cachorro e raposa', 'Um fluxograma, dois modelos', 'Dobrar sem ver'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const d = P([2, 2, 3, 5]), n = R(11, 99), q = Math.floor(n / d), r = n % d;
+            const nome = d == 2 ? 'par' : 'múltiplo de ' + d;
+            return { q: `O algoritmo divide <b>${n}</b> por <b>${d}</b> e pergunta: "o resto é 0?". Qual é a resposta?`, opts: ['sim', 'não'], a: r == 0 ? 'sim' : 'não',
+              exp: `${d} × ${q} = ${d * q}; ${n} − ${d * q} = ${r}. O resto é ${r}: ${r == 0 ? 'sim, é ' + nome : 'não, não é ' + nome}.` };
+          }
+          if (t == 1) {
+            const it = P([['O papel é quadrado?', 'serve'], ['A ponta chegou ao centro?', 'serve'], ['Quantas dobras faltam?', 'não serve'], ['Que cor é o papel?', 'não serve'],
+              ['O número é par?', 'serve'], ['Qual é o maior lado?', 'não serve'], ['Está chovendo?', 'serve'], ['Quanto mede a borda?', 'não serve']]);
+            return { q: `A pergunta "<b>${it[0]}</b>" serve para um losango de decisão?`, opts: ['serve', 'não serve'], a: it[1],
+              exp: it[1] == 'serve' ? 'Tem resposta sim ou não.' : 'A resposta não é sim ou não: troque por uma pergunta de sim ou não.' };
+          }
+          const a = R(10, 30), b = P([a, a, a + R(1, 9)]);
+          return { q: `Uma folha mede <b>${a} cm</b> por <b>${b} cm</b>. No fluxograma "É quadrada?", ela passa pelo bloco "Faça o quadrado"?`, opts: ['sim', 'não'], a: a == b ? 'não' : 'sim',
+            exp: a == b ? 'Os lados são iguais: a folha já é quadrada e segue direto.' : 'Os lados são diferentes: a resposta a "É quadrada?" é não, e ela faz o quadrado.' };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const l = R(6, 24), ar = l * l, b = P(['do livro', 'do armário', 'do bolo']);
+            return { q: `Um quadrado tem <b>${l} cm</b> de lado. Depois da base <b>${b}</b>, qual é a área que se vê, em cm²?`, a: ar / 2, tol: .05,
+              exp: `Área do quadrado: ${l} × ${l} = ${ar} cm². A base ${b} deixa à vista a metade: ${ar} ÷ 2 = ${fmt(ar / 2)} cm².` };
+          }
+          if (t == 1) {
+            const BS = [['do livro', 1], ['do triângulo', 1], ['do armário', 3], ['do bolo', 6]], b = P(BS), n = R(2, 6);
+            return { q: `Um fluxograma usa o bloco pronto "Base <b>${b[0]}</b>" <b>${n}</b> vezes. Quantos passos de verdade esses blocos mandam fazer?`, a: b[1] * n,
+              exp: `A base ${b[0]} tem ${b[1]} passo(s). ${n} × ${b[1]} = ${b[1] * n}.` };
+          }
+          const k = R(1, 3), den = 2 ** k;
+          return { q: `Você faz a base do bolo <b>${k}</b> vez(es) seguidas, sempre com o resultado anterior. Que fração da área original fica à vista? (Responda o denominador: 1/?)`, a: den,
+            exp: `Cada base do bolo deixa a metade: ${Array(k).fill('1/2').join(' × ')} = 1/${den}.` };
+        },
+        3: () => {
+          const B = [['gato', 4, 'para cima', 'tem'], ['cachorro', 4, 'para baixo', 'tem'], ['raposa', 3, 'largas, para cima', 'não tem']];
+          const t = R(0, 2);
+          if (t == 0) { const b = P(B); return { q: `Quantos passos tem o algoritmo da <b>${b[0]}</b>?`.replace('da <b>gato', 'do <b>gato').replace('da <b>cachorro', 'do <b>cachorro'), a: b[1], exp: `${b[0]}: ${b[1]} passos.` }; }
+          if (t == 1) {
+            const ns = B.map(b => R(0, 5)), tot = ns.reduce((s, n, i) => s + n * B[i][1], 0);
+            return { q: `Você vai dobrar <b>${ns[0]}</b> gato(s), <b>${ns[1]}</b> cachorro(s) e <b>${ns[2]}</b> raposa(s). Quantos passos ao todo?`, a: tot,
+              exp: `${ns[0]} × 4 + ${ns[1]} × 4 + ${ns[2]} × 3 = ${ns[0] * 4} + ${ns[1] * 4} + ${ns[2] * 3} = ${tot}.` };
+          }
+          const d = R(2, 9);
+          return { q: `A ponta de uma orelha ficou a <b>${d} cm</b> da linha do meio. Pela simetria, qual é a distância entre as pontas das duas orelhas, em cm?`, a: 2 * d,
+            exp: `A outra ponta fica a ${d} cm do outro lado: ${d} + ${d} = ${2 * d} cm.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const it = P([['não, não', 'gato'], ['sim', 'raposa'], ['não, sim', 'cachorro']]);
+            return { q: `No fluxograma "Gato, cachorro ou raposa?", as respostas são <b>${it[0]}</b>. Que bicho sai?`, opts: ['gato', 'cachorro', 'raposa'], a: it[1],
+              exp: 'Primeiro "É raposa?"; se não, "É cachorro?"; se não de novo, é o gato.' };
+          }
+          if (t == 1) {
+            const k = R(2, 7);
+            return { q: `Um fluxograma tem <b>${k}</b> perguntas em cadeia, e em cada uma o "sim" termina o caminho. Quantos caminhos ele tem?`, a: k + 1,
+              exp: `Um caminho para cada "sim" (${k}) e mais um para o "não" da última: ${k} + 1 = ${k + 1}.` };
+          }
+          const b = P([['gato', 4, 2], ['cachorro', 4, 2], ['raposa', 3, 1]]);
+          return { q: `No fluxograma dos três bichos, quantas perguntas o computador faz no caminho do <b>${b[0]}</b>?`.replace('do <b>raposa', 'da <b>raposa'), a: b[2],
+            exp: b[0] == 'raposa' ? 'Só "É raposa?": 1 pergunta.' : '"É raposa?" e "É cachorro?": 2 perguntas.' };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const n = R(1, 5);
+            return { q: `No fluxograma "Dobrar e conferir", a resposta foi "não" <b>${n}</b> vez(es) e depois "sim". Quantas vezes a dobra foi feita?`, a: n + 1,
+              exp: `Cada resposta vem depois de uma dobra: ${n} "não" + 1 "sim" = ${n + 1}.` };
+          }
+          if (t == 1) {
+            const it = P([['Dobre a ponta.', 'falta dizer qual ponta'], ['Leve o canto de cima, à direita, até o centro.', 'está clara'],
+              ['Dobre para trás.', 'falta dizer o que dobrar'], ['Leve a ponta de baixo até a ponta de cima.', 'está clara'], ['Dobre a aba.', 'falta dizer qual aba']]);
+            return { q: `A instrução "<b>${it[0]}</b>" está clara?`, opts: E(['está clara', 'falta dizer qual ponta', 'falta dizer o que dobrar', 'falta dizer qual aba']), a: it[1],
+              exp: it[1] == 'está clara' ? 'Diz qual parte, até onde e para que lado.' : 'Uma boa instrução diz qual parte, até onde e para que lado.' };
+          }
+          const n = R(3, 8), c = R(1, n - 1);
+          return { q: `Um algoritmo de <b>${n}</b> instruções precisou de <b>${c}</b> conserto(s). Que fração das instruções foi consertada? (Responda em decimal.)`, a: c / n, tol: .01,
+            exp: `${c}/${n} = ${fmt(Math.round(c / n * 100) / 100)}.` };
+        },
+      },
+    },
   };
 })();

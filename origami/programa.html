@@ -24,11 +24,12 @@
 (()=>{
 const qs=new URLSearchParams(location.search);let nome=qs.get('p');if(!ORI_PROGRAMAS[nome])nome=Object.keys(ORI_PROGRAMAS)[0];
 let PR,papel,cx,pc,vars,esperando,lado,timer=null,passos=0,ultimo=null,limite={};
-function caixa(){ // caixa que cabe todos os caminhos: executa com 'sim' e com 'não'
- let c=null;for(const r of ['sim','não']){const p=new ORI.Papel(PR.papel,false);let e=[p.caixa()];
-  const faz=ps=>ps.forEach(s=>{if(s.acao=='vale'||s.acao=='montanha')p.dobra(s.a,s.b,s.acao,s.quais);else if(s.acao=='vinco')p.vinca(s.a,s.b);else if(s.acao=='gire')p.gire(s.graus);e.push(p.caixa());});
-  PR.nos.forEach(n=>{if(n.passos)faz(n.passos);});
-  e.forEach(b=>{c=c?[Math.min(c[0],b[0]),Math.min(c[1],b[1]),Math.max(c[2],b[2]),Math.max(c[3],b[3])]:b;});}
+function caixa(){ // caixa que cabe todos os caminhos: o caminho principal e cada ramo lateral
+ let c=null;const amplia=b=>{c=c?[Math.min(c[0],b[0]),Math.min(c[1],b[1]),Math.max(c[2],b[2]),Math.max(c[3],b[3])]:b;};
+ const roda=(ate,extra)=>{const p=new ORI.Papel(PR.papel,false);amplia(p.caixa());
+  const faz=ps=>ps.forEach(s=>{if(s.acao=='vale'||s.acao=='montanha')p.dobra(s.a,s.b,s.acao,s.quais);else if(s.acao=='vinco')p.vinca(s.a,s.b);else if(s.acao=='gire')p.gire(s.graus);amplia(p.caixa());});
+  PR.nos.slice(0,ate).forEach(n=>{if(n.passos)faz(n.passos);});if(extra)faz(extra);};
+ roda(PR.nos.length);PR.nos.forEach((n,i)=>{if(n.ladoPassos)roda(i,n.ladoPassos);});
  const m=Math.max(c[2]-c[0],c[3]-c[1])*0.08;return [c[0]-m,c[1]-m,c[2]+m,c[3]+m];}
 function nosDesenho(){return PR.nos.map(n=>({...n,rb:n.lado_se=='sim'?'não':'sim',rl:n.lado_se=='sim'?'sim':'não'}));}
 function carrega(k){nome=k;PR=ORI_PROGRAMAS[k];$('titulo').textContent=PR.nome;cx=caixa();
@@ -36,7 +37,7 @@ function carrega(k){nome=k;PR=ORI_PROGRAMAS[k];$('titulo').textContent=PR.nome;c
  document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','?p='+b.dataset.k);carrega(b.dataset.k);});
  // controles: todo número da condição vira controle
  const conds=PR.nos.map((n,i)=>[n,i]).filter(([n])=>n.cond);
- $('cfg').innerHTML=conds.length?'<h2>Mexa no programa</h2>'+conds.map(([n,i])=>`<label style="display:block;margin:6px 0">Limite do laço em "${n.txt}": <input type="range" min="1" max="12" value="${n.cond[2]}" id="lim${i}"> <b id="vl${i}">${n.cond[2]}</b></label>`).join('')+'<p class="muted">Mude o limite e rode de novo: o laço repete outra quantidade de vezes. Repare no que acontece quando ele passa de 4 (o papel já está com os quatro cantos dobrados).</p>':'<h2>Experimente</h2><p class="muted">Rode o programa duas vezes: uma respondendo <b>sim</b> e outra <b>não</b>. O mesmo fluxograma faz dois modelos diferentes.</p>';
+ $('cfg').innerHTML=conds.length?'<h2>Mexa no programa</h2>'+conds.map(([n,i])=>`<label style="display:block;margin:6px 0">Limite do laço em "${n.txt}": <input type="range" min="1" max="12" value="${n.cond[2]}" id="lim${i}"> <b id="vl${i}">${n.cond[2]}</b></label>`).join('')+'<p class="muted">Mude o limite e rode de novo: o laço repete outra quantidade de vezes. Repare no que acontece quando ele passa de 4 (o papel já está com os quatro cantos dobrados).</p>':'<h2>Experimente</h2><p class="muted">Rode o programa várias vezes, respondendo <b>sim</b> e <b>não</b> de jeitos diferentes. O mesmo fluxograma faz modelos diferentes: descubra todos os caminhos.</p>';
  conds.forEach(([n,i])=>{$('lim'+i).oninput=e=>{n.cond[2]=+e.target.value;$('vl'+i).textContent=e.target.value;n.txt=n.txt.replace(/\d+/,e.target.value);reinicia();};});
  reinicia();}
 function reinicia(){if(timer){clearInterval(timer);timer=null;}papel=new ORI.Papel(PR.papel,false);pc=0;vars={};esperando=false;lado=null;passos=0;ultimo=null;desenha();}

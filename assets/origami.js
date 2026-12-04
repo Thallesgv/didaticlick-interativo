@@ -145,6 +145,12 @@ const ORI = (() => {
   // ---------------------------------------------------------------- fluxogramas (SVG vertical)
   function quebra(txt, max) { const pal = txt.split(' '), ls = []; let cur = ''; for (const p of pal) { const t = (cur + ' ' + p).trim(); if (t.length <= max || !cur) cur = t; else { ls.push(cur); cur = p; } } if (cur) ls.push(cur); return ls; }
   /** nos: [{tipo: ini|fim|acao|dec|es|sub, txt, volta, rb, rl, lado:[txt,tipo]}]; ativo: índice aceso. */
+  // coluna do ramo lateral: um ramo que envolve outros (sai antes e volta depois) vai mais para fora
+  function coluna(nos, i) {
+    const fim = k => nos[k].junta != null ? nos[k].junta : k + 1;
+    const dentro = nos.map((n, k) => k).filter(k => k > i && nos[k].tipo === 'dec' && nos[k].lado && fim(k) <= fim(i));
+    return dentro.length ? 1 + Math.max(...dentro.map(k => coluna(nos, k))) : 0;
+  }
   function fluxo(nos, ativo, o) {
     o = o || {};
     const W = o.W || 300, wn = o.wn || 190, hn = 40, hd = 64, gap = 24, cx = o.cx || (nos.some(n => n.lado) ? wn / 2 + 14 : W / 2);
@@ -177,7 +183,7 @@ const ORI = (() => {
         g += `<text x="${cx + w / 2 + 4}" y="${ys[i] - 6}" font-size="11" font-weight="700" fill="#F7821F" font-family="Poppins">${n.rl || 'não'}</text>`;
         Wf = Math.max(Wf, xr + 10);
       } else if (n.tipo === 'dec' && n.lado) {
-        const w2 = wn * 0.8, x2 = cx + w / 2 + 26 + w2 / 2;
+        const w2 = wn * 0.8, x2 = cx + w / 2 + 34 + w2 / 2 + coluna(nos, i) * (w2 + 22);
         seta(cx + w / 2, ys[i], x2 - w2 / 2 - 2, ys[i]);
         g += `<text x="${cx + w / 2 + 4}" y="${ys[i] - 6}" font-size="11" font-weight="700" fill="#F7821F" font-family="Poppins">${n.rl || 'não'}</text>`;
         g += forma({ tipo: n.lado[1], txt: n.lado[0] }, x2, ys[i], w2, hn, o.ativoLado === i);
