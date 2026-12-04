@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A amostra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A amostra</h1></header>
+<main>
+<div class="card"><h2>Amostra sorteada: um retrato da população</h2><p class="muted" style="margin-top:0">Escolha a porcentagem verdadeira de famílias satisfeitas na população e o tamanho da amostra (arraste ou use − e +). Cada clique em "Sortear" tira uma amostra nova: os pontos verdes são as famílias satisfeitas. Na régua, o traço laranja é a porcentagem verdadeira e cada bolinha azul é o resultado de uma amostra.</p>
+<div class="fig" id="fig"></div>
+<div class="row" style="margin:6px 0"><button id="bs">Sortear</button></div><div class="sl" id="sp"><b>Satisfeitos na população</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Tamanho da amostra</b><input type="range"><span></span></div><div class="kpi"><div>Satisfeitos na amostra<b id="k1"></b></div><div>Porcentagem na amostra<b id="k2"></b></div><div class="o">Diferença da verdadeira<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,P1=v=>vg(Math.round(v*1000)/10)+' %';
+const CN=['Ótimo','Bom','Regular','Ruim'],CC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];const SP=SL('sp',40,95,1,75,()=>{hist=[];ult=null;draw();},v=>v+' %'),SN=SL('sn',20,1000,20,400,()=>{hist=[];ult=null;draw();},v=>fmt(v));let hist=[],ult=null,feitos={};
+$('bs').onclick=()=>{const n=SN.get(),p=SP.get()/100,v=[];for(let i=0;i<n;i++)v.push(Math.random()<p);ult=v;const f=v.filter(x=>x).length/n;hist.push(f);if(hist.length>40)hist.shift();feitos[SP.get()+'-'+n]=1;draw();};
+MIS.def(()=>[
+ ['Com <b>75 %</b> de satisfeitos na população, sorteie uma amostra de <b>400</b> famílias.',()=>feitos['75-400'],'A porcentagem da amostra cai perto de 75 %: em geral, a menos de 4 pontos.',()=>ult?'Última amostra: '+P1(hist[hist.length-1])+'.':'Ainda não houve sorteio.'],
+ ['Ainda com 75 %, sorteie amostras de <b>20</b> famílias.',()=>feitos['75-20'],'Com 20 famílias, cada uma vale 5 pontos: os resultados pulam muito, de 60 % a 90 %.',()=>ult?'Última amostra: '+P1(hist[hist.length-1])+'.':'Ainda não houve sorteio.'],
+ ['Agora sorteie amostras de <b>1 000</b> famílias.',()=>feitos['75-1000'],'Com 1 000, as bolinhas ficam bem juntas do traço laranja: amostra maior, retrato mais fiel.',()=>ult?'Última amostra: '+P1(hist[hist.length-1])+'.':'Ainda não houve sorteio.']]);
+function draw(){const W=340,n=SN.get(),cols=n>400?40:20,sz=n>400?6.6:13,rows=Math.ceil(Math.min(n,1000)/cols),gh=rows*sz,H=gh+90;let s=RC(0,0,W,H,'#fff','rx="10"');
+ for(let i=0;i<n;i++){s+=`<circle cx="${(20+(i%cols)*(300/cols)).toFixed(1)}" cy="${(10+Math.floor(i/cols)*sz+sz/2).toFixed(1)}" r="${(sz*0.38).toFixed(1)}" fill="${ult?(ult[i]?'#15803D':'#D1D5DB'):'#EEF2F6'}"/>`;}
+ const y0=gh+40,X=p=>20+300*(p-0.4)/0.6;s+=LN(20,y0,320,y0,NAVY,1.2);for(let k=40;k<=100;k+=10)s+=LN(X(k/100),y0-4,X(k/100),y0+4,NAVY,1)+TX(X(k/100),y0+16,k+' %',{fs:8,c:'#6B7280',w:400});
+ s+=LN(X(SP.get()/100),y0-22,X(SP.get()/100),y0+6,ORANGE,3);hist.forEach((f,i)=>{s+=CIR(X(Math.max(0.4,f)),y0-8-(i%3)*5,3,'#2E5AA8');});
+ s+=TX(20,H-8,'régua: resultado de cada amostra sorteada',{fs:8,a:'start',c:'#6B7280',w:400});
+ $('fig').innerHTML=SVG(W,H,s);
+ if(ult){const k=ult.filter(x=>x).length,f=k/n;$('k1').textContent=k+' de '+fmt(n);$('k2').textContent=P1(f);$('k3').textContent=vg(Math.round(Math.abs(f*100-SP.get())*10)/10)+' pontos';}else{$('k1').textContent='—';$('k2').textContent='—';$('k3').textContent='—';}MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
