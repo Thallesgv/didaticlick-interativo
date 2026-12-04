@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A escada do INSS · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A escada do INSS</h1></header>
+<main>
+<div class="card"><h2>Cada faixa do salário paga a sua alíquota</h2><p class="muted" style="margin-top:0">Mude o salário (arraste ou use − e +; os botões andam de R$ 1 em R$ 1). A escada pinta a parte do salário dentro de cada faixa e mostra quanto cada faixa paga. Tabela de 2026.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Salário de contribuição</b><input type="range"><span></span></div><div class="kpi"><div>INSS<b id="k1"></b></div><div>Alíquota efetiva<b id="k2"></b></div><div class="o">Faixa mais alta<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const SS=SL('ss',1000,10000,1,2410,()=>draw(),v=>fmt(v));
+MIS.def(()=>[
+ ['Calcule o INSS da Marlene: salário de <b>R$ 2 410</b>.',()=>SS.get()==2410,'121,575 + 71,01 ≈ 192,59: efetiva de 7,99 %.',()=>'Agora o INSS é '+RS(INSS(SS.get()))+'.'],
+ ['Ache o salário cujo INSS é exatamente a <b>1ª faixa cheia</b>, R$ 121,58.',()=>SS.get()==1621,'O salário mínimo de 2026: 1 621 × 0,075 = 121,575 ≈ 121,58.',()=>'Agora o INSS é '+RS(INSS(SS.get()))+'.'],
+ ['Descubra a partir de que salário (em reais inteiros) o desconto <b>para de crescer</b>.',()=>SS.get()==8476,'O teto é R$ 8 475,55: de 8 476 em diante, o INSS fica em 988,09.',()=>'Agora: '+RS(INSS(SS.get()))+'; com R$ 1 a mais seria '+RS(INSS(SS.get()+1))+'.']]);
+function draw(){const W=340,H=220,x0=40,y0=170,w=280,h=120,sl=SS.get(),X=v=>x0+w*v/10000,Y=a=>y0-h*a/15;let s=RC(0,0,W,H,'#fff','rx="10"'),lo=0,mx='';
+ [0,5,10,15].forEach(a=>{s+=LN(x0,Y(a),x0+w,Y(a),'#EEF2F6',1)+TX(x0-4,Y(a)+3,a+' %',{fs:8,a:'end',c:'#6B7280',w:400});});
+ FX.forEach(([hi,a],i)=>{s+=RC(X(lo),Y(a),X(hi)-X(lo),y0-Y(a),'#F3F4F6','stroke="#D1D5DB"');if(sl>lo){const p=Math.min(sl,hi);s+=RC(X(lo),Y(a),X(p)-X(lo),y0-Y(a),FC[i]);
+  s+=TX((X(lo)+X(p))/2,Y(a)-5,F2(C2((p-lo)*a/100)),{fs:8,c:FC[i]});mx=vg(a)+' %';}lo=hi;});
+ s+=LN(x0,y0,x0+w,y0,NAVY,1.2)+LN(X(sl),y0,X(sl),Y(15),NAVY,1.2,'3 2')+TX(Math.min(X(sl),x0+w-60)+4,Y(15)+10,'R$ '+fmt(sl),{fs:9,a:'start',c:NAVY});
+ [0,2000,4000,6000,8000,10000].forEach(v=>{s+=TX(X(v),y0+13,fmt(v),{fs:8,c:'#6B7280',w:400});});
+ s+=TX(16,H-12,'números sobre as faixas: quanto cada faixa paga',{fs:8,a:'start',c:'#6B7280',w:400});
+ const t=INSS(sl);$('fig').innerHTML=SVG(W,H,s);$('k1').textContent=RS(t);$('k2').textContent=vg(Math.round(t/sl*10000)/100)+' %';$('k3').textContent=mx||'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
