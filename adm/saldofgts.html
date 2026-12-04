@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O saldo e o FGTS · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O saldo e o FGTS</h1></header>
+<main>
+<div class="card"><h2>Saldo = salário ÷ 30 × dias · Multa = 40 % do FGTS</h2><p class="muted" style="margin-top:0">Mude o salário, os dias trabalhados no último mês e os meses de depósito do FGTS (arraste ou use − e +). A barra mostra o saldo do mês; as moedas mostram o FGTS (laranja) e a multa de 40 % (vermelho).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Salário</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Dias no último mês</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Meses de depósito</b><input type="range"><span></span></div><div class="kpi"><div>Saldo de salário<b id="k1"></b></div><div>FGTS depositado<b id="k2"></b></div><div class="o">Multa de 40 %<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DM=[31,28,31,30,31,30,31,31,30,31,30,31];const SS=SL('ss',1620,8000,10,2200,()=>draw(),v=>fmt(v)),SD=SL('sd',1,30,1,10,()=>draw(),v=>v),SM=SL('sm',1,60,1,12,()=>draw(),v=>v);
+const SAL=()=>C2(SS.get()/30*SD.get()),DEP=()=>C2(SS.get()*0.08),FG=()=>C2(DEP()*SM.get()),MU=()=>C2(FG()*0.4);
+MIS.def(()=>[
+ ['Monte o caso do Seu Jair: <b>2 860</b>, <b>20</b> dias, <b>19</b> meses de depósito.',()=>SS.get()==2860&&SD.get()==20&&SM.get()==19,'Saldo 1 906,67; FGTS 19 × 228,80 = 4 347,20; multa 1 738,88.',()=>'Agora: saldo '+RS(SAL())+', multa '+RS(MU())+'.'],
+ ['Ache os dias que dão exatamente <b>metade do salário</b>.',()=>SD.get()==15,'15 ÷ 30 = 1/2: quinze dias, meio salário.',()=>'Agora o saldo é '+RS(SAL())+'.'],
+ ['Com salário <b>2 860</b>, descubra quantos meses de depósito dão uma multa <b>acima de R$ 3 000</b> (o menor número).',()=>SS.get()==2860&&MU()>3000&&C2(DEP()*(SM.get()-1)*0.4)<=3000,'33 meses: 33 × 91,52 = 3 020,16. Com 32, a multa é 2 928,64.',()=>'Agora a multa é '+RS(MU())+'.']]);
+function draw(){const W=340,H=230,d=SD.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=TX(16,22,'último mês: '+d+' de 30 dias',{fs:10,a:'start',c:NAVY});
+ for(let k=0;k<30;k++)s+=RC(16+k*10,30,9,20,k<d?'#2E5AA8':'#F3F4F6','rx="2"');
+ s+=TX(16,68,F2(SS.get())+' ÷ 30 × '+d+' = '+RS(SAL()),{fs:10,a:'start',c:'#2E5AA8'});
+ const m=SM.get(),col=Math.ceil(m/10);s+=TX(16,92,'FGTS: '+m+' × '+F2(DEP())+' (8 % do salário)',{fs:9,a:'start',c:'#6B7280',w:400});
+ for(let k=0;k<m;k++){const cx=24+Math.floor(k/10)*14,cy=192-(k%10)*9;s+=ELI(cx,cy,6,3.5,ORANGE,'stroke="#B45309" stroke-width="0.6"');}
+ const nm=Math.round(m*0.4);for(let k=0;k<nm;k++){const cx=24+col*14+16+Math.floor(k/10)*14,cy=192-(k%10)*9;s+=ELI(cx,cy,6,3.5,'#D9452F','stroke="#991B1B" stroke-width="0.6"');}
+ const xr=Math.min(24+col*14+16+Math.ceil(nm/10)*14+10,190);
+ s+=TX(xr,140,'FGTS: '+RS(FG()),{fs:10,a:'start',c:'#B45309'})+TX(xr,160,'multa 40 %: '+RS(MU()),{fs:10,a:'start',c:'#D9452F'});
+ s+=TX(16,H-10,'cada moeda laranja é um mês de depósito',{fs:8,a:'start',c:'#6B7280',w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=RS(SAL());$('k2').textContent=RS(FG());$('k3').textContent=RS(MU());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

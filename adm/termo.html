@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O termo de rescisão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O termo de rescisão</h1></header>
+<main>
+<div class="card"><h2>Termo = soma das verbas, cada uma com a sua regra</h2><p class="muted" style="margin-top:0">Mude os números da saída e o tipo (arraste ou use − e +). As duas barras comparam o pedido de demissão com a dispensa sem justa causa; a do tipo escolhido fica destacada. INSS só sobre o saldo e o 13º; sem imposto de renda.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Salário</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Dias do último mês</b><input type="range"><span></span></div><div class="sl" id="s13"><b>Avos do 13º</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Avos das férias</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Períodos vencidos</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Anos completos</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Meses de FGTS</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tipo de saída</b><input type="range"><span></span></div><div class="kpi"><div>Proventos<b id="k1"></b></div><div>INSS<b id="k2"></b></div><div class="o">Total com a multa do FGTS<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DM=[31,28,31,30,31,30,31,31,30,31,30,31];const SS=SL('ss',1620,8000,10,2200,()=>draw(),v=>fmt(v)),SD=SL('sd',1,30,1,10,()=>draw(),v=>v),S13=SL('s13',0,12,1,6,()=>draw(),v=>v+'/12'),SF=SL('sf',0,12,1,6,()=>draw(),v=>v+'/12'),
+ SV=SL('sv',0,2,1,0,()=>draw(),v=>v),SA=SL('sa',0,25,1,0,()=>draw(),v=>v),SM=SL('sm',1,120,1,6,()=>draw(),v=>v),ST=SL('st',0,1,1,0,()=>draw(),v=>v?'dispensa':'pedido');
+function TM(dis){const s=SS.get(),sal=C2(s/30*SD.get()),d13=C2(s*S13.get()/12),fv=C2(SV.get()*(C2(s)+C2(s/3))),pb=C2(s*SF.get()/12),fp=C2(pb+C2(pb/3)),
+ av=dis?C2(s/30*Math.min(90,30+3*SA.get())):0,mu=dis?C2(C2(s*0.08)*SM.get()*0.4):0,pv=C2(sal+d13+fv+fp+av),ins=C2(INSS(sal)+INSS(d13));
+ return {sal,d13,fe:C2(fv+fp),av,mu,pv,ins,tot:C2(pv+mu),liq:C2(pv-ins)};}
+const JAIR=()=>SS.get()==2860&&SD.get()==20&&S13.get()==3&&SF.get()==8&&SV.get()==1&&SA.get()==1&&SM.get()==19;
+MIS.def(()=>[
+ ['Monte o termo do Seu Jair (pedido): <b>2 860</b>, <b>20</b> dias, 13º <b>3/12</b>, férias <b>8/12</b>, <b>1</b> vencido, <b>1</b> ano, <b>19</b> meses de FGTS.',()=>JAIR()&&ST.get()==0,'Proventos 8 977,23; INSS 147,29 + 53,63 = 200,92; líquido 8 776,31.',()=>'Agora os proventos são '+RS(TM(ST.get()).pv)+'.'],
+ ['Com os números do Seu Jair, troque para <b>dispensa sem justa causa</b>.',()=>JAIR()&&ST.get()==1,'Entram o aviso de 33 dias (3 146,00) e a multa de 1 738,88: total de 13 862,11.',()=>'Agora o total é '+RS(TM(ST.get()).tot)+'.'],
+ ['Na dispensa, ache os anos de casa que fazem o aviso valer <b>2 salários</b>.',()=>ST.get()==1&&SA.get()==10,'2 salários = 60 dias = 30 + 3 × 10: dez anos completos.',()=>'Agora o aviso tem '+Math.min(90,30+3*SA.get())+' dias.']]);
+function draw(){const W=340,H=210,x0=74,w=200,A=TM(0),B=TM(1),mx=Math.max(B.tot,1),t=ST.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const P=[['saldo','sal','#2E5AA8'],['13º','d13','#15803D'],['férias','fe','#7C5CBF'],['aviso','av',ORANGE],['multa','mu','#D9452F']];
+ [[A,'pedido',0],[B,'dispensa',1]].forEach(([T,n,i])=>{const y=22+i*52;let x=x0;s+=TX(x0-6,y+15,n,{fs:10,a:'end',c:i==t?NAVY:'#9CA3AF'});
+  P.forEach(([_,k,c])=>{const ww=w*T[k]/mx;if(ww>0)s+=RC(x,y,ww,22,c,'stroke="#fff"'+(i==t?'':' opacity="0.35"'));x+=ww;});
+  s+=TX(x+4,y+15,F2(T.tot),{fs:9,a:'start',c:i==t?NAVY:'#9CA3AF'});});
+ P.forEach(([n,_,c],i)=>{const xl=16+i*64;s+=RC(xl,124,10,10,c)+TX(xl+14,133,n,{fs:9,a:'start'});});
+ const T=t?B:A;s+=TX(16,160,'proventos '+F2(T.pv)+' − INSS '+F2(T.ins)+' = líquido '+F2(T.liq),{fs:10,a:'start',c:NAVY});
+ s+=TX(16,180,t?'a multa ('+F2(T.mu)+') vai para a conta do FGTS':'no pedido de demissão não há aviso pago nem multa',{fs:9,a:'start',c:'#6B7280',w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=RS(T.pv);$('k2').textContent=RS(T.ins);$('k3').textContent=RS(T.tot);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
