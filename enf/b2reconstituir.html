@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A reconstituição · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A reconstituição</h1></header>
+<main>
+<div class="card"><h2>O pó também ocupa espaço</h2><p class="muted" style="margin-top:0">Escolha a quantidade de pó, a água e o volume que o pó ocupa depois de dissolvido (arraste ou use − e +). O frasco cresce além da água, e as duas concentrações aparecem lado a lado: a certa (com o volume final) e a errada (só com a água). Regra: volume final = água + volume do pó.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sq"><b>Pó (mg)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Água (mL)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Volume do pó (mL)</b><input type="range"><span></span></div><div class="kpi"><div>Volume final<b id="k1"></b></div><div>Concentração certa<b id="k2"></b></div><div class="o">Erro se esquecer o pó<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',AGUA='#DCEBF7';
+const HM=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60;return h+'h'+(mi<10?'0':'')+mi;};
+const FRASCO=(x,y,w,h,fr,cor)=>{let s=RC(x+w*0.3,y-12,w*0.4,12,'#9FB4C4','rx="2"')+RC(x,y,w,h,'#F3F8FB','rx="8" stroke="#9FB4C4" stroke-width="2"');
+ const hh=Math.max(0,Math.min(1,fr))*(h-6);if(hh>0)s+=RC(x+3,y+h-3-hh,w-6,hh,cor||AGUA,'rx="5"');return s;};
+const f=()=>draw();const SQ=SL('sq',100,2000,100,500,f,v=>fmt(v)+' mg'),SA=SL('sa',1,20,0.5,10,f,v=>fmt(v)+' mL'),SP=SL('sp',0,40,1,2,f,v=>fmt(v/10)+' mL');
+const VP=()=>SP.get()/10,VF=()=>SA.get()+VP(),ERR=()=>100*VP()/SA.get();
+MIS.def(()=>[
+ ['Prepare a <b>vancomicina do Seu Geraldo</b>: 500 mg, 10 mL de água, o pó ocupa 0,2 mL.',()=>SQ.get()==500&&SA.get()==10&&SP.get()==2,'10,2 mL: 500 ÷ 10,2 ≈ 49 mg/mL, o valor da bula. Sem o pó daria 50.',()=>'Agora: volume final '+fmt(VF())+' mL.'],
+ ['Refaça a <b>penicilina da Temporada 1</b>: 10 mL de água que viram 12 mL.',()=>SA.get()==10&&SP.get()==20,'O pó ocupa 2 mL. Esquecer esses 2 mL erra a concentração em 20%.',()=>'Agora: '+fmt(SA.get())+' mL viram '+fmt(VF())+' mL.'],
+ ['Ache um pó em que esquecer o volume dê erro de <b>mais de 10%</b>.',()=>ERR()>10+1e-9,'O erro é volume do pó ÷ água: passa de 10% quando o pó ocupa mais de um décimo da água.',()=>'Agora o erro é '+fmt(r1(ERR()))+'%.']]);
+function draw(){const W=340,H=230,q=SQ.get(),a=SA.get(),vp=VP(),vf=VF();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const k=6,base=190;
+ s+=FRASCO(20,base-a*k-14,60,a*k+14,1,AGUA)+TX(50,base+18,fmt(a)+' mL',{fs:11});
+ s+=TX(110,base-40,'+',{fs:20,c:NAVY});
+ s+=CIR(150,base-40,8+Math.sqrt(q)/5,'#EADFC8')+TX(150,base-36,fmt(q)+' mg',{fs:9})+TX(150,base+18,'pó: '+fmt(vp)+' mL',{fs:11});
+ s+=TX(200,base-40,'=',{fs:20,c:NAVY});
+ const hA=a*k,hP=vp*k,y0=base-hA-hP-14;s+=RC(240,y0,70,hA+hP+14,'#F3F8FB','rx="8" stroke="#9FB4C4" stroke-width="2"');
+ s+=RC(243,base-3-hA,64,hA,'#F2C9A0','rx="4"')+RC(243,base-3-hA-hP,64,hP,ORANGE);if(vp>0)s+=LN(310,base-3-hA,330,base-3-hA,ORANGE,1,'3 2')+TX(322,base-hA-hP/2,'pó',{fs:9,c:ORANGE});
+ s+=TX(275,base+18,'final: '+fmt(vf)+' mL',{fs:11,c:ORANGE});
+ s+=TX(170,26,'certa: '+fmt(r1(q/vf))+' mg/mL   ·   sem o pó: '+fmt(r1(q/a))+' mg/mL',{fs:11,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(vf)+' mL';$('k2').textContent=fmt(r1(q/vf))+' mg/mL';$('k3').textContent=fmt(r1(ERR()))+'%';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

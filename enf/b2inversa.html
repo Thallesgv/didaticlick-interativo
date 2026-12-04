@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A inversa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A inversa</h1></header>
+<main>
+<div class="card"><h2>Concentração × volume = quantidade</h2><p class="muted" style="margin-top:0">Escolha a quantidade de remédio e o volume da solução (arraste ou use − e +). O ponto anda sobre a curva da quantidade escolhida, e a tabela mostra a metade, o dobro e o triplo do volume. Regra: C × V = quantidade, sempre o mesmo produto.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sq"><b>Quantidade (mg)</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Volume (mL)</b><input type="range"><span></span></div><div class="kpi"><div>Concentração<b id="k1"></b></div><div>C × V<b id="k2"></b></div><div class="o">Dobro do volume<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',AGUA='#DCEBF7';
+const HM=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60;return h+'h'+(mi<10?'0':'')+mi;};
+const FRASCO=(x,y,w,h,fr,cor)=>{let s=RC(x+w*0.3,y-12,w*0.4,12,'#9FB4C4','rx="2"')+RC(x,y,w,h,'#F3F8FB','rx="8" stroke="#9FB4C4" stroke-width="2"');
+ const hh=Math.max(0,Math.min(1,fr))*(h-6);if(hh>0)s+=RC(x+3,y+h-3-hh,w-6,hh,cor||AGUA,'rx="5"');return s;};
+const f=()=>draw();const SQ=SL('sq',500,4000,500,2000,f,v=>fmt(v)+' mg'),SV=SL('sv',10,250,10,40,f,v=>v+' mL');
+const C=()=>SQ.get()/SV.get();
+MIS.def(()=>[
+ ['Monte os <b>2 g em 40 mL</b> da ceftriaxona.',()=>SQ.get()==2000&&SV.get()==40,'2 000 ÷ 40 = 50 mg/mL.',()=>'Agora: '+fmt(r1(C()))+' mg/mL.'],
+ ['Com os 2 g, <b>dobre o volume</b> e veja a concentração.',()=>SQ.get()==2000&&SV.get()==80,'80 mL: 25 mg/mL, a metade. O produto continua 2 000.',()=>'Agora: '+SV.get()+' mL.'],
+ ['Ache o volume que deixa <b>2 g a 10 mg/mL</b>.',()=>SQ.get()==2000&&SV.get()==200,'2 000 ÷ 10 = 200 mL: o volume 5 vezes maior, a concentração 5 vezes menor.',()=>'Agora: '+fmt(r1(C()))+' mg/mL.']]);
+function draw(){const W=340,H=240,q=SQ.get(),v=SV.get(),c=C();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=40,y0=170,w=160,h=125,mv=250,mc=200,px=x=>x0+w*x/mv,py=y=>y0-h*Math.min(y,mc)/mc;
+ s+=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5)+TX(x0+w/2,y0+26,'volume (mL)',{fs:9,c:CZ})+TX(x0+4,y0-h-6,'mg/mL',{fs:9,a:'start',c:CZ});
+ [0,50,100,150,200,250].forEach(k=>s+=TX(px(k),y0+12,k,{fs:8}));[0,50,100,150,200].forEach(k=>s+=TX(x0-12,py(k)+3,k,{fs:8}));
+ let d='';for(let x=10;x<=250;x+=2){const y=q/x;d+=(d?'L':'M')+px(x).toFixed(1)+','+py(y).toFixed(1);}s+='<path d="'+d+'" fill="none" stroke="'+ORANGE+'" stroke-width="2.5"/>';
+ s+=LN(px(v),y0,px(v),py(c),CZ,1,'3 3')+LN(x0,py(c),px(v),py(c),CZ,1,'3 3')+RC(x0,py(c),px(v)-x0,y0-py(c),'rgba(91,143,214,0.18)')+CIR(px(v),py(c),6,NAVY);
+ s+=TX(W/2,18,'retângulo azul: C × V = '+fmt(q)+' mg',{fs:10,c:AZD});
+ const tx=215,ty=50,cx=[tx+18,tx+60,tx+102];['V','C','C × V'].forEach((t,i)=>s+=TX(cx[i],ty,t,{fs:9,c:CZ}));
+ [[0.5,'metade'],[1,'agora'],[2,'dobro'],[3,'triplo']].forEach(([m,t],i)=>{const vv=v*m,cc=q/vv;const co=m==1?ORANGE:NAVY,y=ty+24+i*30;s+=TX(cx[0],y,fmt(vv),{fs:10,c:co})+TX(cx[1],y,fmt(r1(cc)),{fs:10,c:co})+TX(cx[2],y,fmt(Math.round(vv*cc)),{fs:10,c:co})+TX(cx[1],y+11,t,{fs:8,c:CZ});});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r1(c))+' mg/mL';$('k2').textContent=fmt(q)+' mg';$('k3').textContent=fmt(2*v)+' mL → '+fmt(r1(c/2))+' mg/mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

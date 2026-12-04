@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O tempo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O tempo</h1></header>
+<main>
+<div class="card"><h2>Tempo mínimo e velocidade máxima</h2><p class="muted" style="margin-top:0">Escolha a dose de vancomicina, a bolsa e o tempo da infusão (arraste ou use − e +). As duas regras da bula aparecem como barras: pelo menos 60 minutos e no máximo 10 mg por minuto. A bomba mostra a vazão. Regra: tempo mínimo = o maior entre 60 e dose ÷ 10; vazão = volume ÷ tempo em horas.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Dose (mg)</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Bolsa de soro</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo programado (min)</b><input type="range"><span></span></div><div class="kpi"><div>Tempo mínimo<b id="k1"></b></div><div>Velocidade<b id="k2"></b></div><div class="o">Vazão na bomba<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',AGUA='#DCEBF7';
+const HM=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60;return h+'h'+(mi<10?'0':'')+mi;};
+const FRASCO=(x,y,w,h,fr,cor)=>{let s=RC(x+w*0.3,y-12,w*0.4,12,'#9FB4C4','rx="2"')+RC(x,y,w,h,'#F3F8FB','rx="8" stroke="#9FB4C4" stroke-width="2"');
+ const hh=Math.max(0,Math.min(1,fr))*(h-6);if(hh>0)s+=RC(x+3,y+h-3-hh,w-6,hh,cor||AGUA,'rx="5"');return s;};
+const BOL=[100,250,500];const f=()=>draw();const SD=SL('sd',100,3000,100,500,f,v=>fmt(v)+' mg'),SB=SL('sb',0,2,1,0,f,v=>BOL[v]+' mL'),ST=SL('st',30,300,5,60,f,v=>v+' min');
+const VT=()=>BOL[SB.get()]+SD.get()/500*10.2,TM=()=>Math.max(60,SD.get()/10),VEL=()=>SD.get()/ST.get(),VZ=()=>VT()*60/ST.get();
+MIS.def(()=>[
+ ['Programe a <b>bolsa de 500 mg</b> (bolsa de 100 mL) no tempo mínimo.',()=>SD.get()==500&&SB.get()==0&&ST.get()==60,'60 minutos (500 ÷ 10 = 50 é menor). Vazão: 110,2 mL em 1 h ≈ 110 mL/h.',()=>'Agora: '+fmt(SD.get())+' mg em '+ST.get()+' min.'],
+ ['Programe a <b>bolsa de 1 g</b> (bolsa de 250 mL) no tempo mínimo.',()=>SD.get()==1000&&SB.get()==1&&ST.get()==100,'1 000 ÷ 10 = 100 min, mais que 60. Vazão: 270,4 × 60 ÷ 100 ≈ 162 mL/h.',()=>'Agora: tempo mínimo '+TM()+' min, programado '+ST.get()+' min.'],
+ ['Ache uma dose em que <b>as duas regras dão o mesmo tempo</b>.',()=>SD.get()==600,'600 ÷ 10 = 60: as duas regras pedem 60 minutos. Abaixo de 600 mg manda a regra dos 60 min; acima, a dos 10 mg/min.',()=>'Agora: '+fmt(SD.get()/10)+' min pela velocidade e 60 pelo tempo mínimo.']]);
+function draw(){const W=340,H=230,d=SD.get(),t=ST.get(),tm=TM();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=125,w=195,mx=1.1*Math.max(120,d/10,t),px=v=>x0+w*v/mx;
+ s+=TX(x0-6,45,'pelo menos 60 min',{fs:10,a:'end',c:NAVY})+RC(x0,34,px(60)-x0,14,'#F2C9A0','rx="3"');
+ s+=TX(x0-6,73,'dose ÷ 10 = '+fmt(d/10)+' min',{fs:10,a:'end',c:NAVY})+RC(x0,62,px(d/10)-x0,14,AZD,'rx="3"');
+ s+=LN(px(tm),24,px(tm),88,VERM,2,'4 3')+TX(px(tm),20,'mínimo: '+fmt(tm)+' min',{fs:10,c:VERM});
+ const ok=t>=tm-1e-9;s+=TX(x0-6,109,'programado: '+t+' min',{fs:10,a:'end',c:ok?VERDE:VERM})+RC(x0,98,px(t)-x0,14,ok?VERDE:VERM,'rx="3"');
+ s+=TX(W/2,140,fmt(r1(VEL()))+' mg/min '+(VEL()<=10+1e-9?'(até 10: ok)':'(acima de 10: rápido demais)'),{fs:12,c:VEL()<=10+1e-9?VERDE:VERM});
+ if(t<60)s+=TX(W/2,158,'menos de 60 minutos: fora da bula',{fs:11,c:VERM});
+ s+=RC(90,170,160,46,NAVY,'rx="8"')+RC(100,178,90,30,'#0B3D2E','rx="4"')+TX(145,199,fmt(r1(VZ())),{fs:16,c:'#7CFFB2'})+TX(220,199,'mL/h',{fs:12,c:'#fff'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(tm)+' min';$('k2').textContent=fmt(r1(VEL()))+' mg/min';$('k3').textContent=fmt(r1(VZ()))+' mL/h ('+fmt(r1(VT()))+' mL)';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

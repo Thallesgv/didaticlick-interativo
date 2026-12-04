@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O limite · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O limite</h1></header>
+<main>
+<div class="card"><h2>A concentração máxima: 5 mg/mL</h2><p class="muted" style="margin-top:0">Escolha a dose de vancomicina e a bolsa de soro (arraste ou use − e +). Cada 500 mg reconstituídos somam 10,2 mL à bolsa. O ponteiro mostra a concentração final sobre a faixa verde (até 5 mg/mL) e a vermelha. Regra: C ≤ 5, ou seja, volume ≥ dose ÷ 5.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Dose (mg)</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Bolsa de soro</b><input type="range"><span></span></div><div class="kpi"><div>Volume total<b id="k1"></b></div><div>Concentração<b id="k2"></b></div><div class="o">Volume mínimo (dose ÷ 5)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',AGUA='#DCEBF7';
+const HM=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60;return h+'h'+(mi<10?'0':'')+mi;};
+const FRASCO=(x,y,w,h,fr,cor)=>{let s=RC(x+w*0.3,y-12,w*0.4,12,'#9FB4C4','rx="2"')+RC(x,y,w,h,'#F3F8FB','rx="8" stroke="#9FB4C4" stroke-width="2"');
+ const hh=Math.max(0,Math.min(1,fr))*(h-6);if(hh>0)s+=RC(x+3,y+h-3-hh,w-6,hh,cor||AGUA,'rx="5"');return s;};
+const BOL=[50,100,250,500];const f=()=>draw();const SD=SL('sd',250,3000,250,1000,f,v=>fmt(v)+' mg'),SB=SL('sb',0,3,1,1,f,v=>BOL[v]+' mL');
+const VT=()=>BOL[SB.get()]+SD.get()/500*10.2,C=()=>SD.get()/VT();
+MIS.def(()=>[
+ ['Ponha <b>1 g na bolsa de 100 mL</b> e veja o vermelho.',()=>SD.get()==1000&&SB.get()==1,'1 000 ÷ 120,4 ≈ 8,3 mg/mL: a conta está certa, o preparo não.',()=>'Agora: '+fmt(r1(C()))+' mg/mL.'],
+ ['Ache a <b>menor bolsa</b> que deixa 1 g no verde.',()=>SD.get()==1000&&SB.get()==2,'Precisa de pelo menos 200 mL: a bolsa de 250 mL dá 270,4 mL e ≈ 3,7 mg/mL.',()=>'Agora: '+fmt(r1(C()))+' mg/mL na bolsa de '+BOL[SB.get()]+' mL.'],
+ ['Ache a <b>maior dose</b> que cabe numa bolsa de 100 mL.',()=>SD.get()==500&&SB.get()==1,'500 mg em 110,2 mL ≈ 4,5 mg/mL. Com 750 mg já seriam ≈ 6,5 mg/mL.',()=>'Agora: '+fmt(SD.get())+' mg, '+fmt(r1(C()))+' mg/mL.']]);
+function draw(){const W=340,H=230,c=C(),vt=VT();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=20,w=300,mx=12,px=v=>x0+w*Math.min(v,mx)/mx;
+ s+=RC(x0,60,px(5)-x0,22,'#BBF7D0')+RC(px(5),60,x0+w-px(5),22,'#FECACA');
+ for(let k=0;k<=mx;k++){s+=LN(px(k),82,px(k),88,NAVY,1)+TX(px(k),100,k,{fs:9});}
+ s+=LN(px(5),52,px(5),90,VERM,2)+TX(px(5),46,'máximo: 5 mg/mL',{fs:10,c:VERM});
+ const cor=c<=5+1e-9?VERDE:VERM;s+='<path d="M'+px(c)+',84 l-8,-30 l16,0 Z" fill="'+cor+'"/>'+TX(Math.max(40,Math.min(300,px(c))),28,fmt(r1(c))+' mg/mL',{fs:13,c:cor});
+ s+=TX(W/2,116,'concentração final (mg/mL)'+(c>mx?' · fora da escala':''),{fs:9,c:CZ});
+ const nf=SD.get()/500;s+=TX(W/2,140,fmt(nf)+' frasco(s) de 500 mg · '+fmt(r1(nf*10.2))+' mL + bolsa de '+BOL[SB.get()]+' mL = '+fmt(r1(vt))+' mL',{fs:10,c:NAVY});
+ const bw=Math.min(300,vt*0.55);s+=RC(20,160,bw,26,AGUA,'rx="6" stroke="#9FB4C4"')+RC(20,160,Math.min(300,SD.get()/5*0.55),26,'none','rx="6" stroke="'+ORANGE+'" stroke-width="2" stroke-dasharray="4 3"');
+ s+=TX(W/2,208,'azul: volume que você tem · tracejado: volume mínimo ('+fmt(SD.get()/5)+' mL)',{fs:9,c:CZ});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r1(vt))+' mL';$('k2').textContent=fmt(r1(c))+' mg/mL'+(c<=5+1e-9?' (dentro)':' (acima)');$('k3').textContent=fmt(SD.get()/5)+' mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
