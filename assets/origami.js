@@ -154,7 +154,7 @@ const ORI = (() => {
     let g = '';
     const seta = (x1, y1, x2, y2) => { g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0E2354" stroke-width="2" marker-end="url(#fA)"/>`; };
     for (let i = 0; i < nos.length - 1; i++) {
-      if (nos[i].tipo === 'fim') continue;
+      if (nos[i].tipo === 'fim' || nos[i].fim_baixo) continue;
       seta(cx, ys[i] + alt[i] / 2, cx, ys[i + 1] - alt[i + 1] / 2 - 2);
       if (nos[i].tipo === 'dec') g += `<text x="${cx + 6}" y="${ys[i] + alt[i] / 2 + 13}" font-size="11" font-weight="700" fill="#F7821F" font-family="Poppins">${nos[i].rb || 'sim'}</text>`;
     }
@@ -181,7 +181,7 @@ const ORI = (() => {
         seta(cx + w / 2, ys[i], x2 - w2 / 2 - 2, ys[i]);
         g += `<text x="${cx + w / 2 + 4}" y="${ys[i] - 6}" font-size="11" font-weight="700" fill="#F7821F" font-family="Poppins">${n.rl || 'não'}</text>`;
         g += forma({ tipo: n.lado[1], txt: n.lado[0] }, x2, ys[i], w2, hn, o.ativoLado === i);
-        if (n.lado[1] !== 'fim' && i + 1 < nos.length) { const yv = ys[i + 1] - alt[i + 1] / 2 - gap * 0.35; g += `<line x1="${x2}" y1="${ys[i] + hn / 2}" x2="${x2}" y2="${yv}" stroke="#0E2354" stroke-width="2"/>`; seta(x2, yv, cx + 2, yv); }
+        const jj = n.junta != null ? n.junta : i + 1; if (n.lado[1] !== 'fim' && jj < nos.length) { const yv = ys[jj] - alt[jj] / 2 - gap * 0.35; g += `<line x1="${x2}" y1="${ys[i] + hn / 2}" x2="${x2}" y2="${yv}" stroke="#0E2354" stroke-width="2"/>`; seta(x2, yv, cx + 2, yv); }
         Wf = Math.max(Wf, x2 + w2 / 2 + 6);
       }
     });
