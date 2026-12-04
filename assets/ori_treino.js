@@ -312,5 +312,66 @@ const ORI_LIV = (() => {
         },
       },
     },
+    ori_b1: {
+      T: ['Entrada, processo e saída', 'A notação completa', 'Fluxograma e pseudocódigo', 'Depuração', 'Menos passos, mesmo modelo'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            let a = R(10, 40), b = R(10, 40); if (R(0, 3) == 0) b = a;
+            const lado = Math.min(a, b), tira = Math.abs(a - b);
+            return { q: `No algoritmo "papel quadrado", a entrada é a = <b>${a}</b> e b = <b>${b}</b> (em cm). Qual a largura da tira que sobra, em cm?`, a: tira,
+              exp: `a &lt; b é ${a < b ? 'verdadeiro' : 'falso'}: lado ← ${lado} e tira ← ${Math.max(a, b)} − ${lado} = ${tira}.${tira == 0 ? ' A folha já era quadrada.' : ''}` };
+          }
+          if (t == 1) {
+            const it = P([['quantidade de folhas', 'inteiro'], ['lado do papel, 15,5 cm', 'real'], ['cor do papel', 'texto'], ['"o papel é quadrado?"', 'lógico'], ['número de dobras', 'inteiro'], ['nome do modelo', 'texto'], ['área de 112,5 cm²', 'real'], ['"a dobra é de vale?"', 'lógico']]);
+            return { q: `Qual é o tipo de dado de: <b>${it[0]}</b>?`, opts: ['inteiro', 'real', 'texto', 'lógico'], a: it[1], exp: 'Inteiro: sem vírgula. Real: com vírgula. Texto: palavras. Lógico: verdadeiro ou falso.' };
+          }
+          const L = 2 * R(4, 15), k = R(1, 3), A0 = L * L;
+          return { q: `Um quadrado de <b>${L} cm</b> de lado é dobrado ao meio <b>${k}</b> vez(es). Qual a área visível no fim, em cm²?`, a: A0 / 2 ** k, tol: .01,
+            exp: `${L} × ${L} = ${A0} cm². ${[...Array(k).keys()].map(i => fmt(A0 / 2 ** i) + ' ÷ 2 = ' + fmt(A0 / 2 ** (i + 1))).join('; ')}.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const x = R(0, 4), y = R(0, 4); return { q: `No quadrado de cantos (0, 0) e (4, 4), o ponto (<b>${x}</b>, <b>${y}</b>) é refletido na reta x = 2. Qual é o novo x?`, a: 4 - x, exp: `(x, y) → (4 − x, y): 4 − ${x} = ${4 - x}. O y continua ${y}.` }; }
+          if (t == 1) { const x = R(0, 4), y = R(0, 4); return { q: `O ponto (<b>${x}</b>, <b>${y}</b>) é refletido na diagonal y = x. Qual é o novo x?`, a: y, exp: `As coordenadas trocam: (${x}, ${y}) → (${y}, ${x}).` }; }
+          const k = R(1, 6);
+          return { q: `Uma seta de repetir tem <b>${k}</b> tracinho(s) na cauda. Quantas vezes, ao todo, a dobra é feita?`, a: k + 1, exp: `A dobra mostrada (1) mais ${k} repetição(ões): ${k + 1}.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const A = 25 * 2 ** R(2, 5), n = R(1, 5); return { q: `Algoritmo "área visível": entrada A = <b>${A}</b> e n = <b>${n}</b>. Qual a saída?`, a: A / 2 ** n, tol: .01,
+            exp: `${[...Array(n + 1).keys()].map(i => fmt(A / 2 ** i)).join(' → ')}.` }; }
+          if (t == 1) {
+            const c0 = R(1, 3), m = R(2, 3), L = R(20, 120); let c = c0, v = 0; const vs = [c];
+            while (c < L) { c *= m; v++; vs.push(c); }
+            return { q: `c ← ${c0}; faça: c ← c × ${m}; enquanto c &lt; ${L}. Quantas voltas o laço dá?`, a: v, exp: `c: ${vs.join(' → ')}. ${vs[vs.length - 1]} &lt; ${L} é falso: ${v} voltas.` };
+          }
+          const it = P([['início ... fim', 'terminal'], ['entrada: ...', 'paralelogramo'], ['c ← c + 1', 'retângulo'], ['se ... então ... senão ... fim-se', 'losango'], ['saída: ...', 'paralelogramo'], ['faça ... enquanto ...', 'losango']]);
+          return { q: `No fluxograma, que forma corresponde a "<b>${it[0]}</b>"?`, opts: ['terminal', 'paralelogramo', 'retângulo', 'losango'], a: it[1], exp: 'Terminal: início e fim. Paralelogramo: entrada e saída. Retângulo: ação. Losango: decisão ou condição do laço.' };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const k = R(3, 8); return { q: `Com a busca pela metade, quantas conferências bastam num algoritmo de <b>${2 ** k}</b> passos?`, a: k, exp: `${[...Array(k + 1).keys()].map(i => 2 ** (k - i)).join(' → ')}: ${k} divisões por 2.` }; }
+          if (t == 1) {
+            const L = R(3, 8), op = P(['<', '<=']), v = op == '<' ? L : L + 1;
+            return { q: `c ← 0; faça: dobre um canto; c ← c + 1; enquanto c ${op == '<' ? '&lt;' : '≤'} ${L}. Quantas voltas?`, a: v,
+              exp: `Depois da volta k, c = k. O laço para quando "c ${op == '<' ? '&lt;' : '≤'} ${L}" fica falso: c = ${v}. ${v} voltas.${op == '<=' ? ' Com ≤ há uma volta a mais do que com &lt;.' : ''}` };
+          }
+          const it = P([['uma linha de montanha onde devia ser vale', 'notação'], ['dobrar as orelhas antes do triângulo', 'ordem'], ['"dobre a ponta" sem dizer qual', 'ambiguidade'], ['"c ≤ 4" no lugar de "c &lt; 4"', 'limite'], ['esquecer "c ← c + 1" no laço', 'atualização']]);
+          return { q: `Que tipo de erro é: <b>${it[0]}</b>?`, opts: ['notação', 'ordem', 'ambiguidade', 'limite', 'atualização'], a: it[1], exp: `É um erro de ${it[1]}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const g = [...Array(R(2, 5))].map(() => P([90, 180, 270])), s = g.reduce((a, b) => a + b, 0);
+            return { q: `Gire ${g.map(x => x + '°').join(', ')}. A que giro único (entre 0° e 359°) isso equivale?`, a: s % 360, exp: `${g.join(' + ')} = ${s}°; tirando voltas inteiras de 360°: ${s % 360}°.` }; }
+          if (t == 1) { const n = R(2, 15); return { q: `O papel é virado <b>${n}</b> vezes seguidas. Que lado fica para cima?`, opts: ['o mesmo do começo', 'o verso'], a: n % 2 ? 'o verso' : 'o mesmo do começo',
+            exp: `${n} é ${n % 2 ? 'ímpar: sobra uma virada' : 'par: as viradas se anulam em pares'}.` }; }
+          const a = R(10, 16), b = R(5, a - 2), s = R(4, 8), n = R(20, 35);
+          return { q: `Cada ação leva <b>${s} s</b>. Uma turma de <b>${n}</b> alunos troca um algoritmo de ${a} ações por um de ${b}. Quantos segundos a turma economiza?`, a: (a - b) * s * n,
+            exp: `Por aluno: (${a} − ${b}) × ${s} = ${(a - b) * s} s. Turma: ${(a - b) * s} × ${n} = ${(a - b) * s * n} s.` };
+        },
+      },
+    },
   };
 })();
