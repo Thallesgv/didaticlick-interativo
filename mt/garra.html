@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A distância até a garra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A distância até a garra</h1></header>
+<main>
+<div class="card"><h2>Pitágoras e o anel de alcance</h2><p class="muted" style="margin-top:0">Antes dos ângulos, a distância: do ombro (0, 0) ao ponto (x, y), d = √(x² + y²). O braço só alcança se d ficar entre L1 − L2 e L1 + L2: o anel laranja. Mude o ponto e os elos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x do ponto</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y do ponto</b><input type="range"><span></span></div><div class="sl" id="l1"><b>L1</b><input type="range"><span></span></div><div class="sl" id="l2"><b>L2</b><input type="range"><span></span></div><div class="kpi"><div>d²<b id="k1"></b></div><div>Distância d<b id="k2"></b></div><div class="o">Alcança?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const GR=180/Math.PI;const fx=v=>vg(Math.round(v*100)/100);
+function arm(s,X,Y,a,b,t1,t2,c1,c2){const A=t1*RAD,B=(t1+t2)*RAD,x1=a*Math.cos(A),y1=a*Math.sin(A),x2=x1+b*Math.cos(B),y2=y1+b*Math.sin(B);
+ s+=LN(X(0),Y(0),X(x1),Y(y1),c1||ORANGE,9)+LN(X(x1),Y(y1),X(x2),Y(y2),c2||METAL_E,7)+CIR(X(0),Y(0),7,PRETO)+CIR(X(x1),Y(y1),5,PRETO)+CIR(X(x2),Y(y2),4,VERM);return[s,x2,y2,x1,y1];}
+function anel(s,X,Y,R,r,k){const oy=Y(0);return s+`<path d="M ${X(-R)} ${oy} A ${R*k} ${R*k} 0 0 1 ${X(R)} ${oy} L ${X(r)} ${oy} A ${r*k} ${r*k} 0 0 0 ${X(-r)} ${oy} Z" fill="${PEACH}"/>`;}
+function ik(x,y,a,b,cima){const d=Math.hypot(x,y),c=(a*a+b*b-d*d)/(2*a*b);if(c<-1-1e-9||c>1+1e-9||d==0)return null;const C=Math.acos(Math.max(-1,Math.min(1,c)))*GR;
+ const al=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))))*GR,di=Math.atan2(y,x)*GR;return{d:d,C:C,al:al,di:di,t1:cima?di+al:di-al,t2:cima?-(180-C):(180-C)};}
+const SX=SL('sx',-80,80,1,20,()=>draw(),v=>v+' cm'),SY=SL('sy',0,80,1,20,()=>draw(),v=>v+' cm'),A1=SL('l1',10,60,1,40,()=>draw(),v=>v+' cm'),A2=SL('l2',5,50,1,30,()=>draw(),v=>v+' cm');
+const d=()=>Math.hypot(SX.get(),SY.get()),R=()=>A1.get()+A2.get(),r=()=>Math.abs(A1.get()-A2.get()),ok=()=>d()<=R()+1e-9&&d()>=r()-1e-9,std=()=>A1.get()==40&&A2.get()==30;
+MIS.def(()=>[
+ ['Braço de 40 + 30. Qual a distância do ombro ao ponto de pegar <b>(40, 30)</b>?',()=>std()&&SX.get()==40&&SY.get()==30,'d² = 40² + 30² = 1 600 + 900 = 2 500; d = 50 cm. Entre 10 e 70: alcança.',()=>'Agora: d ≈ '+fx(d())+' cm.'],
+ ['O canto mais longe da caixa está em <b>(65, 30)</b>. O braço alcança?',()=>std()&&SX.get()==65&&SY.get()==30,'d² = 4 225 + 900 = 5 125; d ≈ 71,59 cm, mais que 70: fora do anel.',()=>'Agora: d ≈ '+fx(d())+' cm.'],
+ ['A Lúcia aproximou a caixa <b>10 cm</b>. Ponha o canto novo e confira.',()=>std()&&SX.get()==55&&SY.get()==30,'(55, 30): d² = 3 025 + 900 = 3 925; d ≈ 62,65 cm. Dentro do anel.',()=>'Agora: d ≈ '+fx(d())+' cm.']]);
+function draw(){const W=340,H=210,ox=170,oy=195,k=2.1,X=x=>ox+x*k,Y=y=>oy-y*k;let s=RC(0,0,W,H,'#fff','rx="10"');s=anel(s,X,Y,R(),r(),k)+LN(10,oy,W-10,oy,NAVY,1.5)+CIR(X(0),Y(0),6,PRETO);
+ const c=ok()?'#2E7D4F':VERM;s+=LN(X(0),Y(0),X(SX.get()),Y(SY.get()),c,2,'5 3')+CIR(X(SX.get()),Y(SY.get()),6,c);
+ s+=TX(12,20,'d = √('+SX.get()+'² + '+SY.get()+'²) ≈ '+fx(d()),{fs:11,a:'start'})+TX(12,38,ok()?'dentro do anel ('+r()+' a '+R()+')':'fora do anel ('+r()+' a '+R()+')',{fs:10,a:'start',c:c});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(SX.get()**2+SY.get()**2);$('k2').textContent=fx(d())+' cm';$('k3').textContent=ok()?'sim':'não';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

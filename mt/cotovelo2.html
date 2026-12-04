@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O ângulo do cotovelo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O ângulo do cotovelo</h1></header>
+<main>
+<div class="card"><h2>Três lados, um ângulo</h2><p class="muted" style="margin-top:0">Agora o triângulo ombro, cotovelo e garra tem os três lados conhecidos: os elos e a distância d. A lei dos cossenos, ao contrário, dá o ângulo C entre os elos: cos C = (L1² + L2² − d²) ÷ (2 × L1 × L2). O controlador pede quanto o cotovelo dobra: 180° − C. Mude o ponto e os elos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x do ponto</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y do ponto</b><input type="range"><span></span></div><div class="sl" id="l1"><b>L1</b><input type="range"><span></span></div><div class="sl" id="l2"><b>L2</b><input type="range"><span></span></div><div class="kpi"><div>cos C<b id="k1"></b></div><div>Ângulo C entre os elos<b id="k2"></b></div><div class="o">Dobra 180° − C<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const GR=180/Math.PI;const fx=v=>vg(Math.round(v*100)/100);
+function arm(s,X,Y,a,b,t1,t2,c1,c2){const A=t1*RAD,B=(t1+t2)*RAD,x1=a*Math.cos(A),y1=a*Math.sin(A),x2=x1+b*Math.cos(B),y2=y1+b*Math.sin(B);
+ s+=LN(X(0),Y(0),X(x1),Y(y1),c1||ORANGE,9)+LN(X(x1),Y(y1),X(x2),Y(y2),c2||METAL_E,7)+CIR(X(0),Y(0),7,PRETO)+CIR(X(x1),Y(y1),5,PRETO)+CIR(X(x2),Y(y2),4,VERM);return[s,x2,y2,x1,y1];}
+function anel(s,X,Y,R,r,k){const oy=Y(0);return s+`<path d="M ${X(-R)} ${oy} A ${R*k} ${R*k} 0 0 1 ${X(R)} ${oy} L ${X(r)} ${oy} A ${r*k} ${r*k} 0 0 0 ${X(-r)} ${oy} Z" fill="${PEACH}"/>`;}
+function ik(x,y,a,b,cima){const d=Math.hypot(x,y),c=(a*a+b*b-d*d)/(2*a*b);if(c<-1-1e-9||c>1+1e-9||d==0)return null;const C=Math.acos(Math.max(-1,Math.min(1,c)))*GR;
+ const al=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))))*GR,di=Math.atan2(y,x)*GR;return{d:d,C:C,al:al,di:di,t1:cima?di+al:di-al,t2:cima?-(180-C):(180-C)};}
+const SX=SL('sx',-80,80,1,30,()=>draw(),v=>v+' cm'),SY=SL('sy',0,80,1,50,()=>draw(),v=>v+' cm'),A1=SL('l1',10,60,1,40,()=>draw(),v=>v+' cm'),A2=SL('l2',5,50,1,30,()=>draw(),v=>v+' cm');
+const q=()=>ik(SX.get(),SY.get(),A1.get(),A2.get(),1),cc=()=>(A1.get()**2+A2.get()**2-SX.get()**2-SY.get()**2)/(2*A1.get()*A2.get()),std=()=>A1.get()==40&&A2.get()==30;
+MIS.def(()=>[
+ ['Braço de 40 + 30, ponto de pegar <b>(40, 30)</b>. Qual o ângulo entre os elos?',()=>std()&&SX.get()==40&&SY.get()==30,'d² = 2 500. cos C = (1 600 + 900 − 2 500) ÷ 2 400 = 0: C = 90°. Dobra 90°.',()=>'Agora: C ≈ '+(q()?fx(q().C)+'°':'sem solução')+'.'],
+ ['O canto novo da caixa, <b>(55, 30)</b>.',()=>std()&&SX.get()==55&&SY.get()==30,'d² = 3 925. cos C = (2 500 − 3 925) ÷ 2 400 ≈ −0,5938: C ≈ 126,42°. Dobra: 180 − 126,42 = 53,58°.',()=>'Agora: C ≈ '+(q()?fx(q().C)+'°':'sem solução')+'.'],
+ ['No chão (y = 0), ache o ponto em que o cotovelo <b>não dobra</b> (C = 180°).',()=>std()&&SY.get()==0&&SX.get()==70,'C = 180° quando d = 40 + 30 = 70: o braço esticado, cos C = −1.',()=>'Agora: C ≈ '+(q()?fx(q().C)+'°':'sem solução')+'.']]);
+function draw(){const W=340,H=220,ox=150,oy=200,k=2.1,X=x=>ox+x*k,Y=y=>oy-y*k;let s=RC(0,0,W,H,'#fff','rx="10"')+LN(10,oy,W-10,oy,NAVY,1.5);const z=q();
+ s+=LN(X(SX.get())-6,Y(SY.get()),X(SX.get())+6,Y(SY.get()),BLUE,2)+LN(X(SX.get()),Y(SY.get())-6,X(SX.get()),Y(SY.get())+6,BLUE,2);
+ if(z){const r=arm(s,X,Y,A1.get(),A2.get(),z.t1,z.t2);s=r[0]+LN(X(0),Y(0),X(SX.get()),Y(SY.get()),BLUE,1.5,'5 3')+TX(X(r[3])+8,Y(r[4])-8,'C ≈ '+fx(z.C)+'°',{fs:10,a:'start',c:VERM});}
+ else s+=CIR(X(0),Y(0),7,PRETO)+TX(170,30,'cos C fora de −1 a 1: sem triângulo',{fs:10,c:VERM});
+ s+=TX(12,20,'cos C = ('+A1.get()+'² + '+A2.get()+'² − '+fmt(SX.get()**2+SY.get()**2)+') ÷ '+fmt(2*A1.get()*A2.get()),{fs:9,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(cc()*10000)/10000);$('k2').textContent=z?fx(z.C)+'°':'—';$('k3').textContent=z?fx(180-z.C)+'°':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

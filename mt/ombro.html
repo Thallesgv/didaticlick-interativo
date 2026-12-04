@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O ângulo do ombro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O ângulo do ombro</h1></header>
+<main>
+<div class="card"><h2>Direção mais α</h2><p class="muted" style="margin-top:0">O ombro aponta o elo 1 para a direção da garra e gira mais um pouco, α, para o cotovelo ficar por cima. A direção vem da tangente (y ÷ x); α vem da lei dos cossenos no ombro: cos α = (L1² + d² − L2²) ÷ (2 × L1 × d). Ombro: θ1 = direção + α. Mude o ponto e os elos.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x do ponto</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y do ponto</b><input type="range"><span></span></div><div class="sl" id="l1"><b>L1</b><input type="range"><span></span></div><div class="sl" id="l2"><b>L2</b><input type="range"><span></span></div><div class="kpi"><div>Direção<b id="k1"></b></div><div>α<b id="k2"></b></div><div class="o">Ombro θ1<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const GR=180/Math.PI;const fx=v=>vg(Math.round(v*100)/100);
+function arm(s,X,Y,a,b,t1,t2,c1,c2){const A=t1*RAD,B=(t1+t2)*RAD,x1=a*Math.cos(A),y1=a*Math.sin(A),x2=x1+b*Math.cos(B),y2=y1+b*Math.sin(B);
+ s+=LN(X(0),Y(0),X(x1),Y(y1),c1||ORANGE,9)+LN(X(x1),Y(y1),X(x2),Y(y2),c2||METAL_E,7)+CIR(X(0),Y(0),7,PRETO)+CIR(X(x1),Y(y1),5,PRETO)+CIR(X(x2),Y(y2),4,VERM);return[s,x2,y2,x1,y1];}
+function anel(s,X,Y,R,r,k){const oy=Y(0);return s+`<path d="M ${X(-R)} ${oy} A ${R*k} ${R*k} 0 0 1 ${X(R)} ${oy} L ${X(r)} ${oy} A ${r*k} ${r*k} 0 0 0 ${X(-r)} ${oy} Z" fill="${PEACH}"/>`;}
+function ik(x,y,a,b,cima){const d=Math.hypot(x,y),c=(a*a+b*b-d*d)/(2*a*b);if(c<-1-1e-9||c>1+1e-9||d==0)return null;const C=Math.acos(Math.max(-1,Math.min(1,c)))*GR;
+ const al=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))))*GR,di=Math.atan2(y,x)*GR;return{d:d,C:C,al:al,di:di,t1:cima?di+al:di-al,t2:cima?-(180-C):(180-C)};}
+const SX=SL('sx',-80,80,1,30,()=>draw(),v=>v+' cm'),SY=SL('sy',0,80,1,50,()=>draw(),v=>v+' cm'),A1=SL('l1',10,60,1,40,()=>draw(),v=>v+' cm'),A2=SL('l2',5,50,1,30,()=>draw(),v=>v+' cm');
+const q=()=>ik(SX.get(),SY.get(),A1.get(),A2.get(),1),std=()=>A1.get()==40&&A2.get()==30;
+MIS.def(()=>[
+ ['Ponto de pegar <b>(40, 30)</b>, braço de 40 + 30. Qual o ombro, com o cotovelo para cima?',()=>std()&&SX.get()==40&&SY.get()==30,'Direção: tg = 30 ÷ 40 = 0,75 → 36,87°. cos α = (1 600 + 2 500 − 900) ÷ 4 000 = 0,8 → α = 36,87°. Ombro: 73,74°.',()=>'Agora: θ1 ≈ '+(q()?fx(q().t1)+'°':'sem solução')+'.'],
+ ['O canto novo da caixa, <b>(55, 30)</b>.',()=>std()&&SX.get()==55&&SY.get()==30,'Direção: tg = 30 ÷ 55 → 28,61°. d ≈ 62,65; cos α = (1 600 + 3 925 − 900) ÷ (80 × 62,65) ≈ 0,923 → α ≈ 22,66°. Ombro ≈ 51,27°.',()=>'Agora: θ1 ≈ '+(q()?fx(q().t1)+'°':'sem solução')+'.'],
+ ['Ponha o ponto no chão em <b>(50, 0)</b>. Por que o ombro fica igual a α?',()=>std()&&SX.get()==50&&SY.get()==0,'No chão, a direção é 0°: o ombro é só o α. Com d = 50, de novo o triângulo 30-40-50: α ≈ 36,87°.',()=>'Agora: θ1 ≈ '+(q()?fx(q().t1)+'°':'sem solução')+'.']]);
+function draw(){const W=340,H=220,ox=150,oy=200,k=2.1,X=x=>ox+x*k,Y=y=>oy-y*k;let s=RC(0,0,W,H,'#fff','rx="10"')+LN(10,oy,W-10,oy,NAVY,1.5);const z=q();
+ s+=LN(X(SX.get())-6,Y(SY.get()),X(SX.get())+6,Y(SY.get()),BLUE,2)+LN(X(SX.get()),Y(SY.get())-6,X(SX.get()),Y(SY.get())+6,BLUE,2);
+ if(z){const r=arm(s,X,Y,A1.get(),A2.get(),z.t1,z.t2);s=r[0]+LN(X(0),Y(0),X(SX.get()),Y(SY.get()),'#2E7D4F',1.5,'5 3');
+  const p=(R,a0,a1)=>`<path d="M ${X(R*Math.cos(a0*RAD))} ${Y(R*Math.sin(a0*RAD))} A ${R*k} ${R*k} 0 0 0 ${X(R*Math.cos(a1*RAD))} ${Y(R*Math.sin(a1*RAD))}" fill="none" stroke-width="2" `;
+  s+=p(12,0,z.di)+'stroke="#2E7D4F"/>'+p(18,z.di,z.t1)+'stroke="'+VERM+'"/>';
+  s+=TX(12,20,'direção ≈ '+fx(z.di)+'°  +  α ≈ '+fx(z.al)+'°',{fs:10,a:'start'})+TX(12,38,'ombro θ1 ≈ '+fx(z.t1)+'°',{fs:11,a:'start',c:ORANGE});}
+ else s+=CIR(X(0),Y(0),7,PRETO)+TX(170,30,'fora do alcance',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=z?fx(z.di)+'°':'—';$('k2').textContent=z?fx(z.al)+'°':'—';$('k3').textContent=z?fx(z.t1)+'°':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

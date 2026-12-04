@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duas soluções ou nenhuma · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Duas soluções ou nenhuma</h1></header>
+<main>
+<div class="card"><h2>Cotovelo para cima ou para baixo</h2><p class="muted" style="margin-top:0">Dentro do anel de alcance, cada ponto tem duas poses: cotovelo para cima (θ1 = direção + α) ou para baixo (θ1 = direção − α). Na borda do anel, uma só; fora, nenhuma. Escolha a pose, mude o ponto e os elos. O retângulo é a caixa de potes.</p>
+<div id="cot" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>x do ponto</b><input type="range"><span></span></div><div class="sl" id="sy"><b>y do ponto</b><input type="range"><span></span></div><div class="sl" id="l1"><b>L1</b><input type="range"><span></span></div><div class="sl" id="l2"><b>L2</b><input type="range"><span></span></div><div class="kpi"><div>Ombro θ1<b id="k1"></b></div><div>Cotovelo θ2<b id="k2"></b></div><div class="o">Soluções<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const GR=180/Math.PI;const fx=v=>vg(Math.round(v*100)/100);
+function arm(s,X,Y,a,b,t1,t2,c1,c2){const A=t1*RAD,B=(t1+t2)*RAD,x1=a*Math.cos(A),y1=a*Math.sin(A),x2=x1+b*Math.cos(B),y2=y1+b*Math.sin(B);
+ s+=LN(X(0),Y(0),X(x1),Y(y1),c1||ORANGE,9)+LN(X(x1),Y(y1),X(x2),Y(y2),c2||METAL_E,7)+CIR(X(0),Y(0),7,PRETO)+CIR(X(x1),Y(y1),5,PRETO)+CIR(X(x2),Y(y2),4,VERM);return[s,x2,y2,x1,y1];}
+function anel(s,X,Y,R,r,k){const oy=Y(0);return s+`<path d="M ${X(-R)} ${oy} A ${R*k} ${R*k} 0 0 1 ${X(R)} ${oy} L ${X(r)} ${oy} A ${r*k} ${r*k} 0 0 0 ${X(-r)} ${oy} Z" fill="${PEACH}"/>`;}
+function ik(x,y,a,b,cima){const d=Math.hypot(x,y),c=(a*a+b*b-d*d)/(2*a*b);if(c<-1-1e-9||c>1+1e-9||d==0)return null;const C=Math.acos(Math.max(-1,Math.min(1,c)))*GR;
+ const al=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))))*GR,di=Math.atan2(y,x)*GR;return{d:d,C:C,al:al,di:di,t1:cima?di+al:di-al,t2:cima?-(180-C):(180-C)};}
+const CH=chips('cot',['cotovelo para cima','cotovelo para baixo'],0,()=>draw());const SX=SL('sx',-80,80,1,30,()=>draw(),v=>v+' cm'),SY=SL('sy',0,80,1,50,()=>draw(),v=>v+' cm'),A1=SL('l1',10,60,1,40,()=>draw(),v=>v+' cm'),A2=SL('l2',5,50,1,30,()=>draw(),v=>v+' cm');
+const q=()=>ik(SX.get(),SY.get(),A1.get(),A2.get(),CH.get()==0),std=()=>A1.get()==40&&A2.get()==30,ns=()=>{const d=Math.hypot(SX.get(),SY.get()),R=A1.get()+A2.get(),r=Math.abs(A1.get()-A2.get());return d>R+1e-9||d<r-1e-9?0:(Math.abs(d-R)<1e-9||Math.abs(d-r)<1e-9?1:2);};
+const bate=()=>{const z=q();if(!z)return false;const y1=A1.get()*Math.sin(z.t1*RAD),x1=A1.get()*Math.cos(z.t1*RAD);for(let i=0;i<=20;i++){const t=i/20,x=x1+(SX.get()-x1)*t,y=y1+(SY.get()-y1)*t;if(x>45.5&&x<64.5&&y<24&&y>0&&t<0.95)return true;}return false;};
+MIS.def(()=>[
+ ['Canto novo da caixa, <b>(55, 30)</b>, braço de 40 + 30, cotovelo <b>para cima</b>.',()=>std()&&CH.get()==0&&SX.get()==55&&SY.get()==30,'θ1 = 28,61 + 22,66 ≈ 51,27°; θ2 = −(180 − 126,42) ≈ −53,58°.',()=>'Monte o ponto (55, 30) com o cotovelo para cima.'],
+ ['Agora o mesmo ponto com o cotovelo <b>para baixo</b>. Por que a Lúcia não quis essa?',()=>std()&&CH.get()==1&&SX.get()==55&&SY.get()==30,'θ1 = 28,61 − 22,66 ≈ 5,95°; θ2 ≈ +53,58°. O elo 2 sobe por dentro da caixa, rente aos potes já colocados.',()=>'Troque para cotovelo para baixo.'],
+ ['Ache, no chão (y = 0), um ponto com <b>uma solução só</b> do lado de dentro do anel.',()=>std()&&SY.get()==0&&Math.abs(SX.get())==10,'d = 40 − 30 = 10: o braço dobra todo (C = 0°), e as duas poses viram uma só.',()=>'Agora: '+ns()+' solução(ões).']]);
+function draw(){const W=340,H=220,ox=150,oy=200,k=2.1,X=x=>ox+x*k,Y=y=>oy-y*k;let s=RC(0,0,W,H,'#fff','rx="10"');s=anel(s,X,Y,A1.get()+A2.get(),Math.abs(A1.get()-A2.get()),k)+LN(10,oy,W-10,oy,NAVY,1.5);
+ s+=`<rect x="${X(45)}" y="${Y(24)}" width="${20*k}" height="${24*k}" fill="none" stroke="#C9935E" stroke-width="2"/>`;const z=q();
+ s+=LN(X(SX.get())-6,Y(SY.get()),X(SX.get())+6,Y(SY.get()),BLUE,2)+LN(X(SX.get()),Y(SY.get())-6,X(SX.get()),Y(SY.get())+6,BLUE,2);
+ if(z){const r=arm(s,X,Y,A1.get(),A2.get(),z.t1,z.t2,CH.get()==0?ORANGE:BLUE);s=r[0];s+=TX(12,20,'θ1 ≈ '+fx(z.t1)+'°   θ2 ≈ '+fx(z.t2)+'°',{fs:11,a:'start'});if(bate())s+=TX(12,38,'o braço passa por dentro da caixa',{fs:10,a:'start',c:VERM});}
+ else s+=CIR(X(0),Y(0),7,PRETO)+TX(12,20,'nenhuma solução: fora do anel',{fs:11,a:'start',c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=z?fx(z.t1)+'°':'—';$('k2').textContent=z?fx(z.t2)+'°':'—';$('k3').textContent=ns();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
