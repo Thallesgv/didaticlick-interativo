@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Da temperatura à corrente · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Da temperatura à corrente</h1></header>
+<main>
+<div class="card"><h2>O caminho de volta da reta</h2><p class="muted" style="margin-top:0">Agora o contrário: dada a temperatura, que corrente o transmissor manda? Mude a temperatura e a faixa do transmissor. O ponteiro do medidor mostra a corrente, calculada por I = 4 + 16 × (T − Tmín) ÷ (Tmáx − Tmín).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Temperatura</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Tmín (em 4 mA)</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Tmáx (em 20 mA)</b><input type="range"><span></span></div><div class="kpi"><div>Corrente<b id="k1"></b></div><div>Conta<b id="k2"></b></div><div class="o">Fração da faixa<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ST=SL('st',0,200,1,60,()=>draw(),v=>v+' °C'),SA=SL('sa',0,60,5,0,()=>draw(),v=>v+' °C'),SB=SL('sb',100,200,5,160,()=>draw(),v=>v+' °C');
+const fr=()=>(ST.get()-SA.get())/(SB.get()-SA.get()),I=()=>4+16*fr();
+MIS.def(()=>[
+ ['Na faixa 0 a 160 °C, que corrente indica o ponto do doce, <b>108 °C</b>?',()=>SA.get()==0&&SB.get()==160&&ST.get()==108,'I = 4 + 16 × 108 ÷ 160 = 4 + 10,8 = 14,8 mA. Ou: 108 ÷ 10 = 10,8 mA acima de 4.',()=>'Agora: '+vg(r2(I()))+' mA.'],
+ ['Na mesma faixa, que temperatura dá o meio da escala, <b>12 mA</b>?',()=>SA.get()==0&&SB.get()==160&&ST.get()==80,'12 mA é o meio de 4 a 20. O meio de 0 a 160 °C é 80 °C.',()=>'Agora: '+vg(r2(I()))+' mA.'],
+ ['Um transmissor de <b>50 a 150 °C</b>. Que corrente manda em <b>100 °C</b>?',()=>SA.get()==50&&SB.get()==150&&ST.get()==100,'100 °C é o meio de 50 a 150: corrente no meio de 4 a 20 mA, 12 mA.',()=>'Agora: '+vg(r2(I()))+' mA.']]);
+function draw(){const W=340,H=220;let s=RC(0,0,W,H,'#fff','rx="10"');const i=I(),cx=170,cy=150,r=110;
+ s+=`<path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="${CORPO}" stroke-width="18"/>`;
+ for(let v=0;v<=24;v+=4){const an=Math.PI*(1-v/24),x=cx+r*Math.cos(an),y=cy-r*Math.sin(an);s+=TX(cx+(r-24)*Math.cos(an),cy-(r-24)*Math.sin(an)+3,v,{fs:9})+LN(x,y,cx+(r+8)*Math.cos(an),cy-(r+8)*Math.sin(an),NAVY,1.5);}
+ const a4=Math.PI*(1-4/24),a20=Math.PI*(1-20/24);s+=`<path d="M ${cx+r*Math.cos(a4)} ${cy-r*Math.sin(a4)} A ${r} ${r} 0 0 1 ${cx+r*Math.cos(a20)} ${cy-r*Math.sin(a20)}" fill="none" stroke="${PEACH}" stroke-width="18"/>`;
+ const ii=Math.max(0,Math.min(24,i)),an=Math.PI*(1-ii/24);s+=LN(cx,cy,cx+(r-6)*Math.cos(an),cy-(r-6)*Math.sin(an),ORANGE,4)+CIR(cx,cy,8,NAVY);
+ s+=TX(cx,cy+30,vg(r2(i))+' mA',{fs:16,c:ORANGE})+TX(cx,cy+50,(i<4||i>20)?'fora da faixa':'dentro da faixa',{fs:9,c:(i<4||i>20)?VERM:GRAY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(r2(i))+' mA';$('k2').textContent='4 + 16 × '+(ST.get()-SA.get())+' ÷ '+(SB.get()-SA.get());$('k3').textContent=vg(r1(fr()*100))+' %';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
