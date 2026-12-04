@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A média móvel · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A média móvel</h1></header>
+<main>
+<div class="card"><h2>Previsão = média dos n meses anteriores</h2><p class="muted" style="margin-top:0">Mude o tamanho da janela (n) e o mês a prever (arraste ou use − e +). Os meses da janela ficam azuis; a previsão é o ponto laranja e, quando o mês já passou, o valor real aparece em cinza.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Meses na janela (n)</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Mês a prever</b><input type="range"><span></span></div><div class="kpi"><div>Previsão<b id="k1"></b></div><div>Valor real<b id="k2"></b></div><div class="o">Erro (real − previsto)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const S=[3360,3720,2160,2040,2040,2160,3000,2400,2040,2040,2280,1560,3700,4100,2350,2150,2350,2450];
+const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],NOME=i=>MS[i%12]+'/'+(i<12?'25':'26');
+const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)).replace(/,00$/,''),PC=v=>(v<0?'−':'')+vg(Math.round(Math.abs(v)*10)/10)+' %',NF=v=>F2(v).replace(/,00$/,'');
+function GRAF(n,mark,extra){const W=340,H=190,x0=40,y0=150,w=290,h=120,X=i=>x0+w*(i+0.5)/n,Y=v=>y0-h*v/4500;let s=RC(0,0,W,H,'#fff','rx="10"');
+ for(let v=0;v<=4000;v+=1000)s+=LN(x0,Y(v),x0+w,Y(v),'#EEF2F6',1)+TX(x0-4,Y(v)+3,fmt(v),{fs:7,a:'end',c:'#6B7280',w:400});
+ for(let i=0;i<n;i++)if(i%3==0)s+=TX(X(i),y0+12,NOME(i),{fs:7,c:'#6B7280',w:400});
+ s+=LN(X(11.5),y0,X(11.5),y0-h,'#D1D5DB',1,'3 2');return {X,Y,s,W,H,y0};}
+const SN=SL('sn',1,6,1,2,()=>draw(),v=>v),SM=SL('sm',6,18,1,10,()=>draw(),v=>v<18?NOME(v):'jul/26');
+const PR=()=>{const t=SM.get(),n=SN.get();return C2(S.slice(t-n,t).reduce((a,b)=>a+b,0)/n);},RE=()=>SM.get()<18?S[SM.get()]:null;
+MIS.def(()=>[
+ ['Preveja <b>julho de 2026</b> com a média dos últimos <b>3</b> meses.',()=>SN.get()==3&&SM.get()==18,'(2 150 + 2 350 + 2 450) ÷ 3 ≈ 2 316,67.',()=>'Agora a previsão é '+NF(PR())+'.'],
+ ['Com <b>3</b> meses, veja quanto a mesma conta errou em <b>julho de 2025</b>.',()=>SN.get()==3&&SM.get()==6,'Previu 2 080 e vieram 3 000: erro de +920. A média móvel não vê o pico.',()=>RE()===null?'Esse mês ainda não aconteceu.':'Agora o erro é '+FS(RE()-PR())+'.'],
+ ['Ache a janela que prevê <b>2 850</b> para julho de 2026.',()=>SM.get()==18&&SN.get()==6,'n = 6: entram janeiro e fevereiro, os picos da volta às aulas.',()=>'Agora a previsão de julho/26 é '+(SM.get()==18?NF(PR()):'—')+'.']]);
+function draw(){const G=GRAF(19);let s=G.s;const bw=290/19,t=SM.get(),n=SN.get();
+ S.forEach((v,i)=>{const on=i>=t-n&&i<t;s+=RC(G.X(i)-bw/2+1.5,G.Y(v),bw-3,G.y0-G.Y(v),on?'#2E5AA8':'#E5E7EB');});
+ if(RE()!==null)s+=RC(G.X(t)-bw/2+1.5,G.Y(RE()),bw-3,G.y0-G.Y(RE()),'#9CA3AF');
+ s+=CIR(G.X(t),G.Y(PR()),5,ORANGE)+TX(Math.min(G.X(t),300),G.Y(PR())-9,NF(PR()),{fs:9,c:ORANGE});if(t==18)s+=TX(G.X(18),G.y0+12,'jul/26',{fs:7,c:ORANGE});
+ s+=TX(16,18,'previsão de '+(t<18?NOME(t):'jul/26')+' = média de '+n+(n>1?' meses':' mês')+' = '+NF(PR()),{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(G.W,G.H,s);$('k1').textContent=NF(PR());$('k2').textContent=RE()===null?'ainda não aconteceu':fmt(RE());$('k3').textContent=RE()===null?'—':FS(RE()-PR());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

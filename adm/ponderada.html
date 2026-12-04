@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A média ponderada · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A média ponderada</h1></header>
+<main>
+<div class="card"><h2>Previsão = soma de peso × venda</h2><p class="muted" style="margin-top:0">Mude o peso de junho e o de maio (arraste ou use − e +); abril fica com o que falta para 100 %. As barras mostram quanto cada mês contribui para a previsão de julho de 2026.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sj"><b>Peso de junho (%)</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Peso de maio (%)</b><input type="range"><span></span></div><div class="kpi"><div>Peso de abril<b id="k1"></b></div><div>Previsão de julho<b id="k2"></b></div><div class="o">Média simples (para comparar)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const S=[3360,3720,2160,2040,2040,2160,3000,2400,2040,2040,2280,1560,3700,4100,2350,2150,2350,2450];
+const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],NOME=i=>MS[i%12]+'/'+(i<12?'25':'26');
+const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)).replace(/,00$/,''),PC=v=>(v<0?'−':'')+vg(Math.round(Math.abs(v)*10)/10)+' %',NF=v=>F2(v).replace(/,00$/,'');
+function GRAF(n,mark,extra){const W=340,H=190,x0=40,y0=150,w=290,h=120,X=i=>x0+w*(i+0.5)/n,Y=v=>y0-h*v/4500;let s=RC(0,0,W,H,'#fff','rx="10"');
+ for(let v=0;v<=4000;v+=1000)s+=LN(x0,Y(v),x0+w,Y(v),'#EEF2F6',1)+TX(x0-4,Y(v)+3,fmt(v),{fs:7,a:'end',c:'#6B7280',w:400});
+ for(let i=0;i<n;i++)if(i%3==0)s+=TX(X(i),y0+12,NOME(i),{fs:7,c:'#6B7280',w:400});
+ s+=LN(X(11.5),y0,X(11.5),y0-h,'#D1D5DB',1,'3 2');return {X,Y,s,W,H,y0};}
+const SJ=SL('sj',0,100,5,40,()=>draw(),v=>v+' %'),SM=SL('sm',0,100,5,40,()=>draw(),v=>v+' %');
+const PA=()=>100-SJ.get()-SM.get(),OK=()=>PA()>=0,PR=()=>C2((SJ.get()*2450+SM.get()*2350+PA()*2150)/100);
+MIS.def(()=>[
+ ['Use os pesos <b>50 %</b> (junho), <b>30 %</b> (maio) e 20 % (abril).',()=>SJ.get()==50&&SM.get()==30,'0,5 × 2 450 + 0,3 × 2 350 + 0,2 × 2 150 = 1 225 + 705 + 430 = 2 360.',()=>'Agora a previsão é '+(OK()?NF(PR()):'—')+'.'],
+ ['Deixe os três pesos <b>quase iguais</b> (35, 35 e 30) e compare com a média simples.',()=>SJ.get()==35&&SM.get()==35,'Previsão de 2 325, perto da média simples de 2 316,67.',()=>'Agora a previsão é '+(OK()?NF(PR()):'—')+'.'],
+ ['Encontre os pesos que fazem a previsão ser <b>igual a junho</b> (2 450).',()=>OK()&&PR()==2450,'Junho com 100 %: só o último mês conta.',()=>'Agora a previsão é '+(OK()?NF(PR()):'—')+'.']]);
+function draw(){const W=340,H=170;let s=RC(0,0,W,H,'#fff','rx="10"');
+ if(!OK()){s+=TX(170,80,'os pesos passam de 100 %: diminua junho ou maio',{fs:11,c:'#D9452F'});$('fig').innerHTML=SVG(W,H,s);$('k1').textContent='—';$('k2').textContent='—';$('k3').textContent='2 316,67';MIS.ver('m');return;}
+ const it=[['abril',PA(),2150,'#DCE6F7'],['maio',SM.get(),2350,'#93B0E3'],['junho',SJ.get(),2450,ORANGE]];let x=16;
+ s+=TX(16,18,'cada mês contribui com peso × vendas',{fs:10,a:'start',c:NAVY});
+ it.forEach(([m,p,v,c],k)=>{const c2=C2(p*v/100),w=300*c2/2450;if(w>0)s+=RC(x,32,w,30,c);if(w>46)s+=TX(x+w/2,51,NF(c2),{fs:9,c:k==0?NAVY:'#fff'});x+=w;
+  s+=TX(16,84+k*16,m+': '+vg(p/100)+' × '+fmt(v)+' = '+NF(c2),{fs:9,a:'start',c:k==2?ORANGE:NAVY,w:400});});
+ s+=TX(16,H-10,'previsão de julho: '+NF(PR()),{fs:11,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=PA()+' %';$('k2').textContent=NF(PR());$('k3').textContent='2 316,67';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
