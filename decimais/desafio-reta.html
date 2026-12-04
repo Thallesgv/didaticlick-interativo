@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ache decimais na reta com lupa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto;touch-action:manipulation}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:8px 4px;display:flex;align-items:center;justify-content:center;overflow-x:auto;margin:8px 0}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.dq{font-size:17px;font-weight:600;color:var(--navy);line-height:1.6;margin:4px 0 6px}
+.dq .k,.k{color:var(--orange)}
+.lv{display:inline-block;background:var(--orange);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;margin-bottom:4px;letter-spacing:.3px}
+input.n{font-family:inherit;font-size:18px;padding:6px 8px;border:2px solid #D7DEEA;border-radius:10px;text-align:center}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0;font-size:16px;color:var(--navy);font-weight:500}
+.sl{display:grid;grid-template-columns:auto 1fr 64px;align-items:center;gap:8px;margin:8px 0}
+.sl b{color:var(--navy);font-size:14px}.sl span{font-weight:700;color:var(--orange);text-align:right}
+.sl input{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:#fff;color:var(--navy);border:2px solid #D7DEEA;min-width:46px;padding:8px 10px}
+.chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chips button.okk{background:#DCFCE7;border-color:var(--ok);color:var(--ok)}
+.chips button.bad{background:#FEE2E2;border-color:var(--bad);color:var(--bad)}
+.hide{display:none!important}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+table.t th{background:var(--navy);color:#fff;padding:6px;font-weight:600}
+table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+</style>
+<script src="../assets/desafio.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Números Decimais</div><h1 id="title">Ache decimais na reta com lupa</h1></header>
+<main>
+<div class="card"><div class="placar" id="placar">Acertos: 0 de 0</div>
+<p class="muted" style="margin-top:0">Toque no pedaço certo da reta para ampliar. Depois toque na marca do número pedido e em OK.</p>
+<div id="lv" class="lv hide">QUESTÃO DA APOSTILA</div>
+<div class="dq" id="dq"></div>
+<div id="area"><div class="fig" id="fig"></div><div class="row"><button class="alt" id="vt">Voltar à reta de 0 a 1</button></div></div>
+<div class="row" style="margin-top:10px"><button class="or" id="ok">OK</button><button class="alt" id="novo">Outro desafio</button></div><div id="dm"></div>
+</div>
+<div class="card hide" id="rs"><p style="margin:0">Quer ver a questão da apostila resolvida passo a passo? <a href="../resolucao.html?id=decimais-q2-6">Abrir a resolução comentada</a></p></div>
+<div class="card"><h2>Dica</h2><p style="margin:0">Olhe primeiro o algarismo dos décimos: ele diz em qual pedaço ampliar. Depois conte os centésimos.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+
+const F=(x,c)=>{if(c===undefined){let s=(Math.round(x*1e6)/1e6).toString();return s.replace('.',',');}return x.toFixed(c).replace('.',',');};
+const R2=x=>Math.round(x*100)/100, R3=x=>Math.round(x*1000)/1000;
+const UN=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const DZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+const CT=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+function ext(n){if(n<20)return UN[n];if(n<100)return DZ[Math.floor(n/10)]+(n%10?' e '+UN[n%10]:'');if(n==100)return 'cem';return CT[Math.floor(n/100)]+(n%100?' e '+ext(n%100):'');}
+const CASA=['','décimo','centésimo','milésimo'];
+function leitura(s){// s: '12,345'
+ let [i,d]=s.split(',');i=parseInt(i||'0');d=(d||'');const k=d.length,dv=parseInt(d||'0');
+ let t='';if(i>0||!k||dv==0)t=ext(i)+(i==1?' inteiro':' inteiros');
+ if(k&&dv>0){const nm=CASA[k]+(dv>1?'s':'');t+=(t?' e ':'')+ext(dv)+' '+nm;}
+ return t;}
+
+// reta de a até a+passo*10, com 10 divisões tocáveis
+function retaSVG(a,p,cas,marcas,sel){const W=340,x0=20,x1=320,X=v=>x0+(v-a)/(10*p)*(x1-x0);let g=`<line x1="10" y1="50" x2="330" y2="50" stroke="#0E2354" stroke-width="2.4"/>`;
+ for(let i=0;i<10;i++){const xa=X(a+i*p),xb=X(a+(i+1)*p);g+=`<rect data-i="${i}" x="${xa}" y="30" width="${xb-xa}" height="40" fill="${sel===i?'#FDE9D8':'transparent'}" style="cursor:pointer"/>`;}
+ for(let i=0;i<=10;i++){const v=a+i*p,x=X(v);g+=`<line x1="${x}" y1="${i%5?42:38}" x2="${x}" y2="${i%5?58:62}" stroke="#0E2354" stroke-width="1.5"/><text x="${x}" y="${i%2?90:82}" font-size="11" font-weight="600" text-anchor="middle" font-family="Poppins" fill="#0E2354">${F(v,cas)}</text>`;}
+ (marcas||[]).forEach(m=>{g+=`<circle cx="${X(m.v)}" cy="50" r="7" fill="${m.c||'#F7821F'}"/>`+(m.t?`<text x="${X(m.v)}" y="24" font-size="13" font-weight="700" text-anchor="middle" font-family="Poppins" fill="${m.c||'#F7821F'}">${m.t}</text>`:'');});
+ return `<svg viewBox="0 0 ${W} 100" width="${W}">${g}</svg>`;}
+
+let cur,zoom=null,esc=null;
+function pinta(){if(zoom===null){$('fig').innerHTML=retaSVG(0,0.1,1,[],null);$('fig').querySelectorAll('rect[data-i]').forEach(r=>r.onclick=()=>{if(D.feito)return;zoom=+r.dataset.i;esc=null;pinta();});}
+ else{const a=zoom/10,ms=esc===null?[]:[{v:a+esc/100,c:'#2457D6'}];let g=retaSVG(a,0.01,2,ms,null);
+  $('fig').innerHTML=g.replace(/<rect data-i[^>]*>/g,'');
+  // marcas tocáveis
+  const svg=$('fig').querySelector('svg');for(let i=0;i<=10;i++){const x=20+i*30;svg.insertAdjacentHTML('beforeend',`<rect data-m="${i}" x="${x-12}" y="30" width="24" height="40" fill="transparent" style="cursor:pointer"/>`);}
+  svg.querySelectorAll('rect[data-m]').forEach(r=>r.onclick=()=>{if(D.feito)return;esc=+r.dataset.m;pinta();});}}
+$('vt').onclick=()=>{if(D.feito)return;zoom=null;esc=null;pinta();};
+D.ciclo({res:'decimais-q2-6',livros:[{v:37},{v:73}],
+ sortear(){let v;do{v=rnd(1,99);}while(v%10==0);return {v};},
+ montar(c){cur=c;zoom=null;esc=null;$('dq').innerHTML=`Localize <span class="k">${F(c.v/100,2)}</span> na reta.`;pinta();},
+ conferir(c){if(zoom===null||esc===null){msg('dm','Primeiro amplie o pedaço certo e toque numa marca.','info');return null;}
+  const sel=zoom*10+esc,ok=sel==c.v;const d=Math.abs(c.v-50);
+  return {ok,exp:`${F(c.v/100,2)} tem ${Math.floor(c.v/10)} décimos e ${c.v%10} centésimos: fica entre ${F(Math.floor(c.v/10)/10,1)} e ${F(Math.floor(c.v/10)/10+0.1,1)}. ${c.livro?`Distância até 0,5: ${F(d/100,2)}.`:''}`};}});
+
+</script>
+</body>
+</html>
