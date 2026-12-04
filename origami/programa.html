@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programa de dobra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/origami.js?v=2"></script><script src="../data/ori_modelos.js?v=2"></script>
+<style>.chips button{padding:5px 11px;font-size:13px;margin:2px}.lado{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.lado>div{flex:1 1 280px}
+.vars{display:inline-block;background:#0E2354;color:#fff;border-radius:10px;padding:6px 14px;font-weight:700;font-size:18px;margin:4px}.vars b{color:#F7821F}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Algoritmos</div><h1 id="titulo">Programa de dobra</h1></header>
+<main>
+<div class="card"><div class="chips" id="mods"></div>
+<p class="muted" style="margin-top:4px">O "computador" executa o fluxograma: o passo aceso é o atual. Nas perguntas, <b>você</b> responde. Nos laços, ele confere a variável sozinho.</p>
+<div class="lado"><div id="fx"></div><div><div id="papel"></div><div id="vars" style="text-align:center"></div><p id="txt" style="font-size:16px;line-height:1.45;text-align:center"></p><div id="resp" style="text-align:center"></div></div></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button id="prox">Executar o próximo ▶</button><button class="alt" id="auto">▶▶ Automático</button><button class="alt" id="ini">⟲ Recomeçar</button></div>
+<label style="display:block;text-align:center;margin-top:8px">Velocidade <input type="range" id="vel" min="1" max="6" value="2"></label>
+<p class="muted" id="cont" style="text-align:center"></p></div>
+<div class="card" id="cfg"></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const qs=new URLSearchParams(location.search);let nome=qs.get('p');if(!ORI_PROGRAMAS[nome])nome=Object.keys(ORI_PROGRAMAS)[0];
+let PR,papel,cx,pc,vars,esperando,lado,timer=null,passos=0,ultimo=null,limite={};
+function caixa(){ // caixa que cabe todos os caminhos: executa com 'sim' e com 'não'
+ let c=null;for(const r of ['sim','não']){const p=new ORI.Papel(PR.papel,false);let e=[p.caixa()];
+  const faz=ps=>ps.forEach(s=>{if(s.acao=='vale'||s.acao=='montanha')p.dobra(s.a,s.b,s.acao,s.quais);else if(s.acao=='vinco')p.vinca(s.a,s.b);else if(s.acao=='gire')p.gire(s.graus);e.push(p.caixa());});
+  PR.nos.forEach(n=>{if(n.passos)faz(n.passos);});
+  e.forEach(b=>{c=c?[Math.min(c[0],b[0]),Math.min(c[1],b[1]),Math.max(c[2],b[2]),Math.max(c[3],b[3])]:b;});}
+ const m=Math.max(c[2]-c[0],c[3]-c[1])*0.08;return [c[0]-m,c[1]-m,c[2]+m,c[3]+m];}
+function nosDesenho(){return PR.nos.map(n=>({...n,rb:n.lado_se=='sim'?'não':'sim',rl:n.lado_se=='sim'?'sim':'não'}));}
+function carrega(k){nome=k;PR=ORI_PROGRAMAS[k];$('titulo').textContent=PR.nome;cx=caixa();
+ $('mods').innerHTML=Object.entries(ORI_PROGRAMAS).map(([q,m])=>`<button class="${q==k?'':'alt'}" data-k="${q}">${m.nome}</button>`).join('');
+ document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','?p='+b.dataset.k);carrega(b.dataset.k);});
+ // controles: todo número da condição vira controle
+ const conds=PR.nos.map((n,i)=>[n,i]).filter(([n])=>n.cond);
+ $('cfg').innerHTML=conds.length?'<h2>Mexa no programa</h2>'+conds.map(([n,i])=>`<label style="display:block;margin:6px 0">Limite do laço em "${n.txt}": <input type="range" min="1" max="12" value="${n.cond[2]}" id="lim${i}"> <b id="vl${i}">${n.cond[2]}</b></label>`).join('')+'<p class="muted">Mude o limite e rode de novo: o laço repete outra quantidade de vezes. Repare no que acontece quando ele passa de 4 (o papel já está com os quatro cantos dobrados).</p>':'<h2>Experimente</h2><p class="muted">Rode o programa duas vezes: uma respondendo <b>sim</b> e outra <b>não</b>. O mesmo fluxograma faz dois modelos diferentes.</p>';
+ conds.forEach(([n,i])=>{$('lim'+i).oninput=e=>{n.cond[2]=+e.target.value;$('vl'+i).textContent=e.target.value;n.txt=n.txt.replace(/\d+/,e.target.value);reinicia();};});
+ reinicia();}
+function reinicia(){if(timer){clearInterval(timer);timer=null;}papel=new ORI.Papel(PR.papel,false);pc=0;vars={};esperando=false;lado=null;passos=0;ultimo=null;desenha();}
+function faz(ps){ps.forEach(s=>{if(s.acao=='vale'||s.acao=='montanha')papel.dobra(s.a,s.b,s.acao,s.quais);else if(s.acao=='vinco')papel.vinca(s.a,s.b);else if(s.acao=='gire')papel.gire(s.graus);ultimo=s;});}
+function desenha(){const nos=nosDesenho();$('fx').innerHTML=ORI.fluxo(nos,lado===null?pc:-1,{W:300,wn:200,ativoLado:lado});
+ $('papel').innerHTML=ORI.svg(papel.f,papel.v,{W:300,H:300,caixa:cx,cor:ORI_CORES[PR.cor]});
+ $('vars').innerHTML=Object.keys(vars).length?Object.entries(vars).map(([k,v])=>`<span class="vars">${k} = <b>${v}</b></span>`).join(''):'';
+ const n=PR.nos[lado!==null?lado:pc];
+ $('txt').innerHTML=lado!==null?`<b>Ramo do "${n.lado_se}":</b> ${n.lado[0]}.`:n.tipo=='fim'?'<b>FIM.</b> O programa terminou.':n.tipo=='dec'?`<b>Decisão:</b> ${n.txt}`:`<b>${n.txt}</b>`;
+ $('resp').innerHTML=esperando?'<button id="rs">sim</button> <button class="alt" id="rn">não</button>':'';
+ if(esperando){$('rs').onclick=()=>responde('sim');$('rn').onclick=()=>responde('não');}
+ $('cont').textContent=`Passos executados: ${passos}`;}
+function responde(r){esperando=false;const n=PR.nos[pc];if(r==(n.lado_se||'não')){if(n.volta!=null)pc=n.volta;else lado=pc;}else pc++;desenha();}
+function passo(){if(esperando)return;const n=PR.nos[pc];if(n.tipo=='fim'){if(timer){clearInterval(timer);timer=null;}return;}passos++;
+ if(lado!==null){faz(PR.nos[lado].ladoPassos);pc=PR.nos[lado].junta;lado=null;desenha();return;}
+ if(n.tipo=='acao'){if(n.passos)faz(n.passos);if(n.op){if(n.op[0]=='set')vars[n.op[1]]=n.op[2];else if(n.op[0]=='inc')vars[n.op[1]]++;}pc=n.prox!=null?n.prox:pc+1;}
+ else if(n.tipo=='dec'){if(n.pergunta){esperando=true;if(timer){clearInterval(timer);timer=null;}}
+  else{const [v,o,k]=n.cond,x=vars[v],ok={'<':x<k,'<=':x<=k,'==':x==k,'>':x>k,'>=':x>=k,'!=':x!=k}[o];responde(ok?'sim':'não');return;}}
+ else pc++;
+ if(passos>400){pc=PR.nos.length-1;}
+ desenha();}
+$('prox').onclick=passo;$('ini').onclick=reinicia;
+$('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;return;}timer=setInterval(passo,1400/+$('vel').value);};
+carrega(nome);
+})();
+</script>
+</body>
+</html>
