@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os 7 axiomas das dobras · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script>
+<style>svg text{pointer-events:none}.chips button{padding:5px 11px;font-size:13px;margin:2px}#cv svg{width:100%;max-width:460px;height:auto;display:block;margin:auto;touch-action:none}.big{font-size:16px;line-height:1.55}.big b{color:#F7821F}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Matemática</div><h1>Os 7 axiomas das dobras</h1></header>
+<main>
+<div class="card"><div class="chips" id="ax"></div>
+<p class="big" id="enun"></p>
+<div id="cv"></div>
+<p class="muted" style="text-align:center">Arraste os pontos (círculos) e as pontas das retas (quadradinhos). A dobra aparece em <b style="color:#F7821F">laranja tracejado</b>; os pontos depois de dobrados aparecem vazados.</p>
+<p class="big" id="res"></p></div>
+<div class="card"><h2>Mexa no que quiser</h2>
+<label><input type="checkbox" id="ref" checked> mostrar onde os pontos e as retas vão parar</label>
+<label><input type="checkbox" id="grade"> mostrar a grade</label>
+<p class="muted" id="regua"></p></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const W=460,S=420,o=20,X=x=>o+x*S,Y=y=>o+(1-y)*S;
+const AX={
+1:{t:'Dados dois pontos, existe uma única dobra que passa pelos dois.',r:'Com régua: traçar a reta que passa por dois pontos.',p:{p1:[.2,.3],p2:[.8,.7]}},
+2:{t:'Dados dois pontos, existe uma única dobra que leva um sobre o outro.',r:'Com régua e compasso: a mediatriz do segmento p1p2.',p:{p1:[.25,.35],p2:[.75,.6]}},
+3:{t:'Dadas duas retas, existe uma dobra que leva uma sobre a outra.',r:'Com régua e compasso: a bissetriz do ângulo entre as retas (há duas).',p:{a1:[.1,.2],b1:[.9,.4],a2:[.15,.85],b2:[.8,.15]}},
+4:{t:'Dados um ponto e uma reta, existe uma única dobra perpendicular à reta que passa pelo ponto.',r:'Com régua e compasso: a perpendicular por um ponto.',p:{p1:[.5,.75],a1:[.1,.3],b1:[.9,.45]}},
+5:{t:'Dados dois pontos e uma reta, existe uma dobra que leva p1 sobre a reta e passa por p2 (0, 1 ou 2 dobras).',r:'Com régua e compasso: o círculo de centro p2 que passa por p1 corta a reta.',p:{p1:[.3,.75],p2:[.55,.5],a1:[.05,.2],b1:[.95,.25]}},
+6:{t:'Dados dois pontos e duas retas, existe uma dobra que leva p1 sobre a reta 1 e p2 sobre a reta 2 (até 3 dobras).',r:'Este não se faz com régua e compasso: ele resolve equações do 3º grau, e por isso permite dividir um ângulo em 3 e dobrar o volume do cubo.',p:{p1:[.79,.3],p2:[.63,.75],a1:[.05,.19],b1:[.95,.19],a2:[.23,.05],b2:[.23,.95]}},
+7:{t:'Dados um ponto e duas retas, existe uma dobra que leva o ponto sobre a reta 1 e é perpendicular à reta 2.',r:'Com régua e compasso: combinação de paralela e mediatriz.',p:{p1:[.35,.7],a1:[.05,.2],b1:[.95,.35],a2:[.6,.05],b2:[.75,.95]}}};
+let n=+(new URLSearchParams(location.search).get('a'))||2;if(!AX[n])n=2;let Pt={},drag=null;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],nrm=a=>{const l=Math.hypot(...a)||1;return [a[0]/l,a[1]/l];};
+// reta = {p, d} (ponto e direção unitária)
+const L2=(a,b)=>({p:a,d:nrm(sub(b,a))}),perpB=(a,b)=>({p:mul(add(a,b),.5),d:nrm([-(b[1]-a[1]),b[0]-a[0]])});
+const refl=(q,l)=>{const v=sub(q,l.p),k=dot(v,l.d);const proj=add(l.p,mul(l.d,k));return sub(mul(proj,2),q);};
+const dist=(q,l)=>{const v=sub(q,l.p);return v[0]*l.d[1]-v[1]*l.d[0];};
+function clip(l){const pts=[];const t=[];[[0,null],[1,null],[null,0],[null,1]].forEach(([x,y])=>{if(x!==null&&Math.abs(l.d[0])>1e-9){const s=(x-l.p[0])/l.d[0],yy=l.p[1]+s*l.d[1];if(yy>=-1e-9&&yy<=1+1e-9)pts.push([x,yy]);}
+ if(y!==null&&Math.abs(l.d[1])>1e-9){const s=(y-l.p[1])/l.d[1],xx=l.p[0]+s*l.d[0];if(xx>=-1e-9&&xx<=1+1e-9)pts.push([xx,y]);}});return pts.length>=2?[pts[0],pts.reduce((a,b)=>Math.hypot(...sub(b,pts[0]))>Math.hypot(...sub(a,pts[0]))?b:a)]:null;}
+function dobras(){const P=Pt;switch(n){
+ case 1:return [L2(P.p1,P.p2)];case 2:return [perpB(P.p1,P.p2)];
+ case 3:{const l1=L2(P.a1,P.b1),l2=L2(P.a2,P.b2),cr=l1.d[0]*l2.d[1]-l1.d[1]*l2.d[0];if(Math.abs(cr)<1e-6){return [{p:mul(add(l1.p,l2.p),.5),d:l1.d}];}
+  const s=((l2.p[0]-l1.p[0])*l2.d[1]-(l2.p[1]-l1.p[1])*l2.d[0])/cr,I=add(l1.p,mul(l1.d,s));return [{p:I,d:nrm(add(l1.d,l2.d))},{p:I,d:nrm(sub(l1.d,l2.d))}];}
+ case 4:{const l=L2(P.a1,P.b1);return [{p:P.p1,d:[-l.d[1],l.d[0]]}];}
+ case 5:{const l=L2(P.a1,P.b1),r=Math.hypot(...sub(P.p1,P.p2)),h=dist(P.p2,l);if(Math.abs(h)>r)return [];const foot=sub(P.p2,mul([l.d[1],-l.d[0]],h)),w=Math.sqrt(r*r-h*h);
+  return [add(foot,mul(l.d,w)),sub(foot,mul(l.d,w))].filter((q,i,a)=>i==0||Math.hypot(...sub(q,a[0]))>1e-6).filter(q=>Math.hypot(...sub(q,P.p1))>1e-6).map(q=>perpB(P.p1,q));}
+ case 6:{const l1=L2(P.a1,P.b1),l2=L2(P.a2,P.b2),f=s=>{const q=add(l1.p,mul(l1.d,s));if(Math.hypot(...sub(q,P.p1))<1e-9)return NaN;return dist(refl(P.p2,perpB(P.p1,q)),l2);};
+  const out=[];let s0=-4,f0=f(s0);for(let s=-4+0.002;s<=4;s+=0.002){const f1=f(s);if(f0*f1<=0&&Math.abs(f0-f1)<0.5){let a=s-0.002,b=s;for(let k=0;k<50;k++){const m=(a+b)/2;if(f(a)*f(m)<=0)b=m;else a=m;}out.push(perpB(P.p1,add(l1.p,mul(l1.d,(a+b)/2))));}s0=s;f0=f1;}
+  return out.filter(l=>clip(l)).slice(0,3);}
+ case 7:{const l1=L2(P.a1,P.b1),l2=L2(P.a2,P.b2),cr=l2.d[0]*l1.d[1]-l2.d[1]*l1.d[0];if(Math.abs(cr)<1e-6)return [];const v=sub(l1.p,P.p1),lam=(v[0]*l1.d[1]-v[1]*l1.d[0])/cr;
+  const q=add(P.p1,mul(l2.d,lam));return Math.hypot(...sub(q,P.p1))<1e-6?[]:[perpB(P.p1,q)];}}}
+function desenha(){const P=Pt;let g=`<rect x="${o}" y="${o}" width="${S}" height="${S}" fill="#FFF8EC" stroke="#0E2354" stroke-width="1.5"/>`;
+ if($('grade').checked)for(let k=1;k<10;k++)g+=`<line x1="${X(k/10)}" y1="${o}" x2="${X(k/10)}" y2="${o+S}" stroke="#F1E3CC"/><line x1="${o}" y1="${Y(k/10)}" x2="${o+S}" y2="${Y(k/10)}" stroke="#F1E3CC"/>`;
+ const linhas=[['a1','b1','#0E2354','reta 1'],['a2','b2','#15803D','reta 2']];
+ linhas.forEach(([a,b,c,nm])=>{if(!P[a])return;const cl=clip(L2(P[a],P[b]));if(cl)g+=`<line x1="${X(cl[0][0])}" y1="${Y(cl[0][1])}" x2="${X(cl[1][0])}" y2="${Y(cl[1][1])}" stroke="${c}" stroke-width="2.5"/>`;});
+ const D=dobras(),CR=['#F7821F','#B45309','#7C2D12'];
+ D.forEach((l,i)=>{const cl=clip(l);if(!cl)return;g+=`<line x1="${X(cl[0][0])}" y1="${Y(cl[0][1])}" x2="${X(cl[1][0])}" y2="${Y(cl[1][1])}" stroke="${CR[i]}" stroke-width="3" stroke-dasharray="10 6"/>`;
+  if($('ref').checked){['p1','p2'].forEach(k=>{if(P[k]&&!(n==1)){const r=refl(P[k],l);g+=`<circle cx="${X(r[0])}" cy="${Y(r[1])}" r="7" fill="none" stroke="${CR[i]}" stroke-width="2"/><line x1="${X(P[k][0])}" y1="${Y(P[k][1])}" x2="${X(r[0])}" y2="${Y(r[1])}" stroke="${CR[i]}" stroke-width="1" stroke-dasharray="2 3"/>`;}});
+   if(n==3){const r1=refl(P.a1,l),r2=refl(P.b1,l),cl2=clip(L2(r1,r2));if(cl2)g+=`<line x1="${X(cl2[0][0])}" y1="${Y(cl2[0][1])}" x2="${X(cl2[1][0])}" y2="${Y(cl2[1][1])}" stroke="${CR[i]}" stroke-width="1" opacity=".6"/>`;}}});
+ Object.entries(P).forEach(([k,p])=>{const isP=k[0]=='p';g+=isP?`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="9" fill="#C2410C" data-k="${k}" style="cursor:grab"/>`+TX(X(p[0])+14,Y(p[1])-10,k,{fs:12,c:'#C2410C'}):
+  `<rect x="${X(p[0])-7}" y="${Y(p[1])-7}" width="14" height="14" fill="${k[1]=='1'?'#0E2354':'#15803D'}" data-k="${k}" style="cursor:grab"/>`;});
+ $('cv').innerHTML=`<svg viewBox="0 0 ${W} ${W}" id="sv" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+ const sv=$('sv');sv.querySelectorAll('[data-k]').forEach(e=>e.onpointerdown=ev=>{drag=e.dataset.k;});
+ window.onpointermove=ev=>{if(!drag)return;ev.preventDefault();const b=$('sv').getBoundingClientRect(),x=((ev.clientX-b.left)*W/b.width-o)/S,y=1-((ev.clientY-b.top)*W/b.height-o)/S;Pt[drag]=[Math.min(1,Math.max(0,x)),Math.min(1,Math.max(0,y))];const k=drag;desenha();drag=k;};
+ window.onpointerup=()=>{drag=null;};
+ $('enun').innerHTML=`<b>Axioma ${n}.</b> ${AX[n].t}`;$('regua').innerHTML=AX[n].r;
+ $('res').innerHTML=D.length?`Agora há <b>${D.length}</b> ${D.length>1?'dobras possíveis':'dobra possível'}.`:'Nesta posição <b>não há</b> dobra possível. Mexa nos pontos ou nas retas.';
+ $('ax').innerHTML=Object.keys(AX).map(k=>`<button class="${k==n?'on':''}" data-a="${k}">Axioma ${k}</button>`).join('');document.querySelectorAll('#ax button').forEach(b=>b.onclick=()=>{n=+b.dataset.a;Pt=JSON.parse(JSON.stringify(AX[n].p));history.replaceState(null,'','?a='+n);desenha();});}
+['ref','grade'].forEach(k=>$(k).onchange=desenha);
+Pt=JSON.parse(JSON.stringify(AX[n].p));desenha();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dividir em 3 sem régua: a dobra de Haga · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script>
+<style>#cv svg{width:100%;max-width:460px;height:auto;display:block;margin:auto}.big{font-size:16px;line-height:1.6}.big b{color:#F7821F}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border-bottom:1px solid #E5E7EB;padding:4px 6px;text-align:center}table.t tr.on td{background:#FDE7D3;font-weight:700}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Origami e Matemática</div><h1>Dividir em 3 sem régua: a dobra de Haga</h1></header>
+<main>
+<div class="card">
+<label class="l">Distância do ponto P até o canto C, na borda de cima: <b id="vt"></b><input type="range" id="t" min="5" max="95" value="50" style="width:100%"></label>
+<label class="l">Quanto já foi dobrado: <b id="vf"></b>%<input type="range" id="f" min="0" max="100" value="100" style="width:100%"></label>
+<div class="row" style="justify-content:center"><button id="anim">▶ Dobrar devagar</button><button class="alt" id="meio">P no meio</button></div>
+<div id="cv"></div>
+<p class="big" id="txt"></p></div>
+<div class="card"><h2>Mexa no que quiser</h2>
+<label class="l">Lado do quadrado: <b id="vL"></b> cm<input type="range" id="L" min="6" max="30" value="15" style="width:100%"></label>
+<label><input type="checkbox" id="tri" checked> mostrar os triângulos parecidos</label>
+<p class="muted">O canto de baixo, à direita (B), é levado até P. A borda de baixo, dobrada, encosta na borda da esquerda num ponto Q. Com P no meio, Q fica a <b>2/3</b> do lado, contando de cima.</p></div>
+<div class="card"><h2>Tabela de Haga</h2><table class="t" id="tab"></table></div>
+</main>
+<script>document.write(rodape());</script>
+<script>
+(()=>{
+const W=460,m=40,S=380,X=x=>m+x*S,Y=y=>m+(1-y)*S;let an=null;
+const fr=t=>{for(let d=1;d<=12;d++){const n=Math.round(t*d);if(Math.abs(n/d-t)<1e-6)return n+'/'+d;}return t.toFixed(3).replace('.',',');};
+function refl(p,M,u){const v=[p[0]-M[0],p[1]-M[1]],d=v[0]*u[0]+v[1]*u[1];return [p[0]-2*d*u[0],p[1]-2*d*u[1]];}
+function calc(t){const B=[1,0],P=[t,1],M=[(1+t)/2,0.5],dx=t-1,dy=1,n=Math.hypot(dx,dy),u=[dx/n,dy/n];
+ // vinco: reta por M perpendicular a BP. Ponto na borda direita (x=1): y = 0.5 + (1-M0)*( -dx/dy )
+ const yq=0.5+(1-M[0])*(-dx/dy),xr=1-yq; // xr = distância de C até o vinco na borda direita
+ const A2=refl([0,0],M,u),s=(0-P[0])/(A2[0]-P[0]),yQ=P[1]+s*(A2[1]-P[1]);
+ return {P,M,u,yq,xr,A2,yQ,DQ:1-yQ};}
+const snap=v=>{for(let d=2;d<=12;d++){const n=Math.round(v*d);if(n>0&&n<d&&Math.abs(n/d-v)<0.006)return n/d;}return v;};
+function desenha(){const s=snap($('t').value/100),t=1-s,f=$('f').value/100,L=+$('L').value,c=calc(t);$('vt').textContent=fr(s)+' do lado ('+(s*L).toFixed(1).replace('.',',')+' cm)';$('vf').textContent=Math.round(f*100);$('vL').textContent=L;
+ // vinco: de (1,yq) até a borda de baixo ou esquerda
+ const k=-(t-1); // direção do vinco perpendicular a BP=(t-1,1) é (1, -(t-1)) normalizada -> (1, 1-t)
+ const d=[1,1-t];let p2;{const s=(0-c.yq)/d[1];p2=[1+s*d[0],0];if(p2[0]<0){const s2=(0-1)/d[0];p2=[0,c.yq+s2*d[1]];}}
+ // aba que se move: triângulo/quadrilátero do lado de B
+ const aba=[[1,c.yq],[1,0],p2];if(p2[1]>0)aba.splice(2,0,[0,0]);
+ const ang=f*Math.PI,cent=c.M; // interpolar reflexão: rotação 3D projetada
+ const mov=aba.map(p=>{const r=refl(p,c.M,c.u);return [p[0]+(r[0]-p[0])*(1-Math.cos(ang))/2,p[1]+(r[1]-p[1])*(1-Math.cos(ang))/2];});
+ let g=`<rect x="${X(0)}" y="${Y(1)}" width="${S}" height="${S}" fill="#FFF3C4" stroke="#0E2354" stroke-width="1.5"/>`;
+ g+=`<polygon points="${aba.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="#FFFBEB" stroke="#CBD5E1" stroke-dasharray="3 3"/>`;
+ g+=`<polygon points="${mov.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${f>0.5?'#F7821F':'#FDBA74'}" fill-opacity=".85" stroke="#C2410C"/>`;
+ g+=`<line x1="${X(1)}" y1="${Y(c.yq)}" x2="${X(p2[0])}" y2="${Y(p2[1])}" stroke="#F7821F" stroke-width="2.5" stroke-dasharray="9 5"/>`;
+ if(f>0.98&&$('tri').checked){g+=`<polygon points="${X(t)},${Y(1)} ${X(1)},${Y(1)} ${X(1)},${Y(c.yq)}" fill="#2457D6" fill-opacity=".18" stroke="#2457D6"/>`;
+  g+=`<polygon points="${X(t)},${Y(1)} ${X(0)},${Y(1)} ${X(0)},${Y(c.yQ)}" fill="#15803D" fill-opacity=".18" stroke="#15803D"/>`;}
+ if(f>0.98){g+=`<circle cx="${X(0)}" cy="${Y(c.yQ)}" r="6" fill="#0E2354"/>`+TX(X(0)-16,Y(c.yQ)+4,'Q',{fs:13});
+  g+=`<line x1="${X(0)-24}" y1="${Y(1)}" x2="${X(0)-24}" y2="${Y(c.yQ)}" stroke="#15803D" stroke-width="2"/>`+TX(X(0)+8,(Y(1)+Y(c.yQ))/2,'DQ = '+fr(c.DQ),{fs:12,c:'#15803D',a:'start'});}
+ g+=`<circle cx="${X(t)}" cy="${Y(1)}" r="6" fill="#C2410C"/>`+TX(X(t),Y(1)-10,'P',{fs:13,c:'#C2410C'});
+ g+=TX(X(0)-12,Y(1)-6,'D',{fs:12})+TX(X(1)+12,Y(1)-6,'C',{fs:12})+TX(X(0)-12,Y(0)+14,'A',{fs:12})+TX(X(1)+12,Y(0)+14,'B',{fs:12});
+ $('cv').innerHTML=SVG(W,W,g).replace('width="460"','');
+ const f2=v=>(v*L).toFixed(2).replace('.',',');
+ $('txt').innerHTML=f<0.98?'Arraste até 100% para ver onde a borda encosta.':`P está a <b>${fr(s)}</b> do lado, medindo a partir de C. A borda dobrada encosta na esquerda em Q, a <b>${fr(c.DQ)}</b> do lado, contando de cima (DQ = ${f2(c.DQ)} cm).<br>
+  No triângulo azul: PC = ${fr(s)} do lado, CR = ${fr(c.xr)} e PR = ${fr(1-c.xr)} (porque PR = RB). Pitágoras: (${fr(c.xr)})² + (${fr(s)})² = (${fr(1-c.xr)})².<br>
+  Os triângulos azul e verde são parecidos, então DQ ÷ DP = PC ÷ CR, com DP = 1 − ${fr(s)} = ${fr(t)}: DQ = ${fr(t)} × ${fr(s)} ÷ ${fr(c.xr)} = <b>${fr(c.DQ)}</b>. Fórmula: com PC = s, DQ = 2s ÷ (1 + s).`;
+ let tb='<tr><th>PC (s)</th><th>DQ = 2s ÷ (1 + s)</th><th>Em cm (lado '+L+')</th></tr>';
+ [1/5,1/4,1/3,1/2,2/3,3/4,4/5].forEach(v=>{tb+=`<tr class="${Math.abs(v-s)<0.006?'on':''}"><td>${fr(v)}</td><td>${fr(2*v/(1+v))}</td><td>${(2*v/(1+v)*L).toFixed(2).replace('.',',')}</td></tr>`;});$('tab').innerHTML=tb;}
+['t','f','L','tri'].forEach(k=>$(k)[k=='tri'?'onchange':'oninput']=desenha);
+$('meio').onclick=()=>{$('t').value=50;desenha();};
+$('anim').onclick=()=>{if(an)clearInterval(an);let f=0;an=setInterval(()=>{f+=2;$('f').value=f;desenha();if(f>=100){clearInterval(an);an=null;}},30);};
+const q=(new URLSearchParams(location.search).get('t')||'').split('/');if(q.length==2&&+q[1])$('t').value=Math.round(100*q[0]/q[1]);
+desenha();
+})();
+</script>
+</body>
+</html>
