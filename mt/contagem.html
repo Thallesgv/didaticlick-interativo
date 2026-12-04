@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O contador de potes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O contador de potes</h1></header>
+<main>
+<div class="card"><h2>Contar só com 0 e 1</h2><p class="muted" style="margin-top:0">Cada pote que passa soma 1 no contador do CLP. As luzes mostram o número em <b>binário</b>: quando uma luz já está acesa e chega mais 1, ela apaga e passa "um" para a luz da esquerda. Mude quantos bits o contador tem e quantos potes já passaram, ou toque em <b>Passa um pote</b>.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Bits do contador</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Potes que passaram</b><input type="range"><span></span></div><div class="kpi"><div>Binário<b id="k1"></b></div><div>Decimal<b id="k2"></b></div><div class="o">Maior número<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SB=SL('sb',2,8,1,4,()=>{const m=2**SB.get()-1;if(SN.get()>m)SN.set(m);draw();},v=>v),SN=SL('sn',0,255,1,2,()=>{const m=2**SB.get()-1;if(SN.get()>m)SN.set(m);draw();},v=>v);
+const bin=()=>SN.get().toString(2).padStart(SB.get(),'0').slice(-SB.get());
+MIS.def(()=>[
+ ['Com <b>3 bits</b>, conte até o maior número possível.',()=>SB.get()==3&&SN.get()==7,'000, 001, 010, 011, 100, 101, 110, 111: o maior é 111 = 4 + 2 + 1 = 7.',()=>SB.get()!=3?'Ponha 3 bits.':'Agora: '+bin()+' = '+SN.get()+'.'],
+ ['Com <b>4 bits</b>, passe de 7 para <b>8</b>. Quantas luzes mudam de uma vez?',()=>SB.get()==4&&SN.get()==8,'0111 vira 1000: as três luzes da direita apagam e a quarta acende. É o "vai-um" do binário, como 999 + 1 = 1 000.',()=>SB.get()!=4?'Ponha 4 bits.':'Agora: '+bin()+'.'],
+ ['Com <b>5 bits</b>, acenda <b>todas</b> as luzes. Quantos potes passaram?',()=>SB.get()==5&&SN.get()==31,'11111 = 16 + 8 + 4 + 2 + 1 = 31 = 2⁵ − 1.',()=>SB.get()!=5?'Ponha 5 bits.':'Agora: '+bin()+' = '+SN.get()+'.']]);
+function draw(){const W=340,H=200,B=SB.get(),c=bin(),cw=Math.min(40,300/B),x0=(W-cw*B)/2;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(x0-10,20,cw*B+20,96,CORPO,'rx="8" stroke="'+METAL_E+'"')+TX(x0-4,34,'CONTADOR',{fs:9,a:'start',c:NAVY});
+ for(let i=0;i<B;i++){const x=x0+i*cw+cw/2,on=c[i]=='1';s+=CIR(x,58,Math.min(13,cw*0.36),on?LED_ON:LED_OFF)+TX(x,92,c[i],{fs:15,c:on?ORANGE:METAL_E})+TX(x,108,2**(B-1-i),{fs:8,c:GRAY});}
+ const ye=150;s+=RC(20,ye,300,14,'#2B2F36','rx="7"');for(let i=0;i<5;i++){const x=40+i*60+((SN.get()*12)%60);s+=RC(x,ye-24,22,24,'#C98A4B','rx="3" stroke="'+NAVY+'" stroke-width=".6"')+RC(x-2,ye-28,26,5,ORANGE,'rx="2"');}
+ s+=TX(W/2,190,'esteira: cada pote que passa soma 1',{fs:9,c:GRAY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=c;$('k2').textContent=SN.get();$('k3').textContent=(2**B-1);MIS.ver('m');}
+$('fig').insertAdjacentHTML('afterend','<div class="row" style="margin-top:8px"><button id="mais">Passa um pote</button><button class="alt" id="zera">Zerar</button></div>');
+$('mais').onclick=()=>{const m=2**SB.get()-1;SN.set(SN.get()>=m?0:SN.get()+1);draw();};$('zera').onclick=()=>{SN.set(0);draw();};
+draw();
+})();
+</script>
+</body>
+</html>

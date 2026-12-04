@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O desvio padrão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O desvio padrão</h1></header>
+<main>
+<div class="card"><h2>Quanto os potes se afastam da média</h2><p class="muted" style="margin-top:0">Para cada pote, o desvio é peso − média. Os desvios somam zero; por isso se somam os <b>quadrados</b>. O desvio padrão é σ = √(soma dos quadrados ÷ número de potes). Escolha a amostra de antes ou de depois do conserto, espalhe ou junte os potes e mude a média.</p>
+<div id="am" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="sl" id="sk"><b>Espalhar (× desvios)</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Média</b><input type="range"><span></span></div><div class="kpi"><div>Soma dos desvios<b id="k1"></b></div><div>Soma dos quadrados<b id="k2"></b></div><div class="o">Desvio padrão σ<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+const ANTES=[402,399,401,403,398,400,404,397,401,405],DEPOIS=[402,398,401,399,400,400,400,400,400,400];
+const media=a=>a.reduce((s,v)=>s+v,0)/a.length,dp=a=>{const m=media(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+const erf=x=>{const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function rng(seed){let a=seed*2654435761>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function normal(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function regua(s,W,y,lo,hi,X){s+=LN(X(lo),y,X(hi),y,NAVY,1.2);for(let g=lo;g<=hi;g++)s+=LN(X(g),y,X(g),y+(g%5?3:6),NAVY,1)+(g%5?'':TX(X(g),y+17,g,{fs:8}));return s;}
+function limites(s,X,y0,y1,lie,lse){return s+LN(X(lie),y0,X(lie),y1,VERM,2)+TX(X(lie),y1-4,'LIE '+lie,{fs:9,c:VERM})+LN(X(lse),y0,X(lse),y1,VERM,2)+TX(X(lse),y1-4,'LSE '+lse,{fs:9,c:VERM});}
+function curva(s,X,oy,m,sg,lo,hi,alt,cor){const pts=[];for(let g=lo;g<=hi;g+=0.1)pts.push([X(g),oy-Math.exp(-((g-m)**2)/(2*sg*sg))*alt]);
+ return s+`<polygon points="${X(lo)},${oy} ${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} ${X(hi)},${oy}" fill="${PEACH}"/>`+PL(pts,cor||ORANGE,2);}
+const CH=chips('am',['antes do conserto','depois do conserto'],0,()=>draw());const SK=SL('sk',0,2,0.01,0.5,()=>draw(),v=>'× '+vg(v)),SM=SL('sm',395,405,0.5,401,()=>draw(),v=>vg(v)+' g');
+const base=()=>CH.get()?DEPOIS:ANTES,pts=()=>{const b=base(),m=media(b);return b.map(v=>SM.get()+SK.get()*(v-m));},sq=()=>pts().reduce((s,v)=>s+(v-SM.get())**2,0),sig=()=>Math.sqrt(sq()/10);
+MIS.def(()=>[
+ ['Amostra de <b>antes</b>, espalhar × 1, média 401. Qual o desvio padrão?',()=>CH.get()==0&&SK.get()==1&&SM.get()==401,'Quadrados: 1, 4, 0, 4, 9, 1, 9, 16, 0, 16; soma 60. σ = √(60 ÷ 10) = √6 ≈ 2,45 g.',()=>'Agora: σ = '+fx(sig())+' g.'],
+ ['Amostra de <b>depois</b> do conserto, × 1, média 400. E agora?',()=>CH.get()==1&&SK.get()==1&&SM.get()==400,'Desvios 2, −2, 1, −1 e seis zeros; quadrados somam 10. σ = √(10 ÷ 10) = 1 g.',()=>'Agora: σ = '+fx(sig())+' g.'],
+ ['Na amostra de <b>antes</b>, quanto é preciso <b>juntar</b> os potes (espalhar menor que 1) para σ ficar em 1 g?',()=>CH.get()==0&&Math.abs(sig()-1)<0.03,'Multiplicar os desvios por k multiplica σ por k: 2,45 × k = 1 dá k ≈ 0,41. O conserto precisava juntar os potes a menos da metade.',()=>'Agora: σ = '+fx(sig())+' g.']]);
+function draw(){const W=340,H=220,p=pts(),m=SM.get(),lo=388,hi=414,X=g=>20+(g-lo)/(hi-lo)*300;let s=RC(0,0,W,H,'#fff','rx="10"');
+ p.forEach((v,i)=>{const y=22+i*15,d=v-m;s+=LN(X(m),y,X(v),y,d>=0?BLUE:VERM,5)+CIR(X(v),y,4,NAVY)+TX(330,y+3,(d>=0?'+':'')+fx(d),{fs:8,a:'end',c:GRAY});});
+ s+=LN(X(m),15,X(m),172,ORANGE,1.5,'4 3');s=regua(s,W,178,lo,hi,X);s+=TX(X(m),210,'média '+vg(m),{fs:9,c:ORANGE});
+ s+=RC(X(m-sig()),190,X(m+sig())-X(m-sig()),6,'#2E7D4F','rx="3"');
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fx(p.reduce((s,v)=>s+v-m,0));$('k2').textContent=fx(sq());$('k3').textContent=fx(sig())+' g';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

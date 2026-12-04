@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escolher o diâmetro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Escolher o diâmetro</h1></header>
+<main>
+<div class="card"><h2>Qual cilindro dá conta?</h2><p class="muted" style="margin-top:0">O fabricante vende diâmetros fixos: 32, 40, 50, 63, 80 e 100 mm. Diga a força de que a máquina precisa e a pressão da rede, e escolha um cilindro. As barras mostram a força de cada um; a linha tracejada é a força pedida.</p>
+<div id="dch" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Força pedida (N)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Pressão (bar)</b><input type="range"><span></span></div><div class="kpi"><div>Área mínima<b id="k1"></b></div><div>Diâmetro mínimo<b id="k2"></b></div><div class="o">Cilindro escolhido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const DS=[32,40,50,63,80,100];const SF=SL('sf',200,3000,50,500,()=>draw(),v=>fmt(v)+' N'),SP=SL('sp',2,8,0.5,6,()=>draw(),v=>vg(v)+' bar');const CH=chips('dch',DS.map(d=>'Ø'+d),0,()=>draw());
+const Fd=d=>SP.get()*10*Math.PI*(d/20)**2,Am=()=>SF.get()/(SP.get()*10),Dm=()=>20*Math.sqrt(Am()/Math.PI),D=()=>DS[CH.get()],ok=()=>Fd(D())>=SF.get();
+MIS.def(()=>[
+ ['A prensa de tampas pede <b>1 500 N</b> a <b>6 bar</b>. Escolha o <b>menor</b> cilindro que dá conta.',()=>SF.get()==1500&&SP.get()==6&&D()==63,'Área mínima: 1 500 ÷ 60 = 25 cm². Diâmetro mínimo ≈ 56,4 mm. O Ø50 faz só 1 178 N; o Ø63 faz 1 870 N.',()=>SF.get()!=1500||SP.get()!=6?'Ponha 1 500 N e 6 bar.':'Ø'+D()+': '+fmt(Math.round(Fd(D())))+' N.'],
+ ['O empurrador pede <b>700 N</b> a <b>6 bar</b>. Escolha o menor cilindro.',()=>SF.get()==700&&SP.get()==6&&D()==40,'Área mínima: 700 ÷ 60 ≈ 11,67 cm²; diâmetro mínimo ≈ 38,5 mm. Ø32 faz 483 N (não); Ø40 faz 754 N.',()=>SF.get()!=700||SP.get()!=6?'Ponha 700 N e 6 bar.':'Ø'+D()+': '+fmt(Math.round(Fd(D())))+' N.'],
+ ['Só há um <b>Ø50</b> no estoque. Para <b>1 500 N</b>, ache a <b>menor pressão</b> (de meio em meio bar) que dá conta.',()=>SF.get()==1500&&D()==50&&SP.get()==8,'Área do Ø50: 19,63 cm². Pressão mínima: 1 500 ÷ 19,63 ≈ 76,4 N/cm² ≈ 7,6 bar. Com 7,5 bar dá 1 473 N (não); com 8 bar, 1 571 N.',()=>SF.get()!=1500||D()!=50?'Ponha 1 500 N e escolha o Ø50.':'Com '+vg(SP.get())+' bar: '+fmt(Math.round(Fd(50)))+' N.']]);
+function draw(){const W=340,H=230,ox=40,oy=190,gh=160,mx=Math.max(Fd(100),SF.get())*1.05,Y=v=>oy-v/mx*gh;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=LN(ox,oy,W-10,oy,NAVY,1.2);DS.forEach((d,i)=>{const x=ox+10+i*48,f=Fd(d),c=d==D()?(ok()?ORANGE:VERM):(f>=SF.get()?'#FBD3B0':'#D6DCE4');s+=RC(x,Y(f),34,oy-Y(f),c,'rx="3"')+TX(x+17,oy+14,'Ø'+d,{fs:9})+TX(x+17,Y(f)-4,fmt(Math.round(f)),{fs:8,c:GRAY});});
+ s+=LN(ox,Y(SF.get()),W-10,Y(SF.get()),VERM,1.5,'6 4')+TX(ox,20,'- - - força pedida: '+fmt(SF.get())+' N',{fs:10,a:'start',c:VERM});
+ s+=TX(W/2,oy+32,'força de cada cilindro a '+vg(SP.get())+' bar (N)',{fs:9,c:GRAY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(r2(Am()))+' cm²';$('k2').textContent=vg(r1(Dm()))+' mm';$('k3').textContent='Ø'+D()+(ok()?' serve':' não serve');MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

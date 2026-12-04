@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O contador que transborda · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O contador que transborda</h1></header>
+<main>
+<div class="card"><h2>Quando os bits acabam</h2><p class="muted" style="margin-top:0">Um contador de n bits vai até 2ⁿ − 1. No pote seguinte ele <b>transborda</b>: volta a 0, como um hodômetro velho. Mude os bits do contador, os potes por hora e as horas de turno. O gráfico mostra o que o contador marca ao longo do tempo e quantas vezes ele voltou a zero.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sb"><b>Bits do contador</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Potes por hora</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Horas de turno</b><input type="range"><span></span></div><div class="kpi"><div>Potes de verdade<b id="k1"></b></div><div>O contador mostra<b id="k2"></b></div><div class="o">Voltas a zero<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SB=SL('sb',4,16,1,4,()=>draw(),v=>v),SR=SL('sr',100,1200,50,300,()=>draw(),v=>fmt(v)),SH=SL('sh',1,8,1,2,()=>draw(),v=>v+' h');
+const tot=()=>SR.get()*SH.get(),M=()=>2**SB.get(),mos=()=>tot()%M(),voltas=()=>Math.floor(tot()/M());
+MIS.def(()=>[
+ ['Contador de <b>8 bits</b>, <b>900</b> potes por hora, <b>1 hora</b>. O que o visor mostra?',()=>SB.get()==8&&SR.get()==900&&SH.get()==1,'8 bits vão até 255. 900 = 3 × 256 + 132: o contador deu 3 voltas e mostra 132.',()=>'Ponha 8 bits, 900 potes por hora e 1 hora.'],
+ ['Turno de <b>8 h</b> a <b>1 000</b> potes por hora. Ache o <b>menor</b> número de bits que não transborda.',()=>SH.get()==8&&SR.get()==1000&&SB.get()==13,'São 8 000 potes. 2¹² = 4 096 é pouco; 2¹³ = 8 192 cobre. São 13 bits.',()=>'Agora: '+fmt(tot())+' potes e o contador vai até '+fmt(M()-1)+'.'],
+ ['Com <b>10 bits</b> e <b>1 hora</b>, ache a maior produção por hora que não transborda.',()=>SB.get()==10&&SH.get()==1&&SR.get()==1000,'10 bits vão até 1 023. Com 1 000 potes não transborda; com 1 050 já passaria.',()=>'Agora: '+fmt(tot())+' potes, contador até '+fmt(M()-1)+'.']]);
+function draw(){const W=340,H=230,T=tot(),m=M();let s=RC(0,0,W,H,'#fff','rx="10"');const ox=40,oy=180,gw=280,gh=130,top=Math.max(T,m);
+ s+=LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2);
+ s+=LN(ox,oy,ox+gw,oy-T/top*gh,BLUE,1.5,'5 4');const Y=v=>oy-v/top*gh;
+ let pts=[],N=200;for(let i=0;i<=N;i++){const v=T*i/N;pts.push([ox+gw*i/N,Y(v%m)]);if(i<N&&Math.floor(T*(i+1)/N/m)>Math.floor(v/m)){pts.push([ox+gw*i/N,Y(m-1)]);PLs(pts);pts=[[ox+gw*i/N,Y(0)]];}}
+ function PLs(p){s+=PL(p,ORANGE,2.2);}PLs(pts);
+ s+=LN(ox,Y(m-1),ox+gw,Y(m-1),VERM,1,'3 3')+TX(ox+gw,Y(m-1)-4,'limite '+fmt(m-1),{fs:9,a:'end',c:VERM});
+ s+=TX(ox+4,26,'azul: potes de verdade · laranja: o contador',{fs:9,a:'start',c:GRAY})+TX(ox+gw,oy+16,SH.get()+' h',{fs:9,a:'end'})+TX(ox,oy+16,'0',{fs:9});
+ s+=RC(110,196,120,26,'#2B2F36','rx="5"')+TX(170,214,fmt(mos()),{fs:15,c:LED_ON});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(T);$('k2').textContent=fmt(mos());$('k3').textContent=voltas();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

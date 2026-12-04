@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fora da faixa: o alarme · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Fora da faixa: o alarme</h1></header>
+<main>
+<div class="card"><h2>Desigualdades que acendem luzes</h2><p class="muted" style="margin-top:0">O CLP compara a corrente com limites. Abaixo de <b>3,8 mA</b>: falha no fio. Acima de <b>20,5 mA</b>: sinal acima da faixa. Dentro da faixa, ele calcula a temperatura e compara com o <b>alarme de queima</b>. Mude a corrente e o alarme.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="si"><b>Corrente I (mA)</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Alarme de queima (°C)</b><input type="range"><span></span></div><div class="kpi"><div>Temperatura<b id="k1"></b></div><div>Limite do alarme em mA<b id="k2"></b></div><div class="o">Estado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SI=SL('si',0,24,0.1,12,()=>draw(),v=>vg(v)+' mA'),SL_=SL('sl',100,130,1,120,()=>draw(),v=>v+' °C');
+const T=()=>10*(SI.get()-4),Ilim=()=>4+SL_.get()/10;
+const est=()=>SI.get()<3.8?['FALHA: fio rompido',VERM]:SI.get()>20.5?['FALHA: acima da faixa',VERM]:T()>SL_.get()?['ALARME: o doce vai queimar',ORANGE]:T()>=108?['no ponto',LED_ON]:['aquecendo',BLUE];
+MIS.def(()=>[
+ ['Ajuste o alarme de queima para <b>115 °C</b>. Que corrente é o limite?',()=>SL_.get()==115&&Math.abs(SI.get()-15.5)<0.01,'115 = 10 × (I − 4), então I − 4 = 11,5 e I = 15,5 mA. Acima de 15,5 mA, o alarme toca.',()=>SL_.get()!=115?'Ponha o alarme em 115 °C.':'Leve a corrente até o limite. Agora: '+vg(SI.get())+' mA.'],
+ ['Com o alarme em 115 °C, faça o alarme <b>tocar</b> com a menor corrente possível do controle.',()=>SL_.get()==115&&Math.abs(SI.get()-15.6)<0.01,'15,6 mA = 116 °C, maior que 115: toca. Em 15,5 mA, T = 115, que não é maior que 115.',()=>'Agora: '+vg(r1(T()))+' °C.'],
+ ['Leve a corrente para <b>2 mA</b>. O CLP mostra temperatura ou falha?',()=>Math.abs(SI.get()-2)<0.01,'2 mA está abaixo de 3,8 mA: falha. A conta daria 10 × (2 − 4) = −20 °C, que não faz sentido para um tacho no fogo.',()=>'Agora: '+vg(SI.get())+' mA.']]);
+function draw(){const W=340,H=200;let s=RC(0,0,W,H,'#fff','rx="10"');const x0=20,w=300,X=v=>x0+v/24*w,yb=80;
+ s+=RC(X(0),yb,X(3.8)-X(0),26,'#FEE2E2')+RC(X(3.8),yb,X(Ilim())-X(3.8),26,'#E0F2FE')+RC(X(Ilim()),yb,X(20.5)-X(Ilim()),26,'#FFEDD5')+RC(X(20.5),yb,X(24)-X(20.5),26,'#FEE2E2');
+ s+=TX((X(0)+X(3.8))/2,yb-6,'falha',{fs:8,c:VERM})+TX((X(3.8)+X(Ilim()))/2,yb-6,'normal',{fs:8,c:BLUE})+TX((X(Ilim())+X(20.5))/2,yb-6,'queima',{fs:8,c:ORANGE})+TX((X(20.5)+X(24))/2,yb-6,'falha',{fs:8,c:VERM});
+ for(let v=0;v<=24;v+=4)s+=TX(X(v),yb+40,v,{fs:9});s+=LN(X(Ilim()),yb-2,X(Ilim()),yb+28,ORANGE,2)+TX(X(Ilim()),yb+54,vg(r2(Ilim()))+' mA',{fs:8,c:ORANGE});
+ s+=PL([[X(SI.get())-7,yb-22],[X(SI.get())+7,yb-22],[X(SI.get()),yb-8],[X(SI.get())-7,yb-22]],NAVY,2);const e=est();
+ s+=RC(60,150,220,36,e[1],'rx="8"')+TX(170,173,e[0],{fs:12,c:'#fff'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=(SI.get()<3.8||SI.get()>20.5)?'—':vg(r1(T()))+' °C';$('k2').textContent=vg(r2(Ilim()))+' mA';$('k3').textContent=e[0];MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

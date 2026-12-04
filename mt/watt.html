@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O regulador de Watt · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O regulador de Watt</h1></header>
+<main>
+<div class="card"><h2>Corrigir pela diferença</h2><p class="muted" style="margin-top:0">A máquina a vapor gira o eixo; as duas esferas giram junto e sobem quando a rotação aumenta. Elas fecham a válvula do vapor se a máquina corre demais e abrem se ela fica lenta. Aqui, válvula = 50 + k × erro, com erro = rotação desejada − rotação, e a máquina dá rotação = 3 × válvula − carga. Mude a carga, o ganho k e a rotação desejada.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Carga</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Ganho k (% por rpm)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Rotação desejada</b><input type="range"><span></span></div><div class="kpi"><div>Rotação<b id="k1"></b></div><div>Erro<b id="k2"></b></div><div class="o">Válvula<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+function tacho(o){let T=o.T0,S=0,prev=o.u0||0;const hist=[];for(let i=0;i<o.d;i++)hist.push(o.u0||0);const Ts=[],es=[],us=[];
+ for(let t=0;t<=o.n;t++){const e=o.alvo-T;let u;
+  if(o.oo){u=T<o.alvo-o.h?100:(T>o.alvo+o.h?0:prev);prev=u;}
+  else{const S2=S+e,uu=o.Kp*e+o.Ki*S2;u=clamp(uu,0,100);if(u==uu)S=S2;}
+  Ts.push(T);es.push(e);us.push(u);hist.push(u);const ue=hist.shift();T=T+0.1*ue-o.b*(T-24);}
+ return{T:Ts,e:es,u:us,max:Math.max(...Ts),min:Math.min(...Ts)};}
+function graf(W,H,arr,alvo,n,lo,hi,extra){const ox=40,oy=H-30,gw=W-55,gh=H-50,X=t=>ox+t/n*gw,Y=v=>oy-(clamp(v,lo,hi)-lo)/(hi-lo)*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+24,'minutos',{fs:9,a:'end'});
+ for(let m=0;m<=n;m+=(n>30?10:5))s+=TX(X(m),oy+12,m,{fs:8});for(let v=lo;v<=hi;v+=(hi-lo)/4)s+=TX(ox-4,Y(v)+3,Math.round(v),{fs:8,a:'end'});
+ if(110>lo&&110<hi)s+=RC(ox,Y(hi),gw,Y(110)-Y(hi),'#FDECEC')+TX(ox+4,Y(110)-4,'acima de 110 °C: queima o fundo',{fs:8,a:'start',c:VERM});
+ s+=LN(ox,Y(alvo),ox+gw,Y(alvo),ORANGE,1.5,'5 4')+TX(ox+gw,Y(alvo)+12,'ponto '+alvo+' °C',{fs:9,c:ORANGE,a:'end'});
+ s+=(extra||'')+PL(arr.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);return s;}
+const SC=SL('sc',0,90,5,30,()=>draw(),v=>v),SK=SL('sk',0,5,0.5,0.5,()=>draw(),v=>vg(v)),SA=SL('sa',80,160,5,120,()=>draw(),v=>v+' rpm');
+const n=()=>(150+3*SK.get()*SA.get()-SC.get())/(1+3*SK.get()),v=()=>50+SK.get()*(SA.get()-n());
+MIS.def(()=>[
+ ['Sem regulador (k = 0), desejada 120 rpm: ponha a carga em <b>60</b>. Quanto a máquina cai?',()=>SK.get()==0&&SC.get()==60&&SA.get()==120,'Válvula fixa em 50: rotação = 150 − 60 = 90 rpm. Caiu 30 rpm.',()=>'Agora: '+fx(n())+' rpm.'],
+ ['Ligue o regulador com <b>k = 1</b>, mesma carga 60. Quanto fica a rotação?',()=>SK.get()==1&&SC.get()==60&&SA.get()==120,'Erro de 7,5 rpm abre a válvula para 57,5: 3 × 57,5 − 60 = 112,5 rpm. Caiu só 7,5.',()=>'Agora: '+fx(n())+' rpm.'],
+ ['Carga 60, desejada 120: ache o menor k em que a rotação cai <b>no máximo 3 rpm</b>.',()=>SC.get()==60&&SA.get()==120&&SK.get()==3,'k = 3: rotação = (150 + 1 080 − 60) ÷ 10 = 117 rpm. Sempre sobra um pouco de erro: o regulador só age se houver erro.',()=>'Agora: queda de '+fx(SA.get()-n())+' rpm.']]);
+let ang=0;
+function draw(q){const W=340,H=240,r=n(),cx=110,top=40,th=clamp(15+(r-60)*0.55,10,80)*RAD,arm=60;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=LN(cx,top,cx,200,METAL_E,5)+RC(cx-40,200,80,20,PRETO,'rx="3"');
+ [-1,1].forEach(sg=>{const bx=cx+sg*arm*Math.sin(th)*Math.cos(ang),by=top+arm*Math.cos(th);s+=LN(cx,top,bx,by,METAL_E,3)+LN(bx,by,cx,top+2*arm*Math.cos(th)*0.8,GRAY,1.5)+CIR(bx,by,13,ORANGE);});
+ const vy=top+2*arm*Math.cos(th)*0.8;s+=RC(cx-12,vy-4,24,8,NAVY,'rx="2"')+TX(cx,232,'regulador',{fs:9,c:GRAY});
+ const va=clamp(v(),0,100);s+=TX(260,30,'válvula do vapor',{fs:9,c:GRAY})+RC(220,40,80,14,'#E5E7EB','rx="3"')+RC(220,40,0.8*va,14,BLUE,'rx="3"')+TX(260,70,fx(va)+' % aberta',{fs:10,c:BLUE});
+ s+=TX(260,110,fx(r)+' rpm',{fs:16,c:NAVY})+TX(260,130,'desejada '+SA.get(),{fs:9,c:ORANGE})+TX(260,165,'carga '+SC.get(),{fs:10,c:GRAY});
+ const e=SA.get()-r;s+=TX(260,190,'erro = '+SA.get()+' − '+fx(r)+' = '+fx(e),{fs:9,c:Math.abs(e)<0.01?'#2E7D4F':VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fx(r)+' rpm';$('k2').textContent=fx(e)+' rpm';$('k3').textContent=fx(va)+' %';if(!q)MIS.ver('m');}
+setInterval(()=>{ang+=0.04*n()/60;draw(1);},80);
+draw();
+})();
+</script>
+</body>
+</html>

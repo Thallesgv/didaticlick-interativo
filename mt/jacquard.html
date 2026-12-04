@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O cartão de Jacquard · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O cartão de Jacquard</h1></header>
+<main>
+<div class="card"><h2>Cartões que mandam no tear</h2><p class="muted" style="margin-top:0">Toque nos quadradinhos do cartão para abrir ou fechar furos. Onde há furo, a agulha passa e levanta o fio (laranja); onde não há, o fio fica embaixo (azul). Mude o número de agulhas e de cartões. Embaixo aparecem quantos padrões diferentes um só cartão pode ter: 2 × 2 × ... × 2, uma vez para cada agulha.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Agulhas (colunas)</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Cartões (linhas)</b><input type="range"><span></span></div><div class="kpi"><div>Furos abertos<b id="k1"></b></div><div>Padrões por cartão<b id="k2"></b></div><div class="o">Linha 1 em binário<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+let N=8,K=6,G=[];const novo=()=>{const H=[];for(let r=0;r<16;r++){H.push([]);for(let c=0;c<16;c++)H[r].push(G[r]&&G[r][c]?1:0);}G=H;};novo();
+const SN=SL('sn',2,12,1,8,v=>{N=v;draw();},v=>v),SK=SL('sk',2,12,1,6,v=>{K=v;draw();},v=>v);
+const lin=r=>G[r].slice(0,N).join(''),furos=()=>{let s=0;for(let r=0;r<K;r++)for(let c=0;c<N;c++)s+=G[r][c];return s;};
+const xadrez=()=>{if(K<4)return false;for(let r=0;r<K;r++)for(let c=0;c<N;c++)if(G[r][c]!=((r+c)%2==0?1:0))return false;return true;};
+MIS.def(()=>[
+ ['Com <b>8 agulhas</b>, fure o 1º cartão no padrão <b>10110010</b> (1 = furo).',()=>N==8&&lin(0)=='10110010','Esse é o número da capa: 10110010. Cada furo é um 1, cada lugar fechado é um 0.',()=>N!=8?'Ponha 8 agulhas.':'Agora o 1º cartão está em '+lin(0)+'.'],
+ ['Faça um <b>tecido xadrez</b> com pelo menos 4 cartões: cada cartão é o “contrário” do anterior, começando por 1010...',()=>xadrez(),'Dois cartões que se alternam já fazem o xadrez inteiro: a máquina só repete o programa.',()=>K<4?'Use pelo menos 4 cartões.':'Confira: o cartão 1 começa com furo, o 2 começa fechado, e assim por diante.'],
+ ['Ache o <b>menor número de agulhas</b> para que um cartão tenha <b>mais de 1 000</b> padrões diferentes.',()=>N==10,'2 elevado a 9 é 512 (pouco); 2 elevado a 10 é 1 024. Dez agulhas bastam.',()=>'Com '+N+' agulhas são '+fmt(2**N)+' padrões.']]);
+function draw(){const W=340,H=300,cw=Math.min(22,240/N),ch=Math.min(18,140/K),x0=(W-cw*N)/2,y0=20;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(x0-6,y0-8,cw*N+12,ch*K+16,'#F3DCC0','rx="4" stroke="#C9A27A"')+TX(x0-10,y0+4,'cartão',{fs:9,a:'end',c:GRAY});
+ for(let r=0;r<K;r++)for(let c=0;c<N;c++){const x=x0+c*cw,y=y0+r*ch;s+=G[r][c]?ELI(x+cw/2,y+ch/2,cw*0.32,ch*0.3,NAVY):`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${ch-4}" fill="#E9D3B5" rx="2"/>`;}
+ const t0=y0+ch*K+30,tw=cw,th=Math.min(14,110/K);s+=TX(W/2,t0-8,'o tecido',{fs:10,c:GRAY});
+ for(let r=0;r<K;r++)for(let c=0;c<N;c++){const x=x0+c*tw,y=t0+r*th;s+=RC(x+1,y+1,tw-2,th-2,G[r][c]?ORANGE:'#2457D6','rx="2"');}
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=furos();$('k2').textContent=fmt(2**N);$('k3').textContent=lin(0);MIS.ver('m');}
+toque('fig',(x,y,ini)=>{if(!ini)return;const cw=Math.min(22,240/N),ch=Math.min(18,140/K),x0=(340-cw*N)/2,y0=20,c=Math.floor((x-x0)/cw),r=Math.floor((y-y0)/ch);
+ if(c>=0&&c<N&&r>=0&&r<K){G[r][c]=1-G[r][c];draw();}});
+draw();
+})();
+</script>
+</body>
+</html>

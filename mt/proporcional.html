@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O controle proporcional · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O controle proporcional</h1></header>
+<main>
+<div class="card"><h2>Fogo = Kp × erro</h2><p class="muted" style="margin-top:0">Agora o fogo é proporcional ao erro: fogo = Kp × erro, entre 0 e 100 %. A cada minuto, o tacho ganha 0,1 × fogo e perde para a cozinha (24 °C) a perda × (T − 24). Mude o ganho, o ponto, a perda e o atraso. O doce começa a 90 °C.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sk"><b>Ganho Kp (% por °C)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Ponto (°C)</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Perda por minuto</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Atraso (min)</b><input type="range"><span></span></div><div class="kpi"><div>Temperatura aos 40 min<b id="k1"></b></div><div>Erro que sobra<b id="k2"></b></div><div class="o">Fogo no fim<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+function tacho(o){let T=o.T0,S=0,prev=o.u0||0;const hist=[];for(let i=0;i<o.d;i++)hist.push(o.u0||0);const Ts=[],es=[],us=[];
+ for(let t=0;t<=o.n;t++){const e=o.alvo-T;let u;
+  if(o.oo){u=T<o.alvo-o.h?100:(T>o.alvo+o.h?0:prev);prev=u;}
+  else{const S2=S+e,uu=o.Kp*e+o.Ki*S2;u=clamp(uu,0,100);if(u==uu)S=S2;}
+  Ts.push(T);es.push(e);us.push(u);hist.push(u);const ue=hist.shift();T=T+0.1*ue-o.b*(T-24);}
+ return{T:Ts,e:es,u:us,max:Math.max(...Ts),min:Math.min(...Ts)};}
+function graf(W,H,arr,alvo,n,lo,hi,extra){const ox=40,oy=H-30,gw=W-55,gh=H-50,X=t=>ox+t/n*gw,Y=v=>oy-(clamp(v,lo,hi)-lo)/(hi-lo)*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+24,'minutos',{fs:9,a:'end'});
+ for(let m=0;m<=n;m+=(n>30?10:5))s+=TX(X(m),oy+12,m,{fs:8});for(let v=lo;v<=hi;v+=(hi-lo)/4)s+=TX(ox-4,Y(v)+3,Math.round(v),{fs:8,a:'end'});
+ if(110>lo&&110<hi)s+=RC(ox,Y(hi),gw,Y(110)-Y(hi),'#FDECEC')+TX(ox+4,Y(110)-4,'acima de 110 °C: queima o fundo',{fs:8,a:'start',c:VERM});
+ s+=LN(ox,Y(alvo),ox+gw,Y(alvo),ORANGE,1.5,'5 4')+TX(ox+gw,Y(alvo)+12,'ponto '+alvo+' °C',{fs:9,c:ORANGE,a:'end'});
+ s+=(extra||'')+PL(arr.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);return s;}
+const SK=SL('sk',0,30,0.5,5,()=>draw(),v=>vg(v)),SA=SL('sa',100,115,1,108,()=>draw(),v=>v+' °C'),SB=SL('sb',0.02,0.1,0.01,0.05,()=>draw(),v=>vg(v)),SD=SL('sd',0,3,1,0,()=>draw(),v=>v+' min');
+const run=()=>tacho({T0:90,n:40,alvo:SA.get(),Kp:SK.get(),Ki:0,b:SB.get(),d:SD.get()}),osc=()=>{const t=run().T.slice(30);return Math.max(...t)-Math.min(...t);};
+MIS.def(()=>[
+ ['Kp = <b>10</b>, ponto 108, perda 0,05, sem atraso. Onde a temperatura para?',()=>SK.get()==10&&SA.get()==108&&Math.abs(SB.get()-0.05)<1e-9&&SD.get()==0,'Para em 104 °C. Fogo 10 × 4 = 40 %: ganha 0,1 × 40 = 4 °C e perde 0,05 × 80 = 4 °C. Sobra erro de 4.',()=>'Agora: '+fx(run().T[40])+' °C.'],
+ ['Para diminuir o erro, aumente Kp (ponto 108, perda 0,05, sem atraso) até a temperatura <b>oscilar sem parar</b>.',()=>SA.get()==108&&Math.abs(SB.get()-0.05)<1e-9&&SD.get()==0&&osc()>1,'Acima de Kp ≈ 19,5, cada correção passa do ponto e a seguinte passa mais ainda. Kp alto não zera o erro: faz oscilar.',()=>'Vaivém nos últimos 10 min: '+fx(osc())+' °C.'],
+ ['Num dia frio a perda sobe para <b>0,08</b>. Com Kp = 10, ponto 108, sem atraso, quanto erro sobra?',()=>SK.get()==10&&SA.get()==108&&Math.abs(SB.get()-0.08)<1e-9&&SD.get()==0,'Erro = 0,08 × 84 ÷ (0,1 × 10 + 0,08) ≈ 6,22 °C. Mais perda, mais erro: o proporcional sozinho sempre deixa sobra.',()=>'Agora: erro '+fx(SA.get()-run().T[40])+' °C.']]);
+function draw(){const W=340,H=230,r=run();const s=graf(W,H,r.T,SA.get(),40,85,125);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fx(r.T[40])+' °C';$('k2').textContent=fx(SA.get()-r.T[40])+' °C';$('k3').textContent=fx(r.u[40])+' %';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

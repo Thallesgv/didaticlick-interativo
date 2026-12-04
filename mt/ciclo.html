@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O volume de um ciclo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O volume de um ciclo</h1></header>
+<main>
+<div class="card"><h2>Avanço mais retorno</h2><p class="muted" style="margin-top:0">Num ciclo, o ar enche o lado do êmbolo na ida (área do êmbolo × curso) e o lado da coroa na volta (área da coroa × curso). Somando os dois, sai o ar comprimido que um ciclo gasta. Escolha o cilindro e o curso, e mova o ciclo.</p>
+<div id="cil" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Curso</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Momento do ciclo</b><input type="range"><span></span></div><div class="kpi"><div>Lado do êmbolo<b id="k1"></b></div><div>Lado da coroa<b id="k2"></b></div><div class="o">Um ciclo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CIL=[[32,12],[40,16],[50,20],[63,20],[80,25],[100,25]];const NOMES=CIL.map(c=>'Ø'+c[0]+'/'+c[1]);
+const AE=D=>Math.round(Math.PI*(D/20)**2*100)/100,AC=(D,d)=>AE(D)-AE(d);
+function cil(s,x,y,w,h,pos,ca,cr,hd){const xe=x+6+pos*(w-24);s+=RC(x,y,w,h,'#fff','stroke="'+METAL_E+'" stroke-width="2" rx="3"');
+ s+=RC(x+2,y+2,xe-x-2,h-4,ca)+RC(xe+12,y+2,Math.max(0,x+w-xe-14),h-4,cr)+RC(xe,y+2,12,h-4,METAL,'stroke="'+METAL_E+'"');
+ s+=RC(xe+12,y+h/2-hd/2,x+w-xe+40,hd,METAL,'stroke="'+METAL_E+'"');return s;}
+const CH=chips('cil',NOMES,2,()=>draw());const SC=SL('sc',50,300,10,100,()=>draw(),v=>v+' mm'),SX=SL('sx',0,100,1,25,()=>draw(),v=>v<50?'avanço':'retorno');
+const D=()=>CIL[CH.get()][0],d=()=>CIL[CH.get()][1],Va=()=>AE(D())*SC.get()/10,Vr=()=>AC(D(),d())*SC.get()/10,V=()=>Va()+Vr();
+MIS.def(()=>[
+ ['Monte o empurrador: <b>Ø63/20</b>, curso de <b>200 mm</b>. Quanto ar comprimido um ciclo gasta?',()=>D()==63&&SC.get()==200,'Avanço: 31,17 × 20 ≈ 623,4 cm³. Retorno: 28,03 × 20 ≈ 560,6 cm³. Soma: ≈ 1 184 cm³.',()=>'Agora: '+fmt(Math.round(V()))+' cm³.'],
+ ['Com o Ø63, ache o curso que gasta <b>metade</b> desse ar.',()=>D()==63&&SC.get()==100,'O volume é proporcional ao curso: metade do curso (100 mm), metade do ar (≈ 592 cm³).',()=>'Agora: '+fmt(Math.round(V()))+' cm³.'],
+ ['Com curso de <b>200 mm</b>, ache o cilindro que gasta <b>menos de 500 cm³</b> por ciclo e ainda dá 600 N a 6 bar (o Ø40 ou maior).',()=>D()==40&&SC.get()==200,'Ø40/16: (12,57 + 10,56) × 20 ≈ 462,6 cm³. O Ø32 gasta menos, mas só dá 482 N.',()=>'Agora: Ø'+D()+' gasta '+fmt(Math.round(V()))+' cm³.']]);
+function draw(){const W=340,H=210;let s=RC(0,0,W,H,'#fff','rx="10"');const t=SX.get()/100,pos=t<0.5?t*2:2-t*2,h=Math.min(80,D()*0.8),w=60+SC.get()*0.5;
+ s=cil(s,15,20,w,h,pos,t<0.5?'#CFE0FF':'#fff',t<0.5?'#fff':'#FFE3C7',Math.max(8,d()*0.7));
+ s+=TX(15,h+40,t<0.5?'avanço: o ar enche o lado do êmbolo':'retorno: o ar enche o lado da coroa',{fs:10,a:'start',c:t<0.5?BLUE:ORANGE});
+ const k=Math.min(200/1300,260/V()),y=h+60;s+=RC(15,y,Va()*k,18,'#CFE0FF','stroke="'+BLUE+'"')+RC(15+Va()*k,y,Vr()*k,18,'#FFE3C7','stroke="'+ORANGE+'"')+TX(20+V()*k,y+13,fmt(Math.round(V()))+' cm³',{fs:10,a:'start'});
+ s+=TX(15,y+40,'('+r2(AE(D()))+' + '+r2(AC(D(),d()))+') × '+vg(SC.get()/10)+' ≈ '+fmt(Math.round(V()))+' cm³',{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(Va()))+' cm³';$('k2').textContent=fmt(Math.round(Vr()))+' cm³';$('k3').textContent=fmt(Math.round(V()))+' cm³';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

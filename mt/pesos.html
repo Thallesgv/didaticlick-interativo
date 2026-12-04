@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O peso que varia · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O peso que varia</h1></header>
+<main>
+<div class="card"><h2>Uma amostra de potes</h2><p class="muted" style="margin-top:0">A envasadora enche cada pote com um pouco mais ou um pouco menos. Escolha a média e o espalhamento (desvio) da máquina, quantos potes pesar e o número da amostra: cada número sorteia uma amostra diferente. Os pontos são os potes na balança; os traços vermelhos, os limites de 395 e 405 g.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Média da máquina</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Espalhamento (desvio)</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Potes pesados</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Número da amostra</b><input type="range"><span></span></div><div class="kpi"><div>Menor e maior<b id="k1"></b></div><div>Amplitude<b id="k2"></b></div><div class="o">Fora de 395 a 405<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+const ANTES=[402,399,401,403,398,400,404,397,401,405],DEPOIS=[402,398,401,399,400,400,400,400,400,400];
+const media=a=>a.reduce((s,v)=>s+v,0)/a.length,dp=a=>{const m=media(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+const erf=x=>{const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function rng(seed){let a=seed*2654435761>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function normal(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function regua(s,W,y,lo,hi,X){s+=LN(X(lo),y,X(hi),y,NAVY,1.2);for(let g=lo;g<=hi;g++)s+=LN(X(g),y,X(g),y+(g%5?3:6),NAVY,1)+(g%5?'':TX(X(g),y+17,g,{fs:8}));return s;}
+function limites(s,X,y0,y1,lie,lse){return s+LN(X(lie),y0,X(lie),y1,VERM,2)+TX(X(lie),y1-4,'LIE '+lie,{fs:9,c:VERM})+LN(X(lse),y0,X(lse),y1,VERM,2)+TX(X(lse),y1-4,'LSE '+lse,{fs:9,c:VERM});}
+function curva(s,X,oy,m,sg,lo,hi,alt,cor){const pts=[];for(let g=lo;g<=hi;g+=0.1)pts.push([X(g),oy-Math.exp(-((g-m)**2)/(2*sg*sg))*alt]);
+ return s+`<polygon points="${X(lo)},${oy} ${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} ${X(hi)},${oy}" fill="${PEACH}"/>`+PL(pts,cor||ORANGE,2);}
+const SM=SL('sm',395,405,0.5,400,()=>draw(),v=>vg(v)+' g'),SS=SL('ss',0.5,4,0.05,1.5,()=>draw(),v=>vg(v)+' g'),SN=SL('sn',5,60,1,10,()=>draw(),v=>v),SA=SL('sa',1,50,1,1,()=>draw(),v=>v);
+const am=()=>{const r=rng(SA.get()*97+SN.get());const a=[];for(let i=0;i<SN.get();i++)a.push(Math.round(SM.get()+SS.get()*normal(r)));return a;},fora=a=>a.filter(v=>v<395||v>405).length;
+MIS.def(()=>[
+ ['Monte a envasadora como estava: média <b>401 g</b>, espalhamento <b>2,45 g</b>, <b>10</b> potes. Qual a amplitude da amostra 1?',()=>SM.get()==401&&Math.abs(SS.get()-2.45)<0.001&&SN.get()==10&&SA.get()==1,'Amplitude = maior − menor. Os pesos variam vários gramas em volta de 401: é normal, toda máquina varia.',()=>'Agora: amplitude '+(Math.max(...am())-Math.min(...am()))+' g.'],
+ ['Com essa máquina, pese <b>60</b> potes e troque o número da amostra até aparecer um pote <b>abaixo de 395 g</b>, como o do cliente.',()=>SM.get()==401&&Math.abs(SS.get()-2.45)<0.001&&SN.get()==60&&am().some(v=>v<395),'Com espalhamento de 2,45 g, um pote abaixo de 395 aparece de vez em quando. Não é azar: é o espalhamento da máquina.',()=>'Agora: menor pote '+Math.min(...am())+' g.'],
+ ['Agora a máquina consertada: média <b>400</b>, espalhamento <b>1 g</b>, 60 potes. Algum pote fora de 395 a 405?',()=>SM.get()==400&&Math.abs(SS.get()-1)<0.001&&SN.get()==60,'Com espalhamento de 1 g, quase todos ficam entre 397 e 403: longe dos limites.',()=>'Monte média 400, espalhamento 1 e 60 potes.']]);
+function draw(){const W=340,H=220,a=am(),lo=388,hi=414,X=g=>20+(g-lo)/(hi-lo)*300;let s=RC(0,0,W,H,'#fff','rx="10"');const cnt={};
+ s=limites(s,X,175,40,395,405);a.forEach(v=>{const k=cnt[v]=(cnt[v]||0)+1;const c=v<395||v>405?VERM:NAVY;s+=CIR(X(clamp(v,lo,hi)),172-k*9,4,c);});
+ s=regua(s,W,178,lo,hi,X);s+=LN(X(SM.get()),178,X(SM.get()),60,ORANGE,1.5,'4 3')+TX(X(SM.get()),55,'média '+vg(SM.get()),{fs:9,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);const mn=Math.min(...a),mx=Math.max(...a);$('k1').textContent=mn+' e '+mx+' g';$('k2').textContent=(mx-mn)+' g';$('k3').textContent=fora(a)+' de '+a.length;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

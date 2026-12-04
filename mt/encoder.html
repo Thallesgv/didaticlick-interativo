@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O encoder da esteira · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O encoder da esteira</h1></header>
+<main>
+<div class="card"><h2>Pulsos, voltas e velocidade</h2><p class="muted" style="margin-top:0">O encoder no eixo do rolo dá um número fixo de pulsos por volta (PPR). O CLP conta os pulsos num intervalo de tempo e calcula a rotação e a velocidade da esteira: v = π × d × n. Mude o PPR, os pulsos contados, o tempo de contagem, o diâmetro do rolo e a distância entre os potes.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Pulsos por volta (PPR)</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Pulsos contados</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo de contagem</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Diâmetro do rolo</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Distância entre potes</b><input type="range"><span></span></div><div class="kpi"><div>Rotação<b id="k1"></b></div><div>Velocidade da esteira<b id="k2"></b></div><div class="o">Tempo entre potes<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SP=SL('sp',100,2000,100,600,()=>draw(),v=>fmt(v)),SC=SL('sc',0,5000,10,900,()=>draw(),v=>fmt(v)),ST=SL('st',1,20,1,10,()=>draw(),v=>v+' s'),SD=SL('sd',40,200,5,80,()=>draw(),v=>v+' mm'),SX=SL('sx',5,40,1,17,()=>draw(),v=>v+' cm');
+const voltas=()=>SC.get()/SP.get(),rps=()=>voltas()/ST.get(),rpm=()=>rps()*60,v=()=>Math.PI*SD.get()/10*rps(),tp=()=>v()>0?SX.get()/v():Infinity;
+MIS.def(()=>[
+ ['Encoder de <b>600 PPR</b>, <b>1 200 pulsos</b> em <b>10 s</b>. Qual a rotação?',()=>SP.get()==600&&SC.get()==1200&&ST.get()==10,'1 200 ÷ 600 = 2 voltas em 10 s = 0,2 volta por segundo = 12 rpm.',()=>'Agora: '+r2(rpm())+' rpm.'],
+ ['Com o rolo de <b>80 mm</b>, ache a contagem (em 10 s) que deixa um pote a cada <b>3,4 s</b>, com potes a 17 cm.',()=>SD.get()==80&&SX.get()==17&&ST.get()==10&&SP.get()==600&&Math.abs(tp()-3.4)<0.03,'v = 17 ÷ 3,4 = 5 cm/s. Volta do rolo: π × 8 ≈ 25,13 cm; 5 ÷ 25,13 ≈ 0,199 volta/s; em 10 s, 1,99 volta × 600 ≈ 1 194 pulsos. No contador de 10 em 10, 1 190 ou 1 200 servem.',()=>'Agora sai um pote a cada '+r2(tp())+' s.'],
+ ['Troque o rolo por um de <b>160 mm</b> sem mudar a contagem. O que acontece com a velocidade?',()=>SD.get()==160&&SP.get()==600&&ST.get()==10,'Com o dobro do diâmetro, cada volta anda o dobro: a velocidade dobra, com a mesma rotação.',()=>'Velocidade agora: '+r2(v())+' cm/s.']]);
+function draw(){const W=340,H=210,ang=(SC.get()%SP.get())/SP.get()*360;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const cx=70,cy=80,r=48;s+=CIR(cx,cy,r,METAL,'stroke="'+METAL_E+'" stroke-width="2"');const nf=Math.min(60,SP.get()/10);
+ for(let k=0;k<nf;k++){const a=k/nf*2*Math.PI;s+=CIR(cx+r*0.8*Math.cos(a),cy+r*0.8*Math.sin(a),2,PRETO);}
+ s+=LN(cx,cy,cx+r*Math.cos(ang*RAD),cy-r*Math.sin(ang*RAD),ORANGE,3)+CIR(cx,cy,7,ORANGE)+TX(cx,cy+r+16,fmt(SP.get())+' PPR',{fs:10});
+ const rr=Math.max(6,SD.get()/8);s+=CIR(160,170,rr,PRETO)+CIR(320,170,rr,PRETO)+RC(160,170-rr-4,160,6,'#3B4150');
+ const k=3.5,n=Math.floor(150/(SX.get()*k*0.4))+1;for(let j=0;j<n;j++){const x=170+j*SX.get()*k*0.4;if(x<315)s+=RC(x,170-rr-20,12,16,'#C9935E','rx="2"');}
+ s+=TX(240,120,r2(v())+' cm/s',{fs:13,c:ORANGE})+TX(240,138,'1 pote a cada '+(isFinite(tp())?r2(tp())+' s':'—'),{fs:10});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(rpm())+' rpm';$('k2').textContent=r2(v())+' cm/s';$('k3').textContent=isFinite(tp())?r2(tp())+' s':'parada';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

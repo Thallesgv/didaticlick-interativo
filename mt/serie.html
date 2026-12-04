@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resistores em série · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Resistores em série</h1></header>
+<main>
+<div class="card"><h2>Um caminho só</h2><p class="muted" style="margin-top:0">Três resistores em fila, ligados na fonte. A corrente é a mesma em todos, a resistência total é a soma, e as tensões dos três somam a tensão da fonte. A barra mostra como a tensão da fonte se reparte.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Fonte U</b><input type="range"><span></span></div><div class="sl" id="s1"><b>R1</b><input type="range"><span></span></div><div class="sl" id="s2"><b>R2</b><input type="range"><span></span></div><div class="sl" id="s3"><b>R3 (a placa lê este)</b><input type="range"><span></span></div><div class="kpi"><div>Resistência total<b id="k1"></b></div><div>Corrente<b id="k2"></b></div><div class="o">Tensão em R3<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CO=['#111111','#7B3F00','#DC2626','#F97316','#FACC15','#16A34A','#2563EB','#7C3AED','#9CA3AF','#FFFFFF'],CN=['preto','marrom','vermelho','laranja','amarelo','verde','azul','violeta','cinza','branco'];
+const ohm=v=>v>=1e6?vg(Math.round(v/1e4)/100)+' MΩ':v>=1000?vg(Math.round(v/10)/100)+' kΩ':vg(Math.round(v*100)/100)+' Ω';
+const heat=f=>{f=Math.max(0,Math.min(1,f));const a=[232,213,176],b=[220,38,38];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*f)).join(',')+')';};
+const SU=SL('su',5,30,1,12,()=>draw(),v=>v+' V'),S=[SL('s1',100,10000,100,1000,()=>draw(),v=>fmt(v)+' Ω'),SL('s2',100,10000,100,1000,()=>draw(),v=>fmt(v)+' Ω'),SL('s3',100,10000,100,1000,()=>draw(),v=>fmt(v)+' Ω')];
+const rs=()=>S.map(x=>x.get()),Rt=()=>rs().reduce((a,b)=>a+b),I=()=>SU.get()/Rt(),U=i=>rs()[i]*I();
+MIS.def(()=>[
+ ['Monte o improviso do Davi: <b>1 800 + 2 200</b> no lugar do R1 e <b>1 000 Ω</b> no R3, com <b>24 V</b>. Quanto fica em R3?',()=>SU.get()==24&&rs()[0]==1800&&rs()[1]==2200&&rs()[2]==1000,'Total 5 000 Ω; I = 24 ÷ 5 000 = 0,0048 A; em R3: 1 000 × 0,0048 = 4,8 V.',()=>'Agora R3 tem '+r2(U(2))+' V.'],
+ ['Com <b>24 V</b> e R3 = <b>1 000 Ω</b>, deixe exatamente <b>4 V</b> em R3.',()=>SU.get()==24&&rs()[2]==1000&&Math.abs(U(2)-4)<1e-9,'4 V em 1 000 Ω pede I = 0,004 A. Total = 24 ÷ 0,004 = 6 000 Ω: R1 + R2 = 5 000 Ω (qualquer par que some 5 000).',()=>'Agora R3 tem '+r2(U(2))+' V.'],
+ ['Com <b>24 V</b>, deixe as <b>três</b> tensões iguais.',()=>SU.get()==24&&rs()[0]==rs()[1]&&rs()[1]==rs()[2],'Resistores iguais repartem igual: 24 ÷ 3 = 8 V em cada um, qualquer que seja o valor.',()=>'Agora: '+[0,1,2].map(i=>r2(U(i))).join(' V, ')+' V.']]);
+function draw(){const W=340,H=200,cs=[ORANGE,'#F59E0B',BLUE];let s=RC(0,0,W,H,'#fff','rx="10"'),x=20;
+ s+=TX(20,28,'fonte de '+SU.get()+' V',{fs:10,a:'start',c:NAVY});
+ [0,1,2].forEach(i=>{const w=300*rs()[i]/Rt();s+=RC(x,40,w-2,36,cs[i],'rx="5"')+(w>46?TX(x+w/2,63,'R'+(i+1),{fs:10,c:'#fff'}):'');s+=RC(x,100,w-2,22,cs[i],'rx="4" opacity="0.35"')+(w>40?TX(x+w/2,116,r2(U(i))+' V',{fs:9,c:NAVY}):'');x+=w;});
+ s+=TX(20,145,'I = '+SU.get()+' ÷ '+fmt(Rt())+' = '+vg(Math.round(I()*1e5)/1e5)+' A (a mesma nos três)',{fs:10,a:'start',c:'#16A34A'});
+ s+=TX(20,168,[0,1,2].map(i=>r2(U(i))).join(' + ')+' = '+SU.get()+' V',{fs:10,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Rt())+' Ω';$('k2').textContent=r2(I()*1000)+' mA';$('k3').textContent=r2(U(2))+' V';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

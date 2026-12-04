@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A potência · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A potência</h1></header>
+<main>
+<div class="card"><h2>Quanto o resistor esquenta</h2><p class="muted" style="margin-top:0">A potência P = U × I diz quanta energia o resistor transforma em calor por segundo, em watts. Todo resistor tem um limite: 1/8, 1/4, 1/2 ou 1 W. A regra da fábrica é usar o resistor com, no mínimo, o dobro da potência calculada. Mude a tensão, a resistência e o tamanho do resistor.</p>
+<div id="lim" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Tensão no resistor U</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Resistência R</b><input type="range"><span></span></div><div class="kpi"><div>Potência P<b id="k1"></b></div><div>Limite do resistor<b id="k2"></b></div><div class="o">Regra do dobro<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CO=['#111111','#7B3F00','#DC2626','#F97316','#FACC15','#16A34A','#2563EB','#7C3AED','#9CA3AF','#FFFFFF'],CN=['preto','marrom','vermelho','laranja','amarelo','verde','azul','violeta','cinza','branco'];
+const ohm=v=>v>=1e6?vg(Math.round(v/1e4)/100)+' MΩ':v>=1000?vg(Math.round(v/10)/100)+' kΩ':vg(Math.round(v*100)/100)+' Ω';
+const heat=f=>{f=Math.max(0,Math.min(1,f));const a=[232,213,176],b=[220,38,38];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*f)).join(',')+')';};
+const LIM=[0.125,0.25,0.5,1],LN_=['1/8 W','1/4 W','1/2 W','1 W'];const SU=SL('su',0,30,0.5,12,()=>draw(),v=>vg(v)+' V'),SR=SL('sr',100,10000,100,1000,()=>draw(),v=>fmt(v)+' Ω');
+const CH=chips('lim',LN_,0,()=>draw());const Pw=()=>SU.get()**2/SR.get(),lim=()=>LIM[CH.get()];
+MIS.def(()=>[
+ ['O resistor do LED fica com <b>22 V</b> e tem <b>2 200 Ω</b>. Escolha o <b>menor</b> resistor que cumpre a regra do dobro.',()=>SU.get()==22&&SR.get()==2200&&CH.get()==2,'P = 22 × 0,010 = 0,22 W. O dobro é 0,44 W: o de 1/4 W (0,25 W) aguentaria, mas sem folga; a regra pede o de 1/2 W.',()=>'Agora: '+r3(Pw())+' W num resistor de '+LN_[CH.get()]+'.'],
+ ['Com <b>24 V</b> e um resistor de <b>1/4 W</b>, ache a <b>menor</b> resistência (de 100 em 100) que não passa de 0,25 W.',()=>SU.get()==24&&SR.get()==2400&&CH.get()==1,'P = U × U ÷ R. Com 2 300 Ω: 576 ÷ 2 300 ≈ 0,250 4 W, passa. Com 2 400 Ω: 576 ÷ 2 400 = 0,24 W.',()=>'Agora: '+r3(Pw())+' W.'],
+ ['No resistor de <b>1 000 Ω</b>, passe de <b>12 V</b> para <b>24 V</b>. Quantas vezes a potência cresce?',()=>SR.get()==1000&&SU.get()==24,'Com 12 V: 0,144 W. Com 24 V: 0,576 W, 4 vezes mais. Tensão dobrada, corrente dobrada: potência 2 × 2 = 4 vezes.',()=>'Agora: '+r3(Pw())+' W.']]);
+function draw(){const W=340,H=200,p=Pw(),f=p/lim();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const bw=60+CH.get()*30,bh=26+CH.get()*6,x=150-bw/2,y=70-bh/2;s+=LN(20,70,x,70,'#6B7280',4)+LN(x+bw,70,280,70,'#6B7280',4)+RC(x,y,bw,bh,heat(f),'rx="'+(bh/2)+'" stroke="#7A6A50"');
+ if(f>1)for(let i=0;i<3;i++)s+='<path d="M'+(x+bw*(0.3+i*0.2))+' '+(y-4)+' q -8 -12 0 -22 q 8 -10 0 -22" stroke="#9CA3AF" stroke-width="3" fill="none"/>';
+ s+=TX(150,y+bh+16,LN_[CH.get()],{fs:10,c:GRAY});
+ const gx=300,gy=170,gh=140,mx=lim()*2;s+=RC(gx-8,gy-gh,16,gh,'#F3F4F6','rx="8"')+RC(gx-8,gy-gh*Math.min(1,p/mx),16,gh*Math.min(1,p/mx),f>1?VERM:f>0.5?ORANGE:'#22C55E','rx="8"')+LN(gx-14,gy-gh/2,gx+14,gy-gh/2,VERM,2)+TX(gx-16,gy-gh/2+4,'limite',{fs:8,a:'end',c:VERM})+LN(gx-14,gy-gh/4,gx+14,gy-gh/4,NAVY,1,'3 2')+TX(gx-16,gy-gh/4+4,'metade',{fs:8,a:'end',c:NAVY});
+ s+=TX(20,150,'P = U × I = '+vg(SU.get())+' × '+vg(Math.round(SU.get()/SR.get()*1e5)/1e5)+' ≈ '+r3(p)+' W',{fs:10,a:'start',c:NAVY});
+ s+=TX(20,172,f>1?'passou do limite: vai queimar!':f>0.5?'aguenta, mas sem a folga do dobro':'frio: cumpre a regra do dobro',{fs:10,a:'start',c:f>1?VERM:f>0.5?ORANGE:'#16A34A'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r3(p)+' W';$('k2').textContent=LN_[CH.get()]+' = '+vg(lim())+' W';$('k3').textContent=f<=0.5?'cumpre':'não cumpre';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

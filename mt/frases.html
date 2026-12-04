@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verdadeiro ou falso · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Verdadeiro ou falso</h1></header>
+<main>
+<div class="card"><h2>Frases que viram 1 ou 0</h2><p class="muted" style="margin-top:0">O CLP não entende frases, mas entende se uma condição é <b>verdadeira (1)</b> ou <b>falsa (0)</b>. Mude a temperatura do tacho, os potes produzidos e a pressão do ar. Cada frase do painel acende (1) ou apaga (0).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="st"><b>Temperatura do tacho (°C)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Potes produzidos</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Pressão do ar (bar)</b><input type="range"><span></span></div><div class="kpi"><div>Frase 1 · Frase 2 · Frase 3<b id="k1"></b></div><div>Frases verdadeiras<b id="k2"></b></div><div class="o">Em bits<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const ST=SL('st',20,130,1,60,()=>draw(),v=>v+' °C'),SP=SL('sp',0,10000,100,2400,()=>draw(),v=>fmt(v)),SA=SL('sa',0,10,0.5,4,()=>draw(),v=>vg(v)+' bar');
+const F=()=>[ST.get()>=108,SP.get()>=8000,SA.get()>=6];
+const TXT=['O doce chegou ao ponto (108 °C ou mais).','A meta do turno foi batida (8 000 potes ou mais).','O ar tem pressão para o cilindro (6 bar ou mais).'];
+MIS.def(()=>[
+ ['Faça a <b>frase 1</b> ficar verdadeira com a menor temperatura possível.',()=>ST.get()==108,'108 °C é o primeiro valor que torna a frase verdadeira: “108 ou mais” inclui o 108.',()=>'Agora: '+ST.get()+' °C, frase 1 = '+(+F()[0])+'.'],
+ ['Deixe as <b>três</b> frases verdadeiras ao mesmo tempo.',()=>F().every(x=>x),'1 · 1 · 1: o doce está no ponto, a meta foi batida e há pressão. Cada frase virou um bit.',()=>'Agora: '+F().map(x=>+x).join(' · ')+'.'],
+ ['Deixe <b>só a frase 2</b> falsa.',()=>F()[0]&&!F()[1]&&F()[2],'1 · 0 · 1. Basta uma condição mudar para o código mudar: o CLP sabe exatamente qual falhou.',()=>'Agora: '+F().map(x=>+x).join(' · ')+'.']]);
+function draw(){const W=340,H=230,f=F();let s=RC(0,0,W,H,'#fff','rx="10"');
+ f.forEach((v,i)=>{const y=20+i*70;s+=RC(10,y,320,58,v?'#FFF4E8':'#F3F4F6','rx="8" stroke="'+(v?ORANGE:'#D1D5DB')+'"')+CIR(40,y+29,15,v?LED_ON:LED_OFF)+TX(40,y+34,v?1:0,{fs:13,c:'#fff'});
+  const t=TXT[i].split(' (');s+=TX(64,y+26,t[0],{fs:11,a:'start'})+TX(64,y+42,'('+t[1],{fs:9,a:'start',c:GRAY})+TX(320,y+34,v?'VERDADEIRA':'FALSA',{fs:9,a:'end',c:v?ORANGE:GRAY});});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=f.map(x=>+x).join(' · ');$('k2').textContent=f.filter(x=>x).length+' de 3';$('k3').textContent=f.map(x=>+x).join('');MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O liga-desliga do tacho · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O liga-desliga do tacho</h1></header>
+<main>
+<div class="card"><h2>O erro que vai e volta</h2><p class="muted" style="margin-top:0">O controle antigo liga o fogo todo (100 %) abaixo do ponto e desliga acima. O doce grosso demora a responder: o atraso. Mude o ponto, a folga (histerese) e o atraso. As barras embaixo são os erros de cada minuto: erro = ponto − temperatura. Positivo, o doce está frio; negativo, passou do ponto.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Ponto (°C)</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Folga ±</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Atraso (min)</b><input type="range"><span></span></div><div class="kpi"><div>Máxima<b id="k1"></b></div><div>Mínima<b id="k2"></b></div><div class="o">Média dos erros (min 10 a 40)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+function tacho(o){let T=o.T0,S=0,prev=o.u0||0;const hist=[];for(let i=0;i<o.d;i++)hist.push(o.u0||0);const Ts=[],es=[],us=[];
+ for(let t=0;t<=o.n;t++){const e=o.alvo-T;let u;
+  if(o.oo){u=T<o.alvo-o.h?100:(T>o.alvo+o.h?0:prev);prev=u;}
+  else{const S2=S+e,uu=o.Kp*e+o.Ki*S2;u=clamp(uu,0,100);if(u==uu)S=S2;}
+  Ts.push(T);es.push(e);us.push(u);hist.push(u);const ue=hist.shift();T=T+0.1*ue-o.b*(T-24);}
+ return{T:Ts,e:es,u:us,max:Math.max(...Ts),min:Math.min(...Ts)};}
+function graf(W,H,arr,alvo,n,lo,hi,extra){const ox=40,oy=H-30,gw=W-55,gh=H-50,X=t=>ox+t/n*gw,Y=v=>oy-(clamp(v,lo,hi)-lo)/(hi-lo)*gh;
+ let s=RC(0,0,W,H,'#fff','rx="10"')+LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2)+TX(ox+gw,oy+24,'minutos',{fs:9,a:'end'});
+ for(let m=0;m<=n;m+=(n>30?10:5))s+=TX(X(m),oy+12,m,{fs:8});for(let v=lo;v<=hi;v+=(hi-lo)/4)s+=TX(ox-4,Y(v)+3,Math.round(v),{fs:8,a:'end'});
+ if(110>lo&&110<hi)s+=RC(ox,Y(hi),gw,Y(110)-Y(hi),'#FDECEC')+TX(ox+4,Y(110)-4,'acima de 110 °C: queima o fundo',{fs:8,a:'start',c:VERM});
+ s+=LN(ox,Y(alvo),ox+gw,Y(alvo),ORANGE,1.5,'5 4')+TX(ox+gw,Y(alvo)+12,'ponto '+alvo+' °C',{fs:9,c:ORANGE,a:'end'});
+ s+=(extra||'')+PL(arr.map((v,t)=>[X(t),Y(v)]),NAVY,2.5);return s;}
+const SA=SL('sa',100,115,1,105,()=>draw(),v=>v+' °C'),SH=SL('sh',0,3,0.5,1,()=>draw(),v=>vg(v)+' °C'),SD=SL('sd',0,3,1,2,()=>draw(),v=>v+' min');
+const run=()=>tacho({T0:90,n:40,alvo:SA.get(),b:0.05,d:SD.get(),oo:1,h:SH.get()}),tail=r=>r.T.slice(10),mx=()=>Math.max(...tail(run())),mn=()=>Math.min(...tail(run())),
+ med=()=>{const e=run().e.slice(10);return e.reduce((a,b)=>a+b,0)/e.length;};
+MIS.def(()=>[
+ ['Ponto <b>108 °C</b>, folga 0 e atraso de <b>1 min</b>, como no tacho. Até quanto a temperatura sobe?',()=>SA.get()==108&&SH.get()==0&&SD.get()==1,'Passa de 118 °C e desce até perto de 100 °C: queima o fundo e fica ralo, sem parar.',()=>'Agora: máxima '+fx(mx())+' °C.'],
+ ['Tire o atraso (0 min), ponto 108, folga 0. O vaivém some?',()=>SA.get()==108&&SH.get()==0&&SD.get()==0,'Diminui, mas ainda passa de 110 °C: com fogo todo ou nada, a temperatura sempre passa do ponto.',()=>'Agora: máxima '+fx(mx())+' °C.'],
+ ['Volte ao atraso de 1 min (ponto 108, folga 0) e olhe a <b>média dos erros</b>. Ela mostra o problema?',()=>SA.get()==108&&SH.get()==0&&SD.get()==1&&Math.abs(med())<2,'A média fica perto de zero: os erros positivos e negativos se cancelam. A soma esconde o vaivém.',()=>'Média agora: '+fx(med())+' °C.']]);
+function draw(){const W=340,H=250,r=run(),n=40,ox=40,gw=W-55,X=t=>ox+t/n*gw,yb=H-35;let s=RC(0,0,W,H,'#fff','rx="10"')+graf(W,H-60,r.T,SA.get(),n,90,125,'');
+ s+=LN(ox,yb,ox+gw,yb,GRAY,0.8);r.e.forEach((e,t)=>{const h=clamp(e,-20,20)*1.3;s+=RC(X(t)-2,yb-Math.max(h,0),4,Math.abs(h),e>=0?BLUE:VERM);});
+ s+=TX(ox+gw,H-4,'erros (azul: frio · vermelho: passou)',{fs:8,a:'end',c:GRAY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fx(mx())+' °C';$('k2').textContent=fx(mn())+' °C';$('k3').textContent=fx(med())+' °C';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
