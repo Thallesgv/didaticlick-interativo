@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguir a linha com o controle proporcional · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>Seguir a linha com o controle proporcional</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Os dois sensores medem a linha. <b>erro = esquerda − direita</b>. A correção é proporcional ao erro: <b>correção = Kp × erro</b>, e o robô faz motores(base − correção, base + correção). Ache o Kp que segue a linha sem tremer.</p>
+<div class="duas">
+<label>Kp: <b id="lk"></b><input type="range" id="k" min="0" max="0.2" step="0.005" value="0.04"></label>
+<label>Velocidade base: <b id="lb"></b><input type="range" id="b" min="20" max="90" step="5" value="50"></label>
+<label>Curvas da pista: <b id="lc"></b><input type="range" id="c" min="0" max="3" step="1" value="2"></label>
+<label>Tempo entre leituras: <b id="li"></b><input type="range" id="i" min="10" max="200" step="10" value="20"></label>
+</div>
+<div class="row"><button id="go" class="or">▶ Rodar</button><button id="liga" class="alt">Comparar com liga-desliga</button></div>
+<canvas id="cv" width="800" height="300"></canvas>
+<canvas id="gr" width="800" height="200" style="margin-top:8px"></canvas>
+<div class="read"><div>tempo da pista<b id="rT"></b></div><div>erro médio (sem sinal)<b id="rE"></b></div><div>resultado<b id="rR"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com Kp = 0, o que acontece? E com Kp muito grande?</li><li>Aumente a velocidade base. O Kp que era bom continua bom?</li><li>Compare com o liga-desliga (vira tudo ou nada). Qual tem o menor erro médio? Qual é mais rápido?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d'),gr=$('gr'),g=gr.getContext('2d');let modo='p',res=null,k=0,anim=false;
+const PL=360,SC=2.1; // comprimento da pista em cm e px por cm
+function yl(x,n){return n==0?0:12*Math.sin(x/(60/n))+(n>2?6*Math.sin(x/9):0);}
+function sim(){const Kp=+$('k').value,B=+$('b').value,n=+$('c').value,I=+$('i').value/1000,L=13;let ve=B*0.2,vd=B*0.2,x=0,y=yl(0,n),h=Math.atan(yl(0.5,n)-yl(0,n))/1*2,t=0,P=[],E=[],lost=false,corr=0,tl=0;
+ while(x<PL&&t<60){if(t>=tl){const off=yl(x+3*Math.cos(h),n)-(y+3*Math.sin(h));let e=Math.max(-800,Math.min(800,300*off));if(Math.abs(off)>4){lost=true;}
+   corr=modo=='p'?Kp*e:(e>60?B:e<-60?-B:0);E.push([t,e]);tl+=I;}
+  const dt=0.005,tau=0.3;ve+=(Math.max(-100,Math.min(100,B-corr))*0.2-ve)*dt/tau;vd+=(Math.max(-100,Math.min(100,B+corr))*0.2-vd)*dt/tau;
+  h+=(vd-ve)/L*dt;x+=(ve+vd)/2*Math.cos(h)*dt;y+=(ve+vd)/2*Math.sin(h)*dt;t+=dt;if(P.length==0||t-P[P.length-1][2]>0.03)P.push([x,y,t]);if(lost)break;}
+ const em=E.reduce((a,e)=>a+Math.abs(e[1]),0)/Math.max(1,E.length);return{P,E,t,lost,em,fim:x>=PL};}
+function draw(n){const s=res||sim();$('lk').textContent=fmt($('k').value,3);$('lb').textContent=$('b').value+'%';$('lc').textContent=['reta','suaves','médias','fechadas'][$('c').value];$('li').textContent=$('i').value+' ms';
+ c.clearRect(0,0,800,300);c.fillStyle='#FAFAF7';c.fillRect(0,0,800,300);const N=+$('c').value,X=x=>30+x*SC,Y=y=>150-y*SC*2;
+ c.strokeStyle='#111';c.lineWidth=2*SC*1.2;c.beginPath();for(let x=0;x<=PL;x+=1)x?c.lineTo(X(x),Y(yl(x,N))):c.moveTo(X(x),Y(yl(x,N)));c.stroke();
+ const P=s.P.slice(0,n===undefined?s.P.length:n);c.strokeStyle=modo=='p'?'#F78D33':'#2457D6';c.lineWidth=3;c.beginPath();P.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();c.lineWidth=1;
+ c.fillStyle='#6B7280';c.font='12px Poppins';c.fillText('o desenho exagera o eixo de cima para baixo (2 vezes) para os desvios aparecerem',20,290);
+ g.clearRect(0,0,800,200);const tm=Math.max(5,s.t);g.strokeStyle='#0E2354';g.beginPath();g.moveTo(50,100);g.lineTo(780,100);g.moveTo(50,10);g.lineTo(50,190);g.stroke();
+ g.fillStyle='#6B7280';g.font='11px Poppins';g.textAlign='right';[800,0,-800].forEach(v=>g.fillText(v,46,100-v/800*85+4));g.textAlign='left';g.fillText('erro ao longo do tempo',56,18);
+ const tn=P.length?P[P.length-1][2]:0;g.strokeStyle=modo=='p'?'#F78D33':'#2457D6';g.lineWidth=2;g.beginPath();s.E.filter(e=>e[0]<=tn).forEach((e,i)=>{const xx=50+e[0]/tm*730,yy=100-e[1]/800*85;i?g.lineTo(xx,yy):g.moveTo(xx,yy);});g.stroke();g.lineWidth=1;
+ if(n===undefined||n>=s.P.length){$('rT').textContent=s.fim?fmt(s.t,1)+' s':'—';$('rE').textContent=fmt(s.em,0);$('rR').textContent=s.lost?'saiu da linha':s.fim?'chegou':'…';
+  $('msg').className='msg '+(s.lost?'bad':'ok');$('msg').innerHTML=(modo=='p'?'Proporcional, Kp = '+fmt($('k').value,3)+': ':'Liga-desliga: ')+(s.lost?'o robô perdeu a linha. ':'percorreu '+PL+' cm em '+fmt(s.t,1)+' s. ')+'Exemplo da conta: erro 200 → correção = '+fmt($('k').value,3)+' × 200 = '+fmt($('k').value*200,1)+'; motores('+fmt($('b').value-$('k').value*200,1)+', '+fmt(+$('b').value+$('k').value*200,1)+').';}}
+function loop(){k+=6;draw(k);if(k<res.P.length)requestAnimationFrame(loop);else anim=false;}
+$('go').onclick=()=>{modo='p';res=sim();k=0;anim=true;loop();};$('liga').onclick=()=>{modo='l';res=sim();k=0;anim=true;loop();};
+['k','b','c','i'].forEach(id=>$(id).oninput=()=>{modo='p';res=null;draw();});draw();if(document.fonts)document.fonts.ready.then(()=>draw());
+
+</script>
+</body></html>
