@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O micrômetro e o calibrador · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O micrômetro e o calibrador</h1></header>
+<main>
+<div class="card"><h2>Medir milésimos</h2><p class="muted" style="margin-top:0">Mude a medida real do eixo, em micrômetros acima de 35,000 mm, e a resolução do instrumento (arraste ou use − e +). O micrômetro mostra a leitura arredondada; o calibrador de boca do k6 diz se o eixo passa na boca de 35,018 e não passa na de 35,002.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>Medida real do eixo</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Resolução do instrumento</b><input type="range"><span></span></div><div class="kpi"><div>Leitura do micrômetro<b id="k1"></b></div><div>Calibrador passa / não passa<b id="k2"></b></div><div class="o">Peça k6 de verdade<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function RNG(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+const SG=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);const RS=[0.01,0.001];const SX=SL('sx',-10,40,1,12,()=>draw(),v=>(35+v/1000).toFixed(3).replace('.',',')+' mm'),SR=SL('sr',0,1,1,0,()=>draw(),v=>vg(RS[v])+' mm');
+const LEI=()=>{const r=RS[SR.get()],x=35+SX.get()/1000;return Math.round(x/r)*r;},LS=()=>LEI().toFixed(SR.get()?3:2).replace('.',',');
+const OKR=()=>SX.get()>=2&&SX.get()<=18,CAL=()=>SX.get()>18?'não passa na boca "passa"':SX.get()<2?'passa na boca "não passa"':'passa e não passa: aprovado';
+MIS.def(()=>[
+ ['Com resolução de 0,01 mm, ache um eixo <b>aprovado</b> no k6 que o micrômetro lê como <b>35,00</b>.',()=>SR.get()==0&&OKR()&&LS()=='35,00','35,002 a 35,004 viram 35,00 no arredondamento: o micrômetro não distingue do 35,000 reprovado.',()=>'Agora: real '+(35+SX.get()/1000).toFixed(3).replace('.',',')+', leitura '+LS()+'.'],
+ ['Com resolução de 0,01 mm, ache um eixo <b>reprovado</b> que o micrômetro lê como <b>35,02</b>, igual a um aprovado.',()=>SR.get()==0&&!OKR()&&LS()=='35,02','35,019 a 35,024 são reprovados e leem 35,02, como o 35,018 aprovado. O calibrador de boca separa os dois.',()=>'Agora: leitura '+LS()+', peça '+(OKR()?'aprovada':'reprovada')+'.'],
+ ['Troque para a resolução de <b>0,001 mm</b> e deixe o eixo em <b>35,019</b>.',()=>SR.get()==1&&SX.get()==19,'Com milésimos, a leitura 35,019 já mostra que passou de 35,018. Mas instrumento de 0,001 mm é mais caro e delicado.',()=>'Agora: resolução '+vg(RS[SR.get()])+', leitura '+LS()+'.']]);
+function draw(){const W=340,H=220;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(20,40,190,60,'#F3F4F6','rx="8" stroke="'+NAVY+'"')+TX(115,62,'micrômetro',{fs:10,c:'#6B7280'})+TX(115,90,LS()+' mm',{fs:22,c:NAVY});
+ const ok=OKR(),y=150;s+=TX(115,128,'calibrador de boca k6',{fs:10,c:'#6B7280'});
+ s+=RC(30,y,70,46,'#E3E7EB','rx="4"')+RC(130,y,70,46,'#E3E7EB','rx="4"')+TX(65,y+60,'passa 35,018',{fs:9})+TX(165,y+60,'não passa 35,002',{fs:9});
+ const pb=SX.get()<=18,nb=SX.get()<2;s+=CIR(65,y+23,14,pb?'#2E8B57':VERM)+TX(65,y+27,pb?'passa':'trava',{fs:9,c:'#fff'});
+ s+=CIR(165,y+23,14,nb?VERM:'#2E8B57')+TX(165,y+27,nb?'passa':'trava',{fs:9,c:'#fff'});
+ s+=RC(230,40,90,150,ok?'#DDF1E4':'#FBE0DC','rx="8"')+TX(275,70,'real',{fs:10,c:'#6B7280'})+TX(275,92,(35+SX.get()/1000).toFixed(3).replace('.',','),{fs:14,c:NAVY})+TX(275,130,ok?'APROVADO':'REPROVADO',{fs:12,c:ok?'#2E8B57':VERM})+TX(275,150,'k6: 35,002 a 35,018',{fs:8,c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=LS()+' mm';$('k2').textContent=CAL();$('k3').textContent=ok?'aprovada':'reprovada';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A linha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>A linha</h1></header>
+<main>
+<div class="card"><h2>380 V ou 13,8 kV?</h2><p class="muted" style="margin-top:0">Escolha a tensão da linha numa lista de tensões usadas e mude a potência levada e a resistência da linha (arraste ou use − e +). O cabo engrossa com a corrente; a perda aparece em watts, em notação científica e em %.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Tensão da linha</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Potência levada</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Resistência da linha</b><input type="range"><span></span></div><div class="kpi"><div>Corrente<b id="k1"></b></div><div>Perda<b id="k2"></b></div><div class="o">Perda ÷ carga<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SUPS=n=>String(n).split('').map(c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),P10=n=>'10'+SUPS(n);
+const EXT=n=>n>=0?'1'+'0'.repeat(n).replace(/(?=(\d{3})+$)/g,' ').replace(/^ /,''):'0,'+'0'.repeat(-n-1)+'1';
+const PREF={9:'G (giga)',6:'M (mega)',3:'k (quilo)',0:'(sem prefixo)','-3':'m (mili)','-6':'µ (micro)','-9':'n (nano)'};
+const SCI=(x,c)=>{if(x==0)return'0';const n=Math.floor(Math.log10(Math.abs(x))+1e-9),a=x/Math.pow(10,n);return vg(Math.round(a*Math.pow(10,c||2))/Math.pow(10,c||2))+' × '+P10(n);};const US=[220,380,1000,2300,3800,6900,13800,34500,69000,138000],SU=SL('su',0,9,1,1,()=>draw(),i=>fmt(US[i])+' V'),SP=SL('sp',10,500,10,100,()=>draw(),v=>v+' kW'),SR=SL('sr',0.5,5,0.5,2,()=>draw(),v=>vg(v)+' Ω');
+const U=()=>US[SU.get()],I=()=>SP.get()*1000/U(),PD=()=>SR.get()*I()**2,PC=()=>PD()/(SP.get()*1000)*100,BASE=()=>SP.get()==100&&Math.abs(SR.get()-2)<1e-9;
+MIS.def(()=>[
+ ['Com 100 kW e 2 Ω, mostre que em <b>380 V</b> a perda passa da própria carga.',()=>BASE()&&U()==380,'263 A e 1,38 × 10⁵ W de perda: mais que os 100 kW.',()=>'Agora: '+fmt(U())+' V, perda '+r1(PC())+' %.'],
+ ['Com 100 kW e 2 Ω, mostre a linha de <b>13,8 kV</b>.',()=>BASE()&&U()==13800,'7,25 A e 105 W: cerca de 0,1 %.',()=>'Agora: '+fmt(U())+' V.'],
+ ['Com 100 kW e 2 Ω, ache a <b>menor</b> tensão da lista com perda abaixo de <b>1 %</b>.',()=>BASE()&&U()==6900,'Em 3 800 V dá 1,39 %; em 6 900 V, 0,42 %.',()=>'Agora: '+fmt(U())+' V, perda '+r2(PC())+' %.']]);
+function draw(){const W=340,H=210,pc=PC();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const th=Math.max(2,Math.min(30,Math.sqrt(I())*2));const t=Math.min(1,pc/20);s+=LN(74,70,266,70,`rgb(${Math.round(199+56*t)},${Math.round(120-90*t)},${Math.round(58-30*t)})`,th);
+ s+=RC(14,40,62,60,NAVY,'rx="6"')+TX(45,66,'cabine',{fs:9,c:'#fff'})+TX(45,80,fmt(U())+' V',{fs:9,c:'#fff'});
+ s+=RC(266,40,54,60,'#9CA3AF','rx="6"')+TX(293,66,'carga',{fs:9,c:'#fff'})+TX(293,80,SP.get()+' kW',{fs:9,c:'#fff'});
+ s+=TX(170,30,'I = '+SCI(I(),3)+' A',{fs:12});
+ s+=TX(170,130,'perda = '+vg(SR.get())+' × I² ≈ '+SCI(PD(),3)+' W',{fs:13,c:pc>100?'#D9452F':pc>1?ORANGE:'#15803D'});
+ s+=RC(30,150,280,14,GRAYL,'rx="7"')+RC(30,150,Math.min(280,280*pc/100),14,pc>100?'#D9452F':pc>1?ORANGE:'#15803D','rx="7"');
+ s+=TX(170,186,pc>100?'a linha gastaria mais que a carga!':r2(pc)+' % da carga vira calor no cabo',{fs:11,c:pc>100?'#D9452F':NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(I())+' A';$('k2').textContent=SCI(PD(),3)+' W';$('k3').textContent=r2(pc)+' %';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

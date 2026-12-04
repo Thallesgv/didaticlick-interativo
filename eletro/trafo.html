@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O transformador · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O transformador</h1></header>
+<main>
+<div class="card"><h2>Us ÷ Up = Ns ÷ Np</h2><p class="muted" style="margin-top:0">Mude as espiras do primário e do secundário e a tensão de entrada (arraste ou use − e +). As bobinas mostram as voltas, a lâmpada da saída brilha conforme a tensão, e as correntes aparecem para uma potência fixa de 10 kW (transformador ideal).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Espiras do primário Np</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Espiras do secundário Ns</b><input type="range"><span></span></div><div class="sl" id="su"><b>Tensão de entrada Up</b><input type="range"><span></span></div><div class="kpi"><div>Razão Np ÷ Ns<b id="k1"></b></div><div>Tensão de saída Us<b id="k2"></b></div><div class="o">Correntes (10 kW)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SUPS=n=>String(n).split('').map(c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),P10=n=>'10'+SUPS(n);
+const EXT=n=>n>=0?'1'+'0'.repeat(n).replace(/(?=(\d{3})+$)/g,' ').replace(/^ /,''):'0,'+'0'.repeat(-n-1)+'1';
+const PREF={9:'G (giga)',6:'M (mega)',3:'k (quilo)',0:'(sem prefixo)','-3':'m (mili)','-6':'µ (micro)','-9':'n (nano)'};
+const SCI=(x,c)=>{if(x==0)return'0';const n=Math.floor(Math.log10(Math.abs(x))+1e-9),a=x/Math.pow(10,n);return vg(Math.round(a*Math.pow(10,c||2))/Math.pow(10,c||2))+' × '+P10(n);};const SP=SL('sp',10,4000,10,1000,()=>draw(),v=>fmt(v)),SS=SL('ss',10,4000,10,100,()=>draw(),v=>fmt(v)),SU=SL('su',100,15000,1,220,()=>draw(),v=>fmt(v)+' V');
+const US_=()=>SU.get()*SS.get()/SP.get(),RZ=()=>SP.get()/SS.get();
+MIS.def(()=>[
+ ['Monte o da Serra Verde: <b>13 800 V</b>, <b>3 630</b> e <b>100</b> espiras.',()=>SU.get()==13800&&SP.get()==3630&&SS.get()==100,'Razão 36,3: saída ≈ 380 V.',()=>'Saída agora: '+r1(US_())+' V.'],
+ ['Monte um transformador que <b>multiplica</b> a tensão por <b>10</b>.',()=>SS.get()==10*SP.get(),'Secundário com 10 vezes as espiras do primário: a tensão sobe 10 vezes e a corrente cai 10 vezes.',()=>'Razão Ns ÷ Np agora: '+r2(SS.get()/SP.get())+'.'],
+ ['Transforme <b>127 V</b> em <b>220 V</b> (com erro de até 1 V).',()=>SU.get()==127&&Math.abs(US_()-220)<=1,'Por exemplo, 1 270 e 2 200 espiras: razão 127 para 220.',()=>'Saída agora: '+r1(US_())+' V.']]);
+function draw(){const W=340,H=220,np=SP.get(),ns=SS.get(),us=US_();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(90,40,160,130,METAL,'rx="4" stroke="'+METAL_E+'"')+RC(120,70,100,70,'#fff');
+ const vp=Math.max(2,Math.min(26,Math.round(Math.log10(np)*7))),vs=Math.max(2,Math.min(26,Math.round(Math.log10(ns)*7)));
+ for(let k=0;k<vp;k++){const y=48+k*114/vp;s+=LN(84,y,126,y+3,COBRE,2);}
+ for(let k=0;k<vs;k++){const y=48+k*114/vs;s+=LN(214,y,256,y+3,COBRE,2);}
+ s+=TX(45,90,fmt(SU.get())+' V',{fs:12,c:ORANGE})+TX(45,108,'Np '+fmt(np),{fs:10})+TX(45,126,'Ip '+r2(10000/SU.get())+' A',{fs:10,c:'#15803D'});
+ s+=TX(295,90,r1(us)+' V',{fs:12,c:ORANGE})+TX(295,108,'Ns '+fmt(ns),{fs:10})+TX(295,126,'Is '+r2(10000/us)+' A',{fs:10,c:'#15803D'});
+ const br=Math.min(1,us/400);s+=CIR(295,165,12+10*br,'rgba(242,193,78,'+(0.2+0.8*br)+')')+CIR(295,165,8,AMAR);
+ s+=TX(170,200,'Us = '+fmt(SU.get())+' × '+fmt(ns)+' ÷ '+fmt(np)+' ≈ '+r1(us)+' V',{fs:12});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(RZ());$('k2').textContent=r1(us)+' V';$('k3').textContent=r2(10000/SU.get())+' A → '+r2(10000/us)+' A';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

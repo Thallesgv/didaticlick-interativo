@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A partida direta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>A partida direta</h1></header>
+<main>
+<div class="card"><h2>Ler o gráfico da corrente</h2><p class="muted" style="margin-top:0">Mude a relação Ip/In da placa, a corrente nominal, o tempo que a bomba leva para embalar e o limite do disjuntor (arraste ou use − e +). O disjuntor deste modelo desarma se a corrente passa do limite por mais de 3 s.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sk"><b>Ip/In</b><input type="range"><span></span></div><div class="sl" id="si"><b>Corrente nominal</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo para embalar</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Limite do disjuntor</b><input type="range"><span></span></div><div class="kpi"><div>Corrente de partida<b id="k1"></b></div><div>Tempo acima do limite<b id="k2"></b></div><div class="o">Disjuntor<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NE=(a,b,t)=>Math.abs(a-b)<(t||1e-6),MIL=x=>fmt(Math.round(x));
+const AX=(x0,y0,W,H,xs,ys,fx,fy)=>{let s=LN(x0,y0,x0+W,y0,NAVY,1)+LN(x0,y0,x0,y0-H,NAVY,1);xs.forEach(([a,p])=>s+=TX(x0+p*W,y0+13,fx?fx(a):a,{fs:8,c:'#6B7280'}));ys.forEach(([b,p])=>s+=TX(x0-4,y0-p*H+3,fy?fy(b):b,{fs:8,a:'end',c:'#6B7280'}));return s;};const SK=SL('sk',4,9,0.5,7.5,()=>draw(),v=>vg(v)),SI=SL('si',5,30,0.5,14.5,()=>draw(),v=>vg(v)+' A'),ST=SL('st',0.5,8,0.1,3,()=>draw(),v=>vg(v)+' s'),SLm=SL('sl',50,200,5,100,()=>draw(),v=>v+' A');
+const IP=()=>SK.get()*SI.get(),I=t=>t<ST.get()?IP():t<ST.get()+1?IP()-(IP()-SI.get())*(t-ST.get()):SI.get();
+const TA=()=>{const ip=IP(),L=SLm.get();if(ip<=L)return 0;return ST.get()+(ip-L)/(ip-SI.get());},DS=()=>TA()>3;
+MIS.def(()=>[
+ ['Monte a bomba: Ip/In 7,5, 14,5 A, 3 s para embalar, disjuntor de 100 A.',()=>NE(SK.get(),7.5)&&NE(SI.get(),14.5)&&NE(ST.get(),3)&&SLm.get()==100,'Ip ≈ 109 A, acima de 100 A por pouco mais de 3 s: desarma.',()=>'Confira os quatro valores.'],
+ ['Mantendo o resto, ache o <b>maior</b> tempo para embalar sem desarmar.',()=>NE(SK.get(),7.5)&&NE(SI.get(),14.5)&&SLm.get()==100&&!DS()&&NE(ST.get(),2.9,0.01),'2,9 s: o tempo acima de 100 A fica em cerca de 2,99 s.',()=>'Acima do limite: '+vg(Math.round(TA()*100)/100)+' s.'],
+ ['Com 14,5 A e 3 s, ache o <b>maior</b> Ip/In que nunca passa de 100 A.',()=>NE(SI.get(),14.5)&&SLm.get()==100&&IP()<=100&&SK.get()+0.5>100/14.5,'6,5: 6,5 × 14,5 = 94,25 A. Com 7 já seriam 101,5 A.',()=>'Ip agora: '+vg(Math.round(IP()*10)/10)+' A.']]);
+function draw(){const W=340,H=220,x0=40,y0=190,G=280,GH=160,X=t=>x0+t/10*G,ym=Math.max(140,IP()*1.1),Y=i=>y0-i/ym*GH;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=AX(x0,y0,G,GH,[[0,0],[5,0.5],[10,1]],[[0,0],[Math.round(ym/2),0.5],[Math.round(ym),1]]);const p=[[X(0),Y(0)]];for(let t=0;t<=10;t+=0.05)p.push([X(t),Y(I(t))]);s+=PL(p,DS()?VERM:ORANGE,2.5);
+ s+=LN(X(0),Y(SLm.get()),X(10),Y(SLm.get()),NAVY,1,'4 3')+TX(X(10),Y(SLm.get())-5,'limite '+SLm.get()+' A',{fs:10,a:'end'});
+ s+=TX(x0+G,y0+26,'tempo (s)',{fs:9,a:'end',c:'#6B7280'})+TX(200,30,DS()?'DESARMOU':'partiu',{fs:14,c:DS()?VERM:'#2E8B57'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(IP()*10)/10)+' A';$('k2').textContent=vg(Math.round(TA()*100)/100)+' s';$('k3').textContent=DS()?'desarma':'não desarma';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O lote do torno · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O lote do torno</h1></header>
+<main>
+<div class="card"><h2>Tolerância e peças aprovadas</h2><p class="muted" style="margin-top:0">O torno faz 200 eixos de Ø35 k6 (+2 a +18 µm). Mude onde a máquina mira, em micrômetros acima de 35,000, e o espalhamento das medidas (arraste ou use − e +). O histograma mostra as peças; as que caem fora da faixa laranja são refugo.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Mira da máquina</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Espalhamento</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Peças no lote</b><input type="range"><span></span></div><div class="kpi"><div>Aprovadas<b id="k1"></b></div><div>Abaixo do mínimo<b id="k2"></b></div><div class="o">Acima do máximo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function RNG(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+const SG=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);const SC=SL('sc',-10,30,1,15,()=>draw(),v=>SG(v)+' µm'),SD=SL('sd',1,15,1,6,()=>draw(),v=>'± '+v+' µm'),SLN=SL('sl',50,200,10,200,()=>draw(),v=>v);
+function lote(c,d){const r=RNG(11),n=SLN.get(),L=[];c=c??SC.get();d=d??SD.get();for(let i=0;i<n;i++){let g=0;for(let j=0;j<4;j++)g+=r();L.push(Math.round(c+(g-2)/2*d*1.5));}return L;}
+const CNTx=(c,d)=>{const L=lote(c,d);return[L.filter(x=>x>=2&&x<=18).length,L.filter(x=>x<2).length,L.filter(x=>x>18).length,L.length];},CNT=()=>CNTx();
+MIS.def(()=>[
+ ['Com espalhamento de <b>± 6 µm</b>, ponha a mira no <b>centro</b> da faixa do k6.',()=>SC.get()==10&&SD.get()==6,'Centro = (2 + 18) ÷ 2 = 10 µm, ou 35,010 mm. Mirando no meio, sobra margem dos dois lados.',()=>'Mira agora: '+SG(SC.get())+' µm.'],
+ ['Com a mira no centro e <b>200 peças</b>, ache o <b>maior espalhamento</b> que ainda aprova todas.',()=>{const c=CNT(),c2=CNTx(10,SD.get()+1);return SC.get()==10&&SLN.get()==200&&c[0]==c[3]&&c2[0]<c2[3];},'Passou disso, a faixa de 16 µm não cabe as peças: a máquina precisa ser melhor que a tolerância.',()=>'Agora: '+CNT()[0]+' de '+CNT()[3]+' aprovadas.'],
+ ['Mire no <b>+18</b>, a borda de cima, com espalhamento de ± 6 µm. Quantas peças vão para o refugo?',()=>SC.get()==18&&SD.get()==6,()=>CNT()[2]+' acima do máximo: mirar na borda joga fora quase metade.',()=>'Mira agora: '+SG(SC.get())+'.']]);
+function draw(){const W=340,H=220,L=lote(),c=CNT(),X=a=>40+(a+20)*4.5;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(X(2),20,X(18)-X(2),160,'#FDE3CC')+TX((X(2)+X(18))/2,16,'k6: +2 a +18',{fs:10,c:ORANGE});
+ const hist={};L.forEach(a=>hist[a]=(hist[a]||0)+1);const mx=Math.max(...Object.values(hist));
+ Object.keys(hist).forEach(a=>{a=+a;const h=hist[a]/mx*150,ok=a>=2&&a<=18;if(a>=-20&&a<=40)s+=RC(X(a)-2,180-h,4,h,ok?NAVY:VERM);});
+ s+=LN(30,180,330,180,NAVY,1.2);for(let a=-20;a<=40;a+=10)s+=TX(X(a),196,SG(a),{fs:9,c:'#6B7280'});
+ s+=TX(330,212,'µm acima de 35,000',{fs:9,a:'end',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=c[0]+' de '+c[3];$('k2').textContent=c[1];$('k3').textContent=c[2];MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

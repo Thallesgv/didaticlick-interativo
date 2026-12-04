@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estrela-triângulo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Estrela-triângulo</h1></header>
+<main>
+<div class="card"><h2>Função definida por partes</h2><p class="muted" style="margin-top:0">Escolha o tipo de partida e o tempo em estrela (arraste ou use − e +). Na estrela, a corrente cai para 1/3 da partida direta; na comutação para triângulo há um pico, menor quanto mais embalado o motor estiver (modelo inventado). Cada parte da função tem sua cor.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Tipo de partida</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo em estrela</b><input type="range"><span></span></div><div class="kpi"><div>Corrente em estrela<b id="k1"></b></div><div>Pico na comutação<b id="k2"></b></div><div class="o">Disjuntor (100 A por 3 s)<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NE=(a,b,t)=>Math.abs(a-b)<(t||1e-6),MIL=x=>fmt(Math.round(x));
+const AX=(x0,y0,W,H,xs,ys,fx,fy)=>{let s=LN(x0,y0,x0+W,y0,NAVY,1)+LN(x0,y0,x0,y0-H,NAVY,1);xs.forEach(([a,p])=>s+=TX(x0+p*W,y0+13,fx?fx(a):a,{fs:8,c:'#6B7280'}));ys.forEach(([b,p])=>s+=TX(x0-4,y0-p*H+3,fy?fy(b):b,{fs:8,a:'end',c:'#6B7280'}));return s;};const MD=['direta','estrela-triângulo'],IP=108.75,IN=14.5;const SM=SL('sm',0,1,1,1,()=>draw(),v=>MD[v]),ST=SL('st',1,10,0.5,6,()=>draw(),v=>vg(v)+' s');
+const PK=()=>IN+(IP-IN)*Math.max(0,(7-ST.get())/7);
+const I=t=>SM.get()==0?(t<3?IP:t<4?IP-(IP-IN)*(t-3):IN):(t<ST.get()?IP/3:t<ST.get()+1?PK()-(PK()-IN)*(t-ST.get()):IN);
+const TA=()=>{let a=0;for(let t=0;t<12;t+=0.01)if(I(t)>100)a+=0.01;return a;},DS=()=>TA()>3;
+MIS.def(()=>[
+ ['Veja a partida <b>direta</b> da bomba.',()=>SM.get()==0,'109 A por mais de 3 s: desarma.',()=>'Escolha a partida direta.'],
+ ['Passe para <b>estrela-triângulo</b> com <b>6 s</b> em estrela.',()=>SM.get()==1&&NE(ST.get(),6),'36 A por 6 s; pico de cerca de 28 A na comutação; não desarma.',()=>'Agora: '+MD[SM.get()]+', '+vg(ST.get())+' s.'],
+ ['Na estrela-triângulo, ache o <b>menor</b> tempo em estrela com pico abaixo de <b>50 A</b>.',()=>SM.get()==1&&PK()<50&&IN+(IP-IN)*Math.max(0,(7-(ST.get()-0.5))/7)>=50,'4,5 s: comutar cedo, com o motor ainda lento, dá um pico alto.',()=>'Pico agora: '+vg(Math.round(PK()*10)/10)+' A.']]);
+function draw(){const W=340,H=220,x0=40,y0=190,G=280,GH=160,X=t=>x0+t/12*G,Y=i=>y0-i/120*GH;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=AX(x0,y0,G,GH,[[0,0],[6,0.5],[12,1]],[[0,0],[60,0.5],[120,1]]);
+ if(SM.get()==1){const t1=ST.get();s+=PL([[X(0),Y(IP/3)],[X(t1),Y(IP/3)]],ORANGE,3)+PL([[X(t1),Y(PK())],[X(t1+1),Y(IN)]],'#2E8B57',3)+PL([[X(t1+1),Y(IN)],[X(12),Y(IN)]],NAVY,3);}
+ else{const p=[];for(let t=0;t<=12;t+=0.05)p.push([X(t),Y(I(t))]);s+=PL(p,VERM,3);}
+ s+=LN(X(0),Y(100),X(12),Y(100),NAVY,1,'4 3')+TX(X(12),Y(100)-5,'100 A',{fs:10,a:'end'})+TX(x0+G,y0+26,'tempo (s)',{fs:9,a:'end',c:'#6B7280'});
+ s+=TX(200,30,DS()?'DESARMOU':'partiu',{fs:14,c:DS()?VERM:'#2E8B57'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=SM.get()?vg(Math.round(IP/3*10)/10)+' A':'— (direta: '+vg(Math.round(IP*10)/10)+' A)';$('k2').textContent=SM.get()?vg(Math.round(PK()*10)/10)+' A':'—';$('k3').textContent=DS()?'desarma':'não desarma';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
