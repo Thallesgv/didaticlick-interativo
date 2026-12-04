@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O brilho do LED azul · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O brilho do LED azul</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O bloco “brilho do LED azul” (analogWrite) liga e desliga o pino 6 muito depressa. O número de 0 a 255 diz quanto do tempo o pino fica ligado. O olho vê só a média: um brilho mais fraco ou mais forte.</p>
+<label>Brilho: <b id="lb"></b><input type="range" id="b" min="0" max="255" value="128"></label>
+<label>Câmera lenta: <b id="ls"></b><input type="range" id="s" min="0" max="1" step="1" value="0"></label>
+<canvas id="cv" width="800" height="300"></canvas>
+<div class="read"><div>número<b id="rB"></b></div><div>parte do tempo ligado<b id="rP"></b></div><div>de cada 10 ms, ligado<b id="rM"></b></div></div>
+<div id="passos"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Que número dá 50% de brilho? E 25%?</li><li>Por que o número máximo é 255 e não 100?</li><li>Na câmera lenta, o LED pisca. Por que, na velocidade normal, ele parece aceso o tempo todo?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let t0=performance.now();
+function draw(ts){const b=+$('b').value,s=+$('s').value,d=b/255;$('lb').textContent=b;$('ls').textContent=s?'ligada':'desligada';$('rB').textContent=b;$('rP').textContent=fmt(d*100,1)+'%';$('rM').textContent=fmt(d*10,1)+' ms';
+ $('passos').innerHTML='<div class="msg info">'+b+' de 255: '+b+' ÷ 255 = '+fmt(d,3)+' ≈ <b>'+fmt(d*100,1)+'%</b> do tempo ligado.</div>';
+ c.clearRect(0,0,800,300);const per=1200,on=s?((ts-t0)%per)<per*d:true,lum=s?(on?1:0):d,x=120,y=120;
+ if(lum>0){const g=c.createRadialGradient(x,y,5,x,y,100);g.addColorStop(0,`rgba(30,136,229,${.75*lum})`);g.addColorStop(1,'rgba(30,136,229,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,100,0,7);c.fill()}
+ c.fillStyle=`rgb(${Math.round(190-160*lum)},${Math.round(215-79*lum)},${Math.round(245-16*lum)})`;c.beginPath();c.arc(x,y,34,Math.PI,0);c.lineTo(x+34,y+40);c.lineTo(x-34,y+40);c.closePath();c.fill();
+ c.strokeStyle='#9AA3B5';c.lineWidth=4;c.beginPath();c.moveTo(x-12,y+40);c.lineTo(x-12,y+90);c.moveTo(x+12,y+40);c.lineTo(x+12,y+80);c.stroke();
+ const gx=270,gw=500,gy=190,gh=100,P=gw/5;c.strokeStyle='#F78D33';c.lineWidth=4;c.beginPath();c.moveTo(gx,gy);for(let k=0;k<5;k++){const a=gx+k*P;if(d>0){c.lineTo(a,gy-gh);c.lineTo(a+P*d,gy-gh)}if(d<1){c.lineTo(a+P*d,gy);c.lineTo(a+P,gy)}}c.stroke();
+ c.setLineDash([6,4]);c.strokeStyle='#2457D6';c.lineWidth=2;c.beginPath();c.moveTo(gx,gy-gh*d);c.lineTo(gx+gw,gy-gh*d);c.stroke();c.setLineDash([]);
+ c.fillStyle='#0E2354';c.font='600 14px Poppins';c.textAlign='left';c.fillText('pino 6 ligado (5 V) e desligado (0 V)',gx,60);c.fillStyle='#2457D6';c.fillText('média: '+fmt(d*5,2)+' V',gx+gw-130,gy-gh*d-8);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

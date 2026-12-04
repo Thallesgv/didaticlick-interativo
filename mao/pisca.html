@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O LED que pisca · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O LED que pisca</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O programa acende o LED, espera, apaga, espera, e repete para sempre. Mude os dois tempos e veja o LED, o gráfico e as contas.</p>
+<div class="duas">
+<label>Tempo aceso: <b id="la"></b><input type="range" id="a" min="100" max="3000" step="100" value="1000"></label>
+<label>Tempo apagado: <b id="lp"></b><input type="range" id="p" min="100" max="3000" step="100" value="1000"></label>
+</div>
+<canvas id="cv" width="800" height="300"></canvas>
+<div class="read"><div>uma piscada dura<b id="rT"></b></div><div>piscadas por minuto<b id="rM"></b></div><div>parte do tempo aceso<b id="rP"></b></div></div>
+<div id="passos"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Que tempos fazem o LED piscar 60 vezes por minuto, uma por segundo?</li><li>Com 200 ms aceso e 200 ms apagado, quantas piscadas por minuto? Dá para contar de olho?</li><li>Deixe 2000 ms aceso e 500 ms apagado. O LED passa mais tempo aceso ou apagado? Quanto por cento?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let t0=performance.now();
+function draw(ts){const a=+$('a').value,p=+$('p').value,T=a+p,pm=60000/T,t=(ts-t0)%T,on=t<a;
+ $('la').textContent=a+' ms';$('lp').textContent=p+' ms';$('rT').textContent=fmt(T,0)+' ms = '+fmt(T/1000,2)+' s';$('rM').textContent=fmt(pm,1);$('rP').textContent=fmt(a/T*100,1)+'%';
+ $('passos').innerHTML='<div class="msg info">Uma piscada: '+a+' + '+p+' = <b>'+T+' ms</b>. Um minuto tem 60 × 1000 = 60 000 ms. Piscadas por minuto: 60 000 ÷ '+T+' = <b>'+fmt(pm,1)+'</b>.</div>';
+ c.clearRect(0,0,800,300);const x=110,y=110;if(on){const g=c.createRadialGradient(x,y,5,x,y,90);g.addColorStop(0,'#E53935aa');g.addColorStop(1,'#E5393500');c.fillStyle=g;c.beginPath();c.arc(x,y,90,0,7);c.fill()}
+ c.fillStyle=on?'#E53935':'#F3B5B3';c.beginPath();c.arc(x,y,34,Math.PI,0);c.lineTo(x+34,y+40);c.lineTo(x-34,y+40);c.closePath();c.fill();c.strokeStyle='#9AA3B5';c.lineWidth=4;c.beginPath();c.moveTo(x-12,y+40);c.lineTo(x-12,y+90);c.moveTo(x+12,y+40);c.lineTo(x+12,y+80);c.stroke();
+ c.fillStyle='#0E2354';c.font='600 16px Poppins';c.textAlign='center';c.fillText(on?'aceso':'apagado',x,y+115);
+ const gx=250,gw=520,gy=200,gh=110,win=Math.max(4000,2*T),now=(ts-t0)%win;c.strokeStyle='#E6E9F0';c.lineWidth=1;
+ for(let s=0;s<=win;s+=1000){const X=gx+gw*s/win;c.beginPath();c.moveTo(X,gy);c.lineTo(X,gy-gh);c.stroke();c.fillStyle='#6B7280';c.font='12px Poppins';c.fillText(s/1000+' s',X,gy+16)}
+ c.fillStyle='#E53935';for(let s=0;s<win;s+=T){c.fillRect(gx+gw*s/win,gy-gh,gw*Math.min(a,win-s)/win,gh)}
+ c.strokeStyle='#0E2354';c.lineWidth=2;c.beginPath();c.moveTo(gx+gw*now/win,gy-gh-10);c.lineTo(gx+gw*now/win,gy+4);c.stroke();
+ c.fillStyle='#0E2354';c.textAlign='left';c.font='600 14px Poppins';c.fillText('vermelho = aceso',gx,gy-gh-14);requestAnimationFrame(draw)}
+['a','p'].forEach(k=>$(k).oninput=()=>t0=performance.now());requestAnimationFrame(draw);
+
+</script>
+</body></html>
