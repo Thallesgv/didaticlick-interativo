@@ -85,5 +85,51 @@ const ROB_LIV = (() => {
         },
       },
     },
+    rob_a2: {
+      T: ['O para-choque e a decisão', 'Medindo a distância com o eco', 'Enxergando cores', 'Seguindo a linha', 'O giroscópio e os números negativos', 'Projeto: o robô aspirador'],
+      G: {
+        1: () => {
+          const t = R(0, 2), pc = R(1, 10) * 10, v = pc * 3 / 10;
+          if (t == 0) return { q: `No Laboratório, 100% dos motores = 30 cm por segundo. Quantos cm por segundo o robô anda a <b>${pc}%</b>?`, a: v, exp: `10% = 30 ÷ 10 = 3 cm/s. ${pc}% = ${pc / 10} × 3 = ${v} cm/s.` };
+          if (t == 1) { const s = R(2, 9); return { q: `Com os motores a <b>${pc}%</b> (100% = 30 cm/s), quantos centímetros o robô anda em <b>${s} segundos</b>?`, a: v * s, exp: `${pc}% = ${pc / 10} × 3 = ${v} cm/s. Em ${s} s: ${s} × ${v} = ${v * s} cm.` }; }
+          const s = R(2, 9), d = 15 * s;
+          return { q: `Uma caixa está <b>${d} cm</b> à frente do para-choque. Com os motores a 50% (15 cm/s), em quantos segundos o robô encosta?`, a: s, exp: `${d} ÷ 15 = ${s}, porque ${s} × 15 = ${d}.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const ms = R(1, 12); return { q: `O som anda 34 cm por milésimo de segundo. O eco voltou em <b>${ms} ms</b>. A quantos cm está a parede?`, a: 17 * ms, exp: `Caminho de ida e volta: ${ms} × 34 = ${34 * ms} cm. Distância = metade: ${34 * ms} ÷ 2 = ${17 * ms} cm (ou 17 × ${ms}).` }; }
+          if (t == 1) { const ms = R(1, 12), d = 17 * ms; return { q: `A parede está a <b>${d} cm</b>. Em quantos milésimos de segundo o eco volta? (o som anda 34 cm por ms)`, a: ms, exp: `Caminho: 2 × ${d} = ${2 * d} cm. Tempo: ${2 * d} ÷ 34 = ${ms} ms.` }; }
+          const m = R(3, 40), k = R(3, 40), op = P(['<', '>']), res = op == '<' ? m < k : m > k;
+          return { q: `O sensor mede <b>${m} cm</b>. A condição <b>distância ${op == '<' ? '&lt;' : '&gt;'} ${k}</b> é verdadeira ou falsa?`, opts: ['verdadeira', 'falsa'], a: res ? 'verdadeira' : 'falsa', exp: `${m} ${res ? 'é' : 'não é'} ${op == '<' ? 'menor' : 'maior'} que ${k}.` };
+        },
+        3: () => {
+          const t = R(0, 1), F = [['azul', 55, 77], ['verde', 95, 117], ['vermelho', 135, 157], ['amarelo', 170, 192]];
+          if (t == 0) { const f = P(F), d = f[1] - 18; return { q: `A 9 cm/s, saindo de 18 cm, quantos centímetros o robô anda até chegar à faixa <b>${f[0]}</b>, que começa em ${f[1]} cm?`, a: d, exp: `${f[1]} − 18 = ${d} cm.` }; }
+          for (; ;) { const s = R(4, 19), x = 18 + 9 * s, f = F.find(f => x >= f[1] && x <= f[2]); const cor = f ? f[0] : 'branco';
+            return { q: `Faixas: azul 55–77, verde 95–117, vermelho 135–157, amarelo 170–192 cm. O robô sai de 18 cm a 9 cm/s. Que cor está embaixo dele depois de <b>${s} segundos</b>?`, opts: ['azul', 'verde', 'vermelho', 'amarelo', 'branco'], a: cor, exp: `Anda ${s} × 9 = ${9 * s} cm; posição 18 + ${9 * s} = ${x} cm: ${cor}.` }; }
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const c = P([['branco', 'branco', 'seguir reto'], ['preto', 'branco', 'virar para a esquerda'], ['branco', 'preto', 'virar para a direita'], ['preto', 'preto', 'parar (cruzamento)']]);
+            return { q: `Sensor esquerdo vê <b>${c[0]}</b> e sensor direito vê <b>${c[1]}</b>. O que o seguidor de linha deve fazer?`, opts: ['seguir reto', 'virar para a esquerda', 'virar para a direita', 'parar (cruzamento)'], a: c[2], exp: 'O lado que vê preto é o lado para onde a linha foi. Os dois brancos: a linha está entre eles. Os dois pretos: cruzamento.' }; }
+          const n = R(2, 5);
+          return { q: `Um robô tem <b>${n}</b> sensores de linha, cada um vê preto ou branco. Quantos casos diferentes ele pode ver?`, a: 2 ** n, exp: `${Array(n).fill(2).join(' × ')} = ${2 ** n}.` };
+        },
+        5: () => {
+          const n = R(2, 4), gs = Array.from({ length: n }, () => (R(0, 1) ? 1 : -1) * P([30, 45, 60, 90, 120, 180]));
+          const tot = gs.reduce((a, b) => a + b, 0), f = g => g > 0 ? `${g}° para a direita` : `${-g}° para a esquerda`;
+          let parc = gs[0], passos = [`começa em ${gs[0]}`.replace('-', '−')];
+          for (const g of gs.slice(1)) { passos.push(`${parc} ${g > 0 ? '+' : '−'} ${Math.abs(g)} = ${parc + g}`.replace(/-(\d)/g, '−$1')); parc += g; }
+          return { q: `O giroscópio começa em 0 (direita conta +, esquerda conta −). O robô gira ${gs.map(f).join(', depois ')}. Quanto mostra o giroscópio? (para negativo, use o sinal de menos)`, a: tot, neg: true, exp: passos.join('; ') + '.' };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(10, 40) * 10, b = R(8, 30) * 10; return { q: `Qual a área, em cm², de uma sala de <b>${a} cm</b> por <b>${b} cm</b>?`, a: a * b, exp: `${a} × ${b} = ${a * b} cm².` }; }
+          if (t == 1) { const a = R(5, 20) * 10, b = R(4, 15) * 10; return { q: `O aspirador dá voltas num retângulo de <b>${a} cm</b> por <b>${b} cm</b>. Quantos cm ele anda numa volta?`, a: 2 * (a + b), exp: `${a} + ${b} + ${a} + ${b} = ${2 * (a + b)} cm.` }; }
+          const l = P([20, 25, 30, 40]), c = R(2, 10) * 500, ar = l * c;
+          return { q: `Um aspirador de <b>${l} cm</b> de largura anda <b>${c} cm</b> sem passar duas vezes no mesmo lugar. Quantos cm² ele limpa?`, a: ar, exp: `A faixa limpa é um retângulo: ${c} × ${l} = ${ar} cm² (${ar / 10000} m², porque 1 m² = 10 000 cm²).` };
+        },
+      },
+    },
   };
 })();
