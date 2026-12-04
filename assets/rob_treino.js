@@ -177,6 +177,51 @@ const ROB_LIV = (() => {
         },
       },
     },
+    rob_b1: {
+      T: ['Fluxograma, pseudocódigo e Python', 'O robô no plano cartesiano', 'Velocidade, distância e tempo', 'A roda e o π', 'Figuras com a caneta'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(3, 12); return { q: `Quantas vezes repete <b>for i in range(${n}):</b>?`, a: n, exp: `i vale 0, 1, …, ${n - 1}: são ${n} valores, ${n} repetições.` }; }
+          if (t == 1) { const n = R(3, 9); return { q: `Em <b>for i in range(${n}):</b>, qual é o último valor de i?`, a: n - 1, exp: `range(${n}) começa em 0 e para antes de ${n}: o último é ${n - 1}.` }; }
+          const n = R(3, 6), k = P([5, 10, 2, 3]); let soma = 0, ps = []; for (let i = 0; i < n; i++) { soma += k * i; ps.push(k * i); }
+          return { q: `Um programa tem <b>for i in range(${n}):</b> e, dentro, <b>robo.mover(${k} * i)</b>. Quanto o robô anda ao todo, em cm?`, a: soma, exp: `i vale 0 a ${n - 1}; os movimentos são ${ps.join(', ')}. Soma: ${soma} cm.` };
+        },
+        2: () => {
+          const t = R(0, 2), T3 = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 12, 15], [20, 21, 29]];
+          if (t == 0) { const [a, b, c] = P(T3), k = P([1, 2, 5, 10]), x0 = R(0, 6) * 5, y0 = R(0, 4) * 5;
+            const A = [x0, y0], B = [x0 + a * k, y0 + b * k];
+            return { q: `Qual a distância em linha reta de <b>(${A[0]}, ${A[1]})</b> até <b>(${B[0]}, ${B[1]})</b>, em cm?`, a: c * k, exp: `Catetos: ${a * k} e ${b * k}. ${a * k}² + ${b * k}² = ${a * a * k * k} + ${b * b * k * k} = ${c * c * k * k}. √${c * c * k * k} = ${c * k} cm.` }; }
+          if (t == 1) { const x1 = R(0, 10) * 10, x2 = R(0, 18) * 10 + 20, y1 = R(0, 7) * 10, y2 = R(0, 12) * 10, c = P(['x', 'y']);
+            const m = c == 'x' ? (x1 + x2) / 2 : (y1 + y2) / 2;
+            return { q: `Qual a coordenada <b>${c}</b> do ponto médio entre (${x1}, ${y1}) e (${x2}, ${y2})?`, a: m, tol: 0.01, exp: c == 'x' ? `(${x1} + ${x2}) ÷ 2 = ${x1 + x2} ÷ 2 = ${String(m).replace('.', ',')}.` : `(${y1} + ${y2}) ÷ 2 = ${y1 + y2} ÷ 2 = ${String(m).replace('.', ',')}.` }; }
+          const x1 = R(1, 9) * 10, x2 = R(1, 19) * 10, y = R(1, 13) * 10;
+          return { q: `O robô vai de (${x1}, ${y}) até (${x2}, ${y}). Quantos centímetros ele anda?`, a: Math.abs(x2 - x1), exp: `O y não muda. No x: ${Math.max(x1, x2)} − ${Math.min(x1, x2)} = ${Math.abs(x2 - x1)} cm.` };
+        },
+        3: () => {
+          const t = R(0, 3);
+          if (t == 0) { const p = R(1, 10) * 10; return { q: `No Laboratório, 100% = 30 cm/s. Quantos cm/s o robô anda com os motores a <b>${p}%</b>?`, a: p * 0.3, tol: 0.01, exp: `10% = 3 cm/s; ${p}% = ${p / 10} × 3 = ${String(p * 0.3).replace('.', ',')} cm/s.` }; }
+          if (t == 1) { const v = P([6, 9, 12, 15, 18, 21, 24]), tt = R(2, 12); return { q: `Um robô andou <b>${v * tt} cm</b> em <b>${tt} s</b>. Qual a velocidade média, em cm/s?`, a: v, exp: `v = d ÷ t = ${v * tt} ÷ ${tt} = ${v} cm/s.` }; }
+          if (t == 2) { const v = P([9, 12, 15, 18, 30]), tt = R(2, 10); return { q: `A <b>${v} cm/s</b>, quanto tempo o robô leva para andar <b>${v * tt} cm</b>?`, a: tt, exp: `t = d ÷ v = ${v * tt} ÷ ${v} = ${tt} s.` }; }
+          const x0 = R(0, 6) * 5, v = P([6, 9, 12, 15, 18]), tt = R(1, 8);
+          return { q: `A posição do robô é <b>x = ${x0} + ${v} × t</b>. Quanto vale x para t = ${tt}?`, a: x0 + v * tt, exp: `${x0} + ${v} × ${tt} = ${x0} + ${v * tt} = ${x0 + v * tt}.` };
+        },
+        4: () => {
+          const t = R(0, 2), pi = 3.14;
+          if (t == 0) { const d = P([4, 5, 6, 8, 10, 12, 20]); return { q: `Uma roda tem <b>${d} cm</b> de diâmetro. Quanto ela anda numa volta, em cm? (use π = 3,14)`, a: +(pi * d).toFixed(2), tol: 0.01, exp: `C = π × d = 3,14 × ${d} = ${(pi * d).toFixed(2).replace('.', ',')} cm.` }; }
+          if (t == 1) { const d = P([4, 5, 6, 8, 10]), n = R(2, 12); return { q: `Uma roda de <b>${d} cm</b> de diâmetro dá <b>${n} voltas</b>. Quanto o robô anda, em cm? (π = 3,14)`, a: +(pi * d * n).toFixed(2), tol: 0.02, exp: `Uma volta: 3,14 × ${d} = ${(pi * d).toFixed(2).replace('.', ',')} cm. ${n} voltas: ${n} × ${(pi * d).toFixed(2).replace('.', ',')} = ${(pi * d * n).toFixed(2).replace('.', ',')} cm.` }; }
+          const d = P([5, 10, 20]), n = R(2, 10);
+          return { q: `Uma roda anda <b>${(pi * d * n).toFixed(1).replace('.', ',')} cm</b> em <b>${n} voltas</b>. Qual o diâmetro da roda, em cm? (π = 3,14)`, a: d, tol: 0.05, exp: `Uma volta: ${(pi * d * n).toFixed(1).replace('.', ',')} ÷ ${n} = ${(pi * d).toFixed(1).replace('.', ',')} cm. Diâmetro: ${(pi * d).toFixed(1).replace('.', ',')} ÷ 3,14 = ${d} cm.` };
+        },
+        5: () => {
+          const t = R(0, 3), [n, nome] = P(POLI);
+          if (t == 0) return { q: `Quanto vale cada giro do robô para desenhar um <b>${nome}</b>, em graus?`, a: 360 / n, tol: 0.01, exp: `${n} giros iguais somam 360°: 360 ÷ ${n} = ${String(+(360 / n).toFixed(2)).replace('.', ',')}°.` };
+          if (t == 1) return { q: `Qual o ângulo interno de um <b>${nome}</b>, em graus?`, a: 180 - 360 / n, tol: 0.01, exp: `Giro: 360 ÷ ${n} = ${String(+(360 / n).toFixed(2)).replace('.', ',')}°. Interno: 180 − giro = ${String(+(180 - 360 / n).toFixed(2)).replace('.', ',')}°.` };
+          if (t == 2) { const g = P([20, 24, 30, 36, 40, 45, 60, 72, 90, 120]); return { q: `O robô gira sempre <b>${g}°</b> e fecha a figura depois de uma volta. Quantos lados tem o polígono?`, a: 360 / g, exp: `360 ÷ ${g} = ${360 / g} lados.` }; }
+          const l = R(2, 12) * 5; return { q: `Qual o perímetro de um <b>${nome}</b> de lado ${l} cm?`, a: n * l, exp: `${n} × ${l} = ${n * l} cm.` };
+        },
+      },
+    },
     rob_a4: {
       N: 'Seção',
       T: ['Andar, girar e medir', 'Repetir e desenhar', 'Sensores em ação', 'Linha, giroscópio e aspirador', 'Decisões e variáveis', 'Acaso, medidas e projeto'],
