@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O redutor · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O redutor</h1></header>
+<main>
+<div class="card"><h2>Dois estágios: as relações se multiplicam</h2><p class="muted" style="margin-top:0">Mude os dentes das quatro engrenagens e a rotação do motor (arraste ou use − e +). O 1º estágio leva o motor ao eixo do meio; o 2º, do eixo do meio à saída. A relação total é a do 1º estágio vezes a do 2º.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="za"><b>1º estágio: motora</b><input type="range"><span></span></div><div class="sl" id="zb"><b>1º estágio: movida</b><input type="range"><span></span></div><div class="sl" id="zc"><b>2º estágio: motora</b><input type="range"><span></span></div><div class="sl" id="zd"><b>2º estágio: movida</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Rotação do motor</b><input type="range"><span></span></div><div class="kpi"><div>Eixo do meio<b id="k1"></b></div><div>Saída<b id="k2"></b></div><div class="o">Relação total<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const MV=()=>MIS.ver('m');const ZA=SL('za',8,80,1,20,MV,v=>v),ZB=SL('zb',8,120,1,60,MV,v=>v),ZC=SL('zc',8,80,1,15,MV,v=>v),ZD=SL('zd',8,120,1,75,MV,v=>v),SN=SL('sn',100,3600,10,1740,MV,v=>fmt(v)+' rpm');
+const R1=()=>ZB.get()/ZA.get(),R2=()=>ZD.get()/ZC.get(),RT=()=>R1()*R2(),NM=()=>SN.get()/R1(),NS=()=>SN.get()/RT();
+MIS.def(()=>[
+ ['Monte o redutor da esteira: <b>20 → 60</b> e <b>15 → 75</b>, motor a <b>1 740 rpm</b>.',()=>ZA.get()==20&&ZB.get()==60&&ZC.get()==15&&ZD.get()==75&&SN.get()==1740,'1 740 ÷ 3 = 580; 580 ÷ 5 = 116 rpm. Relação total 15.',()=>'Saída agora: '+fmt(Math.round(NS()*10)/10)+' rpm.'],
+ ['Ache uma combinação com <b>relação total 20</b>.',()=>Math.abs(RT()-20)<1e-9,()=>vg(Math.round(R1()*100)/100)+' × '+vg(Math.round(R2()*100)/100)+' = 20.',()=>'Relação total agora: '+vg(Math.round(RT()*100)/100)+'.'],
+ ['Monte um redutor em que a <b>saída gire mais rápido</b> que o motor.',()=>NS()>SN.get(),()=>'Relação total '+vg(Math.round(RT()*100)/100)+', menor que 1: a saída gira a '+fmt(Math.round(NS()))+' rpm. Isso é um multiplicador, não um redutor.',()=>'Ainda a saída é mais lenta. Quais engrenagens devem ter menos dentes?']]);
+let a=0;function loop(){a+=SN.get()/600;draw();requestAnimationFrame(loop);}
+function draw(){const W=340,H=240;let s=RC(0,0,W,H,'#fff','rx="10"');const za=ZA.get(),zb=ZB.get(),zc=ZC.get(),zd=ZD.get();
+ const k=Math.min(1.4,312/(2*za+zb+0.766*(zc+zd)+zd),175/(Math.max(za,zb,zc)+0.643*(zc+zd)+zd)),ra=za*k,rb=zb*k,rc=zc*k,rd=zd*k,th=40*Math.PI/180;
+ const y1=40+Math.max(ra,rb,rc),xa=14+ra,xb=xa+ra+rb,xd=xb+(rc+rd)*Math.cos(th),yd=y1+(rc+rd)*Math.sin(th);
+ const aa=a,ab=-a/R1()+180/zb,ad=-ab*zc/zd+180/zd;
+ s+=GEAR(xa,y1,ra,za,aa,NAVY)+GEAR(xb,y1,rb,zb,ab,METAL)+GEAR(xd,yd,rd,zd,ad,METAL_C)+GEAR(xb,y1,rc,zc,ab,COBRE);
+ [[xa,y1,ra,aa],[xd,yd,rd,ad]].forEach(g=>{s+=CIR(g[0]+g[2]*0.6*Math.cos(g[3]*Math.PI/180),g[1]+g[2]*0.6*Math.sin(g[3]*Math.PI/180),4,ORANGE);});
+ s+=TX(12,232,'motor (azul): '+fmt(SN.get())+' rpm',{fs:10,a:'start',c:NAVY})+TX(330,232,'saída: '+fmt(Math.round(NS()*10)/10)+' rpm',{fs:11,c:ORANGE,a:'end'});
+ s+=TX(330,20,'÷ '+vg(Math.round(R1()*100)/100)+' e ÷ '+vg(Math.round(R2()*100)/100)+' = ÷ '+vg(Math.round(RT()*100)/100),{fs:11,c:NAVY,a:'end'})+TX(12,20,'cobre: 2º estágio, no eixo do meio',{fs:9,c:'#6B7280',a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(NM()*10)/10)+' rpm';$('k2').textContent=fmt(Math.round(NS()*10)/10)+' rpm';$('k3').textContent=vg(Math.round(RT()*100)/100);}
+requestAnimationFrame(loop);MIS.ver('m');
+})();
+</script>
+</body>
+</html>

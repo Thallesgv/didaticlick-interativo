@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os saltos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Os saltos</h1></header>
+<main>
+<div class="card"><h2>Múltiplos e encontros</h2><p class="muted" style="margin-top:0">Mude o tamanho dos dois saltos e até onde vai a reta (arraste ou use − e +). Os arcos azuis pulam por cima; os laranja, por baixo. Onde os dois pousam, acende um ponto vermelho.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Salto de cima</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Salto de baixo</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Reta até</b><input type="range"><span></span></div><div class="kpi"><div>Primeiro encontro<b id="k1"></b></div><div>Encontros na reta<b id="k2"></b></div><div class="o">Pousos de cima<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const g=(a,b)=>b?g(b,a%b):a,mmc=(a,b)=>a*b/g(a,b),PRIMO=n=>{if(n<2)return false;for(let k=2;k*k<=n;k++)if(n%k==0)return false;return true;};
+const FAT=n=>{const f=[];let k=2;while(n>1){while(n%k==0){f.push(k);n/=k;}k++;}return f;},SUP=e=>String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+const FATS=n=>{const f=FAT(n),m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?p+SUP(m[p]):p).join(' × ');};
+const NDIV=n=>{let c=0;for(let k=1;k<=n;k++)if(n%k==0)c++;return c;};
+const ARC=(x1,x2,y,h,c)=>`<path d="M${x1.toFixed(1)} ${y} Q${((x1+x2)/2).toFixed(1)} ${(y-2*h).toFixed(1)} ${x2.toFixed(1)} ${y}" fill="none" stroke="${c}" stroke-width="2"/>`;const SA=SL('sa',2,15,1,6,()=>draw(),v=>'de '+v+' em '+v),SB=SL('sb',2,15,1,8,()=>draw(),v=>'de '+v+' em '+v),SN=SL('sn',20,100,1,48,()=>draw(),v=>v);
+const M=()=>mmc(SA.get(),SB.get());
+MIS.def(()=>[
+ ['Monte o <b>filtro e a correia</b>: saltos de 6 e de 8.',()=>[SA.get(),SB.get()].sort((x,y)=>x-y).join()=='6,8','Primeiro encontro no 24: o MMC de 6 e 8.',()=>'Agora: '+SA.get()+' e '+SB.get()+'.'],
+ ['Ache dois saltos que se encontram pela primeira vez no <b>35</b>.',()=>M()==35,'5 e 7 são primos, sem fator comum: o primeiro encontro é o produto, 5 × 7 = 35.',()=>'Primeiro encontro agora: '+M()+'.'],
+ ['Ache dois saltos <b>diferentes</b> que se encontram em <b>todos</b> os pousos do maior.',()=>SA.get()!=SB.get()&&M()==Math.max(SA.get(),SB.get()),()=>'O maior ('+Math.max(SA.get(),SB.get())+') é múltiplo do menor: o MMC é o próprio maior.',()=>'Primeiro encontro: '+M()+'; o maior salto: '+Math.max(SA.get(),SB.get())+'.']]);
+function draw(){const W=340,H=200,N=SN.get(),a=SA.get(),b=SB.get();let s=RC(0,0,W,H,'#fff','rx="10"');const x0=16,w=308,y=105,X=n=>x0+n/N*w;
+ s+=LN(x0,y,x0+w,y,NAVY,2);let enc=0;
+ for(let n=0;n+a<=N;n+=a)s+=ARC(X(n),X(n+a),y-3,Math.min(40,a/N*w*0.6),'#2457D6');
+ for(let n=0;n+b<=N;n+=b)s+=ARC(X(n),X(n+b),y+3,-Math.min(40,b/N*w*0.6),ORANGE);
+ const pa=Math.floor(N/a),st=N>60?10:5;
+ for(let n=0;n<=N;n+=st)s+=LN(X(n),y-4,X(n),y+4,'#9CA3AF',1);
+ for(let n=0;n<=N;n++){if(n>0&&n%a==0&&n%b==0){enc++;s+=CIR(X(n),y,6,'#D9452F')+TX(X(n),y+(enc%2?-50:62),String(n),{fs:12,c:'#D9452F'});}}
+ s+=TX(x0,20,'de '+a+' em '+a,{fs:11,c:'#2457D6',a:'start'})+TX(x0,190,'de '+b+' em '+b,{fs:11,c:ORANGE,a:'start'})+TX(x0+w,190,'0 a '+N,{fs:10,c:'#6B7280',a:'end'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=M()<=N?String(M()):M()+' (fora da reta)';$('k2').textContent=String(enc);$('k3').textContent=String(pa);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
