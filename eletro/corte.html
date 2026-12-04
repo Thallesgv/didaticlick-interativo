@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O corte · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O corte</h1></header>
+<main>
+<div class="card"><h2>O maior pedaço sem sobra</h2><p class="muted" style="margin-top:0">Mude o comprimento das duas barras e o tamanho do pedaço (arraste ou use − e +). As barras aparecem cortadas; o que sobra em cada uma fica vermelho.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Barra A</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Barra B</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Pedaço</b><input type="range"><span></span></div><div class="kpi"><div>Pedaços<b id="k1"></b></div><div>Sobra total<b id="k2"></b></div><div class="o">MDC das barras<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const g=(a,b)=>b?g(b,a%b):a,mmc=(a,b)=>a*b/g(a,b),PRIMO=n=>{if(n<2)return false;for(let k=2;k*k<=n;k++)if(n%k==0)return false;return true;};
+const FAT=n=>{const f=[];let k=2;while(n>1){while(n%k==0){f.push(k);n/=k;}k++;}return f;},SUP=e=>String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+const FATS=n=>{const f=FAT(n),m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?p+SUP(m[p]):p).join(' × ');};
+const NDIV=n=>{let c=0;for(let k=1;k<=n;k++)if(n%k==0)c++;return c;};
+const ARC=(x1,x2,y,h,c)=>`<path d="M${x1.toFixed(1)} ${y} Q${((x1+x2)/2).toFixed(1)} ${(y-2*h).toFixed(1)} ${x2.toFixed(1)} ${y}" fill="none" stroke="${c}" stroke-width="2"/>`;const SA=SL('sa',10,120,1,48,()=>draw(),v=>v+' cm'),SB=SL('sb',10,120,1,60,()=>draw(),v=>v+' cm'),SP=SL('sp',1,60,1,10,()=>draw(),v=>v+' cm');
+const A=()=>SA.get(),B=()=>SB.get(),PD=()=>SP.get(),SOB=()=>A()%PD()+B()%PD();
+MIS.def(()=>[
+ ['Corte as barras de <b>48</b> e <b>60 cm</b> no <b>maior</b> pedaço sem sobra.',()=>[A(),B()].sort((x,y)=>x-y).join()=='48,60'&&PD()==12,'MDC(48, 60) = 12: 4 + 5 = 9 calços.',()=>'Agora: '+A()+' e '+B()+' cm, pedaço '+PD()+' cm, sobra '+SOB()+' cm.'],
+ ['Faça o mesmo com <b>84</b> e <b>60 cm</b>.',()=>[A(),B()].sort((x,y)=>x-y).join()=='60,84'&&PD()==12,'84 ÷ 60 = 1, resto 24; 60 ÷ 24 = 2, resto 12; 24 ÷ 12 = 2, resto 0: MDC 12.',()=>'Agora: '+A()+' e '+B()+' cm, pedaço '+PD()+' cm.'],
+ ['Ache duas barras, ambas de pelo menos <b>20 cm</b>, cujo <b>único</b> pedaço sem sobra seja o de <b>1 cm</b>, e corte nele.',()=>A()>=20&&B()>=20&&g(A(),B())==1&&PD()==1,()=>'MDC('+A()+', '+B()+') = 1: os dois não têm nenhum primo em comum.',()=>'MDC agora: '+g(A(),B())+'.']]);
+function draw(){const W=340,H=200,k=300/120;let s=RC(0,0,W,H,'#fff','rx="10"');const p=PD();
+ [[A(),'A',40],[B(),'B',110]].forEach(([L,nm,y])=>{const n=Math.floor(L/p);s+=TX(20,y-8,'Barra '+nm+': '+L+' cm → '+n+' pedaço'+(n==1?'':'s')+(L%p?' e sobra '+L%p+' cm':', sem sobra'),{fs:11,a:'start',c:L%p?'#D9452F':NAVY});
+  for(let i=0;i<n;i++)s+=RC(20+i*p*k,y,p*k-(p*k>4?1.5:0),30,i%2?METAL:METAL_C,'stroke="'+METAL_E+'" stroke-width="0.8"');
+  if(L%p)s+=RC(20+n*p*k,y,(L%p)*k,30,'#D9452F','rx="2"');});
+ const m=g(A(),B());s+=TX(170,180,p==m?'Este é o maior pedaço sem sobra: o MDC!':SOB()==0?'Sem sobra, mas dá para pegar um pedaço maior.':'Sobra: '+SOB()+' cm',{fs:13,c:p==m?'#15803D':SOB()?'#D9452F':ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=String(Math.floor(A()/p)+Math.floor(B()/p));$('k2').textContent=SOB()+' cm';$('k3').textContent=m+' cm';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

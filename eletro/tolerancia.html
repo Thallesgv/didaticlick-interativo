@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A tolerância · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>A tolerância</h1></header>
+<main>
+<div class="card"><h2>Aprovado ou reprovado?</h2><p class="muted" style="margin-top:0">Mude a medida nominal, o afastamento de baixo e o de cima (em centésimos) e a medida da peça (arraste ou use − e +). A faixa verde vai do mínimo ao máximo; a peça fica verde se estiver dentro e vermelha se estiver fora.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Medida nominal</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Afastamento de baixo</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Afastamento de cima</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Medida da peça</b><input type="range"><span></span></div><div class="kpi"><div>Mínimo<b id="k1"></b></div><div>Máximo<b id="k2"></b></div><div class="o">Resultado<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SN=SL('sn',10,60,1,35,()=>draw(),v=>v+' mm'),SB=SL('sb',-10,10,1,0,()=>draw(),v=>(v>0?'+':'')+vg(v/100)+' mm'),SC=SL('sc',-10,10,1,2,()=>draw(),v=>(v>0?'+':'')+vg(v/100)+' mm');
+const SX=SL('sx',-15,15,1,-5,()=>draw(),v=>vg((SN.get()*100+v)/100)+' mm');
+const MN=()=>(SN.get()*100+Math.min(SB.get(),SC.get()))/100,MX=()=>(SN.get()*100+Math.max(SB.get(),SC.get()))/100,X=()=>(SN.get()*100+SX.get())/100,OK=()=>X()>=MN()-1e-9&&X()<=MX()+1e-9;
+MIS.def(()=>[
+ ['Monte a ficha do eixo: nominal 35, de <b>+0,00</b> a <b>+0,02</b>, e a medida <b>34,95</b>.',()=>SN.get()==35&&SB.get()==0&&SC.get()==2&&SX.get()==-5,'34,95 &lt; 35,00: reprovado, 0,05 mm abaixo.',()=>'Faixa: '+vg(MN())+' a '+vg(MX())+'; peça: '+vg(X())+'.'],
+ ['Com a mesma ficha, leve a peça para o <b>meio da faixa</b>.',()=>SN.get()==35&&SB.get()==0&&SC.get()==2&&SX.get()==1,'35,01: o alvo do Seu Ademir.',()=>'Peça: '+vg(X())+'.'],
+ ['Ponha a peça <b>no limite de cima</b>. Ainda é aprovada?',()=>SN.get()==35&&SB.get()==0&&SC.get()==2&&SX.get()==2,'35,02 é o máximo: aprovada, por um triz.',()=>'Peça: '+vg(X())+'.']]);
+function draw(){const W=340,H=200;let s=RC(0,0,W,H,'#fff','rx="10"');const n=SN.get(),x0=20,x1=320,y=110,XX=c=>x0+(c+15)/30*(x1-x0);
+ s+=RC(XX(Math.min(SB.get(),SC.get())),y-12,Math.max(3,XX(Math.max(SB.get(),SC.get()))-XX(Math.min(SB.get(),SC.get()))),24,'#2E7D4F','opacity="0.45"');
+ s+=LN(x0,y,x1,y,NAVY,2);for(let c=-15;c<=15;c++){const xx=XX(c);s+=LN(xx,y-(c%5?5:9),xx,y+(c%5?5:9),NAVY,1);if(c%5==0)s+=TX(xx,y+26,vg((n*100+c)/100),{fs:9,c:'#6B7280'});}
+ const ok=OK(),xp=XX(SX.get());s+=CIR(xp,y,8,ok?'#2E7D4F':'#D9452F')+TX(xp,y-20,vg(X()),{fs:13,c:ok?'#2E7D4F':'#D9452F'});
+ s+=TX(170,40,ok?'APROVADA':'REPROVADA',{fs:18,c:ok?'#2E7D4F':'#D9452F'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(MN())+' mm';$('k2').textContent=vg(MX())+' mm';$('k3').textContent=ok?'aprovada':'reprovada';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
