@@ -131,5 +131,51 @@ const ROB_LIV = (() => {
         },
       },
     },
+    rob_a3: {
+      T: ['Variáveis: o robô que conta', 'E, ou, não: juntando perguntas', 'Labirintos', 'O robô que sorteia', 'O robô cientista', 'Projeto: o robô de resgate'],
+      G: {
+        1: () => {
+          const t = R(0, 1);
+          if (t == 0) { const a = R(0, 9), ops = Array.from({ length: R(3, 5) }, () => P([1, 2, 3, -1, -2])); let v = a, ps = [`começa em ${a}`];
+            for (const o of ops) { ps.push(`${v} ${o > 0 ? '+' : '−'} ${Math.abs(o)} = ${v + o}`); v += o; }
+            return { q: `A variável <b>pontos</b> começa em ${a}. O programa faz, em ordem: ${ops.map(o => `alterar pontos por ${o}`.replace('-', '−')).join('; ')}. Quanto vale pontos no fim?`, a: v, neg: true, exp: ps.join('; ') + '.' }; }
+          const v = P([9, 12, 15, 18]), tt = R(2, 12);
+          return { q: `O robô anda ${v} cm por segundo: d = ${v} × t. Em ${v} × t = <b>${v * tt}</b>, quanto vale a incógnita t?`, a: tt, exp: `${v} × ${tt} = ${v * tt}, então t = ${tt}.` };
+        },
+        2: () => {
+          const a = R(0, 1) == 1, b = R(0, 1) == 1, op = P(['e', 'ou', 'não A', 'não B']);
+          const r = op == 'e' ? a && b : op == 'ou' ? a || b : op == 'não A' ? !a : !b, VF = x => x ? 'V' : 'F';
+          const q = op == 'e' ? 'A e B' : op == 'ou' ? 'A ou B' : op;
+          return { q: `A = <b>${VF(a)}</b> e B = <b>${VF(b)}</b>. Quanto vale <b>${q}</b>?`, opts: ['V', 'F'], a: VF(r), exp: op == 'e' ? '"e" só é V quando as duas partes são V.' : op == 'ou' ? '"ou" é V quando pelo menos uma parte é V.' : '"não" inverte: V vira F e F vira V.' };
+        },
+        3: () => {
+          const D = ['norte', 'leste', 'sul', 'oeste'], ini = R(0, 3), gs = Array.from({ length: R(2, 5) }, () => P(['D', 'E']));
+          let k = ini; for (const g of gs) k = (k + (g == 'D' ? 1 : 3)) % 4;
+          return { q: `O robô está virado para o <b>${D[ini]}</b> e faz os giros <b>${gs.join(', ')}</b> (D = 90° à direita, E = 90° à esquerda). Para onde fica virado?`, opts: D, a: D[k], exp: `Cada D anda uma posição em norte → leste → sul → oeste; cada E volta uma. Resultado: ${D[k]}.` };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const n = P([4, 5, 8, 10, 20]), f = R(1, n - 1);
+            return { q: `O robô sorteia um número inteiro de 1 a ${n}. Qual a probabilidade, em porcentagem, de sair um número de 1 a ${f}?`, a: 100 * f / n, exp: `${f} favoráveis em ${n} possíveis: ${f}/${n} = ${(f / n).toString().replace('.', ',')} = ${100 * f / n}%.` }; }
+          const a = R(10, 80), b = a + R(10, 100);
+          return { q: `Quantos números inteiros existem no sorteio de <b>${a}</b> a <b>${b}</b> (os dois extremos contam)?`, a: b - a + 1, exp: `${b} − ${a} + 1 = ${b - a + 1}.` };
+        },
+        5: () => {
+          const n = R(4, 6), m = R(20, 60);
+          let v = Array.from({ length: n - 1 }, () => m + R(-4, 4)); v.push(n * m - v.reduce((x, y) => x + y, 0));
+          if (Math.abs(v[n - 1] - m) > 6) v[n - 1] = m, v[0] = n * m - v.slice(1).reduce((x, y) => x + y, 0);
+          v = E(v); const t = R(0, 1);
+          if (t == 0) return { q: `Um sensor mediu: <b>${v.join(', ')}</b> cm. Qual a média?`, a: m, exp: `Soma: ${v.join(' + ')} = ${n * m}. Média: ${n * m} ÷ ${n} = ${m} cm.` };
+          return { q: `Um sensor mediu: <b>${v.join(', ')}</b> cm. Qual a amplitude?`, a: Math.max(...v) - Math.min(...v), exp: `Maior menos menor: ${Math.max(...v)} − ${Math.min(...v)} = ${Math.max(...v) - Math.min(...v)} cm.` };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const a = R(3, 10) * 10, b = R(1, 10) * 10, m = (a + b) / 2;
+            return { q: `Rodas a <b>${a}%</b> e <b>${b}%</b>. Qual a velocidade média do centro, em cm/s? (100% = 30 cm/s)`, a: m * 0.3, tol: 0.01, exp: `Média das rodas: (${a} + ${b}) ÷ 2 = ${m}%. 10% = 3 cm/s, então ${m}% = ${(m / 10).toString().replace('.', ',')} × 3 = ${(m * 0.3).toFixed(1).replace('.', ',').replace(',0', '')} cm/s.` }; }
+          const v = P([15, 18, 12]), s = R(5, 20);
+          return { q: `O robô de resgate anda a <b>${v} cm/s</b>. Quantos cm anda em <b>${s} s</b>?`, a: v * s, exp: `${s} × ${v} = ${v * s} cm.` };
+        },
+      },
+    },
   };
 })();

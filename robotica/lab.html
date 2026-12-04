@@ -81,6 +81,8 @@ footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
       <div><small>Cor embaixo</small><span id="sCor">–</span></div>
       <div><small>Para-choque</small><span id="sToq">–</span></div>
       <div><small>Giroscópio</small><span id="sGiro">–</span></div>
+      <div><small>Tempo</small><span id="sTempo">0,0 s</span></div>
+      <div style="grid-column:span 2"><small>Variáveis</small><span id="sVar" style="white-space:normal;font-size:15px">–</span></div>
     </div>
   </section>
 </main>
@@ -188,6 +190,32 @@ const MISSOES=[
   ini:xmlIni(`<block type="rob_sempre"><statement name="DO">${mot(50,50)}</statement></block>`),
   passo(s){s.lim=s.lim||[];this.suj.forEach((p,i)=>{if(Math.hypot(s.x-p[0],s.y-p[1])<11)s.lim[i]=1});return this.suj.every((p,i)=>s.lim[i])},
   desenha(c,s){this.suj.forEach((p,i)=>{if((s.lim||[])[i])return;c.fillStyle='#8d6e63';for(const [dx,dy,r] of [[0,0,2.6],[2.6,1.4,1.6],[-2.2,1.8,1.4],[1,-2.4,1.3]]){c.beginPath();c.arc(p[0]+dx,p[1]+dy,r,0,7);c.fill()}})}},
+ {id:'contador',g:'Livro 3',nome:'Pare na 4ª faixa',x:20,y:70,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> há 5 faixas pretas iguais no chão. Pare o robô em cima da <strong>4ª faixa</strong>. Use uma variável para contar as faixas.',
+  dica:'Cada faixa é um “preto” seguido de um “branco”. Conte com uma variável: some 1 cada vez que o sensor de cor encontra o preto.',
+  piso(c){c.fillStyle='#1e1e1e';[50,80,110,140,170].forEach(x=>c.fillRect(x,25,6,90))},
+  ini:xmlIni(mot(30,30,`<block type="rob_esperar_ate"><value name="C"><block type="rob_cor"><field name="C">preto</field></block></value><next><block type="rob_parar"></block></next></block>`)),
+  fim(s){return s.cor==='preto'&&s.x>137&&s.x<149}},
+ {id:'cruzamento',g:'Livro 3',nome:'Pare no cruzamento',x:20,y:70,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> ande sobre a linha e pare no <strong>cruzamento</strong>, onde a linha atravessa a pista de cima a baixo. Cuidado com os tracinhos que saem de um lado só.',
+  dica:'No cruzamento, os DOIS sensores de linha veem preto ao mesmo tempo. Nos tracinhos, só um. Procure o bloco “e” na paleta Lógica.',
+  piso(c){c.fillStyle='#1e1e1e';c.fillRect(0,68.5,200,3);c.fillRect(55,60,7,9);c.fillRect(95,71,7,9);c.fillRect(150,20,6,100)},
+  ini:xmlIni(mot(30,30,`<block type="rob_esperar_ate"><value name="C"><block type="rob_linha"><field name="L">E</field></block></value><next><block type="rob_parar"></block></next></block>`)),
+  fim(s){return s.lE&&s.lD}},
+ {id:'aleatorio',g:'Livro 3',nome:'Aspirador que sorteia',x:30,y:70,a:0,paredes:[],
+  suj:[[100,70],[70,45],[135,95],[60,100],[150,45]],
+  txt:'<strong>Missão:</strong> agora as sujeiras estão no <strong>meio da sala</strong>. Girando sempre 90°, o aspirador só passa pela borda. Faça ele sortear o giro.',
+  dica:'Troque o 90 do bloco girar por um número inteiro aleatório entre 90 e 180 (paleta Matemática). Use a velocidade 4× para ver mais depressa.',
+  piso(){},
+  ini:xmlIni(`<block type="rob_sempre"><statement name="DO"><block type="controls_if"><mutation else="1"></mutation><value name="IF0"><block type="logic_operation"><field name="OP">OR</field><value name="A"><block type="logic_compare"><field name="OP">LT</field><value name="A"><block type="rob_distancia"></block></value><value name="B">${num(15)}</value></block></value><value name="B"><block type="rob_toque"></block></value></block></value><statement name="DO0">${girar('R',90)}</statement><statement name="ELSE">${mot(50,50)}</statement></block></statement></block>`),
+  passo(s){s.lim=s.lim||[];this.suj.forEach((p,i)=>{if(Math.hypot(s.x-p[0],s.y-p[1])<11)s.lim[i]=1});return this.suj.every((p,i)=>s.lim[i])},
+  desenha(c,s){this.suj.forEach((p,i)=>{if((s.lim||[])[i])return;c.fillStyle='#8d6e63';for(const [dx,dy,r] of [[0,0,2.6],[2.6,1.4,1.6],[-2.2,1.8,1.4],[1,-2.4,1.3]]){c.beginPath();c.arc(p[0]+dx,p[1]+dy,r,0,7);c.fill()}})}},
+ {id:'resgate',g:'Livro 3',nome:'O robô de resgate',x:100,y:117,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> siga a linha até a <strong>área de resgate verde</strong> e pare lá dentro.',
+  dica:'O programa segue a linha para sempre. Troque o “repetir para sempre” por “repetir até” (paleta Controle) com a pergunta “cor embaixo é verde”, e pare os motores depois.',
+  piso(c){c.lineWidth=2.5;c.strokeStyle='#1e1e1e';oval(c,30,25,140,90,38);c.stroke();c.fillStyle='#43a047';c.fillRect(16,56,28,28)},
+  ini:xmlIni(`<block type="rob_sempre"><statement name="DO"><block type="controls_if"><mutation else="1"></mutation><value name="IF0"><block type="rob_linha"><field name="L">E</field></block></value><statement name="DO0">${mot(80,30)}</statement><statement name="ELSE">${mot(30,80)}</statement></block></statement></block>`),
+  fim(s){return s.cor==='verde'}},
  {id:'labirinto',g:'Desafios',nome:'Saia do labirinto',x:25,y:120,a:-90,paredes:[[48,35,4,105],[98,0,4,95],[148,35,4,105]],
   txt:'<strong>Missão:</strong> leve o robô até a <strong>área verde</strong>, sem bater nas paredes. Cada quadradinho do chão mede 10 cm.',
   dica:'Conte os quadradinhos antes de programar: quantos centímetros até a primeira curva? Para que lado ele vira?',
@@ -233,7 +261,7 @@ function fisica(dt){
   S.giro+=w*dt*180/Math.PI;S.t=nt;S.tempo+=dt;sensores();
   if(M.passo&&!venceu&&M.passo(S))vitoria();
 }
-function vitoria(){venceu=true;document.getElementById('ok').classList.add('on')}
+function vitoria(){S.tempoV=S.tempo;venceu=true;document.getElementById('ok').classList.add('on')}
 
 /* ---------- desenho ---------- */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
@@ -257,7 +285,7 @@ function desenha(){
   const p=pts();for(const [q,on] of [[p.E,S.lE],[p.D,S.lD]]){cx.fillStyle=on?'#43a047':'#ffffff';cx.strokeStyle='#0E2354';cx.lineWidth=.5;cx.beginPath();cx.arc(q[0],q[1],1.1,0,7);cx.fill();cx.stroke()}
   if(S.pen){cx.fillStyle=S.penCor;cx.beginPath();cx.arc(S.x,S.y,1,0,7);cx.fill()}
   const $=(i,v)=>document.getElementById(i).textContent=v;
-  $('sDist',S.dist>=200?'> 200 cm':S.dist+' cm');$('sLE',S.lE?'preto':'branco');$('sLD',S.lD?'preto':'branco');$('sCor',NOMECOR[S.cor]);$('sToq',S.toque?'tocou!':'livre');$('sGiro',Math.round(S.giro)+'°');
+  $('sDist',S.dist>=200?'> 200 cm':S.dist+' cm');$('sLE',S.lE?'preto':'branco');$('sLD',S.lD?'preto':'branco');$('sCor',NOMECOR[S.cor]);$('sToq',S.toque?'tocou!':'livre');$('sGiro',Math.round(S.giro)+'°');$('sTempo',S.tempo.toFixed(1).replace('.',',')+' s');$('sVar',Object.keys(vars).length?Object.entries(vars).map(([k,v])=>`${(ws.getVariableMap?ws.getVariableMap().getVariableById(k):null)?.name||k} = ${Math.round(v*100)/100}`).join('  ·  '):'–');
 }
 new ResizeObserver(()=>{desenha();if(ws)Blockly.svgResize(ws)}).observe(cv);
 
@@ -374,7 +402,7 @@ async function executa(passo){
   try{if(h)await seq(h.getNextBlock());S.vl=S.vr=0;for(let i=0;i<20;i++)await tick()}catch(e){if(e!==PARE){console.error(e);msg='Erro no programa'}else msg='Parado'}
   ws.highlightBlock(null);rodando=false;libera=null;bRun.disabled=false;bStop.disabled=true;bStep.disabled=false;bStep.textContent='Passo a passo';
   if(!venceu&&msg==='Programa terminou'&&M.fim&&M.fim(S))vitoria();
-  st(venceu?'Missão cumprida!':msg==='Programa terminou'&&(M.fim||M.passo)&&M.id!=='livre'?'Programa terminou. Ainda não foi desta vez: ajuste e tente de novo.':msg);desenha();
+  st(venceu?'Missão cumprida em '+(S.tempoV??S.tempo).toFixed(1).replace('.',',')+' s!':msg==='Programa terminou'&&(M.fim||M.passo)&&M.id!=='livre'?'Programa terminou. Ainda não foi desta vez: ajuste e tente de novo.':msg);desenha();
 }
 bRun.onclick=()=>executa(false);
 bStep.onclick=()=>rodando?libera&&libera():executa(true);
