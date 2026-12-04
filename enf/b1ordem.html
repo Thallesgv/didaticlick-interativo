@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A régua · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A régua</h1></header>
+<main>
+<div class="card"><h2>Ordem de grandeza: o erro de mil vezes</h2><p class="muted" style="margin-top:0">Escolha dois valores, cada um com o número e a unidade (arraste ou use − e +). Os dois aparecem na régua das potências de 10, em gramas, e a diferença de ordens é contada. Regra: cada ordem de grandeza é 10 vezes; mg e mcg ficam a 3 ordens.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Valor A</b><input type="range"><span></span></div><div class="sl" id="ua"><b>Unidade A</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Valor B</b><input type="range"><span></span></div><div class="sl" id="ub"><b>Unidade B</b><input type="range"><span></span></div><div class="kpi"><div>A em gramas<b id="k1"></b></div><div>B em gramas<b id="k2"></b></div><div class="o">Diferença de ordens<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3';
+const SUP=(b,e,r)=>b+'<tspan dy="-7" font-size="70%">'+e+'</tspan><tspan dy="7">'+(r||'')+'</tspan>';
+const HS=(b,e)=>b+'<sup>'+e+'</sup>';
+const MEN=e=>String(e).replace('-','−');
+const NC=v=>{if(v<=0)return [0,0];let e=Math.floor(Math.log10(v)+1e-9),m=v/Math.pow(10,e);m=Math.round(m*100)/100;if(m>=10){m/=10;e++;}return [m,e];};
+const EXT=v=>{const s=(Math.abs(v)>=1?fmt(Math.round(v*1e6)/1e6):v.toFixed(12).replace(/0+$/,'').replace('.',','));return s;};
+const NOMES={0:'um',1:'dez',2:'cem',3:'mil',4:'dez mil',5:'cem mil',6:'um milhão',7:'dez milhões',8:'cem milhões',9:'um bilhão'};
+const U=['g','mg','mcg','ng'];const f=()=>draw();const SA=SL('sa',1,999,1,50,f),UA=SL('ua',0,3,1,2,f,v=>U[v]),SB=SL('sb',1,999,1,50,f),UB=SL('ub',0,3,1,1,f,v=>U[v]);
+const GA=()=>SA.get()*Math.pow(10,-3*UA.get()),GB=()=>SB.get()*Math.pow(10,-3*UB.get());const OD=()=>Math.abs(NC(GA())[1]-NC(GB())[1]);
+MIS.def(()=>[
+ ['Ponha <b>50 mcg</b> (A) e <b>50 mg</b> (B) na régua.',()=>SA.get()==50&&UA.get()==2&&SB.get()==50&&UB.get()==1,'5 × 10⁻⁵ g e 5 × 10⁻² g: 3 ordens, mil vezes.',()=>'Agora: '+SA.get()+' '+U[UA.get()]+' e '+SB.get()+' '+U[UB.get()]+'.'],
+ ['Ache dois valores com <b>1 ordem</b> de diferença.',()=>OD()==1,'Ex.: 5 mg e 50 mg (vírgula uma casa fora).',()=>'Agora: '+OD()+' ordem(ns).'],
+ ['Ache dois valores com <b>6 ordens</b> de diferença.',()=>OD()==6,'Ex.: 1 g e 1 mcg: um milhão de vezes.',()=>'Agora: '+OD()+' ordem(ns).']]);
+function draw(){const W=340,H=210;let s=RC(0,0,W,H,'#fff','rx="10"');const x0=20,w=300,lo=-12,hi=3,px=e=>x0+w*(e-lo)/(hi-lo);
+ s+=LN(x0,120,x0+w,120,NAVY,2);for(let e=lo;e<=hi;e++){s+=LN(px(e),114,px(e),126,NAVY,1);if(e%3==0)s+=TX(px(e),144,SUP('10',MEN(e)),{fs:9});}
+ [[0,'1 g'],[-3,'1 mg'],[-6,'1 mcg'],[-9,'1 ng']].forEach(([e,t])=>s+=TX(px(e),162,t,{fs:9,c:CZ}));
+ const a=Math.log10(GA()),b=Math.log10(GB());s+=CIR(px(a),120,7,VERDE)+TX(px(a),100,'A',{fs:12,c:VERDE})+CIR(px(b),120,7,VERM)+TX(px(b),100,'B',{fs:12,c:VERM});
+ s+=LN(px(Math.min(a,b)),80,px(Math.max(a,b)),80,ORANGE,2)+TX((px(a)+px(b))/2,70,OD()+' ordem(ns) · cerca de '+fmt(Math.round(Math.pow(10,Math.abs(b-a))))+' vezes',{fs:11,c:ORANGE});
+ s+=TX(W/2,30,'cada risco: 10 vezes',{fs:11,c:CZ})+TX(W/2,192,'A: '+SA.get()+' '+U[UA.get()]+'    B: '+SB.get()+' '+U[UB.get()],{fs:12,c:NAVY});
+ const [ma,ea]=NC(GA()),[mb,eb]=NC(GB());
+ $('fig').innerHTML=SVG(W,H,s);$('k1').innerHTML=fmt(ma)+' × '+HS('10',MEN(ea))+' g';$('k2').innerHTML=fmt(mb)+' × '+HS('10',MEN(eb))+' g';$('k3').textContent=OD();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
