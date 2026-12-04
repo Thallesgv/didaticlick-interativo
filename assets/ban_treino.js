@@ -143,7 +143,7 @@ const BAN_LIV = (() => {
       },
     },
     ban4: {
-      T: ['A pista e os pontos', 'Seguir a linha suave', 'Cruzamentos e marcas verdes', 'A falha e a rampa', 'O obstáculo', 'Projeto: a prova completa'],
+      T: ['A pista e os pontos', 'Seguir a linha suave', 'Cruzamentos e marcas verdes', 'A falha e a rampa', 'O obstáculo', 'Projeto: a prova completa', 'A sala de resgate'],
       G: {
         1: () => {
           const t = R(0, 1);
@@ -177,7 +177,14 @@ const BAN_LIV = (() => {
           if (t == 0) { const n = R(8, 15), a = R(3, n), p = P([15, 20, 30]); return { q: `Um trecho de <b>${p} pontos</b> deu certo ${a} vezes em ${n}. Quantos pontos esperados? (2 casas)`, a: a / n * p, tol: 0.011, exp: `Frequência: ${a} ÷ ${n} ≈ ${F(a / n, 3)}. ${F(a / n, 3)} × ${p} ≈ ${F(a / n * p)}.` }; }
           const n = R(8, 12), a = R(3, n), p = 15, a2 = Math.min(n, a + R(1, 3)); return { q: `A falha (${p} pontos) passou de ${a} para ${a2} acertos em ${n}. Quantos pontos esperados a mais? (2 casas)`, a: (a2 - a) / n * p, tol: 0.011, exp: `${a2} ÷ ${n} × ${p} − ${a} ÷ ${n} × ${p} = (${a2} − ${a}) ÷ ${n} × ${p} ≈ ${F((a2 - a) / n * p)}.` };
         },
-      },
+         7: () => {
+          const t = R(0, 2);
+          if (t == 0) { const f = R(0, 14), c = Math.max(0, 60 - 5 * f); return { q: `Na OBR, a chegada vale 60 − 5 × (falhas). Quanto vale com <b>${f} falhas</b>? (nunca negativa)`, a: c, exp: `60 − 5 × ${f} = ${60 - 5 * f}${60 - 5 * f < 0 ? ' → não pode ser negativa: 0' : ''}.` }; }
+          if (t == 1) { const b = R(10, 40) * 5, n = R(1, 3); let v = b; const st = []; for (let k = 0; k < n; k++) { const nv = v * 1.3; st.push(`${F(v, 2)} × 1,3 = ${F(nv, 2)}`); v = nv; } const fin = Math.ceil(v - 1e-9);
+            return { q: `Trajeto + chegada = <b>${b}</b>. O robô levou <b>${n}</b> vítima(s) para a área certa (× 1,3 cada). Pontuação final, arredondada para cima?`, a: fin, exp: st.join('; ') + `. Para cima: ${fin}.` }; }
+          const s1 = R(20, 60), b1 = R(70, 120); return { q: `O sensor lê <b>${s1}</b> na fita prateada e <b>${b1}</b> no branco. Qual o limiar (média)? (1 casa)`, a: (s1 + b1) / 2, tol: 0.06, exp: `(${s1} + ${b1}) ÷ 2 = ${F((s1 + b1) / 2, 1)}.` };
+        },
+     },
     },
     ban5: {
       N: 'Seção',

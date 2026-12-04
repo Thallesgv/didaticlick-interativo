@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A sala de resgate da OBR · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica na Bancada</div><h1>A sala de resgate da OBR</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Na prova de Resgate da OBR, a pista termina numa sala com <b>2 vítimas vivas</b> (prateadas) e <b>1 morta</b> (preta). Cada vítima levada para a área certa multiplica a pontuação por <b>1,3</b>; na área trocada, por <b>1,1</b>. Escolha onde cada vítima termina e veja a conta. Regras do manual de 2026: confira sempre a versão do ano.</p>
+<div class="duas">
+<label>Pontos do trajeto (perigos e ladrilhos): <b id="lt"></b><input type="range" id="t" min="0" max="300" step="5" value="120"></label>
+<label>Falhas de progresso: <b id="lf"></b><input type="range" id="f" min="0" max="14" step="1" value="2"></label>
+</div>
+<div id="vit" style="display:grid;gap:6px;margin:8px 0"></div>
+<canvas id="cv" width="800" height="330"></canvas>
+<div class="read"><div>chegada<b id="rC"></b></div><div>multiplicador<b id="rM"></b></div><div>pontuação final<b id="rF"></b></div></div>
+<div id="passos" style="margin-top:8px"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Quanto vale resgatar as 3 vítimas certas com 100 pontos de trajeto? E só 1?</li><li>Levar a vítima para a área trocada ainda vale a pena? Quanto?</li><li>Cada falha tira 5 pontos da chegada. A partir de quantas falhas a chegada vale zero?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const V=[{n:'viva 1',viva:true,a:'s'},{n:'viva 2',viva:true,a:'s'},{n:'morta',viva:false,a:'s'}];
+const NA={s:'fica na sala',g:'área verde',r:'área vermelha'};
+function botoes(){$('vit').innerHTML=V.map((v,i)=>'<div class="tg" data-i="'+i+'"><span style="min-width:110px;display:inline-block;font-weight:600">Vítima '+v.n+'</span>'+['s','g','r'].map(a=>'<button data-a="'+a+'" class="'+(v.a==a?'on':'')+'">'+NA[a]+'</button>').join('')+'</div>').join('');
+ document.querySelectorAll('#vit .tg').forEach(d=>d.querySelectorAll('button').forEach(b=>b.onclick=()=>{V[+d.dataset.i].a=b.dataset.a;botoes();draw();}));}
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){const T=+$('t').value,F=+$('f').value;$('lt').textContent=T;$('lf').textContent=F;
+ const ch=Math.max(0,60-5*F),base=T+ch;let m=1,ps=[];
+ ps.push('Chegada: 60 − 5 × '+F+' = '+(60-5*F)+(60-5*F<0?' → não pode ser negativa: <b>0</b>':' → <b>'+ch+' pontos</b>')+'.');
+ ps.push('Trajeto + chegada: '+T+' + '+ch+' = <b>'+base+'</b>.');
+ const fat=[];V.forEach(v=>{if(v.a=='s')return;const certo=(v.viva&&v.a=='g')||(!v.viva&&v.a=='r');fat.push(certo?1.3:1.1);});
+ let val=base;fat.forEach(k=>{const nv=val*k;ps.push(fmt(val,2)+' × '+fmt(k,1)+' = '+fmt(nv,2));val=nv;m*=k;});
+ if(!fat.length)ps.push('Nenhuma vítima resgatada: o multiplicador é 1.');
+ const fin=Math.ceil(val-1e-9);ps.push('Arredondando para cima: <b>'+fin+' pontos</b>.');
+ $('rC').textContent=ch;$('rM').textContent='× '+fmt(m,3);$('rF').textContent=fin;$('passos').innerHTML=ps.map(p=>'<div class="msg info" style="margin:4px 0">'+p+'</div>').join('');
+ c.clearRect(0,0,800,330);c.fillStyle='#FAFAF7';c.fillRect(0,0,800,330);const K=3.2,x0=200,y0=20,W=120*K,H=90*K;
+ c.fillStyle='#F4F6FA';c.fillRect(x0,y0,W,H);c.strokeStyle='#D5DAE3';c.lineWidth=1;for(let i=1;i<4;i++){c.beginPath();c.moveTo(x0+i*30*K,y0);c.lineTo(x0+i*30*K,y0+H);c.stroke();}
+ for(let j=1;j<3;j++){c.beginPath();c.moveTo(x0,y0+j*30*K);c.lineTo(x0+W,y0+j*30*K);c.stroke();}
+ c.fillStyle='#1C9C8C';c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+30*K,y0);c.lineTo(x0,y0+30*K);c.fill();
+ c.fillStyle='#E53935';c.beginPath();c.moveTo(x0+W,y0);c.lineTo(x0+W-30*K,y0);c.lineTo(x0+W,y0+30*K);c.fill();
+ c.strokeStyle='#0E2354';c.lineWidth=5;c.strokeRect(x0,y0,W,H);c.fillStyle='#AEB6C1';c.fillRect(x0+45*K,y0+H-3,30*K,8);
+ c.font='600 13px Poppins';c.textAlign='right';c.fillStyle='#1C9C8C';c.fillText('área verde',x0-10,y0+20);c.textAlign='left';c.fillStyle='#E53935';c.fillText('área vermelha',x0+W+10,y0+20);c.fillStyle='#6B7280';c.textAlign='center';c.fillText('entrada',x0+60*K,y0+H-12);
+ const pos={s:[[35,50],[80,62],[60,40]],g:[[7,8],[15,7],[8,16]],r:[[113,8],[105,7],[112,16]]};
+ V.forEach((v,i)=>{const p=pos[v.a][i];c.fillStyle=v.viva?'#AEB6C1':'#1F2937';c.strokeStyle='#0E2354';c.lineWidth=1.5;c.beginPath();c.arc(x0+p[0]*K,y0+p[1]*K,2.5*K*1.4,0,7);c.fill();c.stroke();});
+ c.fillStyle='#6B7280';c.font='12px Poppins';c.textAlign='left';c.fillText('sala de 120 cm × 90 cm; vítimas de 4 a 5 cm (desenhadas maiores)',20,322);}
+['t','f'].forEach(k=>$(k).oninput=draw);botoes();draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
