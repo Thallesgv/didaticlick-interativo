@@ -222,5 +222,95 @@ const ORI_LIV = (() => {
         },
       },
     },
+    ori_a4: {
+      N: 'Seção',
+      T: ['Ligue o passo ao desenho', 'Complete o fluxograma', 'Corrija o algoritmo', 'Do diagrama ao fluxograma', 'Do fluxograma ao modelo', 'Desafios da turma'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const [nome, ps] = P(ALG), L = 'ABCD', emb = E(ps), k = R(0, 3);
+            const lista = emb.map((p, i) => `${L[i]}: ${p}`).join('; ');
+            return { q: `Os desenhos do algoritmo para <b>${nome}</b> foram embaralhados. ${lista}. Que letra é o passo <b>${k + 1}</b>?`, opts: [...L], a: L[emb.indexOf(ps[k])],
+              exp: `A ordem certa é ${ps.join(' → ')}. O passo ${k + 1} é "${ps[k]}", que está na letra ${L[emb.indexOf(ps[k])]}.` };
+          }
+          if (t == 1) { const n = R(3, 6); return { q: `Uma cartela tem <b>${n}</b> desenhos embaralhados. De quantas ordens diferentes eles podem estar?`, a: fat(n), exp: `${[...Array(n).keys()].map(i => n - i).join(' × ')} = ${fmt(fat(n))}. Só uma delas é a certa.` }; }
+          const n = R(4, 9), k = R(2, n);
+          return { q: `Um diagrama tem <b>${n}</b> desenhos: o primeiro é o papel inteiro e cada um dos outros mostra o resultado de uma dobra. O desenho <b>${k}</b> mostra o papel depois de quantas dobras?`, a: k - 1,
+            exp: `O desenho 1 tem 0 dobras; cada desenho seguinte soma uma. Desenho ${k}: ${k} − 1 = ${k - 1} dobras.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const it = P([['"Está chovendo?"', 'losango'], ['"Dobre ao meio"', 'retângulo'], ['"Escreva: par"', 'paralelogramo'], ['"FIM"', 'terminal'], ['"c ← c + 1"', 'retângulo'], ['"c < 4?"', 'losango'], ['"Leia o número n"', 'paralelogramo'], ['"INÍCIO"', 'terminal']]);
+            return { q: `Um quadro vazio do fluxograma deve receber <b>${it[0]}</b>. Que forma ele tem?`, opts: ['terminal', 'retângulo', 'paralelogramo', 'losango'], a: it[1], exp: 'Terminal: início e fim. Retângulo: ação. Paralelogramo: entrada ou saída. Losango: pergunta.' };
+          }
+          if (t == 1) {
+            const L = R(2, 9);
+            return { q: `Num laço, c começa em 0, o corpo faz c ← c + 1, e o losango vazio deve fazer o laço dar <b>${L}</b> voltas. Que número vai em "c < __?"`, a: L,
+              exp: `c vale 1, 2, ..., ${L}. Quando c = ${L}, "${L} < ${L}?" responde não e o laço para: ${L} voltas.` };
+          }
+          const n = R(2, 9), r = n % 2;
+          return { q: `No fluxograma do par ou ímpar, o quadro vazio do caminho "não" ficou em branco. Se n = <b>${n}</b>, o algoritmo passa por ele?`, opts: ['sim', 'não'], a: r ? 'sim' : 'não',
+            exp: `${n} ÷ 2 deixa resto ${r}. ${r ? 'O resto não é 0, então segue pelo "não" e passa pelo quadro (que deveria dizer "Escreva: ímpar").' : 'O resto é 0, então segue pelo "sim" e não passa pelo quadro.'}` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const L = R(2, 6), d = P([-1, 1]);
+            return { q: `Para dar <b>${L}</b> voltas (c começa em 0 e c ← c + 1 a cada volta), alguém escreveu o losango "c < ${L + d}?". Quantas voltas o laço dá de verdade?`, a: L + d,
+              exp: `Com "c < ${L + d}?", o laço para quando c = ${L + d}: ${L + d} voltas. ${d > 0 ? 'Uma a mais' : 'Uma a menos'} do que o pedido. O certo é "c < ${L}?".` };
+          }
+          if (t == 1) {
+            const it = P([['o laço não tem "c ← c + 1"', 'o laço nunca para'], ['o losango tem só uma saída', 'a decisão não tem os dois caminhos'], ['o algoritmo não tem FIM', 'não se sabe quando termina'], ['a seta do "sim" volta para antes de "c ← 0"', 'o contador é zerado a cada volta']]);
+            return { q: `Num fluxograma, <b>${it[0]}</b>. Que problema isso causa?`, opts: E(['o laço nunca para', 'a decisão não tem os dois caminhos', 'não se sabe quando termina', 'o contador é zerado a cada volta']), a: it[1], exp: `Quando ${it[0]}, ${it[1]}.` };
+          }
+          const n = R(6, 14), c = R(2, n - 2);
+          return { q: `Testando um algoritmo de <b>${n}</b> passos, o modelo estava certo depois do passo ${c} e errado depois do passo ${c + 1}. Qual passo precisa ser consertado?`, a: c + 1, exp: `O erro aparece logo no passo seguinte ao último certo: passo ${c + 1}.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = P(MOD); return { q: `O diagrama do <b>${m[0]}</b> tem ${m[1]} passos. No fluxograma, com INÍCIO, entrada, um retângulo por passo, saída e FIM, quantas formas há?`, a: m[1] + 4, exp: `1 + 1 + ${m[1]} + 1 + 1 = ${m[1] + 4}.` }; }
+          if (t == 1) {
+            const v = R(2, 6), k = R(1, 3);
+            return { q: `Um diagrama mostra a mesma dobra em <b>${v}</b> cantos, com ${k} desenho(s) por canto. Escrito como laço, quantos retângulos o corpo do laço tem?`, a: k,
+              exp: `O laço escreve o corpo uma vez só (${k} ação(ões)) e repete ${v} vezes. O diagrama precisava de ${v} × ${k} = ${v * k} desenhos.` };
+          }
+          const it = P([['linha tracejada com seta', 'retângulo'], ['"repita nos 4 cantos"', 'losango'], ['"se o lado de cor estiver para cima"', 'losango'], ['o modelo pronto', 'paralelogramo'], ['o quadrado de papel do começo', 'paralelogramo']]);
+          return { q: `Passando o diagrama para fluxograma, <b>${it[0]}</b> vira que forma?`, opts: ['retângulo', 'paralelogramo', 'losango'], a: it[1], exp: 'Cada dobra vira um retângulo; entrada e saída, paralelogramo; pergunta e repetição pedem um losango.' };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) {
+            const b = P(['gato', 'cachorro', 'raposa']);
+            const r = { gato: ['não', 'não'], cachorro: ['não', 'sim'], raposa: ['sim', '—'] }[b];
+            const per = R(0, 1);
+            if (b == 'raposa' && per == 1) return { q: `No fluxograma "Gato, cachorro ou raposa?", quem escolheu <b>raposa</b> chega a responder "É cachorro?"?`, opts: ['sim', 'não'], a: 'não', exp: 'A primeira pergunta é "É raposa?". Com sim, o caminho vai direto para as orelhas de raposa e pula a segunda pergunta.' };
+            const pq = per == 0 ? 'É raposa?' : 'É cachorro?';
+            return { q: `No fluxograma "Gato, cachorro ou raposa?", quem quer um <b>${b}</b> responde o quê em "${pq}"?`, opts: ['sim', 'não'], a: r[per],
+              exp: 'Raposa: sim na primeira. Cachorro: não, depois sim. Gato: não e não.' };
+          }
+          if (t == 1) {
+            const p = R(2, 4);
+            return { q: `Um fluxograma tem <b>${p}</b> perguntas de sim ou não em cadeia, e cada "sim" leva a um modelo diferente. Quantos modelos ele pode dar?`, a: p + 1,
+              exp: `Cada pergunta tem um modelo no "sim"; o último "não" dá mais um. ${p} + 1 = ${p + 1}.` };
+          }
+          const n = R(3, 9);
+          return { q: `No jogo do come-come, n começa em <b>${n}</b> e a cada movimento n ← n − 1. Quantas vezes o losango "n > 0?" responde sim?`, a: n,
+            exp: `n vale ${[...Array(n).keys()].map(i => n - 1 - i).join(', ')} depois de cada movimento. Responde sim enquanto n > 0: ${n} vezes (a última resposta, com n = 0, é não).` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(15, 35), m = P(MOD); return { q: `Cada um dos <b>${a}</b> alunos faz um <b>${m[0]}</b> seguindo o fluxograma. Quantas dobras a turma faz?`, a: a * m[1], exp: `${m[1]} passos × ${a} alunos = ${a * m[1]}.` }; }
+          if (t == 1) {
+            const g = R(3, 8), v = R(2, 4);
+            return { q: `Um laço de fora passa por <b>${g}</b> grupos e, em cada grupo, um laço de dentro faz <b>${v}</b> modelos. Quantos modelos ao todo?`, a: g * v, exp: `${g} × ${v} = ${g * v}.` };
+          }
+          const n = R(12, 36), k = P([2, 3, 4, 6].filter(x => n % x == 0).concat([2]));
+          return { q: `A turma tem <b>${n}</b> alunos. Um fluxograma divide a turma em grupos de <b>${k}</b>, repetindo até não sobrar ninguém. Quantas voltas o laço dá?`, a: Math.ceil(n / k),
+            exp: n % k == 0 ? `${n} ÷ ${k} = ${n / k} grupos: ${n / k} voltas.` : `${n} ÷ ${k} = ${Math.floor(n / k)}, com resto ${n % k}: o último grupo fica menor. ${Math.ceil(n / k)} voltas.` };
+        },
+      },
+    },
   };
 })();
