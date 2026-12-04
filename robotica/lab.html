@@ -47,6 +47,12 @@ button:focus-visible,select:focus-visible{outline:3px solid #7fb2ff;outline-offs
 #cod.on{display:block}
 #ardBox{display:none}#ardBox.on{display:block}#ard{margin:0;padding:12px 14px;background:#10182F;color:#E6F1FF;font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:340px}
 .st{font-size:13px;color:var(--mut);font-weight:500}
+.graf{display:none;border-top:1px solid var(--line);padding:8px 12px 12px}
+.graf.on{display:block}
+.graf .gt{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;color:var(--nav);font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+.graf select{min-height:36px;font-size:13px}
+#gcv{width:100%;height:190px;display:block}
+#modo{min-height:34px;padding:0 8px;font-size:13px;display:none}
 footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.arena{order:-1}#blk{height:60vh}.missao{grid-template-columns:1fr}#dica{grid-column:1}}
 @media(prefers-reduced-motion:reduce){#ok{transition:none}}
@@ -61,7 +67,7 @@ footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
 </section>
 <main>
   <section class="painel">
-    <div class="tit">Programa em blocos <span><button id="vt" style="min-height:34px;padding:0 12px;font-size:13px">Ver como texto</button> <button id="ga" style="min-height:34px;padding:0 12px;font-size:13px">Gerar código Arduino</button></span></div>
+    <div class="tit">Programa em blocos <span style="display:flex;gap:6px;flex-wrap:wrap"><select id="modo" aria-label="Tipo de texto"><option value="p">Pseudocódigo</option><option value="py">Python</option></select><button id="vt" style="min-height:34px;padding:0 12px;font-size:13px">Ver como texto</button><button id="ga" style="min-height:34px;padding:0 12px;font-size:13px">Gerar código Arduino</button></span></div>
     <div id="blk"></div>
     <pre id="cod"></pre>
     <div id="ardBox"><div class="tit" style="border-top:1px solid var(--line)">Código Arduino (.ino) <span><button id="aCopia" style="min-height:30px;padding:0 10px;font-size:13px">Copiar</button> <button id="aBaixa" style="min-height:30px;padding:0 10px;font-size:13px">Baixar .ino</button></span></div><pre id="ard"></pre></div>
@@ -74,6 +80,7 @@ footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
       <button id="bStep">Passo a passo</button>
       <button id="bStop" disabled>■ Parar</button>
       <button id="bReset">↺ Recomeçar</button>
+      <button id="bGraf">Gráfico</button>
       <select id="vel" aria-label="Velocidade da simulação"><option value="1">Velocidade 1×</option><option value="2">2×</option><option value="4">4×</option></select>
     </div>
     <div class="sens">
@@ -84,8 +91,11 @@ footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
       <div><small>Para-choque</small><span id="sToq">–</span></div>
       <div><small>Giroscópio</small><span id="sGiro">–</span></div>
       <div><small>Tempo</small><span id="sTempo">0,0 s</span></div>
-      <div style="grid-column:span 2"><small>Variáveis</small><span id="sVar" style="white-space:normal;font-size:15px">–</span></div>
+      <div><small>Posição (x, y)</small><span id="sPos">–</span></div>
+      <div><small>Velocidade</small><span id="sVel">0 cm/s</span></div>
+      <div style="grid-column:span 3"><small>Variáveis</small><span id="sVar" style="white-space:normal;font-size:15px">–</span></div>
     </div>
+    <div class="graf" id="graf"><div class="gt">Gráfico no tempo <select id="gsel" aria-label="Grandeza do gráfico"></select></div><canvas id="gcv"></canvas></div>
   </section>
 </main>
 <footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:#F78D33;font-weight:600;text-decoration:none">@didaticlick</a> · Blocos feitos com a biblioteca livre Blockly (licença Apache 2.0). Medidas da arena em centímetros: 200 × 140.</footer>
@@ -96,7 +106,7 @@ footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
 <script>
 Promise.race([Promise.all(['400','500','600','700'].map(w=>document.fonts.load(w+' 12px Poppins'))),new Promise(r=>setTimeout(r,2500))]).then(()=>{
 /* ---------- mundo ---------- */
-const W=200,H=140,PX=4,R=7,BASE=11,VMAX=30,DT=1/60;
+const W=200,H=140,PX=4,R=7,BASE=11,VMAX=30,DT=1/60,RODA=6;
 const PALETA={preto:[30,30,30],branco:[255,255,255],vermelho:[229,57,53],verde:[67,160,71],azul:[30,136,229],amarelo:[253,216,53]};
 const NOMECOR={preto:'preto',branco:'branco',vermelho:'vermelho',verde:'verde',azul:'azul',amarelo:'amarelo'};
 const floor=document.createElement('canvas');floor.width=W*PX;floor.height=H*PX;
@@ -218,6 +228,79 @@ const MISSOES=[
   piso(c){c.lineWidth=2.5;c.strokeStyle='#1e1e1e';oval(c,30,25,140,90,38);c.stroke();c.fillStyle='#43a047';c.fillRect(16,56,28,28)},
   ini:xmlIni(`<block type="rob_sempre"><statement name="DO"><block type="controls_if"><mutation else="1"></mutation><value name="IF0"><block type="rob_linha"><field name="L">E</field></block></value><statement name="DO0">${mot(80,30)}</statement><statement name="ELSE">${mot(30,80)}</statement></block></statement></block>`),
   fim(s){return s.cor==='verde'}},
+ {id:'pseudo',g:'Série B · Livro 1',nome:'Do texto aos blocos',x:20,y:110,a:0,paredes:[],eixos:true,
+  txt:'<strong>Missão:</strong> monte em blocos este pseudocódigo e leve o robô até a estrela: <strong>mover frente 60 cm · girar esquerda 90° · mover frente 50 cm · girar direita 90° · mover frente 70 cm</strong>.',
+  dica:'O programa já tem as duas primeiras linhas. Abra “Ver como texto” e compare, linha por linha, com o pseudocódigo da missão.',
+  piso(c){estrela(c,150,60,9)},
+  ini:xmlIni(mover('F',60,girar('L',90))),fim(s){return s.cor==='amarelo'}},
+ {id:'ponto',g:'Série B · Livro 1',nome:'Vá ao ponto (160, 100)',x:20,y:120,a:0,paredes:[],eixos:true,
+  txt:'<strong>Missão:</strong> o robô está no ponto <strong>(20, 20)</strong>, virado para o eixo x. Leve o centro dele até o ponto <strong>(160, 100)</strong>. Os números nas bordas são as coordenadas em centímetros.',
+  dica:'Quanto o x tem que aumentar? E o y? Ande primeiro na direção do eixo x, depois gire 90° para a esquerda e ande na direção do eixo y.',
+  piso(){},desenha(c){alvo(c,160,100)},
+  ini:xmlIni(`<block type="rob_caneta"><field name="P">DOWN</field><next>${mover('F',100)}</next></block>`),
+  fim(s){return Math.hypot(s.x-160,s.y-40)<5}},
+ {id:'diagonal',g:'Série B · Livro 1',nome:'O atalho em diagonal',x:20,y:120,a:0,paredes:[],eixos:true,
+  txt:'<strong>Missão:</strong> vá de <strong>(20, 20)</strong> até <strong>(140, 110)</strong> em <strong>linha reta</strong>, com a caneta abaixada: um giro e um movimento só.',
+  dica:'O x aumenta 120 e o y aumenta 90. O caminho reto é a hipotenusa de um triângulo retângulo de catetos 120 e 90. E o giro? Experimente valores entre 30° e 45°.',
+  piso(){},desenha(c){alvo(c,140,110);c.save();c.strokeStyle='#5b678566';c.lineWidth=.6;c.setLineDash([1.5,1.5]);c.beginPath();c.moveTo(20,120);c.lineTo(140,120);c.lineTo(140,30);c.stroke();c.restore()},
+  ini:xmlIni(`<block type="rob_caneta"><field name="P">DOWN</field><next>${girar('L',45,mover('F',100))}</next></block>`),
+  fim(s){return Math.hypot(s.x-140,s.y-30)<5&&s.penLen<158}},
+ {id:'cronometro',g:'Série B · Livro 1',nome:'Pare pelo relógio',x:20,y:70,a:0,paredes:[],eixos:true,graf:'x',
+  txt:'<strong>Missão:</strong> sem usar “mover”, pare o robô na <strong>faixa amarela em x = 110</strong>. Com os motores a 50%, o robô anda 15 cm por segundo. Quantos segundos ele deve andar?',
+  dica:'O robô sai de x = 20. Distância = 110 − 20. Tempo = distância ÷ velocidade. Veja o gráfico da posição x: ele vira uma reta.',
+  piso(c){c.fillStyle='#fdd835';c.fillRect(106,30,8,80)},
+  ini:xmlIni(mot(50,50,`<block type="rob_esperar"><value name="N">${num(2)}</value><next><block type="rob_parar"></block></next></block>`)),
+  fim(s){return s.cor==='amarelo'}},
+ {id:'roda',g:'Série B · Livro 1',nome:'Cinco voltas da roda',x:20,y:70,a:0,paredes:[],eixos:true,
+  txt:'<strong>Missão:</strong> a roda do robô tem <strong>6 cm de diâmetro</strong>. Use o bloco “mover … voltas da roda” para parar na estrela, que está em <strong>x ≈ 114</strong>.',
+  dica:'Em uma volta, a roda anda o comprimento da sua circunferência: π × 6 ≈ 18,85 cm. Quantas voltas cabem de x = 20 até x = 114?',
+  piso(c){estrela(c,114.2,70,8)},
+  ini:xmlIni(`<block type="rob_voltas"><field name="DIR">F</field><value name="N">${num(1)}</value></block>`),
+  fim(s){return s.cor==='amarelo'}},
+ {id:'estrela5',g:'Série B · Livro 1',nome:'A estrela de 5 pontas',x:70,y:95,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> desenhe uma <strong>estrela de 5 pontas</strong> com lados de 60 cm, virando sempre à esquerda, e volte ao ponto de partida.',
+  dica:'Na estrela, o robô dá DUAS voltas completas em 5 viradas iguais: 2 × 360° = 720°. Quanto vale cada virada?',
+  piso(){},
+  ini:xmlIni(`<block type="rob_caneta"><field name="P">DOWN</field><next><block type="controls_repeat_ext"><value name="TIMES">${num(5)}</value><statement name="DO">${mover('F',60,girar('L',72))}</statement></block></next></block>`),
+  fim(s){return s.penLen>=296&&Math.hypot(s.x-70,s.y-95)<6&&Math.abs(Math.abs(s.giro)-720)<10}},
+ {id:'circulo',g:'Série B · Livro 1',nome:'Quase um círculo',x:100,y:125,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> desenhe um <strong>polígono regular de 36 lados</strong>, cada lado com 5 cm, virando à esquerda. Ele fica quase um círculo!',
+  dica:'36 viradas iguais completam 360°. Use “repetir 36 vezes”. Depois compare: o perímetro (36 × 5) dividido pela largura do desenho dá perto de π.',
+  piso(){},
+  ini:xmlIni(`<block type="rob_caneta"><field name="P">DOWN</field></block>`),
+  fim(s){return s.penLen>=176&&Math.hypot(s.x-100,s.y-125)<4&&Math.abs(Math.abs(s.giro)-360)<6}},
+ {id:'ligadesliga',g:'Série B · Livro 2',nome:'Liga-desliga',x:25,y:70,a:0,paredes:[[170,20,10,100]],atraso:.2,graf:'d',
+  txt:'<strong>Missão:</strong> deixe o robô <strong>parado a 30 cm da parede</strong>: a distância tem que ficar entre 28 e 32 cm por <strong>3 segundos seguidos</strong>. O sensor de distância só mede 5 vezes por segundo.',
+  dica:'O programa liga para frente se está longe e para trás se está perto, a 100%. Veja no gráfico: ele passa do ponto e volta. Experimente velocidades menores.',
+  piso(c){c.fillStyle='#fde9d8';c.fillRect(134,20,4,100)},
+  ini:xmlIni(`<block type="rob_sempre"><statement name="DO"><block type="controls_if"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare"><field name="OP">GT</field><value name="A"><block type="rob_distancia"></block></value><value name="B">${num(30)}</value></block></value><statement name="DO0">${mot(100,100)}</statement><statement name="ELSE">${mot(-100,-100)}</statement></block></statement></block>`),
+  passo(s){return segura(s,28,32,3,1e9)}},
+ {id:'proporcional',g:'Série B · Livro 2',nome:'Controle proporcional',x:25,y:70,a:0,paredes:[[170,20,10,100]],atraso:.2,graf:'d',
+  txt:'<strong>Missão:</strong> chegue a <strong>30 cm da parede</strong> e fique entre 28 e 32 cm por 2 segundos, tudo em <strong>menos de 10 segundos</strong>. Agora a velocidade é proporcional ao erro: motores = k × (distância − 30).',
+  dica:'Com k = 0,5 o robô chega devagar demais. Aumente o k (o primeiro número da multiplicação) e veja no gráfico a curva ficar mais rápida.',
+  piso(c){c.fillStyle='#fde9d8';c.fillRect(134,20,4,100)},
+  ini:xmlIni(`<block type="rob_sempre"><statement name="DO"><block type="rob_motores"><value name="E"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A">${num(0.5)}</value><value name="B"><block type="math_arithmetic"><field name="OP">MINUS</field><value name="A"><block type="rob_distancia"></block></value><value name="B">${num(30)}</value></block></value></block></value><value name="D"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A">${num(0.5)}</value><value name="B"><block type="math_arithmetic"><field name="OP">MINUS</field><value name="A"><block type="rob_distancia"></block></value><value name="B">${num(30)}</value></block></value></block></value></block></statement></block>`),
+  passo(s){return segura(s,28,32,2,10)}},
+ {id:'seguidor2',g:'Série B · Livro 2',nome:'Seguidor com 2 sensores',x:100,y:117,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> dê <strong>uma volta completa</strong> na pista em <strong>menos de 22 segundos</strong>. Com um sensor só, o robô costura a borda e perde tempo. Use os dois sensores de linha.',
+  dica:'Com a linha entre os dois sensores, os dois veem branco: ande reto e rápido. Se o esquerdo vê preto, a pista virou para a esquerda: diminua a roda esquerda. Se o direito vê preto, o contrário.',
+  piso(c){c.lineWidth=2.5;c.strokeStyle='#1e1e1e';oval(c,30,25,140,90,38);c.stroke()},
+  ini:xmlIni(`<block type="rob_sempre"><statement name="DO"><block type="controls_if"><mutation else="1"></mutation><value name="IF0"><block type="rob_linha"><field name="L">E</field></block></value><statement name="DO0">${mot(80,30)}</statement><statement name="ELSE">${mot(30,80)}</statement></block></statement></block>`),
+  ck:[[170,70],[100,25],[30,70],[100,115]],
+  passo(s){const k=this.ck[s.ckI||0];if(k&&Math.hypot(s.x-k[0],s.y-k[1])<16){s.ckI=(s.ckI||0)+1;if(s.ckI===4)s.t4=s.tempo}return s.ckI>=4&&s.tempo<22}},
+ {id:'ruido',g:'Série B · Livro 2',nome:'O sensor que treme',x:25,y:70,a:0,paredes:[[170,20,10,100]],ruido:8,
+  txt:'<strong>Missão:</strong> pare entre <strong>26 e 33 cm</strong> da parede. Cuidado: este sensor de distância tem <strong>ruído</strong>, cada leitura pode errar até 8 cm para mais ou para menos.',
+  dica:'Uma leitura sozinha engana. Some 10 leituras numa variável, divida por 10 e use a média na comparação. Comece a média com 100, para o laço não parar logo no início.',
+  piso(c){c.fillStyle='#fde9d8';c.fillRect(130,20,12,100)},
+  ini:xmlIni(mot(30,30,`<block type="rob_esperar_ate"><value name="C"><block type="logic_compare"><field name="OP">LT</field><value name="A"><block type="rob_distancia"></block></value><value name="B">${num(30)}</value></block></value><next><block type="rob_parar"></block></next></block>`)),
+  fim(s){return !s.bateu&&s.distR>=26&&s.distR<=33}},
+ {id:'corrida',g:'Série B · Livro 2',nome:'A corrida na pista',x:100,y:117,a:0,paredes:[],graf:'le',
+  txt:'<strong>Missão:</strong> uma volta na pista em <strong>menos de 17 segundos</strong>. A linha é mais grossa, e o sensor de <strong>luz refletida</strong> mede de 0 a 100% quanto de luz volta do chão.',
+  dica:'Erro = luz esquerda − luz direita. Motores: esquerdo = 70 + k × erro, direito = 70 − k × erro. Comece com k = 0,5 e depois aumente a velocidade base (o 70).',
+  piso(c){c.lineWidth=4;c.strokeStyle='#1e1e1e';oval(c,30,25,140,90,38);c.stroke()},
+  ini:xmlIni(`<block type="rob_sempre"><statement name="DO">${mot(70,70)}</statement></block>`),
+  ck:[[170,70],[100,25],[30,70],[100,115]],
+  passo(s){const k=this.ck[s.ckI||0];if(k&&Math.hypot(s.x-k[0],s.y-k[1])<16){s.ckI=(s.ckI||0)+1;if(s.ckI===4)s.t4=s.tempo}return s.ckI>=4&&s.tempo<17}},
  {id:'labirinto',g:'Desafios',nome:'Saia do labirinto',x:25,y:120,a:-90,paredes:[[48,35,4,105],[98,0,4,95],[148,35,4,105]],
   txt:'<strong>Missão:</strong> leve o robô até a <strong>área verde</strong>, sem bater nas paredes. Cada quadradinho do chão mede 10 cm.',
   dica:'Conte os quadradinhos antes de programar: quantos centímetros até a primeira curva? Para que lado ele vira?',
@@ -251,7 +334,11 @@ function raio(){const c=Math.cos(S.t),s=Math.sin(S.t),ox=S.x+c*R,oy=S.y+s*R;let 
     for(const [o,d,a,b] of [[ox,c,x,x+w],[oy,s,y,y+h]]){if(Math.abs(d)<1e-9){if(o<a||o>b){t0=1e9}}else{let u=(a-o)/d,v=(b-o)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v)}}
     if(t0<=t1&&t1>=0){best=Math.min(best,Math.max(0,t0))}}
   return best}
-function sensores(){const p=pts();S.lE=corDe(pix(...p.E))==='preto';S.lD=corDe(pix(...p.D))==='preto';S.cor=corDe(pix(S.x,S.y));S.dist=Math.round(raio());}
+const DISCO=[];for(let i=-2.5;i<=2.51;i+=.833)for(let j=-2.5;j<=2.51;j+=.833)if(i*i+j*j<=6.3)DISCO.push([i,j]);
+function luz(q){let t=0;for(const [i,j] of DISCO){const c=pix(q[0]+i,q[1]+j);t+=(c[0]+c[1]+c[2])/7.65}return Math.round(t/DISCO.length)}
+function sensores(){const p=pts();S.lE=corDe(pix(...p.E))==='preto';S.lD=corDe(pix(...p.D))==='preto';S.luzE=luz(p.E);S.luzD=luz(p.D);S.cor=corDe(pix(S.x,S.y));S.distR=Math.round(raio());
+  if(!M.atraso)S.dist=S.distR;else if(S.dist===undefined||S.tempo+1e-9>=(S.prox||0)){S.dist=S.distR;S.prox=(S.prox||0)+M.atraso}}
+function segura(s,lo,hi,dur,lim){if(s.distR>=lo&&s.distR<=hi){if(s.inT==null)s.inT=s.tempo;return s.tempo-s.inT>=dur&&s.tempo<=lim}s.inT=null;return false}
 function colide(x,y){if(x<R||y<R||x>W-R||y>H-R)return true;for(const [a,b,w,h] of M.paredes){const cx=Math.max(a,Math.min(x,a+w)),cy=Math.max(b,Math.min(y,b+h));if(Math.hypot(x-cx,y-cy)<R)return true}return false}
 function fisica(dt){
   const vl=S.vl*VMAX/100,vr=S.vr*VMAX/100,v=(vl+vr)/2,w=(vl-vr)/BASE,nt=S.t+w*dt;
@@ -260,25 +347,33 @@ function fisica(dt){
   if(colide(nx,ny)){S.toque=v>0;S.bateu=true}else{
     if(S.pen&&(nx!==S.x||ny!==S.y)){S.trail.push([S.x,S.y,nx,ny,S.penCor]);S.penLen+=Math.hypot(nx-S.x,ny-S.y);const b=S.bbox;b[0]=Math.min(b[0],nx);b[1]=Math.min(b[1],ny);b[2]=Math.max(b[2],nx);b[3]=Math.max(b[3],ny)}
     S.odo+=Math.abs(v*dt);S.x=nx;S.y=ny}
-  S.giro+=w*dt*180/Math.PI;S.t=nt;S.tempo+=dt;sensores();
+  S.giro+=w*dt*180/Math.PI;S.t=nt;S.tempo+=dt;sensores();if(rodando)gAmostra();
   if(M.passo&&!venceu&&M.passo(S))vitoria();
 }
 function vitoria(){S.tempoV=S.tempo;venceu=true;document.getElementById('ok').classList.add('on')}
 
 /* ---------- desenho ---------- */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function eixos(){cx.save();cx.strokeStyle='#0E2354';cx.lineWidth=.7;cx.beginPath();cx.moveTo(.4,0);cx.lineTo(.4,H-.4);cx.lineTo(W,H-.4);cx.stroke();
+  cx.fillStyle='#0E2354';cx.font='600 3.6px Poppins, sans-serif';cx.textAlign='center';for(let x=20;x<W;x+=20)cx.fillText(x,x,H-1.6);
+  cx.textAlign='left';for(let y=20;y<H;y+=20)cx.fillText(y,1.4,H-y+1.3);cx.fillText('0',1.4,H-1.6);
+  cx.font='700 4.4px Poppins, sans-serif';cx.fillStyle='#F78D33';cx.textAlign='right';cx.fillText('x',W-2,H-6);cx.textAlign='left';cx.fillText('y',6,6);cx.restore()}
+function alvo(c,x,y,rot){const Y=H-y;c.save();c.strokeStyle='#F78D33';c.lineWidth=1;c.setLineDash([1.6,1.2]);c.beginPath();c.arc(x,Y,5,0,7);c.stroke();c.setLineDash([]);
+  c.beginPath();c.moveTo(x-2.5,Y);c.lineTo(x+2.5,Y);c.moveTo(x,Y-2.5);c.lineTo(x,Y+2.5);c.stroke();c.fillStyle='#0E2354';c.font='600 4px Poppins, sans-serif';c.textAlign='center';
+  c.fillText(rot||`(${x}, ${y})`,x,Y-7);c.restore()}
 function desenha(){
   const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;if(!r.width)return;
   if(cv.width!==Math.round(r.width*dp)){cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp)}
   const k=cv.width/W;cx.setTransform(1,0,0,1,0,0);cx.drawImage(floor,0,0,cv.width,cv.height);cx.setTransform(k,0,0,k,0,0);
   cx.lineCap='round';cx.lineWidth=1.2;for(const [a,b,c,d,col] of S.trail){cx.strokeStyle=col;cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
+  if(M.eixos)eixos();
   if(M.desenha)M.desenha(cx,S);
   for(const [x,y,w,h] of M.paredes){cx.fillStyle='#c9d1e3';cx.fillRect(x+1.2,y+1.2,w,h);cx.fillStyle='#0E2354';cx.fillRect(x,y,w,h);cx.fillStyle='#2a4378';cx.fillRect(x,y,w,1)}
   const c=Math.cos(S.t),s=Math.sin(S.t),d=raio();
   cx.strokeStyle='#e5393588';cx.lineWidth=.8;cx.setLineDash([2,1.5]);cx.beginPath();cx.moveTo(S.x+c*R,S.y+s*R);cx.lineTo(S.x+c*(R+d),S.y+s*(R+d));cx.stroke();cx.setLineDash([]);
   cx.save();cx.translate(S.x,S.y);cx.rotate(S.t);
   cx.fillStyle='rgba(14,35,84,.18)';cx.beginPath();cx.roundRect(-R+1,-R+1,2*R,2*R,3);cx.fill();
-  cx.fillStyle='#1b1f2a';cx.fillRect(-4,-R-1.2,8,2.4);cx.fillRect(-4,R-1.2,8,2.4);
+  cx.fillStyle='#1b1f2a';cx.fillRect(-RODA/2,-R-1.2,RODA,2.4);cx.fillRect(-RODA/2,R-1.2,RODA,2.4);
   cx.fillStyle='#F78D33';cx.beginPath();cx.roundRect(-R,-R+1,2*R-1,2*R-2,3);cx.fill();
   cx.fillStyle='#fde9d8';cx.beginPath();cx.roundRect(-R+2.5,-3.5,6,7,1.5);cx.fill();
   cx.fillStyle='#0E2354';cx.beginPath();cx.moveTo(R-.5,0);cx.lineTo(R-4,-2.6);cx.lineTo(R-4,2.6);cx.closePath();cx.fill();
@@ -287,7 +382,7 @@ function desenha(){
   const p=pts();for(const [q,on] of [[p.E,S.lE],[p.D,S.lD]]){cx.fillStyle=on?'#43a047':'#ffffff';cx.strokeStyle='#0E2354';cx.lineWidth=.5;cx.beginPath();cx.arc(q[0],q[1],1.1,0,7);cx.fill();cx.stroke()}
   if(S.pen){cx.fillStyle=S.penCor;cx.beginPath();cx.arc(S.x,S.y,1,0,7);cx.fill()}
   const $=(i,v)=>document.getElementById(i).textContent=v;
-  $('sDist',S.dist>=200?'> 200 cm':S.dist+' cm');$('sLE',S.lE?'preto':'branco');$('sLD',S.lD?'preto':'branco');$('sCor',NOMECOR[S.cor]);$('sToq',S.toque?'tocou!':'livre');$('sGiro',Math.round(S.giro)+'°');$('sTempo',S.tempo.toFixed(1).replace('.',',')+' s');$('sVar',Object.keys(vars).length?Object.entries(vars).map(([k,v])=>`${(ws.getVariableMap?ws.getVariableMap().getVariableById(k):null)?.name||k} = ${Math.round(v*100)/100}`).join('  ·  '):'–');
+  $('sDist',S.dist>=200?'> 200 cm':S.dist+' cm');$('sLE',(S.lE?'preto':'branco')+' · '+S.luzE+'%');$('sLD',(S.lD?'preto':'branco')+' · '+S.luzD+'%');$('sCor',NOMECOR[S.cor]);$('sToq',S.toque?'tocou!':'livre');$('sGiro',Math.round(S.giro)+'°');$('sTempo',S.tempo.toFixed(1).replace('.',',')+' s');$('sPos','('+Math.round(S.x)+', '+Math.round(H-S.y)+')');$('sVel',String(Math.round((S.vl+S.vr)/2*VMAX/10)/10).replace('.',',')+' cm/s');$('sVar',Object.keys(vars).length?Object.entries(vars).map(([k,v])=>`${(ws.getVariableMap?ws.getVariableMap().getVariableById(k):null)?.name||k} = ${Math.round(v*100)/100}`).join('  ·  '):'–');
 }
 new ResizeObserver(()=>{desenha();if(ws)Blockly.svgResize(ws)}).observe(cv);
 
@@ -307,26 +402,31 @@ Blockly.common.defineBlocksWithJsonArray([
  {type:'rob_cor',message0:'cor embaixo é %1',args0:[{type:'field_dropdown',name:'C',options:Object.keys(PALETA).map(k=>[NOMECOR[k],k])}],output:'Boolean',colour:CS},
  {type:'rob_toque',message0:'para-choque tocou',output:'Boolean',colour:CS},
  {type:'rob_giro',message0:'ângulo do giroscópio',output:'Number',colour:CS},
+ {type:'rob_pos',message0:'posição %1 (cm)',args0:[{type:'field_dropdown',name:'E',options:[['x','X'],['y','Y']]}],output:'Number',colour:CS,tooltip:'Coordenadas do centro do robô. A origem (0, 0) é o canto de baixo, à esquerda.'},
+ {type:'rob_luz',message0:'luz refletida %1 (%%)',args0:[{type:'field_dropdown',name:'L',options:[['esquerda','E'],['direita','D']]}],output:'Number',colour:CS,tooltip:'Quanto de luz volta do chão: perto de 100 no branco, perto de 12 no preto.'},
+ {type:'rob_tempo',message0:'tempo (s)',output:'Number',colour:CS,tooltip:'Segundos desde que o programa começou.'},
+ {type:'rob_voltas',message0:'mover %1 %2 voltas da roda',args0:[{type:'field_dropdown',name:'DIR',options:[['para frente','F'],['para trás','T']]},{type:'input_value',name:'N',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CM,tooltip:'A roda tem 6 cm de diâmetro.'},
  {type:'rob_zerar_giro',message0:'zerar giroscópio',previousStatement:null,nextStatement:null,colour:CS},
  {type:'rob_caneta',message0:'%1 a caneta',args0:[{type:'field_dropdown',name:'P',options:[['abaixar','DOWN'],['levantar','UP']]}],previousStatement:null,nextStatement:null,colour:CP},
  {type:'rob_cor_caneta',message0:'cor da caneta %1',args0:[{type:'field_dropdown',name:'C',options:[['azul-marinho','#0E2354'],['laranja','#F78D33'],['vermelho','#e53935'],['verde','#2e7d32'],['azul','#1e88e5']]}],previousStatement:null,nextStatement:null,colour:CP}
 ]);
 const sh=(n)=>({shadow:{type:'math_number',fields:{NUM:n}}});
 const TOOL={kind:'categoryToolbox',contents:[
- {kind:'category',name:'Movimento',colour:CM,contents:[{kind:'block',type:'rob_mover',inputs:{N:sh(20)}},{kind:'block',type:'rob_girar',inputs:{N:sh(90)}},{kind:'block',type:'rob_motores',inputs:{E:sh(50),D:sh(50)}},{kind:'block',type:'rob_parar'}]},
- {kind:'category',name:'Sensores',colour:CS,contents:[{kind:'block',type:'rob_distancia'},{kind:'block',type:'rob_linha'},{kind:'block',type:'rob_cor'},{kind:'block',type:'rob_toque'},{kind:'block',type:'rob_giro'},{kind:'block',type:'rob_zerar_giro'}]},
+ {kind:'category',name:'Movimento',colour:CM,contents:[{kind:'block',type:'rob_mover',inputs:{N:sh(20)}},{kind:'block',type:'rob_girar',inputs:{N:sh(90)}},{kind:'block',type:'rob_motores',inputs:{E:sh(50),D:sh(50)}},{kind:'block',type:'rob_parar'},{kind:'block',type:'rob_voltas',inputs:{N:sh(1)}}]},
+ {kind:'category',name:'Sensores',colour:CS,contents:[{kind:'block',type:'rob_distancia'},{kind:'block',type:'rob_linha'},{kind:'block',type:'rob_luz'},{kind:'block',type:'rob_cor'},{kind:'block',type:'rob_toque'},{kind:'block',type:'rob_giro'},{kind:'block',type:'rob_zerar_giro'},{kind:'block',type:'rob_pos'},{kind:'block',type:'rob_pos',fields:{E:'Y'}},{kind:'block',type:'rob_tempo'}]},
  {kind:'category',name:'Controle',colour:CC,contents:[{kind:'block',type:'controls_repeat_ext',inputs:{TIMES:sh(4)}},{kind:'block',type:'rob_sempre'},{kind:'block',type:'controls_whileUntil'},{kind:'block',type:'controls_if'},{kind:'block',type:'controls_if',extraState:{hasElse:true}},{kind:'block',type:'rob_esperar',inputs:{N:sh(1)}},{kind:'block',type:'rob_esperar_ate'}]},
  {kind:'category',name:'Lógica',colour:'#5B80A5',contents:[{kind:'block',type:'logic_compare'},{kind:'block',type:'logic_operation'},{kind:'block',type:'logic_negate'},{kind:'block',type:'logic_boolean'}]},
- {kind:'category',name:'Matemática',colour:'#5B67A5',contents:[{kind:'block',type:'math_number'},{kind:'block',type:'math_arithmetic',inputs:{A:sh(1),B:sh(1)}},{kind:'block',type:'math_random_int',inputs:{FROM:sh(1),TO:sh(10)}}]},
+ {kind:'category',name:'Matemática',colour:'#5B67A5',contents:[{kind:'block',type:'math_number'},{kind:'block',type:'math_arithmetic',inputs:{A:sh(1),B:sh(1)}},{kind:'block',type:'math_random_int',inputs:{FROM:sh(1),TO:sh(10)}},{kind:'block',type:'math_single',fields:{OP:'ROOT'},inputs:{NUM:sh(9)}},{kind:'block',type:'math_trig',fields:{OP:'SIN'},inputs:{NUM:sh(30)}},{kind:'block',type:'math_constant',fields:{CONSTANT:'PI'}},{kind:'block',type:'math_round',inputs:{NUM:sh(3.1)}}]},
  {kind:'category',name:'Caneta',colour:CP,contents:[{kind:'block',type:'rob_caneta'},{kind:'block',type:'rob_cor_caneta'}]},
- {kind:'category',name:'Variáveis',colour:'#A55B80',custom:'VARIABLE'}
+ {kind:'category',name:'Variáveis',colour:'#A55B80',custom:'VARIABLE'},
+ {kind:'category',name:'Funções',colour:'#995BA5',custom:'PROCEDURE'}
 ]};
 const tema=Blockly.Theme.defineTheme('dc',{base:Blockly.Themes.Classic,fontStyle:{family:'Poppins, sans-serif',weight:'500',size:11},componentStyles:{workspaceBackgroundColour:'#fbfcfe',toolboxBackgroundColour:'#0E2354',toolboxForegroundColour:'#ffffff',flyoutBackgroundColour:'#eef1f7',flyoutOpacity:1,scrollbarColour:'#c4cbda'}});
 const ws=Blockly.inject('blk',{toolbox:TOOL,renderer:'zelos',theme:tema,sounds:false,media:'lib/media/',trashcan:true,zoom:{controls:true,wheel:true,startScale:.8},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:'#e3e8f1',snap:true}});
 
 /* ---------- interpretador ---------- */
 const PARE={};
-const quadro=()=>new Promise(r=>requestAnimationFrame(()=>{desenha();r()}));
+const quadro=()=>new Promise(r=>requestAnimationFrame(()=>{desenha();gDesenha();r()}));
 async function tick(dt=DT){if(parar)throw PARE;fisica(dt);tk++;if(tk%vel===0)await quadro()}
 async function ponto(b){ws.highlightBlock(b.id);if(passoAPasso){desenha();st('Passo a passo: clique em “Próximo passo”');await new Promise(r=>libera=r);libera=null;st('Executando…')}if(parar)throw PARE}
 const val=async(b,n,def=0)=>{const t=b.getInputTargetBlock(n);return t?await avalia(t):def};
@@ -339,12 +439,24 @@ async function avalia(b){switch(b.type){
  case 'logic_negate':return !await val(b,'BOOL',false);
  case 'logic_boolean':return b.getFieldValue('BOOL')==='TRUE';
  case 'variables_get':return vars[b.getFieldValue('VAR')]??0;
- case 'rob_distancia':return S.dist;
+ case 'rob_distancia':return M.ruido?Math.max(0,Math.round(S.dist+(Math.random()*2-1)*M.ruido)):S.dist;
+ case 'rob_luz':return b.getFieldValue('L')==='E'?S.luzE:S.luzD;
  case 'rob_linha':return b.getFieldValue('L')==='E'?S.lE:S.lD;
  case 'rob_cor':return S.cor===b.getFieldValue('C');
  case 'rob_toque':return S.toque;
  case 'rob_giro':return Math.round(S.giro);
+ case 'rob_pos':return Math.round((b.getFieldValue('E')==='X'?S.x:H-S.y)*10)/10;
+ case 'rob_tempo':return Math.round(S.tempo*10)/10;
+ case 'math_single':{const a=+await val(b,'NUM');return {ROOT:Math.sqrt(a),ABS:Math.abs(a),NEG:-a,LN:Math.log(a),LOG10:Math.log10(a),EXP:Math.exp(a),POW10:10**a}[b.getFieldValue('OP')]}
+ case 'math_trig':{const a=+await val(b,'NUM'),r=a*Math.PI/180,o=b.getFieldValue('OP');return {SIN:Math.sin(r),COS:Math.cos(r),TAN:Math.tan(r),ASIN:Math.asin(a)*180/Math.PI,ACOS:Math.acos(a)*180/Math.PI,ATAN:Math.atan(a)*180/Math.PI}[o]}
+ case 'math_constant':return {PI:Math.PI,E:Math.E,GOLDEN_RATIO:(1+Math.sqrt(5))/2,SQRT2:Math.SQRT2,SQRT1_2:Math.SQRT1_2,INFINITY:1e9}[b.getFieldValue('CONSTANT')];
+ case 'math_round':{const a=+await val(b,'NUM');return {ROUND:Math.round(a),ROUNDUP:Math.ceil(a),ROUNDDOWN:Math.floor(a)}[b.getFieldValue('OP')]}
+ case 'procedures_callreturn':return await chama(b);
  default:return 0}}
+let fundo=0;
+async function chama(b){const d=Blockly.Procedures.getDefinition(b.getFieldValue('NAME'),ws);if(!d)return 0;if(++fundo>200){fundo=0;throw new Error('fundo')}
+  const ps=d.getVarModels?d.getVarModels():[],vs=[];for(let i=0;i<ps.length;i++)vs.push(await val(b,'ARG'+i));ps.forEach((p,i)=>vars[p.getId()]=vs[i]);
+  let r=0;try{await seq(d.getInputTargetBlock('STACK'));if(d.getInput('RETURN'))r=await val(d,'RETURN')}catch(e){if(e&&e.RET)r=e.v;else{fundo--;throw e}}fundo--;return r}
 async function seq(b){while(b){if(b.isEnabled())await exec(b);b=b.getNextBlock()}}
 async function anda(dist,sinal){const v=60;S.vl=S.vr=sinal*v;let feito=0,preso=0;const pt=v*VMAX/100*DT;
   while(feito<dist-1e-6){const f=Math.min(1,(dist-feito)/pt),o=S.odo,ox=S.x,oy=S.y;await tick(DT*f);feito+=S.odo-o;if(S.x===ox&&S.y===oy){if(++preso>20)break}else preso=0}S.vl=S.vr=0}
@@ -364,6 +476,9 @@ async function exec(b){await ponto(b);switch(b.type){
  case 'variables_set':vars[b.getFieldValue('VAR')]=await val(b,'VALUE');break;
  case 'math_change':{const k=b.getFieldValue('VAR');vars[k]=(+vars[k]||0)+ +await val(b,'DELTA');break}
  case 'rob_zerar_giro':S.giro=0;break;
+ case 'rob_voltas':{const n=Math.abs(await val(b,'N'));await anda(n*Math.PI*RODA,b.getFieldValue('DIR')==='F'?1:-1);break}
+ case 'procedures_callnoreturn':await chama(b);break;
+ case 'procedures_ifreturn':if(await val(b,'CONDITION',false))throw {RET:true,v:b.getInput('VALUE')?await val(b,'VALUE'):0};break;
  case 'rob_caneta':S.pen=b.getFieldValue('P')==='DOWN';break;
  case 'rob_cor_caneta':S.penCor=b.getFieldValue('C');break;
 }}
@@ -376,7 +491,16 @@ function txtVal(b){if(!b)return '?';const v=n=>txtVal(b.getInputTargetBlock(n));
  case 'logic_operation':return `(${v('A')} ${b.getFieldValue('OP')==='AND'?'e':'ou'} ${v('B')})`;case 'logic_negate':return `não ${v('BOOL')}`;
  case 'logic_boolean':return b.getFieldValue('BOOL')==='TRUE'?'verdadeiro':'falso';case 'variables_get':return b.getField('VAR').getText();
  case 'rob_distancia':return 'distância';case 'rob_linha':return `linha_${b.getFieldValue('L')==='E'?'esquerda':'direita'} = preto`;
- case 'rob_cor':return `cor = ${b.getFieldValue('C')}`;case 'rob_toque':return 'para-choque tocou';case 'rob_giro':return 'giroscópio';default:return '?'}}
+ case 'rob_cor':return `cor = ${b.getFieldValue('C')}`;case 'rob_toque':return 'para-choque tocou';case 'rob_giro':return 'giroscópio';
+ case 'rob_pos':return b.getFieldValue('E')==='X'?'x':'y';case 'rob_tempo':return 'tempo';case 'rob_luz':return b.getFieldValue('L')==='E'?'luz_esquerda':'luz_direita';
+ case 'math_single':return {ROOT:`√(${v('NUM')})`,ABS:`|${v('NUM')}|`,NEG:`−${v('NUM')}`,LN:`ln(${v('NUM')})`,LOG10:`log(${v('NUM')})`,EXP:`e^${v('NUM')}`,POW10:`10^${v('NUM')}`}[b.getFieldValue('OP')];
+ case 'math_trig':return `${{SIN:'sen',COS:'cos',TAN:'tg',ASIN:'arcsen',ACOS:'arccos',ATAN:'arctg'}[b.getFieldValue('OP')]}(${v('NUM')})`;
+ case 'math_constant':return {PI:'π',E:'e',GOLDEN_RATIO:'φ',SQRT2:'√2',SQRT1_2:'√½',INFINITY:'∞'}[b.getFieldValue('CONSTANT')];
+ case 'math_round':return `${{ROUND:'arredonda',ROUNDUP:'arredonda_para_cima',ROUNDDOWN:'arredonda_para_baixo'}[b.getFieldValue('OP')]}(${v('NUM')})`;
+ case 'procedures_callreturn':return chamTxt(b,v);
+ default:return '?'}}
+function chamTxt(b,v){const d=Blockly.Procedures.getDefinition(b.getFieldValue('NAME'),ws),n=d&&d.getVarModels?d.getVarModels().length:0;return `${b.getFieldValue('NAME')}(${[...Array(n)].map((_,i)=>v('ARG'+i)).join(', ')})`}
+function paramTxt(d){return (d.getVarModels?d.getVarModels():[]).map(p=>p.getName?p.getName():p.name).join(', ')}
 function txtSeq(b,ind){let o='';while(b){o+=txtBlk(b,ind);b=b.getNextBlock()}return o}
 function txtBlk(b,i){const p='  '.repeat(i),v=n=>txtVal(b.getInputTargetBlock(n)),s=n=>txtSeq(b.getInputTargetBlock(n),i+1)||p+'  (vazio)\n';switch(b.type){
  case 'rob_inicio':return 'início\n';
@@ -388,11 +512,81 @@ function txtBlk(b,i){const p='  '.repeat(i),v=n=>txtVal(b.getInputTargetBlock(n)
  case 'controls_whileUntil':return `${p}${b.getFieldValue('MODE')==='UNTIL'?'repita até':'enquanto'} ${v('BOOL')}:\n${s('DO')}`;
  case 'controls_if':{let o='',k=0;while(b.getInput('IF'+k)){o+=`${p}${k?'senão se':'se'} ${v('IF'+k)} então:\n${s('DO'+k)}`;k++}if(b.getInput('ELSE'))o+=`${p}senão:\n${s('ELSE')}`;return o}
  case 'variables_set':return `${p}${b.getField('VAR').getText()} ← ${v('VALUE')}\n`;case 'math_change':return `${p}${b.getField('VAR').getText()} ← ${b.getField('VAR').getText()} + ${v('DELTA')}\n`;
+ case 'rob_voltas':return `${p}mover ${b.getFieldValue('DIR')==='F'?'frente':'trás'} ${v('N')} voltas da roda\n`;
+ case 'procedures_callnoreturn':return `${p}${chamTxt(b,v)}\n`;
+ case 'procedures_ifreturn':return `${p}se ${v('CONDITION')} então devolva${b.getInput('VALUE')?' '+v('VALUE'):''}\n`;
+ case 'procedures_defnoreturn':case 'procedures_defreturn':return `função ${b.getFieldValue('NAME')}(${paramTxt(b)}):\n${s('STACK')}${b.getInput('RETURN')?`${p}  devolva ${v('RETURN')}\n`:''}`;
  case 'rob_zerar_giro':return `${p}zerar giroscópio\n`;case 'rob_caneta':return `${p}${b.getFieldValue('P')==='DOWN'?'abaixar':'levantar'} caneta\n`;case 'rob_cor_caneta':return `${p}cor da caneta ${b.getField('C').getText()}\n`;
  default:return `${p}…\n`}}
-const cod=document.getElementById('cod');
-function atualizaTexto(){if(!cod.classList.contains('on'))return;const h=ws.getTopBlocks(true).find(b=>b.type==='rob_inicio');cod.textContent=h?txtSeq(h,0):'Coloque os blocos embaixo de “quando iniciar”.'}
-document.getElementById('vt').onclick=e=>{cod.classList.toggle('on');e.target.textContent=cod.classList.contains('on')?'Esconder texto':'Ver como texto';atualizaTexto();setTimeout(()=>Blockly.svgResize(ws),0)};
+/* ---------- texto (Python) ---------- */
+const NV=b=>b.getField('VAR').getText().replace(/\s+/g,'_');
+function pyVal(b){if(!b)return 'None';const v=n=>pyVal(b.getInputTargetBlock(n));switch(b.type){
+ case 'math_number':return b.getFieldValue('NUM');case 'math_arithmetic':return `(${v('A')} ${{ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/',POWER:'**'}[b.getFieldValue('OP')]} ${v('B')})`;
+ case 'math_random_int':return `random.randint(${v('FROM')}, ${v('TO')})`;
+ case 'logic_compare':return `${v('A')} ${{EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='}[b.getFieldValue('OP')]} ${v('B')}`;
+ case 'logic_operation':return `(${v('A')} ${b.getFieldValue('OP')==='AND'?'and':'or'} ${v('B')})`;case 'logic_negate':return `not (${v('BOOL')})`;
+ case 'logic_boolean':return b.getFieldValue('BOOL')==='TRUE'?'True':'False';case 'variables_get':return NV(b);
+ case 'rob_distancia':return 'robo.distancia()';case 'rob_linha':return `robo.linha_${b.getFieldValue('L')==='E'?'esquerda':'direita'}()`;
+ case 'rob_cor':return `robo.cor() == "${b.getFieldValue('C')}"`;case 'rob_toque':return 'robo.tocou()';case 'rob_giro':return 'robo.giroscopio()';
+ case 'rob_pos':return b.getFieldValue('E')==='X'?'robo.x()':'robo.y()';case 'rob_tempo':return 'robo.tempo()';case 'rob_luz':return b.getFieldValue('L')==='E'?'robo.luz_esquerda()':'robo.luz_direita()';
+ case 'math_single':return {ROOT:`math.sqrt(${v('NUM')})`,ABS:`abs(${v('NUM')})`,NEG:`-${v('NUM')}`,LN:`math.log(${v('NUM')})`,LOG10:`math.log10(${v('NUM')})`,EXP:`math.exp(${v('NUM')})`,POW10:`10 ** ${v('NUM')}`}[b.getFieldValue('OP')];
+ case 'math_trig':{const o=b.getFieldValue('OP');return o.startsWith('A')?`math.degrees(math.${o.toLowerCase()}(${v('NUM')}))`:`math.${o.toLowerCase()}(math.radians(${v('NUM')}))`}
+ case 'math_constant':return {PI:'math.pi',E:'math.e',GOLDEN_RATIO:'(1 + math.sqrt(5)) / 2',SQRT2:'math.sqrt(2)',SQRT1_2:'math.sqrt(0.5)',INFINITY:'math.inf'}[b.getFieldValue('CONSTANT')];
+ case 'math_round':return `${{ROUND:'round',ROUNDUP:'math.ceil',ROUNDDOWN:'math.floor'}[b.getFieldValue('OP')]}(${v('NUM')})`;
+ case 'procedures_callreturn':return pyCall(b);
+ default:return 'None'}}
+function pyCall(b){const d=Blockly.Procedures.getDefinition(b.getFieldValue('NAME'),ws),n=d&&d.getVarModels?d.getVarModels().length:0;return `${b.getFieldValue('NAME').replace(/\s+/g,'_')}(${[...Array(n)].map((_,i)=>pyVal(b.getInputTargetBlock('ARG'+i))).join(', ')})`}
+function pySeq(b,i){let o='';while(b){o+=pyBlk(b,i);b=b.getNextBlock()}return o}
+function pyBlk(b,i){const p='    '.repeat(i),v=n=>pyVal(b.getInputTargetBlock(n)),s=n=>pySeq(b.getInputTargetBlock(n),i+1)||p+'    pass\n';switch(b.type){
+ case 'rob_mover':return `${p}robo.mover(${b.getFieldValue('DIR')==='F'?'':'-'}${v('N')})\n`;
+ case 'rob_girar':return `${p}robo.girar_${b.getFieldValue('DIR')==='R'?'direita':'esquerda'}(${v('N')})\n`;
+ case 'rob_voltas':return `${p}robo.mover_voltas(${b.getFieldValue('DIR')==='F'?'':'-'}${v('N')})\n`;
+ case 'rob_motores':return `${p}robo.motores(${v('E')}, ${v('D')})\n`;case 'rob_parar':return `${p}robo.parar()\n`;
+ case 'rob_esperar':return `${p}robo.esperar(${v('N')})\n`;case 'rob_esperar_ate':return `${p}while not (${v('C')}):\n${p}    robo.esperar(0.01)\n`;
+ case 'rob_sempre':return `${p}while True:\n${s('DO')}`;case 'controls_repeat_ext':return `${p}for i in range(${v('TIMES')}):\n${s('DO')}`;
+ case 'controls_whileUntil':return b.getFieldValue('MODE')==='UNTIL'?`${p}while not (${v('BOOL')}):\n${s('DO')}`:`${p}while ${v('BOOL')}:\n${s('DO')}`;
+ case 'controls_if':{let o='',k=0;while(b.getInput('IF'+k)){o+=`${p}${k?'elif':'if'} ${v('IF'+k)}:\n${s('DO'+k)}`;k++}if(b.getInput('ELSE'))o+=`${p}else:\n${s('ELSE')}`;return o}
+ case 'variables_set':return `${p}${NV(b)} = ${v('VALUE')}\n`;case 'math_change':return `${p}${NV(b)} = ${NV(b)} + ${v('DELTA')}\n`;
+ case 'rob_zerar_giro':return `${p}robo.zerar_giroscopio()\n`;case 'rob_caneta':return `${p}robo.caneta_${b.getFieldValue('P')==='DOWN'?'abaixar':'levantar'}()\n`;
+ case 'rob_cor_caneta':return `${p}robo.cor_caneta("${b.getField('C').getText()}")\n`;
+ case 'procedures_callnoreturn':return `${p}${pyCall(b)}\n`;
+ case 'procedures_ifreturn':return `${p}if ${v('CONDITION')}:\n${p}    return${b.getInput('VALUE')?' '+v('VALUE'):''}\n`;
+ default:return `${p}# …\n`}}
+function pyDef(d){const ps=(d.getVarModels?d.getVarModels():[]).map(q=>(q.getName?q.getName():q.name).replace(/\s+/g,'_'));
+  let o=`def ${d.getFieldValue('NAME').replace(/\s+/g,'_')}(${ps.join(', ')}):\n`+(pySeq(d.getInputTargetBlock('STACK'),1)||'');
+  if(d.getInput('RETURN'))o+=`    return ${pyVal(d.getInputTargetBlock('RETURN'))}\n`;else if(!d.getInputTargetBlock('STACK'))o+='    pass\n';return o+'\n'}
+const cod=document.getElementById('cod'),modo=document.getElementById('modo');
+function atualizaTexto(){if(!cod.classList.contains('on'))return;const tops=ws.getTopBlocks(true),h=tops.find(b=>b.type==='rob_inicio'),defs=tops.filter(b=>b.type.startsWith('procedures_def'));
+  if(modo.value==='py'){let o='import robo, random, math\n\n'+defs.map(pyDef).join('');o+='# quando iniciar\n'+(h?pySeq(h.getNextBlock(),0):'');cod.textContent=o;return}
+  cod.textContent=defs.map(d=>txtBlk(d,0)+'\n').join('')+(h?txtSeq(h,0):'Coloque os blocos embaixo de “quando iniciar”.')}
+document.getElementById('vt').onclick=e=>{cod.classList.toggle('on');const on=cod.classList.contains('on');e.target.textContent=on?'Esconder texto':'Ver como texto';modo.style.display=on?'block':'none';atualizaTexto();setTimeout(()=>Blockly.svgResize(ws),0)};
+modo.onchange=atualizaTexto;
+function mostraTexto(m){if(!cod.classList.contains('on'))document.getElementById('vt').click();modo.value=m;atualizaTexto()}
+
+/* ---------- gráfico no tempo ---------- */
+const graf=document.getElementById('graf'),gcv=document.getElementById('gcv'),gx=gcv.getContext('2d'),gsel=document.getElementById('gsel');let G=[],gProx=0;
+const GQ={x:['posição x','cm',a=>a.x],y:['posição y','cm',a=>a.y],d:['distância à frente','cm',a=>a.d],g:['giroscópio','°',a=>a.g],v:['velocidade','cm/s',a=>a.v],le:['luz esquerda','%',a=>a.le],ld:['luz direita','%',a=>a.ld]};
+function gOpcoes(){const at=gsel.value,vm=ws.getVariableMap?ws.getVariableMap():null,vs=vm?vm.getAllVariables():[];
+  const html=Object.entries(GQ).map(([k,q])=>`<option value="${k}">${q[0]} (${q[1]})</option>`).join('')+vs.map(x=>`<option value="v:${x.getId()}">variável ${(x.getName?x.getName():x.name)}</option>`).join('');
+  if(gsel.dataset.h!==html){gsel.innerHTML=html;gsel.dataset.h=html;if([...gsel.options].some(o=>o.value===at))gsel.value=at}}
+function gAmostra(){if(S.tempo+1e-9<gProx)return;gProx+=0.1;if(G.length>4000)return;G.push({t:S.tempo,x:S.x,y:H-S.y,d:S.dist,g:S.giro,v:(S.vl+S.vr)/2*VMAX/100,le:S.luzE,ld:S.luzD,vars:{...vars}})}
+function gDesenha(){if(!graf.classList.contains('on'))return;const r=gcv.getBoundingClientRect(),dp=window.devicePixelRatio||1;if(!r.width)return;
+  if(gcv.width!==Math.round(r.width*dp)){gcv.width=Math.round(r.width*dp);gcv.height=Math.round(r.height*dp)}
+  const w=r.width,h=r.height;gx.setTransform(dp,0,0,dp,0,0);gx.clearRect(0,0,w,h);const k=gsel.value||'x';
+  const f=k.startsWith('v:')?(a=>a.vars[k.slice(2)]):GQ[k][2],un=k.startsWith('v:')?'':GQ[k][1];
+  const P=G.map(a=>[a.t,f(a)]).filter(q=>typeof q[1]==='number'&&isFinite(q[1]));
+  let t1=Math.max(5,...P.map(q=>q[0])),lo=Math.min(0,...P.map(q=>q[1])),hi=Math.max(1,...P.map(q=>q[1]));
+  const pas=v=>{const e=10**Math.floor(Math.log10(v));return [1,2,5,10].map(m=>m*e).find(m=>v/m<=6)};
+  const sy=pas(hi-lo),st=pas(t1);lo=Math.floor(lo/sy)*sy;hi=Math.ceil(hi/sy)*sy;t1=Math.ceil(t1/st)*st;
+  const L=44,B=22,X=t=>L+(w-L-10)*t/t1,Y=v=>h-B-(h-B-8)*(v-lo)/(hi-lo||1);
+  gx.font='11px Poppins, sans-serif';gx.fillStyle='#5b6785';gx.strokeStyle='#e3e8f1';gx.lineWidth=1;
+  for(let v=lo;v<=hi+1e-9;v+=sy){gx.beginPath();gx.moveTo(L,Y(v));gx.lineTo(w-10,Y(v));gx.stroke();gx.textAlign='right';gx.fillText(String(Math.round(v*100)/100).replace('.',','),L-5,Y(v)+4)}
+  for(let t=0;t<=t1+1e-9;t+=st){gx.beginPath();gx.moveTo(X(t),8);gx.lineTo(X(t),h-B);gx.stroke();gx.textAlign='center';gx.fillText(String(t).replace('.',','),X(t),h-6)}
+  gx.strokeStyle='#0E2354';gx.beginPath();gx.moveTo(L,8);gx.lineTo(L,h-B);gx.lineTo(w-10,h-B);gx.stroke();
+  gx.textAlign='left';gx.fillStyle='#0E2354';gx.fillText(un?un:'',L+4,16);gx.textAlign='right';gx.fillText('tempo (s)',w-12,h-B-5);
+  if(P.length){gx.strokeStyle='#F78D33';gx.lineWidth=2.2;gx.beginPath();P.forEach((q,i)=>i?gx.lineTo(X(q[0]),Y(q[1])):gx.moveTo(X(q[0]),Y(q[1])));gx.stroke()}}
+document.getElementById('bGraf').onclick=()=>{graf.classList.toggle('on');gOpcoes();gDesenha()};
+gsel.onchange=gDesenha;new ResizeObserver(gDesenha).observe(gcv);
 
 /* ---------- código Arduino (Robótica na Bancada, Livro 2) ---------- */
 const ARD_COR={preto:'PRETO',branco:'BRANCO',vermelho:'VERMELHO',verde:'VERDE',azul:'AZUL',amarelo:'AMARELO'};
@@ -465,12 +659,12 @@ const bRun=document.getElementById('bRun'),bStep=document.getElementById('bStep'
 const st=t=>document.getElementById('st').textContent=t;
 async function executa(passo){
   if(rodando){if(libera)libera();return}
-  reset();rodando=true;parar=false;passoAPasso=passo;vars={};tk=0;bRun.disabled=true;bStop.disabled=false;bStep.textContent=passo?'Próximo passo':'Passo a passo';bStep.disabled=!passo;st('Executando…');
+  reset();G=[];gProx=0;gOpcoes();rodando=true;parar=false;passoAPasso=passo;vars={};tk=0;fundo=0;bRun.disabled=true;bStop.disabled=false;bStep.textContent=passo?'Próximo passo':'Passo a passo';bStep.disabled=!passo;st('Executando…');
   const h=ws.getTopBlocks(true).find(b=>b.type==='rob_inicio');let msg='Programa terminou';
   try{if(h)await seq(h.getNextBlock());S.vl=S.vr=0;for(let i=0;i<20;i++)await tick()}catch(e){if(e!==PARE){console.error(e);msg='Erro no programa'}else msg='Parado'}
   ws.highlightBlock(null);rodando=false;libera=null;bRun.disabled=false;bStop.disabled=true;bStep.disabled=false;bStep.textContent='Passo a passo';
   if(!venceu&&msg==='Programa terminou'&&M.fim&&M.fim(S))vitoria();
-  st(venceu?'Missão cumprida em '+(S.tempoV??S.tempo).toFixed(1).replace('.',',')+' s!':msg==='Programa terminou'&&(M.fim||M.passo)&&M.id!=='livre'?'Programa terminou. Ainda não foi desta vez: ajuste e tente de novo.':msg);desenha();
+  gDesenha();st(venceu?'Missão cumprida em '+(S.tempoV??S.tempo).toFixed(1).replace('.',',')+' s!':msg==='Programa terminou'&&(M.fim||M.passo)&&M.id!=='livre'?'Programa terminou. Ainda não foi desta vez: ajuste e tente de novo.':msg);desenha();
 }
 bRun.onclick=()=>executa(false);
 bStep.onclick=()=>rodando?libera&&libera():executa(true);
@@ -488,7 +682,7 @@ function abre(id,inicial){
   document.getElementById('txt').innerHTML=M.txt;document.getElementById('dica').textContent=M.dica;
   let x=inicial?null:null;try{x=localStorage.getItem(chave(M.id))}catch(e){}
   ws.clear();Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(x||M.ini),ws);
-  reset();st('Parado');atualizaTexto();atualizaArd();
+  reset();st('Parado');atualizaTexto();G=[];gProx=0;gOpcoes();if(M.graf){graf.classList.add('on');gsel.value=M.graf}gDesenha();atualizaArd();
   try{if(location.hash!=='#'+M.id)history.replaceState(null,'','#'+M.id)}catch(e){}
 }
 sel.onchange=()=>abre(sel.value);
@@ -497,7 +691,7 @@ ws.addChangeListener(e=>{if(e.isUiEvent)return;guarda();atualizaTexto();atualiza
 const bOrig=document.createElement('button');bOrig.textContent='Programa original';bOrig.style.cssText='min-height:34px;padding:0 12px;font-size:13px';
 bOrig.onclick=()=>{try{localStorage.removeItem(chave(M.id))}catch(e){}abre(M.id)};document.querySelector('.tit').appendChild(bOrig);
 abre(location.hash.slice(1)||'reta');
-window.__dc={S:()=>S,abre,executa,ws,MISSOES,vel:v=>vel=v,venceu:()=>venceu};
+window.__dc={S:()=>S,abre,executa,ws,MISSOES,vel:v=>vel=v,venceu:()=>venceu,G:()=>G,texto:()=>cod.textContent,mostraTexto,ler:(x,y,a=0)=>{S.x=x;S.y=y;S.t=a;sensores();return [S.luzE,S.luzD]}};
 });
 </script>
 </body>
