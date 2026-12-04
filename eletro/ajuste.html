@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folga ou aperto · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>Folga ou aperto</h1></header>
+<main>
+<div class="card"><h2>O ajuste no Ø35</h2><p class="muted" style="margin-top:0">Escolha o eixo e mude as medidas reais do furo e do eixo, em micrômetros acima ou abaixo de 35,000 mm (arraste ou use − e +). As faixas de tolerância aparecem como no desenho: o furo é sempre H7 (0 a +25 µm). Se o eixo é menor que o furo, sobra folga; se é maior, há interferência (aperto).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>Eixo</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Furo real</b><input type="range"><span></span></div><div class="sl" id="sx"><b>Eixo real</b><input type="range"><span></span></div><div class="kpi"><div>Tipo de ajuste<b id="k1"></b></div><div>Folga ou aperto real<b id="k2"></b></div><div class="o">Peças aprovadas?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EX=[['f7',-50,-25],['h6',-16,0],['j6',-5,11],['k6',2,18],['m6',9,25],['n6',17,33],['s6',43,59]];
+const SE=SL('se',0,6,1,3,()=>{const e=EX[SE.get()];SX.set(Math.round((e[1]+e[2])/2));vis.add(e[0]);draw();},v=>EX[v][0]);
+const SF=SL('sf',-10,40,1,10,()=>draw(),v=>(v>=0?'+':'')+v+' µm'),SX=SL('sx',-60,70,1,10,()=>draw(),v=>(v>=0?'+':'')+v+' µm');
+const vis=new Set(['k6']),E=()=>EX[SE.get()],TIPO=()=>{const e=E();return e[2]<=0?'com folga':e[1]>=25?'com interferência':'incerto';};
+const D=()=>SF.get()-SX.get(),OKF=()=>SF.get()>=0&&SF.get()<=25,OKE=()=>SX.get()>=E()[1]&&SX.get()<=E()[2];
+MIS.def(()=>[
+ ['Ache os <b>dois</b> eixos que, com o furo H7, dão <b>sempre folga</b>.',()=>vis.has('f7')&&vis.has('h6'),'f7 e h6: o maior eixo possível nunca passa do menor furo (35,000 mm).',()=>'Eixos já vistos: '+[...vis].join(', ')+'.'],
+ ['Escolha o <b>k6</b> e monte um par aprovado com <b>interferência de 5 µm</b> (eixo 5 µm maior que o furo).',()=>E()[0]=='k6'&&OKF()&&OKE()&&D()==-5,'Por exemplo, furo +10 e eixo +15: o eixo é 0,005 mm maior. No H7/k6 isso pode acontecer, e também folga: é o ajuste incerto.',()=>E()[0]!='k6'?'Escolha o eixo k6.':!OKF()||!OKE()?'As duas medidas precisam estar dentro das faixas.':'Agora: '+(D()>0?'folga de ':'aperto de ')+Math.abs(D())+' µm.'],
+ ['Ache o eixo que, com o H7, dá <b>sempre aperto</b>.',()=>E()[0]=='s6','s6: o menor eixo (+43 µm) já é maior que o maior furo (+25 µm). Interferência de 0,018 a 0,059 mm.',()=>'Agora: '+E()[0]+', ajuste '+TIPO()+'.']]);
+function draw(){const W=340,H=250,e=E(),y0=120,k=1.4;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=LN(10,y0,330,y0,NAVY,1.5)+TX(14,y0-5,'35,000',{fs:9,a:'start'});
+ s+=RC(60,y0-25*k,50,25*k,ORANGE,'opacity="0.85"')+TX(85,y0-25*k-6,'furo H7',{fs:11,c:ORANGE});
+ s+=RC(140,y0-e[2]*k,50,(e[2]-e[1])*k,NAVY,'opacity="0.85"')+TX(165,e[2]>0?y0-e[2]*k-6:y0-e[1]*k+14,'eixo '+e[0],{fs:11});
+ s+=LN(52,y0-SF.get()*k,118,y0-SF.get()*k,OKF()?'#15803D':VERM,3)+LN(132,y0-SX.get()*k,198,y0-SX.get()*k,OKE()?'#15803D':VERM,3);
+ const g=Math.max(-14,Math.min(14,D()/2)),cx=270,cy=120;
+ s+=CIR(cx,cy,48,ORANGE,'opacity="0.9"')+CIR(cx,cy,34+Math.max(0,g),'#fff')+CIR(cx,cy,34-Math.max(0,-g)*0,NAVY);
+ if(D()<0)s+=CIR(cx,cy,34,'none','stroke="'+VERM+'" stroke-width="'+(2+Math.min(6,-D()/8))+'"');
+ s+=TX(cx,cy+4,'eixo',{fs:11,c:'#fff'})+TX(cx,cy-55,'polia',{fs:11,c:ORANGE});
+ s+=TX(cx-20,200,D()>0?'folga de '+D()+' µm':D()<0?'aperto de '+(-D())+' µm':'sem folga nem aperto',{fs:12,c:D()<0?VERM:'#15803D'});
+ s+=TX(165,238,'furo − eixo = '+SF.get()+' − ('+SX.get()+') = '+D()+' µm',{fs:11});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=TIPO();$('k2').textContent=(D()>=0?'folga ':'aperto ')+vg(Math.abs(D())/1000)+' mm';$('k3').textContent=OKF()&&OKE()?'sim':'não';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

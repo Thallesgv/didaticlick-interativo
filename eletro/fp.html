@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O triângulo de potências · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>O triângulo de potências</h1></header>
+<main>
+<div class="card"><h2>Capacitor e fator de potência</h2><p class="muted" style="margin-top:0">Mude a potência ativa, o fator de potência de hoje e o tamanho do capacitor (arraste ou use − e +). P é o suco do copo, Q é a espuma, S é o copo inteiro: S² = P² + Q² e FP = P ÷ S. O capacitor fornece reativo no local, e o lado Q encolhe.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Potência ativa P</b><input type="range"><span></span></div><div class="sl" id="sf"><b>FP de hoje</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Capacitor</b><input type="range"><span></span></div><div class="kpi"><div>Q que vem da rede<b id="k1"></b></div><div>S (aparente)<b id="k2"></b></div><div class="o">FP com capacitor<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SP=SL('sp',50,500,10,200,()=>draw(),v=>v+' kW'),SF=SL('sf',0.5,0.99,0.01,0.8,()=>draw(),v=>vg(v)),SC=SL('sc',0,300,0.1,0,()=>draw(),v=>vg(v)+' kvar');
+const Q1=()=>SP.get()*Math.tan(Math.acos(SF.get())),Q2=()=>Q1()-SC.get(),S2=()=>Math.hypot(SP.get(),Q2()),FP2=()=>SP.get()/S2(),SV=()=>SP.get()==200&&SF.get()==0.8;
+MIS.def(()=>[
+ ['Monte a Serra Verde hoje: <b>200 kW</b>, FP <b>0,80</b>, sem capacitor.',()=>SV()&&SC.get()==0,'S = 250 kVA e Q = 150 kvar: Pitágoras com 200 e 150.',()=>'Agora: Q = '+r1(Q1())+' kvar.'],
+ ['Ache o capacitor que leva o FP a <b>0,92</b> (sem passar de 70 kvar).',()=>SV()&&FP2()>=0.92-1e-9&&Q2()>=0&&SC.get()<=70,()=>'Com '+vg(SC.get())+' kvar, o FP vai a '+r2(FP2())+'. O mínimo é 64,8 kvar: 150 − 85,2.',()=>!SV()?'Volte a 200 kW e FP 0,80.':'Agora o FP é '+r2(FP2())+'.'],
+ ['Ache o capacitor que leva o FP a <b>1</b>.',()=>SV()&&Math.abs(SC.get()-150)<1e-6,'150 kvar: todo o reativo compensado, S = P = 200 kVA.',()=>!SV()?'Volte a 200 kW e FP 0,80.':'Agora o FP é '+r2(FP2())+'.']]);
+function draw(){const W=340,H=240,P=SP.get(),k=140/Math.max(P,Q1(),1),x0=20,y0=200;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const q1=Q1()*k,q2=Q2()*k,px=P*k;s+=LN(x0,y0,x0+px,y0,NAVY,4)+LN(x0+px,y0,x0+px,y0-q1,VERM,2,'4 3')+LN(x0,y0,x0+px,y0-q1,VERM,1.5,'4 3');
+ s+=LN(x0+px,y0,x0+px,y0-q2,Q2()<0?ORANGE:'#15803D',4)+LN(x0,y0,x0+px,y0-q2,'#15803D',3);
+ s+=TX(x0+px/2,y0+16,'P = '+P+' kW',{fs:11})+TX(x0+px+6,y0-q2+(q2>=0?10:-4),'Q = '+r1(Q2())+' kvar',{fs:10,a:'start',c:'#15803D'});
+ const cx=290,ct=60,cb=200,lf=FP2(),esp=Math.max(0,(1-lf))*(cb-ct)*1.8;
+ s+=PG([[cx-30,ct],[cx+30,ct],[cx+22,cb],[cx-22,cb]],'#fff','stroke="'+NAVY+'" stroke-width="2"');
+ s+=PG([[cx-28+((ct+Math.min(130,esp))-ct)*0.04,ct+Math.min(130,esp)],[cx+28-((ct+Math.min(130,esp))-ct)*0.04,ct+Math.min(130,esp)],[cx+22,cb-2],[cx-22,cb-2]],ORANGE,'opacity="0.85"');
+ if(esp>0)s+=PG([[cx-28,ct+2],[cx+28,ct+2],[cx+28-Math.min(130,esp)*0.04,ct+Math.min(130,esp)],[cx-28+Math.min(130,esp)*0.04,ct+Math.min(130,esp)]],'#FFF4D6','stroke="#E8D9A8"');
+ s+=TX(cx,ct-8,'FP '+r2(lf),{fs:13,c:lf>=0.92-1e-9?'#15803D':VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(Q2())+' kvar';$('k2').textContent=r1(S2())+' kVA';$('k3').textContent=r2(FP2())+(Q2()<0?' (capacitivo)':'');MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
