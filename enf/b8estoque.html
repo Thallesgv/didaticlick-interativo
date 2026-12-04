@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O estoque · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O estoque</h1></header>
+<main>
+<div class="card"><h2>Mínimo, ponto de pedido e entrega</h2><p class="muted" style="margin-top:0">Escolha o consumo mensal, o fator de segurança, o prazo de entrega e o tamanho do pedido (arraste ou use − e +). O gráfico mostra o estoque caindo dia a dia, o pedido saindo no ponto de pedido e a entrega chegando depois do prazo. Regra: EMn = CMM × k; PP = CMM × PA + EMn.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Consumo médio mensal</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Fator de segurança k</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Prazo de entrega (dias)</b><input type="range"><span></span></div><div class="sl" id="sq"><b>Tamanho do pedido</b><input type="range"><span></span></div><div class="kpi"><div>Estoque mínimo<b id="k1"></b></div><div>Ponto de pedido<b id="k2"></b></div><div class="o">Menor estoque em 3 meses<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',CL='#FBB57A',VC='#C8E6D2',GR='#E5E7EB';
+const INP=id=>$(id).querySelector('input'),LIM=(s,id,lo,hi)=>{const i=INP(id);i.min=lo;i.max=hi;if(s.get()>hi)s.set(hi);if(s.get()<lo)s.set(lo);};
+const P1=v=>fmt(Math.round(v*10)/10),P2=v=>fmt(Math.round(v*100)/100),P4=v=>fmt(Math.round(v*10000)/10000);
+const GRAUS=[['mínimo',4,6,33,'#FBB57A'],['intermediário',6,4,33,'#F7821F'],['alta dependência',10,2.4,36,'#5B8FD6'],['semi-intensivo',10,2.4,42,'#2457D6'],['intensivo',18,1.33,52,'#0E2354']];
+const f=()=>draw();const SC=SL('sc',10,100,1,40,f,v=>v+' caixas'),SK=SL('sk',0,10,1,5,f,v=>fmt(v/10)),SP=SL('sp',0,60,5,15,f,v=>v+' dias'),SQ=SL('sq',10,200,1,60,f,v=>v+' caixas');
+const CMM=()=>SC.get(),EMN=()=>CMM()*SK.get()/10,PP=()=>CMM()*SP.get()/30+EMN();
+const SIM=()=>{let e=CMM()*2,ped=null,mn=1e9;const pts=[];for(let d=0;d<=90;d++){if(ped!=null&&d==ped){pts.push([d,e]);e+=SQ.get();ped=null;}pts.push([d,e]);mn=Math.min(mn,e);if(e<=PP()&&ped==null)ped=d+SP.get();e-=CMM()/30;}return{pts,mn};};
+MIS.def(()=>[
+ ['Monte as <b>luvas</b> da clínica: 46 por mês, k = 0,5, 15 dias de prazo.',()=>CMM()==46&&SK.get()==5&&SP.get()==15,'EMn = 23; PP = 23 + 23 = 46.',()=>'Agora: PP = '+P1(PP())+'.'],
+ ['Ponha <b>k = 0</b> (sem estoque mínimo), com prazo de pelo menos 5 dias, e veja o estoque chegar a zero.',()=>SK.get()==0&&SP.get()>=5&&SIM().mn<=0.01,'Sem estoque mínimo, a entrega chega quando a última caixa acaba: qualquer atraso ou pico de consumo vira falta.',()=>'Agora: menor estoque '+P1(SIM().mn)+'.'],
+ ['Nas luvas (46, k = 0,5), a farmácia passa a levar <b>30 dias</b>. Veja o novo ponto de pedido.',()=>CMM()==46&&SK.get()==5&&SP.get()==30,'PP = 46 × 1 + 23 = 69: o pedido precisa sair mais cedo.',()=>'Agora: menor estoque '+P1(SIM().mn)+'.']]);
+function draw(){const W=340,H=230,r=SIM(),mx=Math.max(...r.pts.map(p=>p[1]),PP()+5);let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=36,y0=190,fx=d=>x0+290*d/90,fy=v=>y0-160*Math.max(v,0)/mx;
+ s+=LN(x0,y0,x0+290,y0,NAVY,1)+LN(x0,y0,x0,20,NAVY,1);['0','1 mês','2 meses','3 meses'].forEach((t,i)=>s+=TX(fx(i*30),y0+13,t,{fs:8,c:CZ}));
+ s+=LN(x0,fy(EMN()),x0+290,fy(EMN()),VERM,1.2,'4 3')+TX(x0+290,fy(EMN())-3,'mínimo '+P1(EMN()),{fs:8,a:'end',c:VERM});
+ s+=LN(x0,fy(PP()),x0+290,fy(PP()),VERDE,1.2,'4 3')+TX(x0+290,fy(PP())-3,'ponto de pedido '+P1(PP()),{fs:8,a:'end',c:VERDE});
+ s+='<polyline points="'+r.pts.map(p=>fx(p[0])+','+fy(p[1])).join(' ')+'" fill="none" stroke="'+ORANGE+'" stroke-width="2.2"/>';
+ s+=TX(W/2,16,r.mn<=0.01?'o estoque zerou: faltou material':'menor estoque: '+P1(r.mn)+' caixas',{fs:11,c:r.mn<=0.01?VERM:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=P1(EMN());$('k2').textContent=P1(PP());$('k3').textContent=P1(Math.max(0,r.mn));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
