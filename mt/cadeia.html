@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O sensor e o conversor · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O sensor e o conversor</h1></header>
+<main>
+<div class="card"><h2>Corrente vira tensão</h2><p class="muted" style="margin-top:0">A placa lê tensão, mas o sensor manda corrente. Um resistor faz a ponte, pela lei de Ohm: U = R × I. Escolha o resistor, a corrente do sensor e os bits. Acima de 5 V a placa satura; abaixo de 4 mA, o fio pode estar rompido.</p>
+<div id="bch" style="margin:6px 0"></div><div class="fig" id="fig"></div>
+<div class="sl" id="sr"><b>Resistor (Ω)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Corrente do sensor (mA)</b><input type="range"><span></span></div><div class="kpi"><div>Tensão na placa<b id="k1"></b></div><div>Número N<b id="k2"></b></div><div class="o">Temperatura<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SR=SL('sr',100,300,10,220,()=>draw(),v=>v+' Ω'),SI=SL('si',0,22,0.1,10,()=>draw(),v=>vg(v)+' mA');const CH=chips('bch',['8 bits','10 bits','12 bits'],2,()=>draw());const nb=()=>[8,10,12][CH.get()];
+const D=()=>2**nb()-1,U=()=>SR.get()*SI.get()/1000,N=()=>Math.min(D(),Math.floor(Math.min(U(),5)/5*D()+1e-9)),T=()=>10*(SI.get()-4);
+MIS.def(()=>[
+ ['Escolha o resistor que faz <b>20 mA</b> virar exatamente <b>5 V</b>.',()=>SR.get()==250&&Math.abs(SI.get()-20)<0.05,'R = U ÷ I = 5 ÷ 0,020 = 250 Ω. Com ele, 4 mA viram 1 V e 20 mA viram 5 V.',()=>'Agora: '+r2(U())+' V.'],
+ ['Com 250 Ω e <b>12 bits</b>, que número a placa anota para <b>4 mA</b> (0 °C)?',()=>SR.get()==250&&nb()==2+10&&Math.abs(SI.get()-4)<0.05,'4 mA × 250 = 1 V. 1 ÷ 5 × 4 095 = 819. O zero do tacho não é o zero da placa: é o 819.',()=>'Agora N = '+fmt(N())+'.'],
+ ['Com 250 Ω, simule um <b>fio rompido</b>: corrente zero.',()=>SR.get()==250&&SI.get()<0.05,'0 mA → 0 V → N = 0, abaixo do 819 de 0 °C. O programa da placa sabe: número abaixo de 819 é fio rompido, e não frio.',()=>'Agora: '+vg(SI.get())+' mA.']]);
+function draw(){const W=340,H=210,u=U(),sat=u>5,rot=SI.get()<3.8;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(14,60,60,60,BLUE,'rx="8"')+TX(44,86,'sensor',{fs:9,c:'#fff'})+TX(44,104,vg(SI.get())+' mA',{fs:10,c:'#fff'});
+ s+=LN(74,75,150,75,NAVY,2)+LN(74,105,150,105,NAVY,2)+RC(140,70,20,40,'#E8D5B0','stroke="#7A6A50" rx="3"')+TX(150,132,SR.get()+' Ω',{fs:9});
+ s+=LN(160,75,230,75,NAVY,1.5)+LN(160,105,230,105,NAVY,1.5)+RC(230,55,96,70,PRETO,'rx="8"')+TX(278,76,'placa '+nb()+' bits',{fs:9,c:'#fff'})+TX(278,100,r2(u)+' V',{fs:13,c:sat?VERM:'#22C55E'})+TX(278,118,'N = '+fmt(N()),{fs:9,c:'#fff'});
+ s+=TX(170,30,'U = '+SR.get()+' × '+vg(SI.get()/1000)+' = '+r2(u)+' V',{fs:10,c:NAVY});
+ s+=TX(170,165,sat?'acima de 5 V: a placa satura (e pode queimar)':rot?'abaixo de 4 mA: fio rompido?':'tacho a '+vg(Math.round(T()*10)/10)+' °C',{fs:11,c:sat||rot?VERM:'#16A34A'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(u)+' V';$('k2').textContent=fmt(N());$('k3').textContent=rot?'alarme':vg(Math.round(T()*10)/10)+' °C';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

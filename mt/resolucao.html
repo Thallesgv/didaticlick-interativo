@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A resolução · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A resolução</h1></header>
+<main>
+<div class="card"><h2>O tamanho de um degrau</h2><p class="muted" style="margin-top:0">O degrau (a resolução) é a faixa dividida pelo maior número: F ÷ (2ⁿ − 1). No tacho, 1 V vale 40 °C, então o degrau também tem um valor em graus. Mude os bits e o fundo de escala.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Bits</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Fundo de escala F (V)</b><input type="range"><span></span></div><div class="kpi"><div>Degrau em volts<b id="k1"></b></div><div>Degrau em °C<b id="k2"></b></div><div class="o">Maior número<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SN=SL('sn',2,16,1,4,()=>draw(),v=>v+' bits'),SF=SL('sf',1,10,1,5,()=>draw(),v=>v+' V');const D=()=>2**SN.get()-1,dv=()=>SF.get()/D(),dc=()=>dv()*40;
+MIS.def(()=>[
+ ['Placa velha: <b>8 bits</b> e <b>5 V</b>. Quanto vale um degrau?',()=>SN.get()==8&&SF.get()==5,'5 ÷ 255 ≈ 0,0196 V. No tacho: 0,0196 × 40 ≈ 0,78 °C. Por isso a tela pulava quase 1 grau.',()=>'Agora: '+vg(Math.round(dv()*1e5)/1e5)+' V.'],
+ ['Com <b>5 V</b>, ache o <b>menor</b> número de bits com degrau <b>menor que 0,1 °C</b>.',()=>SF.get()==5&&SN.get()==11,'0,1 °C = 0,0025 V: precisa 5 ÷ (2ⁿ − 1) < 0,0025, ou seja 2ⁿ − 1 > 2 000. 2¹⁰ − 1 = 1 023 não basta; 2¹¹ − 1 = 2 047 basta.',()=>'Agora: '+r2(dc())+' °C.'],
+ ['Com <b>12 bits</b>, ache o fundo de escala (de 1 em 1 V) que deixa o degrau mais perto de <b>1 mV</b> (0,001 V).',()=>SN.get()==12&&SF.get()==4,'4 ÷ 4 095 ≈ 0,000 977 V, quase 1 mV. É por isso que conversores de 12 bits com referência de 4,096 V são populares: degrau de 1 mV exato.',()=>'Agora: '+vg(Math.round(dv()*1e6)/1e6)+' V.']]);
+function draw(){const W=340,H=200;let s=RC(0,0,W,H,'#fff','rx="10"');const z=0.1,px=280/z,ox=30;
+ s+=TX(ox,24,'um pedaço de 0,1 V da faixa, ampliado:',{fs:10,a:'start',c:NAVY})+LN(ox,80,ox+280,80,NAVY,2);
+ const nd=Math.floor(z/dv()+1e-9);if(nd<=200){for(let k=0;k<=nd;k++)s+=LN(ox+k*dv()*px,66,ox+k*dv()*px,94,ORANGE,nd>60?1:2);}else s+=RC(ox,66,280,28,ORANGE,'opacity="0.5"')+TX(ox+140,84,'degraus finos demais para desenhar',{fs:9});
+ s+=TX(ox,112,'0 V',{fs:9,a:'start'})+TX(ox+280,112,'0,1 V',{fs:9,a:'end'})+TX(ox+140,140,nd>=1?nd+' degraus cabem em 0,1 V':'o degrau é maior que 0,1 V',{fs:11,c:ORANGE});
+ s+=TX(ox,172,'degrau = '+SF.get()+' ÷ '+fmt(D())+' ≈ '+vg(Math.round(dv()*1e5)/1e5)+' V  →  × 40 ≈ '+r2(dc())+' °C',{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(dv()*1e5)/1e5)+' V';$('k2').textContent=r3(dc())+' °C';$('k3').textContent=fmt(D());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
