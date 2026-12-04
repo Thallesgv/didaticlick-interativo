@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quatro bits, um algarismo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>Quatro bits, um algarismo</h1></header>
+<main>
+<div class="card"><h2>O hexadecimal da tela do CLP</h2><p class="muted" style="margin-top:0">O CLP guarda números de <b>16 bits</b>. Para não escrever 16 zeros e uns, os programadores juntam os bits de 4 em 4: cada grupo vai de 0 a 15 e vira um algarismo <b>hexadecimal</b> (0 a 9, depois A a F). Toque nas luzes para acender ou apagar, ou arraste o número.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Número decimal</b><input type="range"><span></span></div><div class="kpi"><div>Hexadecimal<b id="k1"></b></div><div>Binário em grupos de 4<b id="k2"></b></div><div class="o">Decimal<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SN=SL('sn',0,65535,1,10,()=>draw(),v=>fmt(v));
+const hex=()=>SN.get().toString(16).toUpperCase().padStart(4,'0'),bin=()=>SN.get().toString(2).padStart(16,'0');
+MIS.def(()=>[
+ ['Mostre o número <b>178</b>, das luzes do CLP. Qual o hexadecimal?',()=>SN.get()==178,'178 = 1011 0010. 1011 = 11 = B e 0010 = 2: 178 = B2 em hexadecimal.',()=>'Agora: '+fmt(SN.get())+' = '+hex()+'.'],
+ ['Acenda só as luzes do grupo da <b>direita</b> inteiro. Que algarismo aparece?',()=>SN.get()==15,'1111 = 8 + 4 + 2 + 1 = 15, o algarismo F.',()=>'Agora: '+hex()+'.'],
+ ['Acenda <b>todas</b> as 16 luzes. Qual o hexadecimal e o decimal?',()=>SN.get()==65535,'FFFF = 65 535 = 2¹⁶ − 1. Quatro algarismos hexadecimais escrevem 16 bits.',()=>'Agora: '+hex()+'.']]);
+function draw(){const W=340,H=200,b=bin(),h=hex(),cw=19,x0=(W-cw*16-18)/2;let s=RC(0,0,W,H,'#fff','rx="10"');
+ for(let g=0;g<4;g++){const gx=x0+g*(cw*4+6);s+=RC(gx-2,40,cw*4+4,90,g%2?'#EEF2F8':'#FFF4E8','rx="6"');
+  for(let i=0;i<4;i++){const k=g*4+i,x=gx+i*cw+cw/2,on=b[k]=='1';s+=CIR(x,64,7,on?LED_ON:LED_OFF)+TX(x,90,b[k],{fs:11,c:on?ORANGE:METAL_E})+TX(x,104,2**(3-i),{fs:7,c:GRAY});}
+  s+=TX(gx+cw*2,150,h[g],{fs:22,c:NAVY});s+=TX(gx+cw*2,170,parseInt(h[g],16),{fs:9,c:GRAY});}
+ s+=TX(W/2,26,'16 bits em 4 grupos de 4',{fs:10,c:GRAY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=h;$('k2').textContent=b.match(/..../g).join(' ');$('k3').textContent=fmt(SN.get());MIS.ver('m');}
+toque('fig',(x,y,ini)=>{if(!ini||y<40||y>120)return;const cw=19,x0=(340-cw*16-18)/2;for(let g=0;g<4;g++){const gx=x0+g*(cw*4+6);const i=Math.floor((x-gx)/cw);if(i>=0&&i<4){const k=g*4+i;SN.set(SN.get()^(1<<(15-k)));draw();return;}}});
+draw();
+})();
+</script>
+</body>
+</html>
