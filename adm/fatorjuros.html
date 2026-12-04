@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O fator (1 + i)ⁿ · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O fator (1 + i)ⁿ</h1></header>
+<main>
+<div class="card"><h2>Juros sobre juros</h2><p class="muted" style="margin-top:0">Mude o valor, a taxa ao mês e o número de meses (arraste ou use − e +). A reta tracejada mostra os juros simples; a curva azul, os juros compostos. O painel mostra o fator (1 + i)ⁿ.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sc"><b>Valor de hoje</b><input type="range"><span></span></div><div class="sl" id="si"><b>Taxa ao mês (%)</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Meses (n)</b><input type="range"><span></span></div><div class="kpi"><div>Fator (1 + i)ⁿ<b id="k1"></b></div><div>Valor futuro (compostos)<b id="k2"></b></div><div class="o">A mais que os simples<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)),RSS=v=>(C2(v)<0?'−':'')+'R$ '+F2(Math.abs(v)),PC=v=>vg(Math.round(v*100)/100)+' %';
+const SC=SL('sc',1000,50000,1000,5000,()=>draw(),v=>fmt(v)),SI=SL('si',0.5,10,0.5,3,()=>draw(),v=>vg(v)+' %'),SN=SL('sn',1,60,1,6,()=>draw(),v=>v);
+const FA=n=>Math.pow(1+SI.get()/100,n),VF=n=>C2(SC.get()*FA(n)),VS=n=>C2(SC.get()*(1+SI.get()/100*n)),DIF=n=>C2(VF(n)-VS(n));
+MIS.def(()=>[
+ ['Calcule a proposta do banco: <b>12 000</b> a <b>2 %</b> ao mês por <b>3</b> meses.',()=>SC.get()==12000&&SI.get()==2&&SN.get()==3,'1,02³ = 1,061208; 12 000 × 1,061208 = 12 734,50 (simples: 12 720).',()=>'Agora: '+RS(VF(SN.get()))+'.'],
+ ['A <b>2 %</b> ao mês, ache em quantos meses o fator chega a <b>2,00</b> (o valor dobra).',()=>SI.get()==2&&C2(FA(SN.get()))==2,'35 meses: 1,02³⁵ ≈ 1,9999. Atalho: 70 ÷ 2 = 35.',()=>'Agora o fator é '+vg(Math.round(FA(SN.get())*10000)/10000)+'.'],
+ ['Com <b>12 000</b> a <b>2 %</b>, ache o primeiro mês em que os compostos passam os simples em <b>mais de R$ 1 000</b>.',()=>SC.get()==12000&&SI.get()==2&&DIF(SN.get())>1000&&DIF(SN.get()-1)<=1000,'20 meses: 17 831,37 contra 16 800 (diferença de 1 031,37). Em 19 meses, a diferença é 921,73.',()=>'Agora a diferença é '+RS(DIF(SN.get()))+'.']]);
+function draw(){const W=340,H=210,n=SN.get(),x0=54,y0=170,w=270,h=140,top=VF(n)*1.05,bot=SC.get()*0.95;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const X=t=>x0+w*t/n,Y=v=>y0-h*(v-bot)/(top-bot);
+ for(let k=0;k<=4;k++){const v=bot+(top-bot)*k/4;s+=LN(x0,Y(v),x0+w,Y(v),'#EEF2F6',1)+TX(x0-4,Y(v)+3,fmt(Math.round(v)),{fs:7,a:'end',c:'#6B7280',w:400});}
+ const pa=n<=12?1:n<=30?5:10;for(let t=0;t<=n;t+=pa)s+=TX(X(t),y0+12,t,{fs:8,c:'#6B7280',w:400});
+ s+=LN(X(0),Y(VS(0)),X(n),Y(VS(n)),'#9CA3AF',1.5,'4 3');const pts=[];for(let t=0;t<=n;t+=Math.max(1,n/60))pts.push([X(t),Y(SC.get()*FA(t))]);pts.push([X(n),Y(VF(n))]);s+=PL(pts,'#2E5AA8',2.5);
+ s+=CIR(X(n),Y(VF(n)),4.5,ORANGE)+TX(X(n)-6,Y(VF(n))-6,FS(VF(n)),{fs:9,a:'end',c:ORANGE})+TX(x0+8,y0-8,'tracejada: juros simples ('+FS(VS(n))+')',{fs:8,a:'start',c:'#6B7280'});
+ s+=TX(16,18,fmt(SC.get())+' × '+vg(1+SI.get()/100)+(n>1?'^'+n:'')+' = '+FS(VF(n)),{fs:10,a:'start',c:NAVY})+TX(W-12,H-6,'meses',{fs:8,a:'end',c:'#6B7280',w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(FA(n)*10000)/10000);$('k2').textContent=RS(VF(n));$('k3').textContent=RS(DIF(n));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

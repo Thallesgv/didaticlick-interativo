@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A tabela Price · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A tabela Price</h1></header>
+<main>
+<div class="card"><h2>Parcelas iguais, juros caindo</h2><p class="muted" style="margin-top:0">Mude o valor financiado, a taxa ao mês e o número de parcelas (arraste ou use − e +). Cada barra é uma parcela: a parte laranja paga os juros do mês e a azul abate a dívida.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Valor financiado</b><input type="range"><span></span></div><div class="sl" id="si"><b>Taxa ao mês (%)</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Parcelas</b><input type="range"><span></span></div><div class="kpi"><div>Parcela<b id="k1"></b></div><div>Total de juros<b id="k2"></b></div><div class="o">Total pago<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)),RSS=v=>(C2(v)<0?'−':'')+'R$ '+F2(Math.abs(v)),PC=v=>vg(Math.round(v*100)/100)+' %';
+const SP=SL('sp',1000,30000,500,6000,()=>draw(),v=>fmt(v)),SI=SL('si',0,5,0.5,3,()=>draw(),v=>vg(v)+' %'),SN=SL('sn',1,24,1,4,()=>draw(),v=>v);
+const PA=n=>{const i=SI.get()/100,pv=SP.get();return C2(i==0?pv/n:pv*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1));};
+const TAB=()=>{const n=SN.get(),p=PA(n),i=SI.get()/100;let sd=SP.get();const L=[];for(let k=1;k<=n;k++){const j=C2(sd*i);let a=C2(p-j);if(k==n)a=C2(sd);L.push([j,a]);sd=C2(sd-a);}return L;};
+const TJ=()=>C2(TAB().reduce((t,x)=>t+x[0],0));
+MIS.def(()=>[
+ ['Monte o financiamento da cortadeira: <b>9 000</b> a <b>2 %</b> em <b>6</b> parcelas.',()=>SP.get()==9000&&SI.get()==2&&SN.get()==6,'Parcela de 1 606,73; juros de 180,00 na 1ª e 31,50 na 6ª; total de juros 640,39.',()=>'Agora a parcela é '+RS(PA(SN.get()))+'.'],
+ ['Com <b>9 000</b> a <b>2 %</b>, ache o <b>menor número de parcelas</b> com parcela de até <b>R$ 1 000</b>.',()=>SP.get()==9000&&SI.get()==2&&PA(SN.get())<=1000&&PA(SN.get()-1)>1000,'11 parcelas de 919,60. Em 10, seriam 1 001,94.',()=>'Agora a parcela é '+RS(PA(SN.get()))+'.'],
+ ['Com <b>9 000</b> em <b>6</b> parcelas, veja o que acontece com <b>taxa zero</b>.',()=>SP.get()==9000&&SN.get()==6&&SI.get()==0,'Sem juros, a parcela é 9 000 ÷ 6 = 1 500, e as barras são todas azuis.',()=>'Agora a taxa é '+vg(SI.get())+' %.']]);
+function draw(){const W=340,H=210,L=TAB(),n=L.length,p=PA(n),x0=46,y0=170,h=130,bw=280/n,mx=p*1.15;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const Y=v=>y0-h*v/mx;for(let k=0;k<=3;k++){const v=mx*k/3;s+=LN(x0,Y(v),x0+280,Y(v),'#EEF2F6',1)+TX(x0-4,Y(v)+3,fmt(Math.round(v)),{fs:7,a:'end',c:'#6B7280',w:400});}
+ L.forEach(([j,a],k)=>{const x=x0+k*bw+1;s+=RC(x,Y(a),Math.max(1,bw-2),y0-Y(a),'#2E5AA8')+RC(x,Y(a+j),Math.max(1,bw-2),Y(a)-Y(a+j),ORANGE);
+  if(n<=8)s+=TX(x+bw/2-1,Y(a+j)-4,F2(j),{fs:7,c:ORANGE})+TX(x+bw/2-1,y0-6,F2(a),{fs:7,c:'#fff'});if(n<=12||k%3==0)s+=TX(x+bw/2-1,y0+12,(k+1)+'ª',{fs:7,c:'#6B7280',w:400});});
+ s+=TX(16,18,'parcela de '+F2(p)+(SI.get()>0?': juros (laranja) + amortização (azul)':': sem juros'),{fs:10,a:'start',c:NAVY});
+ s+=RC(16,H-18,9,9,ORANGE)+TX(29,H-10,'juros',{fs:8,a:'start'})+RC(70,H-18,9,9,'#2E5AA8')+TX(83,H-10,'amortização',{fs:8,a:'start'});
+ const tj=TJ();$('fig').innerHTML=SVG(W,H,s);$('k1').textContent=RS(p);$('k2').textContent=RS(tj);$('k3').textContent=RS(C2(SP.get()+tj));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

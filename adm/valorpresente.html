@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O valor presente · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O valor presente</h1></header>
+<main>
+<div class="card"><h2>VP = VF ÷ (1 + i)ⁿ</h2><p class="muted" style="margin-top:0">Mude o valor futuro, a taxa ao mês, os meses e o preço à vista que você recebeu (arraste ou use − e +). A linha do tempo divide o valor por (1 + i) a cada mês para trás; as barras comparam o valor presente do prazo com o preço à vista.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sf"><b>Valor a prazo (futuro)</b><input type="range"><span></span></div><div class="sl" id="si"><b>Taxa ao mês (%)</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Meses</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Preço à vista</b><input type="range"><span></span></div><div class="kpi"><div>Fator (1 + i)ⁿ<b id="k1"></b></div><div>Valor presente<b id="k2"></b></div><div class="o">Melhor escolha<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)),RSS=v=>(C2(v)<0?'−':'')+'R$ '+F2(Math.abs(v)),PC=v=>vg(Math.round(v*100)/100)+' %';
+const SF=SL('sf',1000,30000,500,10000,()=>draw(),v=>fmt(v)),SI=SL('si',0,5,0.5,1,()=>draw(),v=>vg(v)+' %'),SN=SL('sn',1,6,1,3,()=>draw(),v=>v),SV=SL('sv',1000,30000,100,9500,()=>draw(),v=>fmt(v));
+const FA=n=>Math.pow(1+SI.get()/100,n),VP=(n,i)=>C2(SF.get()/Math.pow(1+(i===undefined?SI.get():i)/100,n));
+const MEL=()=>{const v=VP(SN.get());return v<SV.get()?'a prazo':v>SV.get()?'à vista':'empate';};
+const FOR=()=>SF.get()==22000&&SN.get()==2&&SV.get()==21200;
+MIS.def(()=>[
+ ['Traga a duplicata para 1º de julho: <b>15 000</b>, <b>2 %</b>, <b>2</b> meses.',()=>SF.get()==15000&&SI.get()==2&&SN.get()==2,'15 000 ÷ 1,0404 = 14 417,53 (o banco pagou 14 400).',()=>'Agora o valor presente é '+RS(VP(SN.get()))+'.'],
+ ['Compare a proposta do fornecedor: <b>22 000</b> em <b>2</b> meses ou <b>21 200</b> à vista, a <b>2 %</b>.',()=>FOR()&&SI.get()==2,'VP = 21 145,71, menos que 21 200: a prazo é melhor, por 54,29.',()=>'Agora: '+MEL()+'.'],
+ ['Na proposta do fornecedor, ache a <b>maior taxa</b> (de meio em meio ponto) em que comprar <b>à vista</b> seria melhor.',()=>FOR()&&VP(2)>21200&&VP(2,SI.get()+0.5)<=21200,'1,5 %: VP = 21 354,56, mais que 21 200. A 2 %, o prazo já vence (empate em ≈ 1,87 %).',()=>'Agora: VP '+RS(VP(2))+', '+MEL()+'.']]);
+function draw(){const W=340,H=210,n=SN.get(),dx=300/n;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=LN(20,60,320,60,'#9CA3AF',1.5);for(let k=0;k<=n;k++){const x=20+k*dx,v=VP(n-k);s+=CIR(x,60,k==0||k==n?5:3.5,k==n?ORANGE:k==0?'#2E5AA8':'#9CA3AF');
+  s+=TX(x,k%2?84:46,FS(v).replace(/,\d\d$/,''),{fs:n>4?7:8,c:k==n?ORANGE:k==0?'#2E5AA8':'#6B7280',w:k==0||k==n?600:400});s+=TX(x,k%2?46:84,k==0?'hoje':'mês '+k,{fs:7,c:'#6B7280',w:400});}
+ s+=TX(170,104,'÷ '+vg(1+SI.get()/100)+' a cada mês para trás',{fs:9,c:'#D9452F'});
+ const mx=Math.max(VP(n),SV.get())*1.1,bw=v=>200*v/mx;s+=TX(96,136,'VP do prazo',{fs:9,a:'end'})+RC(100,124,bw(VP(n)),18,'#2E5AA8')+TX(104+bw(VP(n)),137,F2(VP(n)),{fs:8,a:'start',c:NAVY});
+ s+=TX(96,164,'à vista',{fs:9,a:'end'})+RC(100,152,bw(SV.get()),18,ORANGE)+TX(104+bw(SV.get()),165,F2(SV.get()),{fs:8,a:'start',c:NAVY});
+ const m=MEL();s+=TX(16,196,m=='empate'?'empate':'melhor: '+m+' (diferença de '+F2(Math.abs(VP(n)-SV.get()))+' em valores de hoje)',{fs:10,a:'start',c:'#15803D'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(FA(n)*10000)/10000);$('k2').textContent=RS(VP(n));$('k3').textContent=m;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
