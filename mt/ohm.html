@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A lei de Ohm · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A lei de Ohm</h1></header>
+<main>
+<div class="card"><h2>Tensão, corrente e a reta</h2><p class="muted" style="margin-top:0">Num resistor, a corrente é proporcional à tensão: I = U ÷ R. No gráfico, cada resistor é uma reta que sai do zero; quanto maior a resistência, mais inclinada a reta (mais volts para a mesma corrente). Mude a tensão e a resistência e veja o ponteiro do medidor de corrente.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Tensão U</b><input type="range"><span></span></div><div class="sl" id="sr"><b>Resistência R</b><input type="range"><span></span></div><div class="kpi"><div>Corrente I<b id="k1"></b></div><div>Em ampères<b id="k2"></b></div><div class="o">U ÷ I<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const CO=['#111111','#7B3F00','#DC2626','#F97316','#FACC15','#16A34A','#2563EB','#7C3AED','#9CA3AF','#FFFFFF'],CN=['preto','marrom','vermelho','laranja','amarelo','verde','azul','violeta','cinza','branco'];
+const ohm=v=>v>=1e6?vg(Math.round(v/1e4)/100)+' MΩ':v>=1000?vg(Math.round(v/10)/100)+' kΩ':vg(Math.round(v*100)/100)+' Ω';
+const heat=f=>{f=Math.max(0,Math.min(1,f));const a=[232,213,176],b=[220,38,38];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*f)).join(',')+')';};
+const SU=SL('su',0,30,0.5,12,()=>draw(),v=>vg(v)+' V'),SR=SL('sr',100,10000,100,2000,()=>draw(),v=>fmt(v)+' Ω');const I=()=>SU.get()/SR.get();
+MIS.def(()=>[
+ ['A boia manda <b>24 V</b> por um caminho de <b>4 900 Ω</b>. Que corrente passa?',()=>SU.get()==24&&SR.get()==4900,'I = 24 ÷ 4 900 ≈ 0,0049 A = 4,9 mA.',()=>'Agora: '+r2(I()*1000)+' mA.'],
+ ['Com <b>24 V</b>, ache a resistência que deixa passar exatamente <b>10 mA</b>.',()=>SU.get()==24&&SR.get()==2400,'R = U ÷ I = 24 ÷ 0,010 = 2 400 Ω.',()=>'Agora: '+r2(I()*1000)+' mA.'],
+ ['No resistor de <b>1 000 Ω</b>, ache a tensão que faz passar <b>6 mA</b>.',()=>SR.get()==1000&&SU.get()==6,'U = R × I = 1 000 × 0,006 = 6 V.',()=>SR.get()!=1000?'Ponha R = 1 000 Ω.':'Agora: '+r2(I()*1000)+' mA.']]);
+function draw(){const W=340,H=220,x0=40,y0=180,kx=10,ky=5,ima=I()*1000;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=LN(x0,y0,x0+200,y0,NAVY,1)+LN(x0,y0,x0,y0-160,NAVY,1);for(let i=0;i<=20;i+=5)s+=TX(x0+i*kx,y0+14,String(i),{fs:8,c:GRAY});for(let v=0;v<=30;v+=10)s+=TX(x0-6,y0-v*ky+3,String(v),{fs:8,c:GRAY,a:'end'});
+ s+=TX(x0+205,y0+3,'I (mA)',{fs:9,a:'start',c:BLUE})+TX(x0,y0-166,'U (V)',{fs:9,c:ORANGE});
+ const R=SR.get(),xe=Math.min(20,30000/R*1);s+=LN(x0,y0,x0+xe*kx,y0-xe*R/1000*ky,ORANGE,2.5);
+ if(ima<=20)s+=CIR(x0+ima*kx,y0-SU.get()*ky,5,NAVY)+LN(x0+ima*kx,y0,x0+ima*kx,y0-SU.get()*ky,GRAYL,1,'3 3')+LN(x0,y0-SU.get()*ky,x0+ima*kx,y0-SU.get()*ky,GRAYL,1,'3 3');else s+=TX(x0+100,40,'fora do gráfico (mais de 20 mA)',{fs:9,c:VERM});
+ const cx=285,cy=95,a=Math.PI*(1-Math.min(ima,30)/30);s+=CIR(cx,cy,42,'#F3F4F6')+LN(cx,cy,cx+36*Math.cos(a),cy-36*Math.sin(a),VERM,3)+TX(cx,cy+22,'mA',{fs:9,c:GRAY})+TX(cx,cy+62,r2(ima)+' mA',{fs:12,c:BLUE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(ima)+' mA';$('k2').textContent=vg(Math.round(I()*1e5)/1e5)+' A';$('k3').textContent=ima>0?fmt(Math.round(SU.get()/I()))+' Ω':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
