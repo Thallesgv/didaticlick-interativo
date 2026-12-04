@@ -16,6 +16,7 @@ A3 = ['contador', 'cruzamento', 'aleatorio', 'resgate', 'labirinto']
 B1 = ['pseudo', 'ponto', 'diagonal', 'cronometro', 'roda', 'estrela5', 'circulo']
 B2 = ['ligadesliga', 'proporcional', 'seguidor2', 'ruido', 'corrida']
 B3 = ['odometro', 'grade', 'caminho', 'flor', 'resgate3']
+B4 = ['poligono9', 'rodagrande', 'graficoparede', 'calibra', 'sensormente', 'fabrica']
 
 # livro: (rótulo, [(grupo, ids)])  — "livre" entra sempre no fim
 LIVROS = {
@@ -27,6 +28,8 @@ LIVROS = {
     'b1': ('Série B · Livro 1', [('Série B · Livro 1', B1)]),
     'b2': ('Série B · Livro 2', [('Série B · Livro 2', B2)]),
     'b3': ('Série B · Livro 3', [('Série B · Livro 3', B3)]),
+    'b4': ('Série B · Livro 4', [('Série B · Livro 4', B4)]),
+    'b5': ('Série B · Guia do Professor', [('Série B · Livro 1', B1), ('Série B · Livro 2', B2), ('Série B · Livro 3', B3), ('Série B · Livro 4', B4)]),
 }
 
 

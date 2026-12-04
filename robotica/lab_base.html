@@ -334,6 +334,44 @@ const MISSOES=[
   ini:xmlIni(mover('F',40)),
   passo(s){if(Math.hypot(s.x-190,s.y-130)<6)s.pegou=true;return s.pegou&&s.cor==='verde'&&!s.bateu&&s.vl===0&&s.vr===0},
   desenha(c,s){if(s.pegou)return;c.fillStyle='#fff';c.beginPath();c.arc(190,130,3.2,0,7);c.fill();c.fillStyle='#0E2354';c.beginPath();c.arc(190,130,1.6,0,7);c.fill()}},
+ {id:'poligono9',g:'Série B · Livro 4',nome:'O eneágono',x:60,y:115,a:0,paredes:[],
+  txt:'<strong>Missão:</strong> desenhe um <strong>polígono regular de 9 lados</strong> (eneágono), com lados de 25 cm, que feche exatamente no ponto de partida.',
+  dica:'Numa volta completa, o robô gira 360° no total. Com 9 giros iguais, quanto vale cada giro? É o ângulo externo do polígono.',
+  piso(){},
+  ini:xmlIni(`<block type="rob_caneta"><field name="P">DOWN</field><next><block type="controls_repeat_ext"><value name="TIMES">${num(9)}</value><statement name="DO">${mover('F',25,girar('L',45))}</statement></block></next></block>`),
+  fim(s){const b=s.bbox;return s.penLen>=222&&s.penLen<=230&&Math.hypot(s.x-60,s.y-115)<4&&(b[2]-b[0])>60&&(b[3]-b[1])>60}},
+ {id:'rodagrande',g:'Série B · Livro 4',nome:'A roda nova',x:20,y:70,a:0,paredes:[],eixos:true,roda:10,
+  txt:'<strong>Missão:</strong> o robô ganhou rodas de <strong>10 cm de diâmetro</strong>. Use só o bloco “mover … voltas da roda” para parar na estrela, em <strong>x ≈ 114</strong>.',
+  dica:'Uma volta da roda nova anda π × 10 ≈ 31,4 cm. De x = 20 até x = 114 são 94 cm. Quantas voltas?',
+  piso(c){estrela(c,114.25,70,8)},
+  ini:xmlIni(`<block type="rob_voltas"><field name="DIR">F</field><value name="N">${num(5)}</value></block>`),
+  fim(s){return s.cor==='amarelo'&&!ws.getAllBlocks(false).some(b=>b.type==='rob_mover'||b.type==='rob_motores')}},
+ {id:'graficoparede',g:'Série B · Livro 4',nome:'O gráfico da parede',x:25,y:70,a:0,paredes:[[170,20,10,100]],graf:'d',
+  txt:'<strong>Missão:</strong> sem usar o sensor de distância, pare o robô entre <strong>28 e 32 cm da parede</strong>. Com motores a 50%, ele anda 15 cm por segundo. O gráfico mostra a distância caindo.',
+  dica:'No começo, o sensor marca 138 cm. A distância segue a função d = 138 − 15 × t. Para qual t ela vale 30?',
+  piso(){},
+  ini:xmlIni(mot(50,50,`<block type="rob_esperar"><value name="N">${num(2)}</value><next><block type="rob_parar"></block></next></block>`)),
+  fim(s){return s.distR>=28&&s.distR<=32&&!s.bateu&&!ws.getAllBlocks(false).some(b=>b.type==='rob_distancia')}},
+ {id:'calibra',g:'Série B · Livro 4',nome:'A roda gasta',x:20,y:70,a:0,paredes:[],eixos:true,fator:.9,
+  txt:'<strong>Missão:</strong> as rodas deste robô estão gastas: ele anda <strong>menos</strong> do que o programa pede. Descubra quanto e pare na faixa amarela, em <strong>x = 140</strong>.',
+  dica:'Teste primeiro “mover 100” e veja no painel quanto o x mudou. Divida o que ele andou pelo que foi pedido: esse é o fator. Depois, pedido = distância ÷ fator.',
+  piso(c){c.fillStyle='#fdd835';c.fillRect(136,30,8,80)},
+  ini:xmlIni(mover('F',120)),
+  fim(s){return s.cor==='amarelo'}},
+ {id:'sensormente',g:'Série B · Livro 4',nome:'O sensor que se engana',x:18,y:70,a:0,paredes:[],mente:.1,
+  txt:'<strong>Missão:</strong> este sensor de cor erra <strong>1 vez em cada 10 leituras</strong>. Pare o robô em cima da faixa vermelha sem ser enganado: só pare depois de <strong>3 leituras seguidas</strong> de vermelho.',
+  dica:'Use uma variável “conta”. A cada 0,2 s, leia a cor: se for vermelho, conta ← conta + 1; senão, conta ← 0. Pare quando conta chegar a 3.',
+  piso(c){c.fillStyle='#e53935';c.fillRect(135,30,22,80)},
+  ini:xmlIni(mot(50,50,`<block type="rob_esperar_ate"><value name="C"><block type="rob_cor"><field name="C">vermelho</field></block></value><next><block type="rob_parar"></block></next></block>`)),
+  fim(s){return s.cor==='vermelho'}},
+ {id:'fabrica',g:'Série B · Livro 4',nome:'A ronda na fábrica',x:10,y:130,a:0,paredes:[],grade:true,
+  txt:'<strong>Missão:</strong> saia da base verde (0, 0), passe pelas três máquinas, <strong>A (7, 1)</strong>, <strong>B (2, 5)</strong> e <strong>C (8, 6)</strong>, em qualquer ordem, e volte à base. O robô pode andar no máximo <strong>560 cm</strong> (28 casas).',
+  dica:'Há 3 × 2 × 1 = 6 ordens. Calcule as casas de cada uma (só horizontal e vertical) e escolha a menor. Ida e volta ao contrário dão o mesmo total.',
+  piso(c){casa(c,'#43a047',0,0);[[7,1],[2,5],[8,6]].forEach(([a,b])=>casa(c,'#1e88e5',a,b))},
+  ini:xmlIni(mover('F',140)),
+  passo(s){s.vis=s.vis||{};[['A',150,110],['B',50,30],['C',170,10]].forEach(([k,x,y])=>{if(Math.hypot(s.x-x,s.y-y)<6)s.vis[k]=1});
+    return Object.keys(s.vis).length===3&&s.cor==='verde'&&s.odo<=572&&!s.bateu&&s.vl===0&&s.vr===0},
+  desenha(c,s){c.font='bold 9px Poppins,sans-serif';c.textAlign='center';[['A',150,110],['B',50,30],['C',170,10]].forEach(([k,x,y])=>{c.fillStyle='#fff';c.fillText(s.vis&&s.vis[k]?'✓':k,x,y+3)})}},
  {id:'labirinto',g:'Desafios',nome:'Saia do labirinto',x:25,y:120,a:-90,paredes:[[48,35,4,105],[98,0,4,95],[148,35,4,105]],
   txt:'<strong>Missão:</strong> leve o robô até a <strong>área verde</strong>, sem bater nas paredes. Cada quadradinho do chão mede 10 cm.',
   dica:'Conte os quadradinhos antes de programar: quantos centímetros até a primeira curva? Para que lado ele vira?',
@@ -478,7 +516,7 @@ async function avalia(b){switch(b.type){
  case 'rob_distancia':return M.ruido?Math.max(0,Math.round(S.dist+(Math.random()*2-1)*M.ruido)):S.dist;
  case 'rob_luz':return b.getFieldValue('L')==='E'?S.luzE:S.luzD;
  case 'rob_linha':return b.getFieldValue('L')==='E'?S.lE:S.lD;
- case 'rob_cor':return S.cor===b.getFieldValue('C');
+ case 'rob_cor':{const ok=S.cor===b.getFieldValue('C');return M.mente&&Math.random()<M.mente?!ok:ok}
  case 'rob_toque':return S.toque;
  case 'rob_giro':return Math.round(S.giro);
  case 'rob_pos':return Math.round((b.getFieldValue('E')==='X'?S.x:H-S.y)*10)/10;
@@ -499,7 +537,7 @@ async function anda(dist,sinal){const v=60;S.vl=S.vr=sinal*v;let feito=0,preso=0
 async function gira(g,sinal){const v=40;S.vl=sinal*v;S.vr=-sinal*v;const pg=2*v*VMAX/100/BASE*DT*180/Math.PI;let feito=0;
   while(feito<g-1e-6){const f=Math.min(1,(g-feito)/pg),o=S.giro;await tick(DT*f);feito+=Math.abs(S.giro-o)}S.vl=S.vr=0}
 async function exec(b){await ponto(b);switch(b.type){
- case 'rob_mover':{const n=Math.abs(await val(b,'N'));await anda(n,b.getFieldValue('DIR')==='F'?1:-1);break}
+ case 'rob_mover':{const n=Math.abs(await val(b,'N'))*(M.fator||1);await anda(n,b.getFieldValue('DIR')==='F'?1:-1);break}
  case 'rob_girar':{const n=Math.abs(await val(b,'N'));await gira(n,b.getFieldValue('DIR')==='R'?1:-1);break}
  case 'rob_motores':{const cl=v=>Math.max(-100,Math.min(100,+v||0));S.vl=cl(await val(b,'E'));S.vr=cl(await val(b,'D'));break}
  case 'rob_parar':S.vl=S.vr=0;await tick();break;
@@ -512,7 +550,7 @@ async function exec(b){await ponto(b);switch(b.type){
  case 'variables_set':vars[b.getFieldValue('VAR')]=await val(b,'VALUE');break;
  case 'math_change':{const k=b.getFieldValue('VAR');vars[k]=(+vars[k]||0)+ +await val(b,'DELTA');break}
  case 'rob_zerar_giro':S.giro=0;break;
- case 'rob_voltas':{const n=Math.abs(await val(b,'N'));await anda(n*Math.PI*RODA,b.getFieldValue('DIR')==='F'?1:-1);break}
+ case 'rob_voltas':{const n=Math.abs(await val(b,'N'))*(M.fator||1);await anda(n*Math.PI*(M.roda||RODA),b.getFieldValue('DIR')==='F'?1:-1);break}
  case 'procedures_callnoreturn':await chama(b);break;
  case 'procedures_ifreturn':if(await val(b,'CONDITION',false))throw {RET:true,v:b.getInput('VALUE')?await val(b,'VALUE'):0};break;
  case 'rob_caneta':S.pen=b.getFieldValue('P')==='DOWN';break;

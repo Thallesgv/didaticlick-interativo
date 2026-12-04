@@ -295,7 +295,7 @@ async function avalia(b){switch(b.type){
  case 'rob_distancia':return M.ruido?Math.max(0,Math.round(S.dist+(Math.random()*2-1)*M.ruido)):S.dist;
  case 'rob_luz':return b.getFieldValue('L')==='E'?S.luzE:S.luzD;
  case 'rob_linha':return b.getFieldValue('L')==='E'?S.lE:S.lD;
- case 'rob_cor':return S.cor===b.getFieldValue('C');
+ case 'rob_cor':{const ok=S.cor===b.getFieldValue('C');return M.mente&&Math.random()<M.mente?!ok:ok}
  case 'rob_toque':return S.toque;
  case 'rob_giro':return Math.round(S.giro);
  case 'rob_pos':return Math.round((b.getFieldValue('E')==='X'?S.x:H-S.y)*10)/10;
@@ -316,7 +316,7 @@ async function anda(dist,sinal){const v=60;S.vl=S.vr=sinal*v;let feito=0,preso=0
 async function gira(g,sinal){const v=40;S.vl=sinal*v;S.vr=-sinal*v;const pg=2*v*VMAX/100/BASE*DT*180/Math.PI;let feito=0;
   while(feito<g-1e-6){const f=Math.min(1,(g-feito)/pg),o=S.giro;await tick(DT*f);feito+=Math.abs(S.giro-o)}S.vl=S.vr=0}
 async function exec(b){await ponto(b);switch(b.type){
- case 'rob_mover':{const n=Math.abs(await val(b,'N'));await anda(n,b.getFieldValue('DIR')==='F'?1:-1);break}
+ case 'rob_mover':{const n=Math.abs(await val(b,'N'))*(M.fator||1);await anda(n,b.getFieldValue('DIR')==='F'?1:-1);break}
  case 'rob_girar':{const n=Math.abs(await val(b,'N'));await gira(n,b.getFieldValue('DIR')==='R'?1:-1);break}
  case 'rob_motores':{const cl=v=>Math.max(-100,Math.min(100,+v||0));S.vl=cl(await val(b,'E'));S.vr=cl(await val(b,'D'));break}
  case 'rob_parar':S.vl=S.vr=0;await tick();break;
@@ -329,7 +329,7 @@ async function exec(b){await ponto(b);switch(b.type){
  case 'variables_set':vars[b.getFieldValue('VAR')]=await val(b,'VALUE');break;
  case 'math_change':{const k=b.getFieldValue('VAR');vars[k]=(+vars[k]||0)+ +await val(b,'DELTA');break}
  case 'rob_zerar_giro':S.giro=0;break;
- case 'rob_voltas':{const n=Math.abs(await val(b,'N'));await anda(n*Math.PI*RODA,b.getFieldValue('DIR')==='F'?1:-1);break}
+ case 'rob_voltas':{const n=Math.abs(await val(b,'N'))*(M.fator||1);await anda(n*Math.PI*(M.roda||RODA),b.getFieldValue('DIR')==='F'?1:-1);break}
  case 'procedures_callnoreturn':await chama(b);break;
  case 'procedures_ifreturn':if(await val(b,'CONDITION',false))throw {RET:true,v:b.getInput('VALUE')?await val(b,'VALUE'):0};break;
  case 'rob_caneta':S.pen=b.getFieldValue('P')==='DOWN';break;
