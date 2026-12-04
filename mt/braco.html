@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O braço que pega o pote · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O braço que pega o pote</h1></header>
+<main>
+<div class="card"><h2>Dois elos, dois ângulos</h2><p class="muted" style="margin-top:0">O braço tem dois elos: o 1º, de comprimento L1, gira no ombro (ângulo θ1, a partir do chão); o 2º, de comprimento L2, gira no cotovelo (ângulo θ2, a partir do 1º elo). Mude os comprimentos e os ângulos. O simulador mostra onde a garra chega (x, y) e a distância até o ombro. O anel claro é tudo o que a garra alcança.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="s1"><b>Ângulo θ1 (ombro)</b><input type="range"><span></span></div><div class="sl" id="s2"><b>Ângulo θ2 (cotovelo)</b><input type="range"><span></span></div><div class="sl" id="l1"><b>Comprimento L1</b><input type="range"><span></span></div><div class="sl" id="l2"><b>Comprimento L2</b><input type="range"><span></span></div><div class="kpi"><div>Garra em (x, y)<b id="k1"></b></div><div>Distância ao ombro<b id="k2"></b></div><div class="o">Pote<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const S1=SL('s1',0,180,1,60,()=>draw(),v=>v+'°'),S2=SL('s2',-150,150,1,-60,()=>draw(),v=>v+'°'),L1=SL('l1',10,40,1,30,()=>draw(),v=>v+' cm'),L2=SL('l2',5,30,1,20,()=>draw(),v=>v+' cm');
+const xy=()=>{const a=S1.get()*RAD,b=(S1.get()+S2.get())*RAD;return[L1.get()*Math.cos(a),L1.get()*Math.sin(a),L1.get()*Math.cos(a)+L2.get()*Math.cos(b),L1.get()*Math.sin(a)+L2.get()*Math.sin(b)];};
+const POTE=[20,30],perto=()=>{const g=xy();return Math.hypot(g[2]-POTE[0],g[3]-POTE[1])<1.5;};
+MIS.def(()=>[
+ ['Braço de <b>30 + 20 cm</b>: leve a garra ao pote, no ponto <b>(20, 30)</b>.',()=>L1.get()==30&&L2.get()==20&&perto(),'Com θ1 = 90° o 1º elo sobe 30 cm; com θ2 = −90° o 2º elo fica deitado e anda 20 cm. A garra fica a √(20² + 30²) ≈ 36,1 cm do ombro.',()=>{const g=xy();return 'A garra está em ('+r1(g[2])+', '+r1(g[3])+').';}],
+ ['Estique o braço (<b>θ2 = 0°</b>) com <b>θ1 = 30°</b>. Confira: x = 50 × cos 30°.',()=>S2.get()==0&&S1.get()==30&&L1.get()+L2.get()==50,'Esticado, o braço é um só segmento de 50 cm. x = 50 × 0,866 ≈ 43,3 cm e y = 50 × sen 30° = 25 cm.',()=>'Agora θ1 = '+S1.get()+'° e θ2 = '+S2.get()+'°.'],
+ ['Com L1 = 30 cm, deixe o braço alcançar <b>no máximo 40 cm</b> e no <b>mínimo 20 cm</b> do ombro.',()=>L1.get()==30&&L2.get()==10,'O maior alcance é L1 + L2 = 40; o menor é L1 − L2 = 20. Então L2 = 10 cm.',()=>'Agora o alcance vai de '+Math.abs(L1.get()-L2.get())+' a '+(L1.get()+L2.get())+' cm.']]);
+function draw(){const W=340,H=260,ox=170,oy=220,k=3.2,X=x=>ox+x*k,Y=y=>oy-y*k,g=xy();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const R=L1.get()+L2.get(),r=Math.abs(L1.get()-L2.get());s+=`<path d="M ${X(-R)} ${oy} A ${R*k} ${R*k} 0 0 1 ${X(R)} ${oy} L ${X(r)} ${oy} A ${r*k} ${r*k} 0 0 0 ${X(-r)} ${oy} Z" fill="${PEACH}"/>`;
+ s+=LN(10,oy,W-10,oy,NAVY,2)+RC(X(POTE[0])-7,Y(POTE[1])-6,14,12,'#C9935E','rx="2"')+TX(X(POTE[0]),Y(POTE[1])-10,'pote',{fs:9,c:'#8A5A2B'});
+ s+=LN(ox,oy,ox+40,oy,NAVY,1,'3 3')+`<path d="M ${ox+28} ${oy} A 28 28 0 0 0 ${ox+28*Math.cos(S1.get()*RAD)} ${oy-28*Math.sin(S1.get()*RAD)}" fill="none" stroke="${BLUE}" stroke-width="1.5"/>`+TX(ox+34,oy-8,'θ1',{fs:10,c:BLUE,a:'start'});
+ s+=LN(X(0),Y(0),X(g[0]),Y(g[1]),ORANGE,10)+LN(X(g[0]),Y(g[1]),X(g[2]),Y(g[3]),METAL_E,8)+CIR(X(0),Y(0),8,PRETO)+CIR(X(g[0]),Y(g[1]),6,PRETO)+CIR(X(g[2]),Y(g[3]),5,NAVY);
+ s+=RC(ox-26,oy,52,10,PRETO);
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent='('+r1(g[2])+'; '+r1(g[3])+')';$('k2').textContent=r1(Math.hypot(g[2],g[3]))+' cm';$('k3').textContent=perto()?'pegou!':'longe';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O ritmo da linha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O ritmo da linha</h1></header>
+<main>
+<div class="card"><h2>O gargalo manda</h2><p class="muted" style="margin-top:0">A linha tem quatro estações: encher, tampar, rotular e encaixotar. Cada pote passa por todas, e cada estação só pega o pote seguinte quando termina o anterior. Mude o tempo de cada estação, a porcentagem de refugo (potes com defeito) e as horas do turno. A estação mais lenta fica vermelha: ela é o gargalo e define o ritmo de toda a linha.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="t1"><b>Encher</b><input type="range"><span></span></div><div class="sl" id="t2"><b>Tampar</b><input type="range"><span></span></div><div class="sl" id="t3"><b>Rotular</b><input type="range"><span></span></div><div class="sl" id="t4"><b>Encaixotar</b><input type="range"><span></span></div><div class="sl" id="rf"><b>Refugo</b><input type="range"><span></span></div><div class="sl" id="hr"><b>Horas de turno</b><input type="range"><span></span></div><div class="kpi"><div>Tempo de ciclo<b id="k1"></b></div><div>Potes por hora<b id="k2"></b></div><div class="o">Potes bons no turno<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const T=[SL('t1',1,10,0.1,3,()=>draw(),v=>vg(v)+' s'),SL('t2',1,10,0.1,4,()=>draw(),v=>vg(v)+' s'),SL('t3',1,10,0.1,2.5,()=>draw(),v=>vg(v)+' s'),SL('t4',1,10,0.1,3.5,()=>draw(),v=>vg(v)+' s')];
+const RF=SL('rf',0,20,1,4,()=>draw(),v=>v+' %'),HR=SL('hr',1,12,1,8,()=>draw(),v=>v+' h');
+const ts=()=>T.map(t=>Math.round(t.get()*10)/10),cic=()=>Math.max(...ts()),ph=()=>3600/cic(),bons=()=>Math.floor(ph()*HR.get()*(1-RF.get()/100));
+MIS.def(()=>[
+ ['A linha começa com 3; 4; 2,5 e 3,5 s. Mude <b>só o gargalo</b> para a linha fazer <b>pelo menos 1 000 potes por hora</b>.',()=>ph()>=1000&&ts()[0]==3&&ts()[2]==2.5&&ts()[3]==3.5,'1 000 potes por hora pedem ciclo de até 3 600 ÷ 1 000 = 3,6 s. Tampar em 3,6 s ou menos resolve, e aí o gargalo vira o encaixotar (3,5 s): 1 028 potes por hora.',()=>'Agora o ciclo é '+vg(cic())+' s: '+fmt(Math.floor(ph()))+' potes por hora.'],
+ ['Meta da Dona Cida: <b>8 000 potes bons</b> num turno de <b>8 h</b>, com <b>4 %</b> de refugo.',()=>HR.get()==8&&RF.get()==4&&bons()>=8000,'8 000 ÷ 0,96 ≈ 8 334 potes no total; por hora, 8 334 ÷ 8 ≈ 1 042; ciclo de até 3 600 ÷ 1 042 ≈ 3,45 s. Toda estação tem de levar 3,4 s ou menos.',()=>HR.get()!=8||RF.get()!=4?'Ponha 8 h e 4 % de refugo.':'Agora saem '+fmt(bons())+' potes bons.'],
+ ['<b>Equilibre</b> a linha: as quatro estações com o mesmo tempo, <b>3 s</b>.',()=>ts().every(t=>t==3),'Linha equilibrada: ninguém espera ninguém. 3 600 ÷ 3 = 1 200 potes por hora.',()=>'Tempos: '+ts().map(vg).join('; ')+' s.']]);
+function draw(){const W=340,H=200,t=ts(),c=cic(),nm=['encher','tampar','rotular','encaixotar'];let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(10,120,W-20,14,PRETO,'rx="7"');for(let x=18;x<W-14;x+=16)s+=CIR(x,127,3,METAL);
+ t.forEach((v,i)=>{const x=14+i*80,h=v*9,gar=v==c;s+=RC(x,112-h,70,h,gar?VERM:ORANGE,'rx="4"')+TX(x+35,106-h,vg(v)+' s',{fs:11,c:gar?VERM:NAVY})+TX(x+35,152,nm[i],{fs:10,c:NAVY});
+  s+=RC(x+28,98,14,14,'#C9935E','rx="2"');});
+ s+=TX(W/2,178,'ritmo da linha: 1 pote a cada '+vg(c)+' s',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(c)+' s';$('k2').textContent=fmt(Math.floor(ph()));$('k3').textContent=fmt(bons());MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

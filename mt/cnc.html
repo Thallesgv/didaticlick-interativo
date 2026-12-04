@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A mesa da CNC · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A mesa da CNC</h1></header>
+<main>
+<div class="card"><h2>Coordenadas, G90, G91 e o motor de passo</h2><p class="muted" style="margin-top:0">A fresa CNC corta o molde da paçoca. Escolha <b>G90</b> (coordenadas absolutas: X e Y são o ponto de chegada) ou <b>G91</b> (incrementais: X e Y são quanto andar), ajuste X e Y e aperte <b>Executar G01</b>. A ferramenta corta uma reta e o programa aparece ao lado. Embaixo, mude o motor de passo e o fuso: o simulador conta os passos.</p>
+<div id="modo" style="margin:6px 0"></div><div class="row" style="margin:6px 0"><button id="exe">Executar G01</button><button class="alt" id="zer">Recomeçar</button></div><div class="fig" id="fig"></div>
+<div class="sl" id="sx"><b>X</b><input type="range"><span></span></div><div class="sl" id="sy"><b>Y</b><input type="range"><span></span></div><div class="sl" id="sg"><b>Graus por passo do motor</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Passo do fuso (mm por volta)</b><input type="range"><span></span></div><div class="kpi"><div>Ferramenta em<b id="k1"></b></div><div>Passos em X (último movimento)<b id="k2"></b></div><div class="o">mm por passo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+let px=0,py=0,cam=[[0,0]],prog=['G90'],ult=[0,0],modo=0;const MODO=chips('modo',['G90 · absoluto','G91 · incremental'],0,v=>{modo=v;SX.set(0);SY.set(0);aj();draw();});
+const SX=SL('sx',-100,100,5,0,()=>draw(),v=>vg(v)+' mm'),SY=SL('sy',-100,100,5,0,()=>draw(),v=>vg(v)+' mm');
+const SG=SL('sg',0.9,15,0.9,1.8,()=>draw(),v=>vg(Math.round(v*10)/10)+'°'),SF=SL('sf',1,10,1,5,()=>draw(),v=>v+' mm');
+const aj=()=>{['sx','sy'].forEach(i=>{const e=$(i).querySelector('input');e.min=modo?-100:0;e.max=100;});};
+const ppv=()=>Math.round(360/SG.get()),mpp=()=>SF.get()/ppv();
+function exe(){const nx=modo?px+SX.get():SX.get(),ny=modo?py+SY.get():SY.get();if(nx<0||nx>100||ny<0||ny>100){$('m').innerHTML='<div class="msg bad">Fora da mesa (0 a 100 mm).</div>';return;}
+ ult=[nx-px,ny-py];px=nx;py=ny;cam.push([px,py]);prog.push((prog.length&&((modo&&prog[prog.length-1].startsWith('G90'))||(!modo&&prog[prog.length-1].startsWith('G91')))?(modo?'G91 ':'G90 '):'')+'G01 X'+vg(modo?SX.get():px)+' Y'+vg(modo?SY.get():py));draw();}
+const tem=p=>cam.some(c=>c[0]==p[0]&&c[1]==p[1]);
+MIS.def(()=>[
+ ['Em <b>G90</b>, leve a ferramenta ao ponto <b>(60, 40)</b>.',()=>px==60&&py==40,'Em G90 você escreve o ponto de chegada: G01 X60 Y40.',()=>'A ferramenta está em ('+vg(px)+', '+vg(py)+').'],
+ ['Agora em <b>G91</b>, ande <b>X −20</b> e <b>Y +30</b>. Onde a ferramenta para?',()=>px==40&&py==70&&cam.length>2,'Em G91 você escreve quanto andar: de (60, 40) para (60 − 20, 40 + 30) = (40, 70).',()=>'A ferramenta está em ('+vg(px)+', '+vg(py)+').'],
+ ['Com motor de <b>1,8°</b> e fuso de <b>5 mm</b>, faça um movimento de <b>40 mm</b> em X. Quantos passos?',()=>Math.abs(ult[0])==40&&Math.abs(SG.get()-1.8)<0.01&&SF.get()==5,'360 ÷ 1,8 = 200 passos por volta; 40 mm ÷ 5 mm = 8 voltas; 8 × 200 = 1 600 passos.',()=>'Último movimento em X: '+vg(ult[0])+' mm.']]);
+function draw(){const W=340,H=260,ox=20,oy=230,k=2.1,X=x=>ox+x*k,Y=y=>oy-y*k;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(X(0),Y(100),100*k,100*k,'#F7F9FC','stroke="'+GRAYL+'"');for(let i=10;i<100;i+=10)s+=LN(X(i),Y(0),X(i),Y(100),GRAYL,0.6)+LN(X(0),Y(i),X(100),Y(i),GRAYL,0.6);
+ s+=TX(X(100),oy+14,'X',{fs:10})+TX(X(0)-8,Y(100)+4,'Y',{fs:10})+TX(X(0),oy+14,'0',{fs:9});
+ s+=PL(cam.map(c=>[X(c[0]),Y(c[1])]),ORANGE,3);const tx=modo?px+SX.get():SX.get(),ty=modo?py+SY.get():SY.get();
+ if(tx>=0&&tx<=100&&ty>=0&&ty<=100)s+=LN(X(px),Y(py),X(tx),Y(ty),NAVY,1.2,'4 3')+CIR(X(tx),Y(ty),4,'none','stroke="'+NAVY+'" stroke-width="1.5"');
+ s+=CIR(X(px),Y(py),6,NAVY)+CIR(X(px),Y(py),2.5,'#fff');
+ s+=RC(240,10,92,240,PRETO,'rx="6"')+TX(286,26,'PROGRAMA',{fs:9,c:LED_ON});prog.slice(-12).forEach((l,i)=>s+=TX(246,44+i*16,l,{fs:8,c:'#DCE3F2',a:'start'}));
+ const pas=Math.round(Math.abs(ult[0])/mpp());$('fig').innerHTML=SVG(W,H,s);$('k1').textContent='('+vg(px)+', '+vg(py)+')';$('k2').textContent=fmt(pas);$('k3').textContent=vg(Math.round(mpp()*10000)/10000)+' mm';MIS.ver('m');}
+$('exe').onclick=exe;$('zer').onclick=()=>{px=0;py=0;cam=[[0,0]];prog=['G90'];ult=[0,0];draw();};aj();draw();
+})();
+</script>
+</body>
+</html>

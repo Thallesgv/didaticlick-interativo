@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O divisor de tensão · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O divisor de tensão</h1></header>
+<main>
+<div class="card"><h2>Baixar 24 V para a placa</h2><p class="muted" style="margin-top:0">Dois resistores em série, R1 e R2, ligados à fonte U. A corrente é a mesma nos dois: I = U ÷ (R1 + R2). A tensão em R2, que vai para a placa, é U2 = R2 × I. Mude a fonte e os resistores. O desenho mostra a tensão caindo em cada resistor; o painel mostra a corrente e a potência em cada um.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="su"><b>Fonte U</b><input type="range"><span></span></div><div class="sl" id="s1"><b>R1</b><input type="range"><span></span></div><div class="sl" id="s2"><b>R2</b><input type="range"><span></span></div><div class="kpi"><div>Tensão na placa (U2)<b id="k1"></b></div><div>Corrente I<b id="k2"></b></div><div class="o">Potência em R1<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SU=SL('su',5,30,1,24,()=>draw(),v=>v+' V'),S1=SL('s1',100,10000,100,3900,()=>draw(),v=>fmt(v)+' Ω'),S2=SL('s2',100,10000,100,2200,()=>draw(),v=>fmt(v)+' Ω');
+const I=()=>SU.get()/(S1.get()+S2.get()),U2=()=>S2.get()*I(),P1=()=>S1.get()*I()**2;
+MIS.def(()=>[
+ ['Monte o divisor do estágio: <b>24 V</b>, R1 = <b>3 900 Ω</b> e R2 = <b>1 000 Ω</b>. Quanto chega à placa?',()=>SU.get()==24&&S1.get()==3900&&S2.get()==1000,'I = 24 ÷ 4 900 ≈ 0,0049 A = 4,9 mA. U2 = 1 000 × 0,0049 ≈ 4,9 V: abaixo dos 5 V da placa.',()=>'Agora U2 = '+r2(U2())+' V.'],
+ ['Com 24 V e R2 = 1 000 Ω, ache o R1 que deixa a placa com <b>3 V</b>.',()=>SU.get()==24&&S2.get()==1000&&S1.get()==7000,'U2 = U × R2 ÷ (R1 + R2): 3 = 24 × 1 000 ÷ (R1 + 1 000), então R1 + 1 000 = 8 000 e R1 = 7 000 Ω.',()=>'Agora U2 = '+r2(U2())+' V.'],
+ ['Deixe a potência em R1 <b>acima de 0,25 W</b> (um resistor de 1/4 W esquentaria demais).',()=>P1()>0.25,'P = R × I². Resistores pequenos com fonte alta deixam a corrente grande e a potência sobe ao quadrado.',()=>'Agora R1 dissipa '+r3(P1())+' W.']]);
+function draw(){const W=340,H=220,u=SU.get(),u1=S1.get()*I(),u2=U2();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(30,40,26,140,CORPO,'rx="4" stroke="'+METAL_E+'"')+TX(43,34,u+' V',{fs:11})+TX(43,196,'fonte',{fs:9,c:GRAY});
+ s+=LN(56,50,150,50,NAVY,2)+LN(56,170,150,170,NAVY,2)+LN(150,50,150,70,NAVY,2)+RC(140,70,20,40,ORANGE,'rx="3"')+TX(170,94,'R1',{fs:11,a:'start'})+LN(150,110,150,130,NAVY,2);
+ s+=RC(140,130,20,30,BLUE,'rx="3"')+TX(170,149,'R2',{fs:11,a:'start'})+LN(150,160,150,170,NAVY,2)+LN(150,120,230,120,NAVY,1.5)+LN(150,170,230,170,NAVY,1.5)+RC(230,110,80,70,PRETO,'rx="6"')+TX(270,132,'placa',{fs:10,c:'#fff'})+TX(270,156,r2(u2)+' V',{fs:13,c:u2>5?VERM:LED_ON});
+ const bx=200,bh=90;s+=TX(bx+40,20,'tensão',{fs:9,c:GRAY})+RC(bx+30,25,22,bh*u1/u,ORANGE)+RC(bx+30,25+bh*u1/u,22,bh*u2/u,BLUE);
+ s+=TX(bx+58,25+bh*u1/u/2+4,r2(u1)+' V',{fs:9,a:'start',c:ORANGE})+TX(bx+58,25+bh*u1/u+bh*u2/u/2+4,r2(u2)+' V',{fs:9,a:'start',c:BLUE});
+ if(u2>5)s+=TX(270,200,'acima de 5 V: queima!',{fs:10,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(u2)+' V';$('k2').textContent=r2(I()*1000)+' mA';$('k3').textContent=r3(P1())+' W';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

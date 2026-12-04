@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A força do ar · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A força do ar</h1></header>
+<main>
+<div class="card"><h2>O cilindro que empurra a caixa</h2><p class="muted" style="margin-top:0">O ar comprimido empurra o êmbolo do cilindro. A força é a pressão vezes a área do êmbolo: F = p × A. Mude a pressão, o diâmetro do cilindro e a força de que a caixa precisa para andar. O círculo mostra a área do êmbolo; a seta, a força.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Pressão p</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Diâmetro D do êmbolo</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Força para mover a caixa</b><input type="range"><span></span></div><div class="kpi"><div>Área do êmbolo<b id="k1"></b></div><div>Força F<b id="k2"></b></div><div class="o">A caixa anda?<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SP=SL('sp',1,10,0.5,4,()=>draw(),v=>vg(v)+' bar'),SD=SL('sd',10,100,1,40,()=>draw(),v=>v+' mm'),SF=SL('sf',50,2000,10,500,()=>draw(),v=>fmt(v)+' N');
+const A=()=>Math.PI*(SD.get()/20)**2,F=()=>SP.get()*10*A();
+MIS.def(()=>[
+ ['Monte o cilindro da linha: <b>40 mm</b> a <b>6 bar</b>. Qual a força?',()=>SD.get()==40&&SP.get()==6,'A = π × 2² ≈ 12,57 cm². 6 bar = 60 N por cm². F = 60 × 12,57 ≈ 754 N.',()=>'Agora: '+SD.get()+' mm e '+vg(SP.get())+' bar.'],
+ ['A caixa cheia pede <b>1 000 N</b>. A <b>6 bar</b>, ache o <b>menor diâmetro</b> (em mm inteiros) que move a caixa.',()=>SF.get()==1000&&SP.get()==6&&SD.get()==47,'Área mínima: 1 000 ÷ 60 ≈ 16,67 cm². Raio: √(16,67 ÷ π) ≈ 2,30 cm, diâmetro ≈ 46,1 mm. Com 46 mm não dá (997 N); com 47 mm, 1 041 N.',()=>SF.get()!=1000?'Ponha a força da caixa em 1 000 N.':SP.get()!=6?'Ponha a pressão em 6 bar.':'Com '+SD.get()+' mm a força é '+fmt(Math.round(F()))+' N.'],
+ ['Com um cilindro de <b>32 mm</b>, ache a <b>menor pressão</b> que vence <b>400 N</b>.',()=>SD.get()==32&&SF.get()==400&&SP.get()==5,'A = π × 1,6² ≈ 8,04 cm². Pressão mínima: 400 ÷ 8,04 ≈ 49,7 N/cm², quase 5 bar. Com 4,5 bar dá 362 N; com 5 bar, 402 N.',()=>SD.get()!=32||SF.get()!=400?'Ponha 32 mm e 400 N.':'Com '+vg(SP.get())+' bar a força é '+fmt(Math.round(F()))+' N.']]);
+function draw(){const W=340,H=230,d=SD.get(),f=F(),ok=f>=SF.get();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const cy=80,ch=20+d*0.5,cx=20,cl=150;s+=RC(cx,cy-ch/2,cl,ch,CORPO,'rx="4" stroke="'+METAL_E+'" stroke-width="2"');
+ const fill=Math.min(1,SP.get()/10);s+=RC(cx+3,cy-ch/2+3,60,ch-6,`rgba(91,143,214,${0.15+0.6*fill})`);
+ s+=RC(cx+63,cy-ch/2+2,10,ch-4,NAVY)+RC(cx+73,cy-5,140,10,METAL,'stroke="'+METAL_E+'"');
+ const bx=ok?245:cx+213;s+=RC(bx,cy-30,70,60,'#C9935E','rx="4" stroke="#8A5A2B"')+TX(bx+35,cy+4,'caixa',{fs:10,c:'#fff'});
+ s+=TX(cx+30,cy+ch/2+16,vg(SP.get())+' bar',{fs:10,c:BLUE});
+ const L=Math.min(150,f/15);seta=(x1,y1,x2,c)=>LN(x1,y1,x2,y1,c,4)+PG([[x2,y1-7],[x2+10,y1],[x2,y1+7]],c);
+ s+=seta(30,180,30+L,ORANGE)+TX(40+L+12,184,fmt(Math.round(f))+' N',{fs:11,c:ORANGE,a:'start'});
+ const Lc=Math.min(150,SF.get()/15);s+=seta(30,206,30+Lc,'#9AA5B5')+TX(40+Lc+12,210,'caixa pede '+fmt(SF.get())+' N',{fs:10,c:GRAY,a:'start'});
+ const r=Math.max(4,d*0.35);s+=CIR(300,175,r,PEACH,'stroke="'+ORANGE+'" stroke-width="2"')+TX(300,179,'A',{fs:11,c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r2(A())+' cm²';$('k2').textContent=fmt(Math.round(f))+' N';$('k3').textContent=ok?'sim':'não';MIS.ver('m');}
+let seta;draw();
+})();
+</script>
+</body>
+</html>

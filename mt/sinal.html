@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O sinal do tacho · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O sinal do tacho</h1></header>
+<main>
+<div class="card"><h2>De 4 a 20 mA para a temperatura</h2><p class="muted" style="margin-top:0">O transmissor do tacho manda uma corrente entre 4 e 20 mA. O CLP transforma a corrente em temperatura com uma reta. Mude a corrente e a faixa do transmissor (a temperatura que corresponde a 4 mA e a que corresponde a 20 mA). O ponto laranja anda na reta e o termômetro sobe.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="si"><b>Corrente I</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Temperatura em 4 mA</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Temperatura em 20 mA</b><input type="range"><span></span></div><div class="kpi"><div>Temperatura<b id="k1"></b></div><div>Graus por mA<b id="k2"></b></div><div class="o">Situação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SI=SL('si',0,24,0.1,12,()=>draw(),v=>vg(v)+' mA'),SA=SL('sa',-50,100,5,0,()=>draw(),v=>vg(v)+' °C'),SB=SL('sb',50,300,5,160,()=>draw(),v=>vg(v)+' °C');
+const k=()=>(SB.get()-SA.get())/16,T=()=>SA.get()+k()*(SI.get()-4);
+const sit=()=>SI.get()<3.8?'fio rompido?':SI.get()>20.5?'acima da faixa':'normal';
+MIS.def(()=>[
+ ['Com a faixa de <b>0 a 160 °C</b>, ache a corrente em que o tacho marca <b>108 °C</b>, o ponto do doce.',()=>SA.get()==0&&SB.get()==160&&Math.abs(SI.get()-14.8)<0.01,'T = 10 × (I − 4): 108 = 10 × (I − 4), então I − 4 = 10,8 e I = 14,8 mA.',()=>!(SA.get()==0&&SB.get()==160)?'Ponha a faixa em 0 e 160 °C.':'Agora são '+r1(T())+' °C.'],
+ ['Leve a corrente para <b>0 mA</b>: o que o CLP conclui?',()=>SI.get()<0.05,'0 mA não é “temperatura baixa”: abaixo de 4 mA o fio rompeu ou o transmissor desligou. Por isso a escala começa em 4.',()=>'Agora a corrente é '+vg(SI.get())+' mA.'],
+ ['Mude a faixa para <b>20 a 120 °C</b> e ache a corrente de <b>70 °C</b>.',()=>SA.get()==20&&SB.get()==120&&Math.abs(SI.get()-12)<0.01,'A faixa tem 100 °C em 16 mA: 6,25 °C por mA. 70 °C está a 50 °C do começo: 50 ÷ 6,25 = 8 mA acima de 4, ou seja, 12 mA, o meio da escala.',()=>!(SA.get()==20&&SB.get()==120)?'Ponha a faixa em 20 e 120 °C.':'Agora são '+r1(T())+' °C.']]);
+function draw(){const W=340,H=250,ox=50,oy=200,gw=180,gh=170,a=SA.get(),b=SB.get(),lo=Math.min(a,0)-10,hi=Math.max(b,0)+10;
+ const X=i=>ox+i/24*gw,Y=t=>oy-(t-lo)/(hi-lo)*gh;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(X(4),oy-gh,X(20)-X(4),gh,PEACH)+LN(ox,oy,ox+gw,oy,NAVY,1.5)+LN(ox,oy,ox,oy-gh,NAVY,1.5);
+ [0,4,8,12,16,20,24].forEach(i=>s+=LN(X(i),oy,X(i),oy+4,NAVY,1)+TX(X(i),oy+15,i,{fs:9}));s+=TX(ox+gw/2,oy+30,'corrente (mA)',{fs:9,c:GRAY});
+ [a,b].forEach(t=>s+=LN(ox-4,Y(t),ox,Y(t),NAVY,1)+TX(ox-6,Y(t)+3,vg(t),{fs:9,a:'end'}));
+ s+=LN(X(4),Y(a),X(20),Y(b),NAVY,2.5)+LN(X(0),Y(a-4*k()),X(4),Y(a),NAVY,1,'4 3')+LN(X(20),Y(b),X(24),Y(b+4*k()),NAVY,1,'4 3');
+ const i=SI.get(),t=T();s+=LN(X(i),oy,X(i),Y(t),ORANGE,1.2,'3 3')+LN(ox,Y(t),X(i),Y(t),ORANGE,1.2,'3 3')+CIR(X(i),Y(t),6,ORANGE);
+ const tx=290,tt=40,tb=190,f=clamp((t-lo)/(hi-lo),0,1);s+=RC(tx-8,tt,16,tb-tt,'#fff','rx="8" stroke="'+NAVY+'" stroke-width="2"')+CIR(tx,tb+8,13,VERM)+RC(tx-4,tb-(tb-tt)*f,8,(tb-tt)*f+6,VERM);
+ s+=TX(tx,26,r1(t)+' °C',{fs:12,c:VERM});if(i<3.8)s+=TX(ox+gw/2,24,'abaixo de 4 mA: fio rompido?',{fs:11,c:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(t)+' °C';$('k2').textContent=r3(k())+' °C/mA';$('k3').textContent=sit();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
