@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giro e cobertura · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>Giro e cobertura</h1></header>
+<main>
+<div class="card"><h2>Cobertura = estoque ÷ consumo por dia</h2><p class="muted" style="margin-top:0">Mude o estoque atual, o consumo diário e o prazo de entrega do fornecedor (arraste ou use − e +). A reta azul é o estoque gastando; a linha laranja marca o dia em que o pedido chega.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="se"><b>Estoque atual (m)</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Consumo por dia (m)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Prazo do fornecedor (dias)</b><input type="range"><span></span></div><div class="kpi"><div>Cobertura<b id="k1"></b></div><div>Dias sem tecido<b id="k2"></b></div><div class="o">Metros que faltam<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const SE=SL('se',0,2000,50,1000,()=>draw(),v=>fmt(v)),SC=SL('sc',10,200,5,50,()=>draw(),v=>fmt(v)),SP=SL('sp',1,30,1,15,()=>draw(),v=>v);
+const CB=()=>SE.get()/SC.get(),SEM=()=>Math.max(0,SP.get()-CB()),FA=()=>Math.round(SEM()*SC.get()*100)/100;
+MIS.def(()=>[
+ ['Monte o brim de 30 de abril: <b>600 m</b>, consumo de <b>80 m</b> por dia, entrega em <b>10 dias</b>.',()=>SE.get()==600&&SC.get()==80&&SP.get()==10,'600 ÷ 80 = 7,5 dias: faltam 2,5 dias, ou 200 m.',()=>'Agora a cobertura é de '+vg(Math.round(CB()*10)/10)+' dias.'],
+ ['Com 80 m por dia e entrega em 10 dias, ache o <b>menor estoque</b> que não deixa faltar.',()=>SC.get()==80&&SP.get()==10&&SEM()==0&&(SE.get()-50)/80<10,'800 m: 800 ÷ 80 = 10 dias, exatamente o prazo.',()=>'Agora: '+fmt(SE.get())+' m, '+vg(Math.round(CB()*10)/10)+' dias.'],
+ ['Com 600 m e entrega em 10 dias, ache o <b>maior consumo</b> por dia que não deixa faltar.',()=>SE.get()==600&&SP.get()==10&&SEM()==0&&600/(SC.get()+5)<10,'60 m por dia: 600 ÷ 60 = 10 dias. Com 65, dura 9,2.',()=>'Agora: '+fmt(SC.get())+' m por dia, '+vg(Math.round(CB()*10)/10)+' dias.']]);
+function draw(){const W=340,H=210,x0=40,y0=160,w=286,h=130,tm=Math.max(30,Math.ceil(Math.max(CB(),SP.get())/5)*5),qm=2000,X=t=>x0+w*t/tm,Y=q=>y0-h*q/qm;let s=RC(0,0,W,H,'#fff','rx="10"');
+ [0,500,1000,1500,2000].forEach(q=>{s+=LN(x0,Y(q),x0+w,Y(q),'#EEF2F6',1)+TX(x0-4,Y(q)+3,fmt(q),{fs:8,a:'end',c:'#6B7280',w:400});});
+ for(let t=0;t<=tm;t+=5)s+=TX(X(t),y0+12,t,{fs:8,c:'#6B7280',w:400});
+ const c=Math.min(CB(),tm);s+=LN(X(0),Y(SE.get()),X(c),Y(Math.max(0,SE.get()-SC.get()*c)),'#2E5AA8',2.5);if(CB()<SP.get())s+=LN(X(CB()),y0,X(SP.get()),y0,'#D9452F',3)+TX((X(CB())+X(SP.get()))/2,y0-6,'sem tecido',{fs:8,c:'#D9452F'});
+ s+=LN(X(SP.get()),y0,X(SP.get()),Y(1900),ORANGE,1.2,'4 3')+TX(X(SP.get()),Y(1950),'pedido chega: dia '+SP.get(),{fs:8,c:ORANGE});
+ s+=TX(16,H-12,fmt(SE.get())+' ÷ '+fmt(SC.get())+' = '+vg(Math.round(CB()*100)/100)+' dias de cobertura',{fs:10,a:'start',c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(Math.round(CB()*10)/10)+' dias';$('k2').textContent=vg(Math.round(SEM()*10)/10);$('k3').textContent=fmt(FA())+' m';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
