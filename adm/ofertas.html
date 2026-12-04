@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparar ofertas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>Comparar ofertas</h1></header>
+<main>
+<div class="card"><h2>Juros + tarifa = custo total</h2><p class="muted" style="margin-top:0">Empréstimo de R$ 40 000. Mude a taxa e a tarifa do Banco A, a taxa do Banco B e o prazo (arraste ou use − e +). O cheque especial fica fixo em 8 % ao mês. A barra mais curta é a oferta mais barata.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Taxa do Banco A</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Tarifa do Banco A</b><input type="range"><span></span></div><div class="sl" id="sb"><b>Taxa do Banco B</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Prazo</b><input type="range"><span></span></div><div class="kpi"><div>Custo do Banco A<b id="k1"></b></div><div>Custo do Banco B<b id="k2"></b></div><div class="o">Mais barato<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const NICE=r=>{const m=Math.pow(10,Math.floor(Math.log10(r))),f=r/m;return (f>5?10:f>2?5:f>1?2:1)*m;},R2=v=>Math.round(v*100)/100,M2=v=>fmt(R2(v)),EQ=(a,b)=>Math.abs(a-b)<1e-6,SG=v=>(v<0?'−':'')+M2(Math.abs(v));const SA=SL('sa',1,6,0.5,2.5,()=>draw(),v=>vg(v)+' %'),SF=SL('sf',0,2000,50,800,()=>draw(),v=>fmt(v)),SB=SL('sb',1,6,0.5,3,()=>draw(),v=>vg(v)+' %'),SN=SL('sn',1,12,1,2,()=>draw(),v=>v+(v==1?' mês':' meses'));
+const C=40000,CA=()=>C*Math.pow(1+SA.get()/100,SN.get())-C+SF.get(),CB=()=>C*Math.pow(1+SB.get()/100,SN.get())-C,CE=()=>C*Math.pow(1.08,SN.get())-C,ORIG=()=>EQ(SA.get(),2.5)&&EQ(SB.get(),3);
+MIS.def(()=>[
+ ['Compare as ofertas da Fio de Ouro: A <b>2,5 %</b> + <b>800</b>, B <b>3 %</b>, <b>2</b> meses.',()=>ORIG()&&SF.get()==800&&SN.get()==2,'A: 2 025 + 800 = 2 825. B: 2 436. Cheque especial: 6 656. Vence o B.',()=>'Agora: A '+M2(CA())+', B '+M2(CB())+'.'],
+ ['Com as mesmas taxas e tarifa, mude o prazo para <b>6 meses</b>.',()=>ORIG()&&SF.get()==800&&SN.get()==6,'A ≈ 7 188; B ≈ 7 762. Em prazo longo, a taxa menor compensa a tarifa.',()=>'Agora: A '+M2(CA())+', B '+M2(CB())+'.'],
+ ['Volte a 2 meses e ache a <b>maior tarifa</b> com que o Banco A ainda sai mais barato.',()=>ORIG()&&SN.get()==2&&SF.get()==400,'Empate em 411. Com passo de 50, a maior tarifa que ainda vence é 400.',()=>'Agora: A '+M2(CA())+', B '+M2(CB())+'.']]);
+function draw(){const W=340,H=200,L=[['Banco A',CA(),'#2E5AA8'],['Banco B',CB(),'#15803D'],['Cheque especial',CE(),'#B91C1C']],mx=Math.max(...L.map(q=>q[1])),x0=110,w=170;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const mn=Math.min(CA(),CB(),CE());
+ L.forEach((q,k)=>{const y=30+k*52,bw=w*q[1]/mx;s+=TX(x0-6,y+16,q[0],{fs:10,a:'end'})+RC(x0,y,bw,26,q[2]=='#B91C1C'?'#F9DEDA':'#DCE6F7','stroke="'+q[2]+'"'+(EQ(q[1],mn)?' stroke-width="3"':''));
+  if(k==0){const jb=w*(q[1]-SF.get())/mx;s+=RC(x0+jb,y,bw-jb,26,'#FDE7D3','stroke="'+ORANGE+'"');}
+  s+=TX(x0+bw+4,y+17,M2(q[1]),{fs:10,a:'start',c:q[2]});});
+ s+=RC(x0,H-22,10,8,'#DCE6F7','stroke="#2E5AA8"')+TX(x0+14,H-15,'juros',{fs:9,a:'start',c:'#6B7280',w:400})+RC(x0+60,H-22,10,8,'#FDE7D3','stroke="'+ORANGE+'"')+TX(x0+74,H-15,'tarifa',{fs:9,a:'start',c:'#6B7280',w:400});
+ const b=EQ(CA(),CB())?'empate':CA()<CB()?'Banco A':'Banco B';
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=M2(CA());$('k2').textContent=M2(CB());$('k3').textContent=b;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
