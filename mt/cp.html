@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O índice Cp · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>O índice Cp</h1></header>
+<main>
+<div class="card"><h2>Quantas faixas de 6σ cabem na tolerância</h2><p class="muted" style="margin-top:0">O índice de capacidade Cp = (LSE − LIE) ÷ (6σ) compara a largura permitida (a tolerância) com a largura que a máquina ocupa (6σ). Cp menor que 1: a faixa não cabe. Mude o desvio e os limites, e compare as duas barras.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="ss"><b>Desvio padrão σ</b><input type="range"><span></span></div><div class="sl" id="si"><b>LIE</b><input type="range"><span></span></div><div class="sl" id="sl"><b>LSE</b><input type="range"><span></span></div><div class="kpi"><div>Tolerância<b id="k1"></b></div><div>6σ<b id="k2"></b></div><div class="o">Cp<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+const ANTES=[402,399,401,403,398,400,404,397,401,405],DEPOIS=[402,398,401,399,400,400,400,400,400,400];
+const media=a=>a.reduce((s,v)=>s+v,0)/a.length,dp=a=>{const m=media(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+const erf=x=>{const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function rng(seed){let a=seed*2654435761>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function normal(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function regua(s,W,y,lo,hi,X){s+=LN(X(lo),y,X(hi),y,NAVY,1.2);for(let g=lo;g<=hi;g++)s+=LN(X(g),y,X(g),y+(g%5?3:6),NAVY,1)+(g%5?'':TX(X(g),y+17,g,{fs:8}));return s;}
+function limites(s,X,y0,y1,lie,lse){return s+LN(X(lie),y0,X(lie),y1,VERM,2)+TX(X(lie),y1-4,'LIE '+lie,{fs:9,c:VERM})+LN(X(lse),y0,X(lse),y1,VERM,2)+TX(X(lse),y1-4,'LSE '+lse,{fs:9,c:VERM});}
+function curva(s,X,oy,m,sg,lo,hi,alt,cor){const pts=[];for(let g=lo;g<=hi;g+=0.1)pts.push([X(g),oy-Math.exp(-((g-m)**2)/(2*sg*sg))*alt]);
+ return s+`<polygon points="${X(lo)},${oy} ${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} ${X(hi)},${oy}" fill="${PEACH}"/>`+PL(pts,cor||ORANGE,2);}
+const SS=SL('ss',0.3,4,0.01,2,()=>draw(),v=>vg(v)+' g'),SI=SL('si',390,399,1,395,()=>draw(),v=>v+' g'),SLs=SL('sl',401,410,1,405,()=>draw(),v=>v+' g');
+const tol=()=>SLs.get()-SI.get(),cp=()=>tol()/(6*SS.get()),lim=()=>SI.get()==395&&SLs.get()==405;
+MIS.def(()=>[
+ ['Limites 395 e 405, σ = <b>2,45</b> (antes). Qual o Cp?',()=>lim()&&Math.abs(SS.get()-2.45)<1e-9,'Cp = 10 ÷ (6 × 2,45) = 10 ÷ 14,7 ≈ 0,68. A máquina ocupa mais que a tolerância: incapaz.',()=>'Agora: Cp = '+fx(cp())+'.'],
+ ['Depois do conserto, σ = <b>1</b>. E o Cp?',()=>lim()&&Math.abs(SS.get()-1)<1e-9,'Cp = 10 ÷ 6 ≈ 1,67. A tolerância tem espaço para 1,67 faixas de 6σ.',()=>'Agora: Cp = '+fx(cp())+'.'],
+ ['O cliente pede Cp de pelo menos <b>1,33</b>. Com limites 395 e 405, ache o maior σ que atende.',()=>lim()&&cp()>=1.33&&cp()<1.34,'6σ = 10 ÷ 1,33 ≈ 7,52: σ ≈ 1,25 g.',()=>'Agora: Cp = '+fx(cp())+'.']]);
+function draw(){const W=340,H=200,k=14,x0=30;let s=RC(0,0,W,H,'#fff','rx="10"');const c=cp(),ok=c>=1;
+ s+=TX(x0,30,'tolerância: LSE − LIE = '+tol()+' g',{fs:10,a:'start',c:VERM})+RC(x0,38,tol()*k,18,VERM,'rx="3"');
+ const w6=6*SS.get()*k;s+=TX(x0,90,'a máquina: 6σ = '+fx(6*SS.get())+' g',{fs:10,a:'start',c:BLUE})+RC(x0,98,Math.min(w6,300),18,BLUE,'rx="3"')+(w6>300?TX(330,111,'…',{fs:12,a:'end',c:BLUE}):'');
+ s+=TX(W/2,155,'Cp = '+tol()+' ÷ '+fx(6*SS.get())+' = '+fx(c),{fs:14,c:NAVY})+TX(W/2,180,c>=1.33?'capaz, com folga':c>=1?'capaz, sem folga':'incapaz: potes fora',{fs:11,c:c>=1.33?'#2E7D4F':ok?ORANGE:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=tol()+' g';$('k2').textContent=fx(6*SS.get())+' g';$('k3').textContent=fx(c);MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

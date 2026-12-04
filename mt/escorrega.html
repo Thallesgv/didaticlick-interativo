@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A média que escorrega · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/mec.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Mecatrônica</div><h1>A média que escorrega</h1></header>
+<main>
+<div class="card"><h2>O índice Cpk ao longo do turno</h2><p class="muted" style="margin-top:0">O bico da envasadora vai entupindo, e a média cai um pouco a cada hora. O Cp não percebe, porque só olha o espalhamento. O <b>Cpk</b> olha o limite mais próximo: Cpk = (distância da média ao limite mais perto) ÷ (3σ). Mude a média do começo do turno, a queda por hora, o desvio e a hora.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sm"><b>Média no começo</b><input type="range"><span></span></div><div class="sl" id="sq"><b>Queda por hora</b><input type="range"><span></span></div><div class="sl" id="ss"><b>Desvio padrão σ</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Hora do turno</b><input type="range"><span></span></div><div class="kpi"><div>Média na hora<b id="k1"></b></div><div>Cp<b id="k2"></b></div><div class="o">Cpk<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const fx=v=>vg(Math.round(v*100)/100);
+const ANTES=[402,399,401,403,398,400,404,397,401,405],DEPOIS=[402,398,401,399,400,400,400,400,400,400];
+const media=a=>a.reduce((s,v)=>s+v,0)/a.length,dp=a=>{const m=media(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+const erf=x=>{const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function rng(seed){let a=seed*2654435761>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function normal(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function regua(s,W,y,lo,hi,X){s+=LN(X(lo),y,X(hi),y,NAVY,1.2);for(let g=lo;g<=hi;g++)s+=LN(X(g),y,X(g),y+(g%5?3:6),NAVY,1)+(g%5?'':TX(X(g),y+17,g,{fs:8}));return s;}
+function limites(s,X,y0,y1,lie,lse){return s+LN(X(lie),y0,X(lie),y1,VERM,2)+TX(X(lie),y1-4,'LIE '+lie,{fs:9,c:VERM})+LN(X(lse),y0,X(lse),y1,VERM,2)+TX(X(lse),y1-4,'LSE '+lse,{fs:9,c:VERM});}
+function curva(s,X,oy,m,sg,lo,hi,alt,cor){const pts=[];for(let g=lo;g<=hi;g+=0.1)pts.push([X(g),oy-Math.exp(-((g-m)**2)/(2*sg*sg))*alt]);
+ return s+`<polygon points="${X(lo)},${oy} ${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} ${X(hi)},${oy}" fill="${PEACH}"/>`+PL(pts,cor||ORANGE,2);}
+const SM=SL('sm',396,404,0.5,401,()=>draw(),v=>vg(v)+' g'),SQ=SL('sq',0,1.5,0.1,0.3,()=>draw(),v=>vg(v)+' g/h'),SS=SL('ss',0.5,3,0.05,1.5,()=>draw(),v=>vg(v)+' g'),SH=SL('sh',0,8,1,0,()=>draw(),v=>v+' h');
+const mh=h=>SM.get()-SQ.get()*h,cpk=h=>Math.min(405-mh(h),mh(h)-395)/(3*SS.get()),std=()=>SM.get()==400&&Math.abs(SQ.get()-0.5)<1e-9&&Math.abs(SS.get()-1)<1e-9;
+MIS.def(()=>[
+ ['Turno com média <b>400</b>, queda de <b>0,5 g por hora</b>, σ = 1. Ache a hora em que o Cpk cai para <b>1,33</b>.',()=>std()&&SH.get()==2,'Na hora 2, média 399: Cpk = (399 − 395) ÷ 3 ≈ 1,33. É o momento de reajustar o bico.',()=>'Agora: Cpk = '+fx(cpk(SH.get()))+'.'],
+ ['Se ninguém reajustar, em que hora o Cpk fica <b>abaixo de 1</b> pela primeira vez?',()=>std()&&SH.get()==5,'Hora 4: média 398, Cpk = 1. Hora 5: média 397,5, Cpk ≈ 0,83: a faixa de 6σ já passa do limite de 395.',()=>'Agora: Cpk = '+fx(cpk(SH.get()))+'.'],
+ ['O Cp muda com a hora? Compare o Cp e o Cpk na <b>hora 6</b>, mesmo turno.',()=>std()&&SH.get()==6,'Cp continua 1,67 (σ não mudou), mas o Cpk é (397 − 395) ÷ 3 ≈ 0,67. O Cp não vê a média escorregando; o Cpk vê.',()=>'Ponha a hora 6.']]);
+function draw(){const W=340,H=230,ox=40,oy=190,gw=285,gh=160,X=h=>ox+h/8*gw,Y=g=>oy-(clamp(g,392,408)-392)/16*gh;let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=RC(ox,Y(405),gw,Y(395)-Y(405),'#F1F8F3')+LN(ox,Y(395),ox+gw,Y(395),VERM,1.5)+LN(ox,Y(405),ox+gw,Y(405),VERM,1.5)+TX(ox+4,Y(395)+12,'LIE 395',{fs:8,a:'start',c:VERM})+TX(ox+4,Y(405)-4,'LSE 405',{fs:8,a:'start',c:VERM});
+ s+=LN(ox,oy,ox+gw,oy,NAVY,1.2)+LN(ox,oy,ox,oy-gh,NAVY,1.2);for(let h=0;h<=8;h++)s+=TX(X(h),oy+12,h,{fs:8});s+=TX(ox+gw,oy+26,'horas',{fs:9,a:'end'});
+ [392,396,400,404,408].forEach(g=>s+=TX(ox-4,Y(g)+3,g,{fs:8,a:'end'}));
+ const up=[],dn=[],md=[];for(let h=0;h<=8;h+=0.1){up.push([X(h),Y(mh(h)+3*SS.get())]);dn.push([X(h),Y(mh(h)-3*SS.get())]);md.push([X(h),Y(mh(h))]);}
+ s+=`<polygon points="${up.concat(dn.slice().reverse()).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${PEACH}" opacity="0.8"/>`+PL(md,ORANGE,2.5);
+ const h=SH.get();s+=LN(X(h),oy,X(h),oy-gh,NAVY,1,'3 3')+CIR(X(h),Y(mh(h)),5,NAVY)+TX(X(h)+(h>5?-6:6),Y(mh(h))-8,'Cpk '+fx(cpk(h)),{fs:10,a:h>5?'end':'start',c:cpk(h)>=1.33?'#2E7D4F':cpk(h)>=1?ORANGE:VERM});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fx(mh(h))+' g';$('k2').textContent=fx(10/(6*SS.get()));$('k3').textContent=fx(cpk(h));MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
