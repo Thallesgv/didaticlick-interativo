@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A curva inversa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/eletro.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Eletromecânica</div><h1>A curva inversa</h1></header>
+<main>
+<div class="card"><h2>d × n = constante</h2><p class="muted" style="margin-top:0">Mude a rotação do motor (com a polia de 100 mm) e o diâmetro da polia da bomba (arraste ou use − e +). O ponto laranja anda sobre a hipérbole; o retângulo azul tem área d × n, que não muda enquanto o motor é o mesmo.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sn"><b>Rotação do motor</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Polia da bomba d</b><input type="range"><span></span></div><div class="kpi"><div>Rotação da bomba n<b id="k1"></b></div><div>Produto d × n<b id="k2"></b></div><div class="o">Relação<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const vis=new Set();const MV=()=>{draw();MIS.ver('m');};const SN=SL('sn',500,3600,10,1760,MV,v=>fmt(v)+' rpm'),SD=SL('sd',40,400,10,160,MV,v=>v+' mm');
+const K=()=>100*SN.get(),N=()=>K()/SD.get();
+MIS.def(()=>[
+ ['Com o motor de <b>1 760 rpm</b>, ache a rotação da bomba com a polia de <b>250 mm</b>.',()=>SN.get()==1760&&SD.get()==250,'176 000 ÷ 250 = 704 rpm.',()=>'Agora n = '+fmt(Math.round(N()))+' rpm.'],
+ ['Ainda com 1 760 rpm, passe por um diâmetro e depois pelo <b>dobro</b> dele (por exemplo, 100 e 200 mm).',()=>{if(SN.get()==1760)vis.add(SD.get());return [...vis].some(d=>vis.has(2*d));},
+  ()=>{const d=[...vis].find(x=>vis.has(2*x));return d+' mm → '+fmt(Math.round(176000/d))+' rpm; '+(2*d)+' mm → '+fmt(Math.round(88000/d))+' rpm: a metade.';},()=>'Diâmetros visitados com 1 760 rpm: '+[...vis].sort((x,y)=>x-y).join(', ')+'.'],
+ ['Troque o motor por um de <b>3 500 rpm</b> e ache a polia que faz a bomba girar a <b>1 750 rpm</b>.',()=>SN.get()==3500&&SD.get()==200,'100 × 3 500 = 350 000; 350 000 ÷ 1 750 = 200 mm.',()=>SN.get()!=3500?'Ponha o motor em 3 500 rpm.':'Agora n = '+fmt(Math.round(N()))+' rpm.']]);
+function draw(){const W=340,H=250;let s=RC(0,0,W,H,'#fff','rx="10"');const x0=50,y0=205,w=270,h=170,nmax=4000,X=d=>x0+d/400*w,Y=n=>y0-Math.min(n,nmax)/nmax*h;
+ const d=SD.get(),n=N();s+=RC(x0,Y(n),X(d)-x0,y0-Y(n),NAVY,'opacity="0.18"');
+ let pts=[];for(let dd=20;dd<=400;dd+=4){const nn=K()/dd;if(nn<=nmax)pts.push([X(dd),Y(nn)]);}s+=PL(pts,ORANGE,2.5);
+ s+=LN(x0,y0,x0+w,y0,NAVY,1.5)+LN(x0,y0,x0,y0-h,NAVY,1.5);for(let k=0;k<=400;k+=100)s+=TX(X(k),y0+15,String(k),{fs:9,c:'#6B7280'});for(let k=1000;k<=4000;k+=1000)s+=TX(x0-5,Y(k)+4,fmt(k),{fs:9,c:'#6B7280',a:'end'});
+ s+=TX(x0+w,y0+30,'d (mm)',{fs:10,a:'end'})+TX(x0,y0-h-8,'n (rpm)',{fs:10,a:'start'});
+ s+=CIR(X(d),Y(n),7,ORANGE)+TX(Math.min(X(d)+8,300),Y(n)-10,fmt(Math.round(n))+' rpm',{fs:11,c:ORANGE,a:'start'});
+ s+=TX(X(d)/2+x0/2,y0-8,'área '+fmt(Math.round(K())),{fs:10,c:NAVY});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(n))+' rpm';$('k2').textContent=fmt(Math.round(K()));$('k3').textContent='÷ '+vg(Math.round(d/100*100)/100);}
+draw();MIS.ver('m');
+})();
+</script>
+</body>
+</html>
