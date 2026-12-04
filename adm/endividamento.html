@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O endividamento · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>O endividamento</h1></header>
+<main>
+<div class="card"><h2>Quanto do ativo veio de terceiros</h2><p class="muted" style="margin-top:0">Mude o passivo circulante, o não circulante e o patrimônio líquido (arraste ou use − e +). O ativo é a soma dos três; a barra mostra quanto dele foi financiado por terceiros (laranja) e pelos donos (verde).</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Passivo circulante</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Passivo não circulante</b><input type="range"><span></span></div><div class="sl" id="sl"><b>Patrimônio líquido</b><input type="range"><span></span></div><div class="kpi"><div>Endividamento geral<b id="k1"></b></div><div>Terceiros sobre PL<b id="k2"></b></div><div class="o">Dívida de curto prazo<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,C2=v=>Math.round((v+1e-9)*100)/100,F2=v=>{const t=C2(v).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+t[1];},RS=v=>'R$ '+F2(v);
+const FX=[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],FC=['#15803D','#2E5AA8',ORANGE,'#D9452F'];
+function INSS(s){let t=0,lo=0;for(const [hi,a] of FX){if(s>lo)t+=(Math.min(s,hi)-lo)*a/100;lo=hi;}return C2(t);}
+function IRT(b){const T=[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[1e9,27.5,908.73]];for(const [hi,a,p] of T)if(b<=hi)return Math.max(0,C2(b*a/100-p));}
+function IR(s,dep){const i=INSS(s),leg=C2(i+189.59*dep),ded=Math.max(leg,607.20),b=C2(s-ded),t=IRT(b),red=s<=5000?t:Math.max(0,C2(978.62-0.133145*s)),f=Math.max(0,C2(t-red));return {i,leg,ded,simp:leg<607.20,b,t,red:Math.min(red,t),f};}const FS=v=>(C2(v)<0?'−':'')+F2(Math.abs(v)).replace(/,00$/,''),NF=v=>F2(v).replace(/,00$/,''),D2=v=>vg(Math.round(v*100)/100);
+const SP=SL('sp',0,200000,1000,50000,()=>draw(),v=>fmt(v)),SN=SL('sn',0,100000,1000,10000,()=>draw(),v=>fmt(v)),SLP=SL('sl',10000,300000,1000,100000,()=>draw(),v=>fmt(v));
+const TE=()=>SP.get()+SN.get(),AT=()=>TE()+SLP.get(),EG=()=>TE()/AT(),TP=()=>TE()/SLP.get();
+MIS.def(()=>[
+ ['Monte a Fio de Ouro: passivo circulante <b>100 000</b>, não circulante <b>20 000</b>, PL <b>160 000</b>.',()=>SP.get()==100000&&SN.get()==20000&&SLP.get()==160000,'120 000 ÷ 280 000 ≈ 0,43; terceiros sobre PL 0,75.',()=>'Agora o endividamento é '+D2(EG())+'.'],
+ ['Financie a segunda cortadeira: passivo não circulante de <b>50 000</b> (o resto igual).',()=>SP.get()==100000&&SN.get()==50000&&SLP.get()==160000,'150 000 ÷ 310 000 ≈ 0,48.',()=>'Agora o endividamento é '+D2(EG())+'.'],
+ ['Com passivos de 100 000 e 20 000, ache o PL que deixa terceiros e donos <b>meio a meio</b>.',()=>SP.get()==100000&&SN.get()==20000&&SLP.get()==120000,'PL de 120 000: terceiros sobre PL = 1 e endividamento geral = 0,5.',()=>'Agora terceiros sobre PL = '+D2(TP())+'.']]);
+function draw(){const W=340,H=150,w=300,t=w*EG();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=TX(16,20,'ativo: '+fmt(AT()),{fs:10,a:'start',c:NAVY});s+=RC(16,30,t,34,ORANGE)+RC(16+t,30,w-t,34,'#15803D');
+ if(t>70)s+=TX(16+t/2,51,'terceiros '+fmt(TE()),{fs:9,c:'#fff'});if(w-t>70)s+=TX(16+t+(w-t)/2,51,'PL '+fmt(SLP.get()),{fs:9,c:'#fff'});
+ s+=TX(16,90,'endividamento: '+fmt(TE())+' ÷ '+fmt(AT())+' = '+D2(EG()),{fs:10,a:'start',c:ORANGE});
+ s+=TX(16,110,'terceiros sobre PL: '+fmt(TE())+' ÷ '+fmt(SLP.get())+' = '+D2(TP()),{fs:10,a:'start',c:NAVY});
+ s+=TX(16,132,'cada real dos donos sustenta '+D2(TP())+' real de dívida',{fs:9,a:'start',c:'#6B7280',w:400});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=D2(EG());$('k2').textContent=D2(TP());$('k3').textContent=TE()?vg(Math.round(SP.get()/TE()*1000)/10)+' %':'—';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
