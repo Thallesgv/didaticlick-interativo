@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A volta · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A volta</h1></header>
+<main>
+<div class="card"><h2>Da bomba à dose</h2><p class="muted" style="margin-top:0">Escolha a vazão da bomba, a concentração da bolsa e o peso (arraste ou use − e +). As caixas fazem o caminho de volta e o ponteiro mostra a dose numa régua. Regra: dose = vazão × concentração ÷ 60 ÷ peso.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Vazão (mL/h)</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Bolsa (mcg/mL)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Peso (kg)</b><input type="range"><span></span></div><div class="kpi"><div>Por hora<b id="k1"></b></div><div>Por minuto<b id="k2"></b></div><div class="o">Dose<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',AGUA='#DCEBF7';
+const HM=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60;return h+'h'+(mi<10?'0':'')+mi;};
+const BOMBA=(x,y,v)=>RC(x,y,150,46,NAVY,'rx="8"')+RC(x+10,y+8,86,30,'#0B3D2E','rx="4"')+TX(x+53,y+29,v,{fs:16,c:'#7CFFB2'})+TX(x+122,y+29,'mL/h',{fs:12,c:'#fff'});
+const CX=(x,y,w,t,fim)=>{const [a,b]=t.split('|');return RC(x,y,w,40,fim?PEL:'#fff','rx="6" stroke="'+(fim?ORANGE:NAVY)+'" stroke-width="1.5"')+TX(x+w/2,y+18,a,{fs:12,c:fim?ORANGE:NAVY})+TX(x+w/2,y+32,b,{fs:9,c:fim?ORANGE:CZ});};
+const SETA=(x1,x2,y,t)=>LN(x1,y,x2-4,y,NAVY,1.5)+'<path d="M'+x2+','+y+' l-6,-4 l0,8 Z" fill="'+NAVY+'"/>'+TX((x1+x2)/2,y-22,t,{fs:9,c:ORANGE});
+const CAD=(y,p)=>{let s='';const w=74,g=12,x0=(340-(4*w+3*g))/2;p.forEach((q,i)=>{const x=x0+i*(w+g);s+=CX(x,y,w,q[0],i==3);if(i<3)s+=SETA(x+w,x+w+g,y+20,p[i+1][1]);});return s;};
+const CS=[16,32,64,80,128];const f=()=>draw();const SV=SL('sv',0.5,60,0.5,15,f,v=>fmt(v)+' mL/h'),SC=SL('sc',0,4,1,2,f,v=>CS[v]+' mcg/mL'),SP=SL('sp',30,150,1,80,f,v=>v+' kg');
+const PH=()=>SV.get()*CS[SC.get()],PM=()=>PH()/60,D=()=>PM()/SP.get();
+MIS.def(()=>[
+ ['Leia a dose do <b>Seu Augusto</b> a 15 mL/h (64 mcg/mL, 80 kg).',()=>SV.get()==15&&SC.get()==2&&SP.get()==80,'960 mcg/h → 16 mcg/min → 0,2 mcg/kg/min.',()=>'Agora: '+fmt(r2(D()))+' mcg/kg/min.'],
+ ['Refaça o <b>caso do texto</b>: 80 mcg/mL, 20 mL/h, 70 kg.',()=>SV.get()==20&&SC.get()==3&&SP.get()==70,'1 600 mcg/h → 26,7 mcg/min → ≈ 0,38 mcg/kg/min.',()=>'Agora: '+fmt(r2(D()))+' mcg/kg/min.'],
+ ['Ache a vazão que volta a dar <b>0,1 mcg/kg/min</b> ao Seu Augusto.',()=>SV.get()==7.5&&SC.get()==2&&SP.get()==80,'7,5 mL/h: a metade de 15, para a metade da dose.',()=>'Agora: '+fmt(r2(D()))+' mcg/kg/min.']]);
+function draw(){const W=340,H=210,d=D();let s=RC(0,0,W,H,'#fff','rx="10"');
+ s+=CAD(46,[[fmt(SV.get())+'|mL/h',''],[fmt(r1(PH()))+'|mcg/h','× '+CS[SC.get()]],[fmt(r1(PM()))+'|mcg/min','÷ 60'],[fmt(r2(d))+'|mcg/kg/min','÷ '+SP.get()+' kg']]);
+ const x0=30,w=280,mx=1,px=v=>x0+w*Math.min(v,mx)/mx;s+=LN(x0,150,x0+w,150,NAVY,2);
+ for(let k=0;k<=10;k++){s+=LN(px(k/10),146,px(k/10),154,NAVY,1);if(k%2==0)s+=TX(px(k/10),170,fmt(k/10),{fs:9});}
+ s+='<path d="M'+px(d)+',146 l-7,-20 l14,0 Z" fill="'+ORANGE+'"/>'+TX(px(d),118,fmt(r2(d)),{fs:12,c:ORANGE});
+ s+=TX(W/2,194,'dose (mcg/kg/min)'+(d>mx?' · fora da régua':''),{fs:9,c:CZ});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(r1(PH()))+' mcg/h';$('k2').textContent=fmt(r1(PM()))+' mcg/min';$('k3').textContent=fmt(r2(d))+' mcg/kg/min';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

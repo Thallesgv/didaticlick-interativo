@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A taxa · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A taxa</h1></header>
+<main>
+<div class="card"><h2>Mililitros por hora: quanto entra em cada tempo</h2><p class="muted" style="margin-top:0">Escolha a vazão da bomba e o tempo (arraste ou use − e +). A bolsa de 250 mL esvazia e o contador soma o que entrou. Regra: quantidade = taxa × tempo; por minuto, divide-se a taxa por 60.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Vazão (mL/h)</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo (h)</b><input type="range"><span></span></div><div class="kpi"><div>Por minuto<b id="k1"></b></div><div>Por hora<b id="k2"></b></div><div class="o">No tempo escolhido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const AZD='#5B8FD6',VERM='#B91C1C',CZ='#6B7280',VERDE='#15803D',PEL='#FDE7D3',AGUA='#DCEBF7';
+const HM=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60;return h+'h'+(mi<10?'0':'')+mi;};
+const BOMBA=(x,y,v)=>RC(x,y,150,46,NAVY,'rx="8"')+RC(x+10,y+8,86,30,'#0B3D2E','rx="4"')+TX(x+53,y+29,v,{fs:16,c:'#7CFFB2'})+TX(x+122,y+29,'mL/h',{fs:12,c:'#fff'});
+const CX=(x,y,w,t,fim)=>{const [a,b]=t.split('|');return RC(x,y,w,40,fim?PEL:'#fff','rx="6" stroke="'+(fim?ORANGE:NAVY)+'" stroke-width="1.5"')+TX(x+w/2,y+18,a,{fs:12,c:fim?ORANGE:NAVY})+TX(x+w/2,y+32,b,{fs:9,c:fim?ORANGE:CZ});};
+const SETA=(x1,x2,y,t)=>LN(x1,y,x2-4,y,NAVY,1.5)+'<path d="M'+x2+','+y+' l-6,-4 l0,8 Z" fill="'+NAVY+'"/>'+TX((x1+x2)/2,y-22,t,{fs:9,c:ORANGE});
+const CAD=(y,p)=>{let s='';const w=74,g=12,x0=(340-(4*w+3*g))/2;p.forEach((q,i)=>{const x=x0+i*(w+g);s+=CX(x,y,w,q[0],i==3);if(i<3)s+=SETA(x+w,x+w+g,y+20,p[i+1][1]);});return s;};
+const f=()=>draw();const SV=SL('sv',0.5,60,0.5,7.5,f,v=>fmt(v)+' mL/h'),ST=SL('st',1,48,1,12,f,v=>v+' h');
+const Q=()=>SV.get()*ST.get();
+MIS.def(()=>[
+ ['Ponha a <b>bomba do Seu Augusto</b> (7,5 mL/h) e veja um plantão de <b>12 h</b>.',()=>SV.get()==7.5&&ST.get()==12,'7,5 × 12 = 90 mL no plantão.',()=>'Agora: '+fmt(SV.get())+' mL/h por '+ST.get()+' h.'],
+ ['Ache a vazão que dá <b>1 mL por minuto</b>.',()=>SV.get()==60,'60 mL/h ÷ 60 = 1 mL/min.',()=>'Agora: '+fmt(r2(SV.get()/60))+' mL/min.'],
+ ['Com 7,5 mL/h, ache o tempo em que entram <b>45 mL</b>.',()=>SV.get()==7.5&&ST.get()==6,'45 ÷ 7,5 = 6 h.',()=>'Agora entraram '+fmt(r1(Q()))+' mL.']]);
+function draw(){const W=340,H=220,v=SV.get(),t=ST.get(),q=Q();let s=RC(0,0,W,H,'#fff','rx="10"');
+ const fr=Math.min(1,q/250);s+=RC(30,40,70,130,'#F3F8FB','rx="10" stroke="#9FB4C4" stroke-width="2"');if(fr<1)s+=RC(33,43+124*fr,64,124*(1-fr),AGUA,'rx="7"');
+ s+=TX(65,190,q<=250?'restam '+fmt(r1(250-q))+' mL':'a bolsa de 250 mL acabou',{fs:10,c:q<=250?NAVY:VERM});s+=TX(65,30,'250 mL',{fs:10,c:CZ});
+ s+=BOMBA(150,30,fmt(v));
+ s+=TX(225,110,'em '+t+' h: '+fmt(v)+' × '+t,{fs:11,c:NAVY})+TX(225,134,'= '+fmt(r1(q))+' mL',{fs:16,c:ORANGE});
+ s+=TX(225,166,'1 minuto: '+fmt(v)+' ÷ 60 = '+fmt(Math.round(v/60*1000)/1000)+' mL',{fs:10,c:CZ});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=fmt(Math.round(v/60*1000)/1000)+' mL';$('k2').textContent=fmt(v)+' mL';$('k3').textContent=fmt(r1(q))+' mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
