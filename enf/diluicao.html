@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A diluição · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A diluição</h1></header>
+<main>
+<div class="card"><h2>Preparar um frasco em pó</h2><p class="muted" style="margin-top:0">Mude a quantidade de remédio em pó (em milhões de UI), a água que entra, o volume que o próprio pó ocupa e a dose prescrita. A cor fica mais clara quanto mais diluído; a seringa mostra o volume da dose; embaixo, quanto soro é preciso para chegar a 50.000 UI por mL.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sp"><b>Pó no frasco (milhões de UI)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Água de diluição</b><input type="range"><span></span></div><div class="sl" id="so"><b>Volume ocupado pelo pó</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Dose prescrita (milhões de UI)</b><input type="range"><span></span></div><div class="kpi"><div>Volume final<b id="k1"></b></div><div>Concentração<b id="k2"></b></div><div class="o">Volume da dose<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SPo=SL('sp',1,10,1,5,()=>draw(),v=>v+' mi UI'),SA=SL('sa',2,20,1,10,()=>draw(),v=>v+' mL'),SO=SL('so',0,4,0.5,2,()=>draw(),v=>vg(v)+' mL'),SD=SL('sd',0.5,10,0.5,2,()=>draw(),v=>vg(v)+' mi UI');
+const VF=()=>SA.get()+SO.get(),CONC=()=>SPo.get()*1e6/VF(),VD=()=>Math.min(SD.get(),SPo.get())*1e6/CONC(),SORO=()=>SD.get()*1e6/50000;
+MIS.def(()=>[
+ ['Prepare a penicilina do <b>Seu Benedito</b>: 5 milhões de UI, 10 mL de água, o pó ocupando 2 mL e dose de 2 milhões.',()=>SPo.get()==5&&SA.get()==10&&SO.get()==2&&SD.get()==2,'12 mL com 5.000.000 UI: cerca de 416.667 UI/mL. A dose de 2.000.000 UI = 2/5 × 12 = 4,8 mL.',()=>'Agora: '+SPo.get()+' mi UI, '+SA.get()+' mL de água, pó com '+vg(SO.get())+' mL, dose de '+vg(SD.get())+' mi.'],
+ ['Mude a dose para <b>3 milhões</b>. Quanto volume total é preciso no soro para ficar a 50.000 UI/mL?',()=>SD.get()==3,'3.000.000 ÷ 50.000 = 60 mL.',()=>'Agora a dose é '+vg(SD.get())+' milhões.'],
+ ['Volte à dose de 2 milhões e ponha o volume do pó em <b>0</b>. Qual seria o erro de quem esquece o pó?',()=>SPo.get()==5&&SA.get()==10&&SO.get()==0&&SD.get()==2,'Sem o pó, a conta dá 4 mL em vez de 4,8 mL. Com o frasco de verdade (12 mL), 4 mL levam só 1.666.667 UI: 1/6 a menos.',()=>'Use 5 mi, 10 mL de água, dose 2 mi e pó com 0 mL.']]);
+function draw(){const W=340,H=240;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const fx=30,fy=40,fw=70,fh=120,cmax=10e6/2,cl=Math.min(1,CONC()/cmax),a=0.15+0.75*cl;
+ const lv=fh*Math.min(1,VF()/24);
+ s+=RC(fx,fy,fw,fh,'#F3F8FB','rx="10" stroke="#9FB4C4" stroke-width="2"')+RC(fx+22,fy-14,26,14,'#6B7280')+RC(fx+4,fy+fh-4-lv,fw-8,lv,`rgba(247,130,31,${a.toFixed(2)})`,'rx="6"');
+ s+=TX(fx+fw/2,fy+fh+18,vg(VF())+' mL',{fs:12})+TX(fx+fw/2,fy+fh+34,'= '+SA.get()+' + '+vg(SO.get())+' do pó',{fs:10,c:'#6B7280'});
+ s+=TX(125,46,'concentração = '+fmt(SPo.get()*1e6)+' ÷ '+vg(VF()),{fs:11,a:'start'})+TX(125,66,'≈ '+fmt(Math.round(CONC()))+' UI/mL',{fs:12,a:'start',c:ORANGE});
+ s+=TX(125,96,'dose: '+fmt(SD.get()*1e6)+' UI'+(SD.get()>SPo.get()?' (maior que o frasco!)':''),{fs:11,a:'start',c:SD.get()>SPo.get()?'#B91C1C':NAVY});
+ s+=TX(125,116,'volume = '+r2(VD())+' mL',{fs:12,a:'start',c:ORANGE});
+ s+=TX(125,150,'no soro a 50.000 UI/mL:',{fs:11,a:'start'})+TX(125,170,fmt(SD.get()*1e6)+' ÷ 50.000 = '+vg(SORO())+' mL',{fs:12,a:'start',c:ORANGE});
+ const cap=[1,3,5,10,20].find(c=>c>=VD()-1e-9)||20;s+=SERINGA(125,196,200,22,cap,VD());
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=vg(VF())+' mL';$('k2').textContent=fmt(Math.round(CONC()))+' UI/mL';$('k3').textContent=r2(VD())+' mL';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A bomba · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A bomba</h1></header>
+<main>
+<div class="card"><h2>De mcg/kg/min para mL/h</h2><p class="muted" style="margin-top:0">Mude o número de ampolas de noradrenalina (4 mL com 1 mg/mL, ou seja, 4 mg cada), o volume final da bolsa, o peso do paciente e a dose prescrita. A bolsa mostra a concentração em mcg/mL (fica mais escura quanto mais concentrada), e a bomba mostra os mL/h. O cilindro mostra o volume que corre em 1 hora.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sa"><b>Ampolas (4 mg cada)</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Volume final da bolsa</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Peso do paciente</b><input type="range"><span></span></div><div class="sl" id="sd"><b>Dose prescrita</b><input type="range"><span></span></div><div class="kpi"><div>Concentração<b id="k1"></b></div><div>mcg por minuto<b id="k2"></b></div><div class="o">Vazão da bomba<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const f=()=>draw();const SA=SL('sa',1,10,1,4,f,v=>v+' (= '+v*4+' mg)'),SV=SL('sv',50,500,10,250,f,v=>v+' mL'),SP=SL('sp',30,150,1,80,f,v=>v+' kg'),SD=SL('sd',0.01,1,0.01,0.1,f,v=>vg(v)+' mcg/kg/min');
+const CONC=()=>SA.get()*4000/SV.get(),MCGMIN=()=>SD.get()*SP.get(),MLH=()=>MCGMIN()*60/CONC();
+MIS.def(()=>[
+ ['Programe a bomba do <b>Seu Valdir</b>: 4 ampolas em 250 mL, 80 kg, 0,1 mcg/kg/min.',()=>SA.get()==4&&SV.get()==250&&SP.get()==80&&Math.abs(SD.get()-0.1)<1e-9,'64 mcg/mL; 0,1 × 80 = 8 mcg/min; × 60 = 480 mcg/h; ÷ 64 = 7,5 mL/h.',()=>'Agora: '+r2(MLH())+' mL/h.'],
+ ['O Dr. Paulo dobrou a dose: <b>0,2 mcg/kg/min</b>. Qual a nova vazão?',()=>SA.get()==4&&SV.get()==250&&SP.get()==80&&Math.abs(SD.get()-0.2)<1e-9,'Dose dobrada, vazão dobrada: 15 mL/h.',()=>'Agora: '+r2(MLH())+' mL/h.'],
+ ['Confira o exemplo do texto de UTI: 70 kg, <b>5 ampolas</b> (20 mg) em 250 mL. Que dose dá cerca de <b>20 mL/h</b>?',()=>SA.get()==5&&SV.get()==250&&SP.get()==70&&Math.abs(SD.get()-0.38)<1e-9,'80 mcg/mL; 0,38 × 70 = 26,6 mcg/min; × 60 = 1 596 mcg/h; ÷ 80 ≈ 19,95 mL/h, quase 20.',()=>'Agora: '+r2(MLH())+' mL/h.']]);
+function draw(){const W=340,H=300;let s=RC(0,0,W,H,'#fff','rx="10"');const c=CONC(),ml=MLH(),op=Math.min(1,0.15+c/200);
+ s+=LN(60,20,60,40,'#6B7280',2)+RC(20,40,80,120,'#F3F8FB','rx="14" stroke="#9FB4C4" stroke-width="2"')+RC(26,46+108*(1-SV.get()/500),68,108*SV.get()/500,`rgba(245,130,32,${op.toFixed(2)})`,'rx="10"');
+ s+=TX(60,180,SA.get()*4+' mg em '+SV.get()+' mL',{fs:9.5})+TX(60,198,r1(c)+' mcg/mL',{fs:12,c:ORANGE});
+ for(let i=0;i<SA.get();i++)s+=RC(20+i*8,214,6,20,'#FFF7EC','rx="2" stroke="'+ORANGE+'"');
+ const L=[SD.get()==0?'':vg(SD.get())+' × '+SP.get()+' kg = '+r2(MCGMIN())+' mcg/min',r2(MCGMIN())+' × 60 = '+r1(MCGMIN()*60)+' mcg/h',r1(MCGMIN()*60)+' ÷ '+r1(c)+' = '+r2(ml)+' mL/h'];
+ L.forEach((t,i)=>s+=RC(116,30+i*36,210,28,i==2?'#FDE7D3':'#EEF2F6','rx="6"')+TX(124,48+i*36,t,{fs:10,a:'start'}));
+ s+=RC(150,150,140,64,NAVY,'rx="10"')+RC(160,160,120,32,'#DFF5E3','rx="5"')+TX(220,183,r2(ml)+' mL/h',{fs:15})+TX(220,207,'bomba de infusão',{fs:8.5,c:'#fff',w:500});
+ const hc=Math.min(60,ml*60/100);s+=RC(140,230,22,60,'#F3F8FB','stroke="#9FB4C4"')+RC(141,290-hc,20,hc,ORANGE)+TX(170,262,'em 1 h correm '+r1(ml)+' mL',{fs:9.5,a:'start'})+TX(170,278,'(escala até 100 mL)',{fs:8,a:'start',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(c)+' mcg/mL';$('k2').textContent=r2(MCGMIN())+' mcg/min';$('k3').textContent=r2(ml)+' mL/h';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
