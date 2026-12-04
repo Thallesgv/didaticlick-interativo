@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A amostra do fiscal · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A amostra do fiscal</h1></header>
+<main>
+<div class="card"><h2>Aceita se defeituosas ≤ Ac</h2><p class="muted" style="margin-top:0">Mude a porcentagem real de defeituosas no lote, o tamanho da amostra e o número de aceitação (arraste ou use − e +). "Inspecionar" sorteia uma amostra; "100 lotes" repete a inspeção cem vezes. A curva mostra a chance de aceitar para cada porcentagem de defeituosas.</p>
+<div class="fig" id="fig"></div>
+<div class="row" style="margin:6px 0"><button id="bi">Inspecionar</button><button class="alt" id="bl">100 lotes</button></div><div class="sl" id="sp"><b>Defeituosas no lote</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Amostra (n)</b><input type="range"><span></span></div><div class="sl" id="sa"><b>Número de aceitação (Ac)</b><input type="range"><span></span></div><div class="kpi"><div>Esperadas na amostra<b id="k1"></b></div><div>Chance de aceitar<b id="k2"></b></div><div class="o">Última inspeção<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const EQ=(a,b)=>Math.abs(a-b)<1e-6,PC=v=>vg(Math.round(v*10000)/100)+' %';
+function BIN(n,p,a){let s=0,t=Math.pow(1-p,n);for(let k=0;k<=a;k++){s+=t;t=t*(n-k)/(k+1)*p/(1-p);}return Math.min(1,s);}const SP=SL('sp',0,6,0.1,2,()=>{ult='—';draw();},v=>vg(v)+' %'),SN=SL('sn',50,500,10,200,()=>{ult='—';draw();},v=>v),SA=SL('sa',0,15,1,5,()=>{ult='—';draw();},v=>v);let ult='—';
+const PA=p=>BIN(SN.get(),p,SA.get());
+function insp(){let d=0;const p=SP.get()/100;for(let i=0;i<SN.get();i++)if(Math.random()<p)d++;return d;}
+$('bi').onclick=()=>{const d=insp();ult=d+' defeituosas: '+(d<=SA.get()?'aceito':'rejeitado');draw();};
+$('bl').onclick=()=>{let a=0;for(let k=0;k<100;k++)if(insp()<=SA.get())a++;ult=a+' de 100 aceitos';draw();};
+MIS.def(()=>[
+ ['Monte o plano do fiscal (<b>n = 200</b>, <b>Ac = 5</b>) com <b>2 %</b> de defeituosas.',()=>SN.get()==200&&SA.get()==5&&EQ(SP.get(),2),'Chance de aceitar ≈ 79 %, como nas notas do IME-USP.',()=>'Agora: '+PC(PA(SP.get()/100))+'.'],
+ ['Teste o mesmo plano com <b>3 %</b>.',()=>SN.get()==200&&SA.get()==5&&EQ(SP.get(),3),'≈ 44 %: mais da metade dos lotes voltaria.',()=>'Agora: '+PC(PA(SP.get()/100))+'.'],
+ ['Com o mesmo plano, ache a <b>maior porcentagem</b> de defeituosas (passo de 0,1) com chance de aceitar acima de 98 %.',()=>SN.get()==200&&SA.get()==5&&EQ(SP.get(),1),'1,0 % dá 98,4 %; 1,1 % já cai para 97,6 %. É a meta de 1 % da fábrica!',()=>'Agora: '+PC(PA(SP.get()/100))+'.']]);
+function draw(){const p=SP.get()/100,pts=[[p*100,PA(p)*100,PC(PA(p)),ORANGE]];
+ $('fig').innerHTML=GRAF({xmax:6,ymin:0,ymax:100,dx:1,dy:20,fs:[[x=>PA(x/100)*100,'#2E5AA8','chance de aceitar']],pts:pts,rx:'% de defeituosas no lote',ry:'chance de aceitar (%)'});
+ $('k1').textContent=vg(Math.round(SN.get()*p*10)/10);$('k2').textContent=PC(PA(p));$('k3').textContent=ult;MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
