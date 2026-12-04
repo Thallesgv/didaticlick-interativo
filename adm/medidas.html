@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A tabela de medidas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/adm.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Administração</div><h1>A tabela de medidas</h1></header>
+<main>
+<div class="card"><h2>Medidas, perímetro e escala</h2><p class="muted" style="margin-top:0">Mude a largura e o comprimento da frente e a escala do desenho (arraste ou use − e +). O desenho mostra a frente numa folha A4 em pé (21 × 29,7 cm), com as medidas reais e as do desenho. Se não couber, a frente fica vermelha.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sl"><b>Largura da frente</b><input type="range"><span></span></div><div class="sl" id="sc"><b>Comprimento</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Escala 1 : k</b><input type="range"><span></span></div><div class="kpi"><div>Perímetro (real)<b id="k1"></b></div><div>Desenho<b id="k2"></b></div><div class="o">Volta do tórax<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+function FRENTE(L,C,r,cb,ch,x0,y0,s,costas){const m=L/2;let p=[[0,0],[L,0],[L,C-ch],[L-cb,C]];
+ if(costas)p.push([m+9,C],[m,C-3],[m-9,C]);else if(r>0){p.push([m+r,C]);for(let a=1;a<24;a++)p.push([m+r*Math.cos(-a*Math.PI/24),C+r*Math.sin(-a*Math.PI/24)]);p.push([m-r,C]);}
+ p.push([cb,C],[0,C-ch]);return p.map(q=>(x0+q[0]*s).toFixed(1)+','+(y0-q[1]*s).toFixed(1)).join(' ');}
+const SLg=SL('sl',40,70,1,54,()=>draw(),v=>v+' cm'),SC=SL('sc',60,90,1,72,()=>draw(),v=>v+' cm'),SK=SL('sk',1,20,1,10,()=>draw(),v=>'1 : '+v);
+const DL=()=>SLg.get()/SK.get(),DC=()=>SC.get()/SK.get(),CABE=()=>DL()<=21&&DC()<=29.7;
+MIS.def(()=>[
+ ['Desenhe a frente <b>M</b> (54 × 72) na escala <b>1 : 10</b>. Quanto mede o desenho?',()=>SLg.get()==54&&SC.get()==72&&SK.get()==10,'54 ÷ 10 = 5,4 cm e 72 ÷ 10 = 7,2 cm.',()=>'Agora: '+SLg.get()+' × '+SC.get()+', escala 1 : '+SK.get()+'.'],
+ ['Monte a frente <b>G</b> (58 × 74). Qual o perímetro?',()=>SLg.get()==58&&SC.get()==74,'2 × (58 + 74) = 2 × 132 = 264 cm.',()=>'Agora: '+SLg.get()+' × '+SC.get()+'.'],
+ ['Com a frente G, ache a <b>maior</b> escala (o menor k) em que o desenho ainda cabe na folha.',()=>SLg.get()==58&&SC.get()==74&&SK.get()==3,'Com k = 3: 19,3 × 24,7 cm, cabe. Com k = 2: 29 cm de largura, não cabe nos 21 cm.',()=>'Agora o desenho tem '+r1(DL())+' × '+r1(DC())+' cm e '+(CABE()?'cabe.':'não cabe.')]]);
+function draw(){const W=340,H=300,s=9,fx=30,fy=14;let g=RC(0,0,W,H,'#fff','rx="10"');
+ g+=RC(fx,fy,21*s,29.7*s,'#FFFDF8','stroke="#9CA3AF" stroke-width="1.2"')+TX(fx+21*s/2,fy+29.7*s+14,'folha A4: 21 × 29,7 cm',{fs:9,c:'#6B7280',w:400});
+ const k=SK.get(),L=SLg.get(),C=SC.get(),sc=s/k,ok=CABE(),x0=fx+(21*s-L*sc)/2,y0=fy+29.7*s-(29.7*s-C*sc)/2;
+ g+=`<polygon points="${FRENTE(L,C,10,8,22,x0,y0,sc)}" fill="${ok?'#DCE6F7':'#F9DEDA'}" stroke="${ok?'#2E5AA8':'#B91C1C'}" stroke-width="1.5"/>`;
+ const tx=fx+21*s+12;g+=TX(tx,40,'Real',{fs:11,a:'start',c:ORANGE})+TX(tx,58,L+' × '+C+' cm',{fs:11,a:'start'});
+ g+=TX(tx,90,'Desenho (÷ '+k+')',{fs:11,a:'start',c:ORANGE})+TX(tx,108,r1(DL())+' × '+r1(DC())+' cm',{fs:11,a:'start'});
+ g+=TX(tx,140,'Em metros',{fs:11,a:'start',c:ORANGE})+TX(tx,158,vg(L/100)+' × '+vg(C/100)+' m',{fs:11,a:'start'});
+ g+=TX(tx,200,ok?'Cabe na folha.':'Não cabe!',{fs:11,a:'start',c:ok?'#15803D':'#B91C1C'});
+ $('fig').innerHTML=SVG(W,H,g);$('k1').textContent=fmt(2*(L+C))+' cm';$('k2').textContent=r1(DL())+' × '+r1(DC())+' cm';$('k3').textContent=fmt(2*L)+' cm';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
