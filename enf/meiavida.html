@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A meia-vida · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A meia-vida</h1></header>
+<main>
+<div class="card"><h2>Doses, meia-vida e horários</h2><p class="muted" style="margin-top:0">Mude a dose, a meia-vida, o intervalo entre as doses, o horário da primeira dose, o número de doses e o instante marcado no gráfico (arraste ou use − e +). O gráfico mostra a quantidade no sangue nas 24 horas seguintes; o relógio marca os horários das doses.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sd"><b>Dose</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Meia-vida</b><input type="range"><span></span></div><div class="sl" id="si"><b>Intervalo entre doses</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Hora da 1ª dose</b><input type="range"><span></span></div><div class="sl" id="sn"><b>Número de doses</b><input type="range"><span></span></div><div class="sl" id="st"><b>Instante marcado (horas depois da 1ª)</b><input type="range"><span></span></div><div class="kpi"><div>Quantidade no instante<b id="k1"></b></div><div>Meias-vidas passadas<b id="k2"></b></div><div class="o">Horários<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SD=SL('sd',50,500,10,270,()=>draw(),v=>v+' mg'),SM=SL('sm',0.5,12,0.1,2.7,()=>draw(),v=>vg(v)+' h'),SI=SL('si',1,24,1,6,()=>draw(),v=>v+' h'),
+SH=SL('sh',0,23,1,20,()=>draw(),v=>v+'h'),SN=SL('sn',1,8,1,1,()=>draw(),v=>v),ST=SL('st',0,24,0.1,0,()=>draw(),v=>vg(v)+' h');
+const Q=t=>{let q=0;for(let k=0;k<SN.get();k++){const tk=k*SI.get();if(t>=tk-1e-9)q+=SD.get()*0.5**((t-tk)/SM.get());}return q;};
+const HORAS=()=>Array.from({length:SN.get()},(_,k)=>(SH.get()+k*SI.get())%24);
+MIS.def(()=>[
+ ['A dipirona do <b>Miguel</b>: 270 mg, meia-vida de 2,7 h, uma dose. Quanto resta depois de <b>2 meias-vidas</b>?',()=>SD.get()==270&&Math.abs(SM.get()-2.7)<1e-9&&SN.get()==1&&Math.abs(ST.get()-5.4)<1e-9,'2 × 2,7 = 5,4 h. 270 × 1/4 = 67,5 mg.',()=>'Agora, no instante '+vg(ST.get())+' h, há '+r1(Q(ST.get()))+' mg.'],
+ ['Monte o aprazamento da penicilina: de <b>4 em 4 h</b>, a partir das <b>22h</b>, 6 doses.',()=>SI.get()==4&&SH.get()==22&&SN.get()==6,'22h, 2h, 6h, 10h, 14h e 18h: cada uma é a anterior + 4; passou de 24, tira 24.',()=>'Horários agora: '+HORAS().map(h=>h+'h').join(', ')+'.'],
+ ['Com meia-vida de <b>4 h</b> e intervalo de <b>2 h</b>, dê 8 doses. O que acontece com a quantidade?',()=>Math.abs(SM.get()-4)<1e-9&&SI.get()==2&&SN.get()==8,'O remédio acumula: cada dose chega antes de a anterior cair à metade. Por isso o intervalo não pode ser encurtado por conta própria.',()=>'Agora: meia-vida '+vg(SM.get())+' h, intervalo '+SI.get()+' h, '+SN.get()+' doses.']]);
+function draw(){const W=340,H=290;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const x0=34,y0=150,w=190,h=120;let mx=0;for(let k=0;k<=240;k++)mx=Math.max(mx,Q(k/10));mx=Math.max(mx,1)*1.1;
+ const X=t=>x0+w*t/24,Y=q=>y0-h*q/mx;
+ s+=LN(x0,y0,x0+w,y0,NAVY,1.2)+LN(x0,y0,x0,y0-h,NAVY,1.2)+TX(x0,y0-h-8,'mg',{fs:10,a:'start'});
+ for(let t=0;t<=24;t+=6)s+=TX(X(t),y0+14,t+'h',{fs:9});
+ const pts=[];for(let k=0;k<=480;k++){const t=k/20;pts.push([X(t),Y(Q(t))]);}s+=PL(pts,ORANGE,2);
+ s+=LN(X(ST.get()),y0,X(ST.get()),Y(Q(ST.get())),'#2457D6',1.5,'3 2')+CIR(X(ST.get()),Y(Q(ST.get())),4,'#2457D6')+TX(X(ST.get())+4,Y(Q(ST.get()))-6,r1(Q(ST.get()))+' mg',{fs:10,a:'start',c:'#2457D6'});
+ // relógio
+ const cx=285,cy=90,r=46;s+=CIR(cx,cy,r,'#fff','stroke="#0E2354" stroke-width="2"');
+ for(let hh=0;hh<24;hh++){const a=(hh*15-90)*Math.PI/180;s+=LN(cx+(r-4)*Math.cos(a),cy+(r-4)*Math.sin(a),cx+r*Math.cos(a),cy+r*Math.sin(a),NAVY,1);if(hh%6==0)s+=TX(cx+(r-12)*Math.cos(a),cy+(r-12)*Math.sin(a)+3,hh,{fs:8});}
+ HORAS().forEach(hh=>{const a=(hh*15-90)*Math.PI/180;s+=CIR(cx+(r+6)*Math.cos(a),cy+(r+6)*Math.sin(a),4,ORANGE);});
+ s+=TX(cx,cy+r+24,'24 horas',{fs:10});
+ s+=TX(20,195,'Q = '+SD.get()+' × (1/2)ⁿ por dose, com n = tempo ÷ '+vg(SM.get()),{fs:11,a:'start'});
+ s+=TX(20,220,'horários: '+HORAS().map(h=>h+'h').join(', '),{fs:11,a:'start',c:ORANGE});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(Q(ST.get()))+' mg';$('k2').textContent=r2(ST.get()/SM.get());$('k3').textContent=HORAS().length+' doses';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A escala de Glasgow · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>A escala de Glasgow</h1></header>
+<main>
+<div class="card"><h2>Uma soma de 3 a 15</h2><p class="muted" style="margin-top:0">Escolha a nota de cada resposta do paciente (arraste ou use − e +) e quantas pupilas não reagem à luz. A figura mostra a resposta escolhida em cada coluna, a soma no medidor de 3 a 15 e a ECG-P = ECG − pupilas sem reação.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="so"><b>Abertura ocular (1 a 4)</b><input type="range"><span></span></div><div class="sl" id="sv"><b>Resposta verbal (1 a 5)</b><input type="range"><span></span></div><div class="sl" id="sm"><b>Resposta motora (1 a 6)</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Pupilas sem reação</b><input type="range"><span></span></div><div class="kpi"><div>Glasgow (ECG)<b id="k1"></b></div><div>ECG-P<b id="k2"></b></div><div class="o">Como se escreve<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const f=()=>draw();const SO=SL('so',1,4,1,3,f,v=>v),SV=SL('sv',1,5,1,4,f,v=>v),SM=SL('sm',1,6,1,6,f,v=>v),SP=SL('sp',0,2,1,0,f,v=>v);
+const IT=[['ausente','à dor','à voz','espontânea'],['sem resposta','sons','palavras inapropriadas','confuso','orientado'],['nenhuma','extensão anormal','flexão anormal','retirada à dor','localiza a dor','obedece a comandos']];
+const ECG=()=>SO.get()+SV.get()+SM.get(),ECGP=()=>ECG()-SP.get();let c14={};
+MIS.def(()=>[
+ ['Monte o <b>Seu Antônio às 21h</b>: abre os olhos à voz, está confuso, obedece a comandos, pupilas normais.',()=>SO.get()==3&&SV.get()==4&&SM.get()==6&&SP.get()==0,'3 + 4 + 6 = 13. ECG-P = 13 − 0 = 13.',()=>'Agora: '+ECG()+'.'],
+ ['Monte o <b>Seu Antônio à 1h</b>: abre os olhos só à dor, palavras inapropriadas, localiza a dor, <b>uma</b> pupila sem reação.',()=>SO.get()==2&&SV.get()==3&&SM.get()==5&&SP.get()==1,'2 + 3 + 5 = 10, e 10 − 1 = 9. Caiu 4 pontos de ECG-P desde as 21h.',()=>'Agora: ECG '+ECG()+', ECG-P '+ECGP()+'.'],
+ ['Monte as <b>3 maneiras</b> diferentes de ter Glasgow <b>14</b> (uma depois da outra).',()=>{if(ECG()==14)c14['O'+SO.get()+'V'+SV.get()+'M'+SM.get()]=1;return Object.keys(c14).length>=3;},'O3 V5 M6, O4 V4 M6 e O4 V5 M5: sempre uma resposta 1 ponto abaixo do máximo.',()=>'Achadas: '+(Object.keys(c14).join(', ')||'nenhuma')+'.']]);
+function draw(){const W=340,H=300;let s=RC(0,0,W,H,'#fff','rx="10"');const v=[SO.get(),SV.get(),SM.get()],T=['ocular','verbal','motora'];
+ const XS=[8,92,210],WS=[80,114,124];for(let j=0;j<3;j++){const x=XS[j],ww=WS[j];s+=TX(x+ww/2,18,T[j],{fs:11});IT[j].forEach((t,k)=>{const y=176-k*26,on=k+1==v[j];s+=RC(x,y,ww,22,on?ORANGE:'#EEF2F6','rx="5"')+TX(x+9,y+15,k+1,{fs:10,c:on?'#fff':NAVY})+TX(x+18,y+15,t,{fs:7.5,a:'start',w:500,c:on?'#fff':NAVY});});}
+ const X=g=>20+300*(g-1)/14;s+=TX(20,222,'Glasgow '+v.join(' + ')+' = '+ECG(),{fs:11,a:'start'});
+ [[1,8.5,'#FDE2DC'],[8.5,12.5,'#FFF4D6'],[12.5,15,'#E6F4EA']].forEach(([a,b,c])=>s+=RC(X(a),232,X(b)-X(a),14,c));
+ for(let g=1;g<=15;g+=2)s+=TX(X(g),262,g,{fs:8,c:'#6B7280'});
+ s+=LN(X(ECG()),228,X(ECG()),250,NAVY,4)+LN(X(ECGP()),228,X(ECGP()),250,ORANGE,4);
+ s+=TX(X(ECGP()),282,'ECG-P '+ECGP(),{fs:10,c:ORANGE})+(SP.get()?TX(X(ECG()),282+0,'',{}):'');
+ s+=TX(W-14,222,SP.get()+' pupila(s) sem reação',{fs:9,a:'end',c:'#B91C1C'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=ECG();$('k2').textContent=ECGP();$('k3').textContent='O'+v[0]+' V'+v[1]+' M'+v[2]+' = '+ECG();MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

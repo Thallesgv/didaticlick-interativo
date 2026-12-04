@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O estoque · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O estoque</h1></header>
+<main>
+<div class="card"><h2>Média, estoque mínimo e ponto de pedido</h2><p class="muted" style="margin-top:0">Mude o consumo de soro de cada um dos seis meses, o fator de segurança k, o prazo de entrega e o estoque de hoje (arraste ou use − e +). À esquerda, o consumo e a média (CMM). À direita, o estoque caindo dia a dia; quando ele cruza o ponto de pedido PP = CMM × prazo (em meses) + CMM × k, é hora de pedir.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="c0"><b>Junho</b><input type="range"><span></span></div><div class="sl" id="c1"><b>Julho</b><input type="range"><span></span></div><div class="sl" id="c2"><b>Agosto</b><input type="range"><span></span></div><div class="sl" id="c3"><b>Setembro</b><input type="range"><span></span></div><div class="sl" id="c4"><b>Outubro</b><input type="range"><span></span></div><div class="sl" id="c5"><b>Novembro</b><input type="range"><span></span></div><div class="sl" id="sk"><b>Fator k</b><input type="range"><span></span></div><div class="sl" id="sp"><b>Prazo de entrega</b><input type="range"><span></span></div><div class="sl" id="se"><b>Estoque de hoje</b><input type="range"><span></span></div><div class="kpi"><div>CMM<b id="k1"></b></div><div>Ponto de pedido<b id="k2"></b></div><div class="o">Dias até o pedido<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const f=()=>draw();const D=[380,410,395,420,405,390],C=D.map((d,i)=>SL('c'+i,200,600,5,d,f,v=>v));
+const SK=SL('sk',0,2,0.1,0.9,f,v=>vg(v)),SPr=SL('sp',5,60,5,15,f,v=>v+' dias'),SE=SL('se',0,1500,10,700,f,v=>v+' frascos');
+const CMM=()=>C.reduce((s,o)=>s+o.get(),0)/6,EMN=()=>CMM()*SK.get(),PP=()=>CMM()*SPr.get()/30+EMN(),DIA=()=>CMM()/30,DIAS=()=>(SE.get()-PP())/DIA();
+const PADR=()=>C.every((o,i)=>o.get()==D[i]);
+MIS.def(()=>[
+ ['Monte o soro da <b>Ala B</b>: consumos 380, 410, 395, 420, 405 e 390; k = 0,9; prazo de 15 dias; 700 frascos hoje.',()=>PADR()&&Math.abs(SK.get()-0.9)<1e-9&&SPr.get()==15&&SE.get()==700,'CMM 400; EMn 360; PP = 200 + 360 = 560. Faltam (700 − 560) ÷ 13,3 ≈ 10,5 dias.',()=>'Agora: PP = '+r1(PP())+'.'],
+ ['Com os números da Ala B, ache o <b>prazo de entrega</b> que leva o ponto de pedido a <b>760</b>.',()=>PADR()&&Math.abs(SK.get()-0.9)<1e-9&&SPr.get()==30,'30 dias = 1 mês: PP = 400 × 1 + 360 = 760. Com 700 em estoque, o pedido é para hoje.',()=>'Agora: PP = '+r1(PP())+'.'],
+ ['Simule um inverno: mude <b>novembro para 520</b> frascos (o resto como na Ala B). O que acontece com o CMM e o PP?',()=>C.every((o,i)=>i==5?o.get()==520:o.get()==D[i])&&Math.abs(SK.get()-0.9)<1e-9&&SPr.get()==15,'CMM = 2 530 ÷ 6 ≈ 421,7; PP ≈ 210,8 + 379,5 ≈ 590,3. Um mês alto puxa a média e antecipa o pedido.',()=>'Agora: CMM = '+r1(CMM())+'.']]);
+function draw(){const W=340,H=300;let s=RC(0,0,W,H,'#fff','rx="10"');const top=1500,y0=260,Y=v=>y0-220*Math.min(v,top)/top,M=['jun','jul','ago','set','out','nov'];
+ s+=LN(20,y0,W-10,y0,NAVY,1.5);C.forEach((o,i)=>{const x=24+i*20;s+=RC(x,Y(o.get()),15,y0-Y(o.get()),'#5B8FD6')+TX(x+7.5,y0+12,M[i],{fs:7.5,w:500});});
+ const x1=150,x2=330,dmax=60,XD=d=>x1+(x2-x1)*d/dmax;let pts=[];for(let d=0;d<=dmax;d++)pts.push([XD(d),Y(Math.max(0,SE.get()-DIA()*d))]);s+=PL(pts,ORANGE,2.5);
+ [[CMM(),'CMM '+r1(CMM()),NAVY],[EMN(),'mínimo '+r1(EMN()),'#2E7D4F'],[PP(),'pedido '+r1(PP()),'#B91C1C']].forEach(([v,t,c],i)=>{s+=LN(20,Y(v),x2,Y(v),c,1.3,'5 3')+TX(x2,Y(v)-4-(i==1&&Math.abs(EMN()-CMM())<70?-14:0),t,{fs:8.5,a:'end',c:c});});
+ const dd=DIAS();if(dd>0&&dd<=dmax)s+=CIR(XD(dd),Y(PP()),5,'#B91C1C')+TX(XD(dd),y0+12,'dia '+r1(dd),{fs:8.5,c:'#B91C1C'});
+ s+=TX(x1,y0+26,'dias a partir de hoje →',{fs:8,a:'start',c:'#6B7280'})+TX(20,20,'estoque de hoje: '+SE.get()+' · gasto por dia ≈ '+r1(DIA()),{fs:10,a:'start'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(CMM());$('k2').textContent=r1(PP());$('k3').textContent=dd<=0?'pedir hoje':r1(dd)+' dias';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>

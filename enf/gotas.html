@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O gotejamento · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/ass.js?v=1"></script><script src="../assets/geol.js?v=1"></script><script src="../assets/enf.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática na Enfermagem</div><h1>O gotejamento</h1></header>
+<main>
+<div class="card"><h2>Gotas por minuto</h2><p class="muted" style="margin-top:0">Mude o volume do soro, o tempo de infusão, o tipo de equipo (20 gotas por mL, macrogotas, ou 60, microgotas) e as horas que já passaram. A câmara pinga no ritmo calculado, a bolsa baixa com o tempo e a conta aparece.</p>
+<div class="fig" id="fig"></div>
+<div class="sl" id="sv"><b>Volume (V)</b><input type="range"><span></span></div><div class="sl" id="st"><b>Tempo de infusão (t)</b><input type="range"><span></span></div><div class="sl" id="sf"><b>Equipo</b><input type="range"><span></span></div><div class="sl" id="sh"><b>Horas que já passaram</b><input type="range"><span></span></div><div class="kpi"><div>Gotas por minuto<b id="k1"></b></div><div>Em 15 segundos<b id="k2"></b></div><div class="o">mL por hora<b id="k3"></b></div></div>
+<div id="m"></div></div><div class="card"><h2>Missão</h2><p style="margin:0">Mexa nos controles.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const SV=SL('sv',100,1000,50,500,()=>draw(),v=>v+' mL'),ST=SL('st',1,24,0.5,8,()=>draw(),v=>vg(v)+' h'),SF=SL('sf',20,60,40,20,()=>draw(),v=>v==20?'macro (20/mL)':'micro (60/mL)'),SH=SL('sh',0,24,0.5,0,()=>draw(),v=>vg(v)+' h');
+const GPM=()=>SV.get()*SF.get()/(ST.get()*60),MLH=()=>SV.get()/ST.get();
+MIS.def(()=>[
+ ['Regule o soro do <b>Seu Benedito</b>: 1 000 mL em 12 h, equipo de macrogotas.',()=>SV.get()==1000&&ST.get()==12&&SF.get()==20,'1 000 × 20 = 20 000 gotas; 12 × 60 = 720 min; 20 000 ÷ 720 ≈ 27,8 → 28 gotas/min, 7 em 15 s.',()=>'Agora: '+SV.get()+' mL em '+vg(ST.get())+' h.'],
+ ['Com <b>500 mL</b> em macrogotas, ache um tempo que dê cerca de <b>21 gotas por minuto</b>.',()=>SV.get()==500&&SF.get()==20&&Math.round(GPM())==21,'500 ÷ (3 × 8) ≈ 20,8 → 21 gotas/min. O soro leva 8 horas.',()=>'Agora são '+r1(GPM())+' gotas/min.'],
+ ['Mude o soro do Seu Benedito para <b>microgotas</b>. Compare as microgotas por minuto com os mL por hora.',()=>SV.get()==1000&&ST.get()==12&&SF.get()==60,'1 000 ÷ 12 ≈ 83,3 microgotas/min, e 83,3 mL/h: os números são iguais.',()=>'Primeiro 1 000 mL em 12 h.']]);
+function draw(){const W=340,H=260;let s=RC(0,0,W,H,'#fff','rx="10"');
+ const bx=40,by=20,bw=80,bh=110,fr=Math.max(0,1-SH.get()/ST.get()),lvl=bh*0.8*fr;
+ s+=RC(bx,by,bw,bh,'#F3F8FB','rx="10" stroke="#9FB4C4" stroke-width="2"')+RC(bx+4,by+bh-4-lvl,bw-8,lvl,'#D6ECF7','rx="6"');
+ s+=TX(bx+bw/2,by+bh/2,Math.round(SV.get()*fr)+' mL',{fs:12});
+ const cx=bx+bw/2;s+=RC(cx-12,by+bh+8,24,50,'#F3F8FB','rx="5" stroke="#9FB4C4" stroke-width="2"')+LN(cx,by+bh,cx,by+bh+8,'#9FB4C4',3)+LN(cx,by+bh+58,cx+20,H-10,'#9FB4C4',3);
+ const g=GPM(),dur=g>0&&fr>0?(60/g):0;
+ if(dur>0)s+=`<circle cx="${cx}" cy="${by+bh+14}" r="4" fill="#5B8FD6"><animate attributeName="cy" from="${by+bh+12}" to="${by+bh+50}" dur="${Math.max(0.05,dur)}s" repeatCount="indefinite"/></circle>`;
+ s+=TX(150,40,'V × '+SF.get()+' = '+fmt(SV.get()*SF.get())+' gotas',{fs:12,a:'start'})+TX(150,64,vg(ST.get())+' h × 60 = '+fmt(ST.get()*60)+' min',{fs:12,a:'start'});
+ s+=TX(150,92,fmt(SV.get()*SF.get())+' ÷ '+fmt(ST.get()*60)+' ≈ '+r1(g),{fs:13,a:'start',c:ORANGE})+TX(150,112,(SF.get()==20?'gotas':'microgotas')+' por minuto',{fs:11,a:'start',c:ORANGE});
+ s+=TX(150,150,'atalho: '+(SF.get()==20?'V ÷ (3 × t)':'V ÷ t'),{fs:11,a:'start',c:'#6B7280'});
+ s+=TX(150,190,'restam '+Math.round(SV.get()*fr)+' mL',{fs:12,a:'start'})+TX(150,210,fr>0?'acaba em '+vg(Math.max(0,ST.get()-SH.get()))+' h':'o soro acabou',{fs:11,a:'start',c:'#6B7280'});
+ $('fig').innerHTML=SVG(W,H,s);$('k1').textContent=r1(g);$('k2').textContent=r1(g/4);$('k3').textContent=r1(MLH())+' mL/h';MIS.ver('m');}
+draw();
+})();
+</script>
+</body>
+</html>
