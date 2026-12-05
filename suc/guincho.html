@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O guincho: rápido ou forte? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>O guincho: rápido ou forte?</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O motorzinho sozinho gira rápido, mas é fraco. Com engrenagens, dá para trocar rapidez por força. Escolha a engrenagem do motor e a do carretel e tente levantar o balde.</p>
+<label>Dentes no motor: <b id="la"></b><input type="range" id="na" min="10" max="40" step="10" value="10"></label>
+<label>Dentes no carretel: <b id="lb"></b><input type="range" id="nb" min="10" max="40" step="10" value="30"></label>
+<label>Peso no balde: <b id="lp"></b><input type="range" id="p" min="50" max="400" step="50" value="200"></label>
+<canvas id="cv" width="800" height="340"></canvas>
+<div class="read"><div>o carretel gira<b id="rV"></b></div><div>peso que levanta<b id="rF"></b></div><div>o balde<b id="rB"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com 10 dentes no motor e 30 no carretel, o guincho levanta quanto peso?</li><li>E quanto tempo ele leva para subir o balde, comparado com 10 e 10?</li><li>Por que não dá para ter rapidez e força ao mesmo tempo?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+function eng(c,x,y,r,n,ang,cor){c.save();c.translate(x,y);c.rotate(ang);c.fillStyle=cor;c.beginPath();for(let k=0;k<n*2;k++){const a0=k*Math.PI/n,a1=(k+1)*Math.PI/n,rr=k%2==0?r:r*0.82;c.arc(0,0,rr,a0,a1)}c.closePath();c.fill();
+ c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(0,0,r*0.42,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,0,r*0.12,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(r*0.6,0,r*0.08,0,7);c.fill();c.restore()}
+function seta_giro(c,x,y,r,hor,cor){c.strokeStyle=cor||'#E53935';c.lineWidth=3;c.beginPath();c.arc(x,y,r,-2.3,-0.8);c.stroke();const a=hor?-0.8:-2.3,px=x+r*Math.cos(a),py=y+r*Math.sin(a),d=hor?1:-1,tx=-Math.sin(a)*d,ty=Math.cos(a)*d;
+ c.fillStyle=cor||'#E53935';c.beginPath();c.moveTo(px+tx*10,py+ty*10);c.lineTo(px+Math.cos(a)*6,py+Math.sin(a)*6);c.lineTo(px-Math.cos(a)*6,py-Math.sin(a)*6);c.fill()}
+
+function motor(c,x,y,s,ang,cor){s=s||1;c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#B8C0CC';c.beginPath();c.roundRect(-60,-34,100,68,14);c.fill();c.fillStyle='#E2E6EC';c.fillRect(-60,-34,100,14);
+ c.fillStyle='#F5D04A';c.fillRect(-72,-20,12,40);c.fillStyle='#9AA3B5';c.fillRect(40,-5,46,10);c.restore()}
+function disco(c,x,y,r,ang,n,cores){for(let k=0;k<n;k++){c.fillStyle=cores[k%cores.length];c.beginPath();c.moveTo(x,y);c.arc(x,y,r,ang+k*2*Math.PI/n,ang+(k+1)*2*Math.PI/n);c.closePath();c.fill()}c.fillStyle='#333';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+
+let h=0,a=0;const cv=$('cv'),c=cv.getContext('2d');['na','nb','p'].forEach(k=>$(k).oninput=()=>{h=0});
+function loop(){const A=+$('na').value,B=+$('nb').value,P=+$('p').value,k=B/A,F=100*k,ok=P<=F,vel=1/k;if(ok)h=Math.min(1,h+0.004*vel);a+=0.08;
+ $('la').textContent=A;$('lb').textContent=B;$('lp').textContent=P+' g';$('rV').textContent=k>1?k.toFixed(0)+' vezes mais devagar':k<1?fmt(1/k,0)+' vezes mais rápido':'igual ao motor';$('rF').textContent='até '+fmt(F,0)+' g';$('rB').textContent=ok?(h>=1?'chegou!':'subindo'):'não sobe';
+ $('msg').innerHTML='Neste modelo, sem engrenagens, o motor levanta 100 g. Aqui: '+B+' ÷ '+A+' = '+fmt(k,2)+', então ele levanta 100 × '+fmt(k,2)+' = <b>'+fmt(F,0)+' g</b>, mas gira '+fmt(k,2)+' vez(es) mais devagar. '+(ok?'O balde de '+P+' g sobe!':'O balde de '+P+' g é pesado demais.');
+ c.clearRect(0,0,800,340);const y=90,ra=A*1.6,rb=B*1.6,xa=200,xb=xa+(ra+rb)*0.92;motor(c,xa-90,y,1.2,0);eng(c,xa,y,ra,A,a,'#1E88E5');eng(c,xb,y,rb,B,-a/k+Math.PI/B,'#F78D33');
+ c.fillStyle='#9AA3B5';c.fillRect(xb,y-4,260,8);const cx=xb+200;c.fillStyle='#9C7340';c.fillRect(cx-16,y-16,32,32);const by=300-h*170;c.strokeStyle='#5D4037';c.lineWidth=2;c.beginPath();c.moveTo(cx+16,y);c.lineTo(cx+16,by-40);c.stroke();
+ c.fillStyle=ok?'#1E88E5':'#E53935';c.beginPath();c.moveTo(cx-14,by-40);c.lineTo(cx+46,by-40);c.lineTo(cx+38,by);c.lineTo(cx-6,by);c.fill();txt(c,P+' g',cx+16,by-14,'#fff',13);c.fillStyle='#E5E7EB';c.fillRect(0,300,800,40);requestAnimationFrame(loop)}
+loop();
+
+</script>
+</body></html>
