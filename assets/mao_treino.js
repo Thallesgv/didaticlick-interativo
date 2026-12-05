@@ -2,6 +2,7 @@
 const MAO_LIV = (() => {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const P = a => a[Math.floor(Math.random() * a.length)];
+  const D = v => v.toFixed(2).replace('.', ',');
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
   const M = n => n.toLocaleString('pt-BR');
   return {
@@ -167,6 +168,45 @@ const MAO_LIV = (() => {
           if (t == 0) { const e = R(50, 70), d = R(40, e - 1); return { q: `A roda esquerda deu <b>${e}</b> voltas por minuto e a direita, <b>${d}</b>. Com a direita em PWM 200, que PWM a esquerda deve receber? (arredonde para inteiro)`, a: Math.round(d / e * 200), tol: 0.6, exp: `${d} ÷ ${e} ≈ ${F(d / e, 4)}. ${F(d / e, 4)} × 200 ≈ ${Math.round(d / e * 200)}.` }; }
           if (t == 1) { const xs = [R(18, 22) / 10, R(18, 22) / 10, R(18, 22) / 10], m = (xs[0] + xs[1] + xs[2]) / 3; return { q: `Três medidas da volta inteira: ${xs.map(x => F(x, 1)).join(' s, ')} s. Qual é a média, em s? (duas casas)`, a: Math.round(m * 100) / 100, tol: 0.011, exp: `(${xs.map(x => F(x, 1)).join(' + ')}) ÷ 3 = ${F(xs[0] + xs[1] + xs[2], 1)} ÷ 3 ≈ ${F(m, 2)} s.` }; }
           const a = R(5, 15) * 10, b = R(3, 10) * 10; return { q: `Ronda num retângulo de <b>${a} cm</b> por <b>${b} cm</b>, a 20 cm/s, com 4 viradas de 0,5 s. Quanto tempo leva uma ronda, em s?`, a: 2 * (a + b) / 20 + 2, tol: 0.01, exp: `Perímetro: 2 × (${a} + ${b}) = ${2 * (a + b)} cm; ${2 * (a + b)} ÷ 20 = ${F(2 * (a + b) / 20, 1)} s; viradas: 4 × 0,5 = 2 s. Total: ${F(2 * (a + b) / 20 + 2, 1)} s.` };
+        },
+      },
+    },
+    mao5: {
+      N: 'Seção',
+      T: ['O kit da turma', 'O orçamento', 'Montar sem queimar', 'Ficha de cada projeto', 'Testar peça por peça', 'Guardar e cuidar do kit'],
+      G: {
+        1: () => {
+          const t = R(0, 1);
+          if (t == 0) { const n = R(2, 12), k = P([120.8, 87.2, 208]); return { q: `Um kit custa R$ ${D(k)}. Quanto custam <b>${n}</b> kits? (R$)`, a: k * n, tol: 0.01, exp: `${D(k)} × ${n} = ${D(k * n)}.` }; }
+          const q = R(2, 10), pr = P([0.5, 0.6, 1.5, 2.9, 3.5, 4.9, 10.9, 14]); return { q: `Quanto custam <b>${q}</b> peças de R$ ${D(pr)}? (R$)`, a: q * pr, tol: 0.01, exp: `${q} × ${D(pr)} = ${D(q * pr)}.` };
+        },
+        2: () => {
+          const t = R(0, 1);
+          if (t == 0) { const v = R(30, 300) * 10 + P([0, 0.4, 0.8]); return { q: `Reserva de 10% sobre <b>R$ ${D(v)}</b>: quanto? (R$)`, a: v / 10, tol: 0.006, exp: `10% é a décima parte: ${D(v)} ÷ 10 = ${F(v / 10, 3)}.` }; }
+          const n = R(20, 36), k = P([3, 4, 5]), e = Math.floor(n / k); return { q: `<b>${n} alunos</b> em equipes de ${k} (quem sobra entra numa equipe que já existe). Quantas equipes?`, a: e, exp: `${n} ÷ ${k} = ${e}, resto ${n % k}. São ${e} equipes${n % k ? `; ${n % k} equipe${n % k > 1 ? 's ficam' : ' fica'} com ${k + 1} alunos` : ''}.` };
+        },
+        3: () => {
+          const C = ['preto', 'marrom', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'violeta', 'cinza', 'branco'];
+          const t = R(0, 1);
+          if (t == 0) { const a = R(1, 9), b = R(0, 9), z = R(0, 4), v = (a * 10 + b) * 10 ** z; return { q: `Resistor <b>${C[a]}, ${C[b]}, ${C[z]}</b>. Quantos ohms?`, a: v, exp: `${C[a]} = ${a}, ${C[b]} = ${b}: ${a}${b}. ${C[z]} = ${z}: ${z} zero${z == 1 ? '' : 's'}. Valor: ${v} Ω.` }; }
+          const r = P([100, 150, 220, 330, 470, 1000]), s = P([3, 3, 2]); return { q: `Sobram <b>${s} V</b> para um resistor de <b>${r} Ω</b>. Quantos mA passam? (1 casa)`, a: s / r * 1000, tol: 0.06, exp: `${s} ÷ ${r} ≈ ${F(s / r, 4)} A; × 1000 = ${F(s / r * 1000, 1)} mA.` };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const u = R(3, 11); return { q: `Um projeto usa <b>${u}</b> pinos digitais. O Uno tem 14, e os pinos 0 e 1 ficam livres para o USB. Quantos pinos sobram para outras peças?`, a: 12 - u, exp: `14 − 2 = 12 disponíveis; 12 − ${u} = ${12 - u}.` }; }
+          const xs = [R(8, 20), R(8, 20), R(8, 20), R(8, 20)], s = xs.reduce((a, b) => a + b, 0); return { q: `Quatro equipes montaram o projeto em <b>${xs.join(', ')}</b> minutos. Qual o tempo médio? (2 casas)`, a: s / 4, tol: 0.006, exp: `${xs.join(' + ')} = ${s}; ${s} ÷ 4 = ${F(s / 4)} min.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const r = R(5, 50), e = R(-3, 3), m = r + e; return { q: `Régua: <b>${r} cm</b>. Ultrassom: <b>${m} cm</b>. Qual o erro (sensor − régua)?`, a: e, exp: `${m} − ${r} = ${e > 0 ? '+' : ''}${e}.` }; }
+          if (t == 1) { const es = [R(-2, 3), R(-2, 3), R(-2, 3), R(-2, 3), R(-2, 3)], s = es.reduce((a, b) => a + b, 0); return { q: `Erros do sensor: <b>${es.map(e => (e > 0 ? '+' : '') + e).join('; ')}</b>. Qual o erro médio? (1 casa)`, a: s / 5, tol: 0.06, exp: `Soma: ${s}; ${s} ÷ 5 = ${F(s / 5, 1)}.` }; }
+          const c = R(60, 95) * 10, e = R(5, 30) * 10; return { q: `O LDR leu <b>${c}</b> no claro e <b>${e}</b> no escuro. Qual o limiar (a média)?`, a: (c + e) / 2, tol: 0.01, exp: `(${c} + ${e}) ÷ 2 = ${F((c + e) / 2, 1)}.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const c = P([1800, 2000, 2400]), i = P([200, 300, 400, 500, 600]); return { q: `Pilhas de <b>${c} mAh</b> e carrinho puxando <b>${i} mA</b>: quantos minutos de uso? (inteiro)`, a: Math.round(c / i * 60), tol: 0.6, exp: `${c} ÷ ${i} ≈ ${F(c / i)} h; × 60 ≈ ${Math.round(c / i * 60)} min.` }; }
+          if (t == 1) { const p = P([12, 15, 18]), c = P([60, 80, 100]), tot = 6 * p + c; return { q: `Recarregáveis: 6 de R$ ${p},00 e carregador de R$ ${c},00. Alcalinas: R$ 21,00 por troca. A partir de qual troca as recarregáveis ficam mais baratas?`, a: Math.floor(tot / 21) + 1, exp: `6 × ${p} + ${c} = ${tot}. 21 × ${Math.floor(tot / 21)} = ${21 * Math.floor(tot / 21)} (ainda não passa); 21 × ${Math.floor(tot / 21) + 1} = ${21 * (Math.floor(tot / 21) + 1)} (passa): ${Math.floor(tot / 21) + 1}ª troca.` }; }
+          const v = P([120.8, 208]), a = R(20, 40), y = R(1, 3); return { q: `Kit de R$ ${D(v)} usado em ${a} aulas por ano durante ${y} ano${y > 1 ? 's' : ''}. Custo por aula? (2 casas)`, a: v / (a * y), tol: 0.006, exp: `${a} × ${y} = ${a * y} aulas; ${D(v)} ÷ ${a * y} ≈ ${F(v / (a * y))}.` };
         },
       },
     },
