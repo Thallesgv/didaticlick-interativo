@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O circuito do LED · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>O circuito do LED</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Duas pilhas, um resistor e um LED. A eletricidade só anda se o caminho for uma volta completa, sem buracos. Mexa nas peças e descubra quando o LED acende.</p>
+<div class="tg"><button id="bC" class="on">Chave fechada</button><button id="bL">Virar o LED</button><button id="bR" class="on">Com resistor</button><button id="bF">Cortar o fio</button><button id="bP">Uma pilha só</button></div>
+<canvas id="cv" width="800" height="360"></canvas>
+<div class="read"><div>caminho<b id="rC"></b></div><div>força<b id="rV"></b></div><div>o LED<b id="rL"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>O que acontece quando a chave abre? Por quê?</li><li>Vire o LED. Ele acende ao contrário?</li><li>Com uma pilha só (1,5 V), o LED vermelho acende? Lembre que ele precisa de cerca de 2 V.</li><li>Por que nunca se tira o resistor?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+const cv=$('cv'),c=cv.getContext('2d');let S={ch:true,inv:false,res:true,cort:false,uma:false};
+function draw(){const V=S.uma?1.5:3,fech=S.ch&&!S.cort,ok=fech&&!S.inv&&V>=2,quei=ok&&!S.res;
+ $('rC').textContent=fech?'fechado':'aberto';$('rV').textContent=fmt(V,1)+' V';$('rL').textContent=quei?'queimou':ok?'acende':'apagado';
+ let m;if(!S.ch)m='A chave está aberta: tem um buraco no caminho, e a eletricidade para.';else if(S.cort)m='O fio cortado deixou um buraco no caminho.';else if(S.inv)m='O LED só deixa a eletricidade passar num sentido: a perna comprida vai do lado do + da pilha.';
+ else if(V<2)m='Uma pilha dá só 1,5 V, e o LED vermelho precisa de cerca de 2 V. Junte outra pilha: 1,5 + 1,5 = 3 V.';else if(quei)m='Sem o resistor passou eletricidade demais e o LED queimou. O resistor é o freio.';else m='Caminho fechado, LED na posição certa e 3 V: o LED acende!';$('msg').innerHTML=m;
+ c.clearRect(0,0,800,360);pilha(c,60,140,130,46,'1,5 V');if(!S.uma)pilha(c,60,196,130,46,'1,5 V');else{c.strokeStyle='#CBD5E1';c.setLineDash([6,5]);c.strokeRect(60,196,130,46);c.setLineDash([])}
+ const cor=fech?'#E53935':'#E57373';fio(c,[[196,163],[240,163],[240,60],[330,60]],cor);if(S.res)resistor(c,360,60);else fio(c,[[330,60],[390,60]],'#E53935',4);
+ fio(c,[[390,60],[620,60],[620,150]],cor);led(c,620,190,'#E53935',ok&&!quei,quei,1.6);if(S.inv){txt(c,'virado',620,250,'#E53935',13)}
+ fio(c,[[628,232],[628,300],[470,300]],'#111');if(S.cort){fio(c,[[470,300],[430,300]],'#111');fio(c,[[400,300],[360,300]],'#111');txt(c,'✂',415,290,'#E53935',22)}else fio(c,[[470,300],[360,300]],'#111');
+ c.fillStyle='#C46A2B';c.beginPath();c.arc(360,300,6,0,7);c.fill();c.beginPath();c.arc(280,300,6,0,7);c.fill();c.strokeStyle='#9AA3B5';c.lineWidth=5;c.beginPath();c.moveTo(280,300);if(S.ch)c.lineTo(360,300);else c.lineTo(345,262);c.stroke();txt(c,'chave',320,335,CZ,13);
+ fio(c,[[280,300],[230,300],[230,219],[196,219]],'#111');
+ if(ok&&!quei){c.fillStyle=LJ;[[240,120],[480,60],[628,280],[300,300]].forEach(([x,y],i)=>{c.beginPath();c.arc(x,y,6,0,7);c.fill()})}}
+function tg(id,k,inv){$(id).onclick=()=>{S[k]=!S[k];$(id).classList.toggle('on',inv?!S[k]:S[k]);
+ if(id=='bC')$(id).textContent=S.ch?'Chave fechada':'Chave aberta';if(id=='bR')$(id).textContent=S.res?'Com resistor':'Sem resistor';draw()}}
+tg('bC','ch');tg('bL','inv');tg('bR','res');tg('bF','cort');tg('bP','uma');draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
