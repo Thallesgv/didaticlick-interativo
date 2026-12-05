@@ -212,6 +212,45 @@ const SUC_LIV = (() => {
         },
       },
     },
+    suc6: {
+      N: 'Seção',
+      T: ['A sucata da turma', 'As peças para comprar', 'O orçamento', 'Montar com segurança', 'Ficha de cada projeto', 'Guardar e reaproveitar'],
+      G: {
+        1: () => {
+          const t = R(0, 1), it = P([['rolos', 2], ['garrafas', 2], ['tampinhas', 8], ['copinhos', 3], ['canudos', 5]]), e = R(2, 8);
+          if (t == 0) return { q: `Cada equipe precisa de <b>${it[1]} ${it[0]}</b>. Quantos para <b>${e} equipes</b>?`, a: it[1] * e, exp: `${it[1]} × ${e} = ${it[1] * e}.` };
+          const m = it[1] * e, c = R(0, m - 1); return { q: `A turma precisa de <b>${m} ${it[0]}</b> e já tem <b>${c}</b>. Quantos faltam?`, a: m - c, exp: `${m} − ${c} = ${m - c}.` };
+        },
+        2: () => {
+          const t = R(0, 1), pc = P([['pilhas', 350], ['LEDs', 50], ['motorzinhos', 490], ['seringas', 120], ['bastões de cola', 80]]), n = R(2, 9);
+          const v = x => (x / 100).toFixed(2).replace('.', ',');
+          if (t == 0) return { q: `Quanto custam <b>${n} ${pc[0]}</b> de <b>R$ ${v(pc[1])}</b>? (em reais)`, a: n * pc[1] / 100, tol: 0.001, exp: `${n} × ${v(pc[1])} = R$ ${v(n * pc[1])}.` };
+          const pago = Math.ceil(n * pc[1] / 1000) * 10; return { q: `Comprei <b>${n} ${pc[0]}</b> de R$ ${v(pc[1])} e paguei com <b>R$ ${pago},00</b>. Qual o troco? (em reais)`, a: (pago * 100 - n * pc[1]) / 100, tol: 0.001, exp: `Compra: ${n} × ${v(pc[1])} = ${v(n * pc[1])}. Troco: ${pago},00 − ${v(n * pc[1])} = R$ ${v(pago * 100 - n * pc[1])}.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const q = R(3, 6), e = R(4, 9); return { q: `<b>${q * e} alunos</b> em equipes de <b>${q}</b>. Quantas equipes?`, a: e, exp: `${q * e} ÷ ${q} = ${e}. Conferindo: ${e} × ${q} = ${q * e}.` }; }
+          if (t == 1) { const v = R(10, 90) * 10; return { q: `Quanto é <b>10%</b> de <b>R$ ${v},00</b>? (em reais)`, a: v / 10, exp: `10% é a décima parte: ${v} ÷ 10 = ${v / 10}.` }; }
+          const q = P([4, 5]), e = R(5, 8), r = R(1, q - 1), a = q * e + r; return { q: `<b>${a} alunos</b> em equipes de <b>${q}</b>. Qual o resto da divisão?`, a: r, exp: `${a} ÷ ${q} = ${e}, resto ${r} (${e} × ${q} = ${q * e}).` };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const f = P([['O LED pode ficar sem resistor.', 1], ['A cola quente é trabalho do adulto.', 0], ['Pode ligar o projeto na tomada.', 1], ['Seringas sempre sem agulha.', 0], ['Pode misturar pilha nova com velha.', 1], ['Pilha que vazou: não tocar.', 0]]); return { q: `Verdadeiro ou falso: "${f[0]}"`, a: f[1], opts: ['verdadeiro', 'falso'], exp: f[1] ? 'Falso: é uma regra de segurança.' : 'Verdadeiro: é uma regra de segurança.' }; }
+          const n = R(2, 6); return { q: `Cada pilha AA tem 1,5 volt. Quantos volts têm <b>${n} pilhas</b> em fila?`, a: 1.5 * n, tol: 0.001, exp: `${n} × 1,5 = ${F(1.5 * n, 1)} volts.` };
+        },
+        5: () => {
+          const t = R(0, 1);
+          if (t == 0) { const m = R(61, 240); return { q: `<b>${m} minutos</b> são quantas horas inteiras? (o resto fica em minutos)`, a: Math.floor(m / 60), exp: `${Math.floor(m / 60)} × 60 = ${Math.floor(m / 60) * 60}; sobram ${m % 60} min.` }; }
+          const a = P([30, 40, 45, 90, 100]), b = P([30, 40, 45, 90, 100]); return { q: `Um projeto leva <b>${a} min</b> e outro <b>${b} min</b>. Quanto tempo os dois juntos?`, a: a + b, exp: `${a} + ${b} = ${a + b} minutos.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const g = P([20, 40, 50, 80, 100, 200, 250]); return { q: `Uma pilha de <b>2000 mAh</b> com um aparelho que gasta <b>${g} mA</b> dura quantas horas?`, a: 2000 / g, exp: `2000 ÷ ${g} = ${2000 / g} horas.` }; }
+          if (t == 1) { const h = R(2, 12); return { q: `<b>${h} horas</b> são quantos minutos?`, a: 60 * h, exp: `${h} × 60 = ${60 * h} minutos.` }; }
+          const d = R(3, 8), tem = R(0, d - 1); return { q: `A caixa deve ter <b>${d}</b> seringas e tem <b>${tem}</b>. Quantas faltam?`, a: d - tem, exp: `${d} − ${tem} = ${d - tem}.` };
+        },
+      },
+    },
   };
   // alternativas: o gerador devolve o índice; a página compara com o texto
   for (const k in LIV) for (const m in LIV[k].G) { const g = LIV[k].G[m]; LIV[k].G[m] = () => { const r = g(); if (r.opts && typeof r.a == 'number') r.a = r.opts[r.a]; return r; }; }

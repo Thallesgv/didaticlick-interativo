@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto duram as pilhas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>Quanto duram as pilhas</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Uma pilha AA alcalina guarda cerca de 2000 mAh (miliampère-hora). Um LED gasta 20 mA. Escolha o que fica ligado e por quantas horas, e veja a carga da pilha baixar.</p>
+<div class="tg" id="ap"></div>
+<label>Horas ligado: <b id="lh"></b><input type="range" id="h" min="0" max="120" step="1" value="10"></label>
+<canvas id="cv" width="800" height="300"></canvas>
+<div class="read"><div>gasta por hora<b id="rG"></b></div><div>a pilha dura<b id="rD"></b></div><div>carga que sobra<b id="rS"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Quantas horas a pilha aguenta 1 LED aceso?</li><li>E 2 LEDs?</li><li>Por que o motor gasta a pilha muito mais depressa?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+function motor(c,x,y,s,ang,cor){s=s||1;c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#B8C0CC';c.beginPath();c.roundRect(-60,-34,100,68,14);c.fill();c.fillStyle='#E2E6EC';c.fillRect(-60,-34,100,14);
+ c.fillStyle='#F5D04A';c.fillRect(-72,-20,12,40);c.fillStyle='#9AA3B5';c.fillRect(40,-5,46,10);c.restore()}
+function disco(c,x,y,r,ang,n,cores){for(let k=0;k<n;k++){c.fillStyle=cores[k%cores.length];c.beginPath();c.moveTo(x,y);c.arc(x,y,r,ang+k*2*Math.PI/n,ang+(k+1)*2*Math.PI/n);c.closePath();c.fill()}c.fillStyle='#333';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+
+const AP=[['1 LED',20],['2 LEDs',40],['4 LEDs',80],['motorzinho',200]];let s=0;const cv=$('cv'),c=cv.getContext('2d');
+AP.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a[0];b.classList.toggle('on',i==0);b.onclick=()=>{s=i;document.querySelectorAll('#ap button').forEach((x,j)=>x.classList.toggle('on',j==i));draw()};$('ap').appendChild(b)});
+function draw(){const g=AP[s][1],h=+$('h').value,D=2000/g,used=Math.min(2000,g*h),sob=2000-used;$('lh').textContent=h+' h';$('rG').textContent=g+' mAh';$('rD').textContent=fmt(D,0)+' horas';$('rS').textContent=sob+' mAh';
+ $('msg').innerHTML='A pilha dura 2000 ÷ '+g+' = <b>'+fmt(D,0)+' horas</b>. Em '+h+' h, gasta '+h+' × '+g+' = '+(g*h)+' mAh'+(g*h>=2000?': a pilha acabou!':'; sobram 2000 − '+used+' = <b>'+sob+' mAh</b>.')+' (Valores de referência: as pilhas reais variam.)';
+ c.clearRect(0,0,800,300);c.fillStyle='#1F2937';c.beginPath();c.roundRect(80,90,360,120,14);c.fill();c.fillStyle='#9AA3B5';c.fillRect(440,125,20,50);
+ const f=sob/2000;c.fillStyle=f>0.5?'#43A047':f>0.2?'#FBC02D':'#E53935';c.fillRect(92,102,336*f,96);txt(c,fmt(f*100,0)+'%',260,165,'#fff',28);
+ const cx=640,cy=150,R=90;c.fillStyle='#EEF1F6';c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.strokeStyle=AZ;c.lineWidth=3;c.stroke();
+ const fr=Math.min(1,h/D);c.fillStyle=LJ;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R-8,-Math.PI/2,-Math.PI/2+fr*2*Math.PI);c.fill();txt(c,h+' h de '+fmt(D,0)+' h',cx,cy+R+28,AZ,15);
+ if(s<3)for(let k=0;k<[1,2,4][s];k++)led(c,110+k*50,60,'#E53935',sob>0,false,0.8);else{motor(c,140,40,0.8,0)}}
+$('h').oninput=draw;draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
