@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Três pés não balançam · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>Três pés não balançam</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Mude o número de pés do robô e o comprimento de cada canetinha. Com 3 pés, as 3 pontas sempre encostam no papel. Com 4, se um pé for diferente, o robô fica mancando.</p>
+<div class="tg"><button data-n="3" class="on">3 pés</button><button data-n="4">4 pés</button></div>
+<div id="sl"></div>
+<canvas id="cv" width="800" height="300"></canvas>
+<div class="read"><div>pés no papel<b id="rA"></b></div><div>o robô<b id="rB"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com 3 pés de tamanhos diferentes, o robô balança?</li><li>Com 4 pés, um 1 cm mais curto: quantos pés encostam no papel?</li><li>Por que as câmeras de fotografia usam tripé?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+let n=3,L=[8,8,8,8],tk=0;const cv=$('cv'),c=cv.getContext('2d'),CR=['#E53935','#1E88E5','#43A047','#FBC02D'];
+function sliders(){$('sl').innerHTML='';for(let i=0;i<n;i++){const l=document.createElement('label');l.innerHTML='Canetinha '+(i+1)+': <b id="l'+i+'"></b><input type="range" min="6" max="10" step="0.5" value="'+L[i]+'" id="s'+i+'">';$('sl').appendChild(l);$('s'+i).oninput=()=>{L[i]=+$('s'+i).value}}}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;document.querySelectorAll('[data-n]').forEach(z=>z.classList.toggle('on',z==b));sliders()});sliders();
+function loop(){tk+=0.05;for(let i=0;i<n;i++)$('l'+i).textContent=fmt(L[i],1)+' cm';const Ls=L.slice(0,n),mx=Math.max(...Ls),mn=Math.min(...Ls);let manca=false,ap=n;
+ if(n==4){const s02=L[0]+L[2],s13=L[1]+L[3];manca=Math.abs(s02-s13)>0.01;ap=manca?3:4}
+ $('rA').textContent=ap+' de '+n;$('rB').textContent=manca?'balança':'firme';
+ $('msg').innerHTML=n==3?'Com 3 pés, as 3 pontas sempre encostam no papel, mesmo com tamanhos diferentes: o robô só fica um pouco inclinado, mas <b>não balança</b>.':(manca?'Com 4 pés desiguais, só 3 encostam de cada vez: o robô <b>balança</b> de um lado para o outro.':'Com 4 pés certinhos, os 4 encostam: firme. Mas basta um ficar diferente para balançar.');
+ c.clearRect(0,0,800,300);c.fillStyle='#F3F4F6';c.fillRect(40,240,720,30);const bal=manca?Math.sin(tk*3)*0.06:0,inc=n==3?(Ls[n-1]-Ls[0])*0.03:0;
+ c.save();c.translate(400,230);c.rotate(bal+inc);const W=260;for(let i=0;i<n;i++){const x=-W/2+i*W/(n-1),len=L[i]*18;c.fillStyle=CR[i];c.fillRect(x-8,-len-60+0,16,len);c.beginPath();c.moveTo(x-8,-60);c.lineTo(x+8,-60);c.lineTo(x,-60+12);c.fill()}
+ c.fillStyle='#F06292';c.beginPath();c.moveTo(-W/2-20,-60-mx*18);c.lineTo(W/2+20,-60-mx*18);c.lineTo(W/2-10,-60-mx*18-70);c.lineTo(-W/2+10,-60-mx*18-70);c.fill();c.restore();
+ txt(c,'vista de lado',400,290,CZ,12);requestAnimationFrame(loop)}
+loop();
+
+</script>
+</body></html>
