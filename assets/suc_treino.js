@@ -90,6 +90,47 @@ const SUC_LIV = (() => {
         },
       },
     },
+    suc3: {
+      T: ['A história das máquinas que desenham', 'O motor que treme', 'O copo e as canetinhas', 'Formas e rabiscos', 'Simetria nos desenhos', 'Projeto: a exposição dos robôs'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1801, 2026); return { q: `Quantos anos se passaram de <b>1774</b> (o Desenhista pronto) até <b>${a}</b>?`, a: a - 1774, exp: `De 1774 até 1800: 26 anos. De 1800 até ${a}: ${a - 1800} anos. Somando: 26 + ${a - 1800} = ${a - 1774} anos.` }; }
+          if (t == 1) { const x = R(0, 9), y1 = R(0, 4), y2 = R(y1 + 1, 9); return { q: `O lápis vai de <b>(${x}, ${y1})</b> até <b>(${x}, ${y2})</b>. Quantos quadradinhos ele anda?`, a: y2 - y1, exp: `A coluna não muda (${x}); a linha vai de ${y1} até ${y2}: ${y2} − ${y1} = ${y2 - y1} quadradinhos para cima.` }; }
+          const x = R(0, 9), y = R(0, 9), w = P(['coluna', 'linha']); return { q: `No ponto <b>(${x}, ${y})</b>, qual é a <b>${w}</b>?`, a: w == 'coluna' ? x : y, exp: `O primeiro número é a coluna (${x}) e o segundo é a linha (${y}).` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const e = R(3, 9), m = R(2, 4); return { q: `A turma tem <b>${e} equipes</b>, cada uma com <b>${m} motores</b> que tremem. Quantos motores ao todo?`, a: e * m, exp: `${e} × ${m} = ${e * m} motores.` }; }
+          if (t == 1) { const v = P([20, 30, 40, 50]), s = P([2, 5, 10, 30]); return { q: `O motor sacode o robô <b>${v} vezes por segundo</b>. Quantas sacudidas em <b>${s} segundos</b>?`, a: v * s, exp: `${v} × ${s} = ${v * s} sacudidas.` }; }
+          const n = R(2, 9), g = P([3, 4, 5]); return { q: `Uma rolha pesa <b>${g} gramas</b>. Quanto pesam <b>${n} rolhas</b>? (em gramas)`, a: n * g, exp: `${n} × ${g} = ${n * g} gramas.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const r = R(3, 12); return { q: `A turma vai montar <b>${r} robôs</b> com 3 canetinhas cada. Quantas canetinhas?`, a: 3 * r, exp: `${r} × 3 = ${3 * r} canetinhas.` }; }
+          if (t == 1) { const c = R(2, 10) * 3; return { q: `Há <b>${c} canetinhas</b>. Quantos robôs de 3 pernas dá para montar?`, a: c / 3, exp: `${c} ÷ 3 = ${c / 3} robôs.` }; }
+          const l = R(4, 12); return { q: `As pontas das 3 canetinhas formam um triângulo de lados iguais, com <b>${l} cm</b> cada lado. Quanto mede o contorno?`, a: 3 * l, exp: `${l} + ${l} + ${l} = ${3 * l} cm.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(10, 40), b = R(5, 25); return { q: `A caixa de sapato mede <b>${a} cm</b> por <b>${b} cm</b>. Quanto mede a volta toda da borda?`, a: 2 * (a + b), exp: `${a} + ${b} + ${a} + ${b} = ${2 * (a + b)} cm.` }; }
+          if (t == 1) { const L = P(['O', 'C', 'D', 'U', 'L', 'B', 'S', 'Q']), f = ['O', 'D', 'B', 'Q'].includes(L); return { q: `A letra <b>${L}</b> tem alguma parte de linha fechada?`, a: f ? 0 : 1, opts: ['sim', 'não'], exp: f ? 'Ela tem uma parte que volta ao começo, fechando um espaço.' : 'Todas as linhas dela têm começo e fim separados: é aberta.' }; }
+          const a = R(5, 15), b = R(5, 15), c = R(5, 15); return { q: `As 3 canetinhas fizeram <b>${a}</b>, <b>${b}</b> e <b>${c}</b> laços. Quantos ao todo?`, a: a + b + c, exp: `${a} + ${b} = ${a + b}; ${a + b} + ${c} = ${a + b + c} laços.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = R(1, 9); return { q: `Um ponto está a <b>${d} cm</b> do eixo de simetria. Qual é a distância entre ele e o gêmeo dele?`, a: 2 * d, exp: `O gêmeo fica a ${d} cm do outro lado: ${d} + ${d} = ${2 * d} cm.` }; }
+          if (t == 1) { const e = R(4, 8), p = R(0, e - 1); return { q: `O eixo é a coluna <b>${e}</b>. Um ponto está na coluna <b>${p}</b>. Em que coluna fica o gêmeo?`, a: 2 * e - p, exp: `Distância até o eixo: ${e} − ${p} = ${e - p}. Do outro lado: ${e} + ${e - p} = ${2 * e - p}.` }; }
+          const L = P(['A', 'H', 'M', 'T', 'V', 'W', 'O', 'X', 'F', 'R', 'G', 'J', 'L', 'P']), s = 'AHMTVWOX'.includes(L); return { q: `A letra <b>${L}</b> tem eixo de simetria de pé?`, a: s ? 0 : 1, opts: ['sim', 'não'], exp: s ? 'Dobrando de cima a baixo no meio, as metades se encaixam.' : 'Dobrando no meio, as metades ficam diferentes.' };
+        },
+        6: () => {
+          const t = R(0, 2), v = P([2, 5, 10]);
+          if (t == 0) { const e = R(2, 8); return { q: `No gráfico pictórico, cada estrela vale <b>${v} votos</b>. Um desenho tem <b>${e} estrelas</b>. Quantos votos?`, a: e * v, exp: `${e} × ${v} = ${e * v} votos.` }; }
+          if (t == 1) { const e = R(2, 9); return { q: `Cada estrela vale <b>${v} votos</b>. Quantas estrelas para <b>${e * v} votos</b>?`, a: e, exp: `${e * v} ÷ ${v} = ${e} estrelas.` }; }
+          const n = R(4, 12), w = P([20, 25, 30]); return { q: `Na exposição há <b>${n} desenhos</b> e cada um ocupa <b>${w} cm</b> do varal. Quantos centímetros de varal?`, a: n * w, exp: `${n} × ${w} = ${n * w} cm.` };
+        },
+      },
+    },
   };
   // alternativas: o gerador devolve o índice; a página compara com o texto
   for (const k in LIV) for (const m in LIV[k].G) { const g = LIV[k].G[m]; LIV[k].G[m] = () => { const r = g(); if (r.opts && typeof r.a == 'number') r.a = r.opts[r.a]; return r; }; }
