@@ -131,6 +131,46 @@ const SUC_LIV = (() => {
         },
       },
     },
+    suc4: {
+      T: ['As máquinas de Leonardo da Vinci', 'Engrenagens de tampinha', 'Contar voltas', 'Polias e elásticos', 'Mais rápido ou mais forte', 'Projeto: a roda-gigante'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1453, 1519); return { q: `Leonardo nasceu em <b>1452</b>. Quantos anos ele tinha em <b>${a}</b>?`, a: a - 1452, exp: `${a} − 1452 = ${a - 1452} anos.` }; }
+          if (t == 1) { const v = R(2, 9), e = P([3, 4, 6, 9]); return { q: `Um tambor enrola <b>${e} cm</b> de cabo por volta. Quanto enrola em <b>${v} voltas</b>? (em cm)`, a: v * e, exp: `${v} × ${e} = ${v * e} cm.` }; }
+          const v = R(2, 9), e = P([3, 4, 5, 6, 9]); return { q: `Um tambor enrola <b>${e} cm</b> por volta. Quantas voltas para enrolar <b>${v * e} cm</b>?`, a: v, exp: `${v * e} ÷ ${e} = ${v} voltas.` };
+        },
+        2: () => {
+          const t = R(0, 1);
+          if (t == 0) { const n = R(2, 15); return { q: `Numa fila de engrenagens, a 1ª gira no sentido horário. Para que lado gira a <b>${n}ª</b>?`, a: n % 2 ? 0 : 1, opts: ['horário', 'anti-horário'], exp: `${n} é ${n % 2 ? 'ímpar: gira como a 1ª, no horário' : 'par: gira ao contrário da 1ª, no anti-horário'}.` }; }
+          const n = R(2, 10) * 2; return { q: `Numa fila de <b>${n}</b> engrenagens, quantas giram no sentido horário (como a 1ª)?`, a: n / 2, exp: `As ímpares giram como a 1ª. De 1 a ${n}, metade é ímpar: ${n} ÷ 2 = ${n / 2}.` };
+        },
+        3: () => {
+          const t = R(0, 2), b = P([8, 10, 12]), k = R(2, 4), a = b * k;
+          if (t == 0) return { q: `Uma engrenagem de <b>${a} dentes</b> gira uma de <b>${b} dentes</b>. Quantas voltas a pequena dá para 1 volta da grande?`, a: k, exp: `${a} ÷ ${b} = ${k} voltas.` };
+          if (t == 1) { const v = R(2, 6); return { q: `A grande (${a} dentes) gira a pequena (${b} dentes). Quantas voltas da pequena em <b>${v} voltas</b> da grande?`, a: k * v, exp: `Por volta da grande: ${a} ÷ ${b} = ${k}. Em ${v} voltas: ${v} × ${k} = ${k * v}.` }; }
+          const v = R(2, 9); return { q: `Uma engrenagem de <b>${b} dentes</b> deu <b>${v} voltas</b>. Quantos dentes ela empurrou?`, a: b * v, exp: `${v} × ${b} = ${b * v} dentes.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = R(2, 10); return { q: `Uma tampa tem <b>${d} cm</b> de diâmetro. A volta dela mede um pouco mais de quanto? (3 diâmetros, em cm)`, a: 3 * d, exp: `3 × ${d} = ${3 * d} cm, e mais um pouquinho (cerca de ${F(3.14 * d, 1)} cm).` }; }
+          if (t == 1) { const b = P([1, 2, 3]), k = R(2, 4), a = b * k; return { q: `Uma polia de <b>${a} cm</b> gira uma de <b>${b} cm</b>. Quantas voltas a pequena dá para cada volta da grande?`, a: k, exp: `${a} ÷ ${b} = ${k} voltas.` }; }
+          const b = R(2, 6), k = R(2, 5); return { q: `Ache o número que falta: <b>${b * k} ÷ ? = ${k}</b>.`, a: b, exp: `${k} × ${b} = ${b * k}, então o número é ${b}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const k = R(2, 5); return { q: `Sozinho, o motor levanta 100 g. Com engrenagens que deixam o giro <b>${k} vezes mais devagar</b>, quanto levanta? (em g)`, a: 100 * k, exp: `${k} × 100 = ${100 * k} g.` }; }
+          if (t == 1) { const p = R(4, 15), k = P([2, 3, 4]); return { q: `Duas engrenagens têm juntas <b>${p * (k + 1)} dentes</b>. A grande tem <b>${k} vezes</b> os dentes da pequena. Quantos dentes tem a pequena?`, a: p, exp: `Partes: 1 + ${k} = ${k + 1}. Cada parte: ${p * (k + 1)} ÷ ${k + 1} = ${p}. A pequena tem ${p} e a grande ${k * p}.` }; }
+          const a = R(2, 6), b = P([2, 3, 4]); return { q: `O guincho sobe <b>${a} cm</b> a cada 2 segundos. Quanto sobe em <b>${2 * b} segundos</b>? (em cm)`, a: a * b, exp: `${2 * b} segundos são ${b} vezes 2 segundos: ${b} × ${a} = ${a * b} cm.` };
+        },
+        6: () => {
+          const t = R(0, 2), n = P([4, 5, 6, 8, 10, 12]);
+          if (t == 0) { const T = n * R(3, 8); return { q: `A roda-gigante tem <b>${n} cabines</b> e dá 1 volta em <b>${T} segundos</b>. De quanto em quanto tempo chega uma cabine? (em s)`, a: T / n, exp: `${T} ÷ ${n} = ${T / n} segundos.` }; }
+          if (t == 1) { const l = R(2, 4); return { q: `Com <b>${n} cabines</b> de <b>${l} lugares</b>, quantos bonecos cabem?`, a: n * l, exp: `${n} × ${l} = ${n * l} bonecos.` }; }
+          const c = R(2, 5), b = R(2, 6); return { q: `Copinhos de <b>${c} cores</b> e <b>${b} bonecos</b>. De quantos jeitos escolho uma cabine e um boneco?`, a: c * b, exp: `${c} × ${b} = ${c * b} jeitos.` };
+        },
+      },
+    },
   };
   // alternativas: o gerador devolve o índice; a página compara com o texto
   for (const k in LIV) for (const m in LIV[k].G) { const g = LIV[k].G[m]; LIV[k].G[m] = () => { const r = g(); if (r.opts && typeof r.a == 'number') r.a = r.opts[r.a]; return r; }; }
