@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O quadrado que não fecha · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O quadrado que não fecha</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O robô roda o programa do quadrado: 4 vezes andar T_LADO e girar T_GIRO. Este robô anda 20 cm/s com PWM 200 e dá uma volta inteira em 2,0 s com PWM 150. Ajuste os números até o quadrado fechar.</p>
+<div class="duas">
+<label>T_LADO: <b id="l1"></b><input type="range" id="tl" min="500" max="4000" step="50" value="2500"></label>
+<label>T_GIRO: <b id="l2"></b><input type="range" id="tg" min="300" max="700" step="10" value="600"></label>
+<label>PWM roda esquerda: <b id="l3"></b><input type="range" id="pe" min="150" max="230" value="200"></label>
+<label>PWM roda direita: <b id="l4"></b><input type="range" id="pd" min="150" max="230" value="200"></label>
+</div>
+<canvas id="cv" width="800" height="520"></canvas>
+<div class="row" style="margin-top:10px"><button id="run" class="or">▶ Rodar o quadrado</button></div>
+<div class="read"><div>lado (reta ideal)<b id="rL"></b></div><div>cada giro<b id="rG"></b></div><div>erro de fechamento<b id="rE"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com T_GIRO = 560 ms, de quantos graus é cada giro? Que valor dá exatamente 90°?</li><li>Com as rodas desiguais, para que lado o robô curva? Use a proporção para achar o PWM que iguala as rodas.</li><li>Qual a primeira correção a fazer: o giro ou as rodas? Teste as duas ordens.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d'),q=new URLSearchParams(location.search);
+if(q.get('tg'))$('tg').value=q.get('tg');if(q.get('pe'))$('pe').value=q.get('pe');
+let path=[],k=0,anim=false;
+function simula(){const TL=+$('tl').value/1000,TG=+$('tg').value/1000,pe=+$('pe').value,pd=+$('pd').value,L=14;
+ const ve=20*pe/200,vd=20*pd/200,w=180*150/150; // graus por segundo no giro
+ let x=0,y=0,a=0,P=[[0,0]];const dt=.01;
+ for(let i=0;i<4;i++){for(let t=0;t<TL;t+=dt){const v=(ve+vd)/2,om=(vd-ve)/L;a+=om*dt;x+=v*Math.cos(a)*dt;y+=v*Math.sin(a)*dt;P.push([x,y]);}a+=TG*w*Math.PI/180;P.push([x,y]);}
+ return {P,giro:TG*w,lado:20*TL,err:Math.hypot(x,y)};}
+function draw(n){const s=simula(),sc=3.2,ox=400-(s.lado*sc)/2,oy=400;$('l1').textContent=$('tl').value+' ms';$('l2').textContent=$('tg').value+' ms';$('l3').textContent=$('pe').value;$('l4').textContent=$('pd').value;
+ $('rL').textContent=fmt(s.lado,1)+' cm';$('rG').textContent=fmt(s.giro,1)+'°';
+ c.clearRect(0,0,800,520);c.strokeStyle='#EEF1F6';for(let gx=0;gx<=800;gx+=32){c.beginPath();c.moveTo(gx,0);c.lineTo(gx,520);c.stroke();}for(let gy=0;gy<=520;gy+=32){c.beginPath();c.moveTo(0,gy);c.lineTo(800,gy);c.stroke();}
+ c.setLineDash([6,5]);c.strokeStyle='#9AA3B5';c.strokeRect(ox,oy-s.lado*sc,s.lado*sc,s.lado*sc);c.setLineDash([]);
+ const P=s.P.slice(0,n);c.strokeStyle='#F78D33';c.lineWidth=4;c.beginPath();P.forEach((p,i)=>{const X=ox+p[0]*sc,Y=oy-p[1]*sc;i?c.lineTo(X,Y):c.moveTo(X,Y);});c.stroke();c.lineWidth=1;
+ c.fillStyle='#1C9C8C';c.beginPath();c.arc(ox,oy,7,0,7);c.fill();const e=P[P.length-1];c.fillStyle='#E53935';c.beginPath();c.arc(ox+e[0]*sc,oy-e[1]*sc,7,0,7);c.fill();
+ if(n>=s.P.length){$('rE').textContent=fmt(s.err,1)+' cm';const g=s.giro,pe=+$('pe').value,pd=+$('pd').value;
+  $('msg').innerHTML=(s.err<2&&Math.abs(g-90)<1.5&&Math.abs(pe-pd)<=2?'<b>Quadrado fechado!</b> Erro menor que 2 cm. ':s.err<2?'Fechou por sorte: um erro cancelou o outro. Corrija o giro e as rodas separadamente. ':'')+'Giro de '+fmt(g,1)+'°'+(Math.abs(g-90)>0.5?' (para 90°: '+$('tg').value+' × 90 ÷ '+fmt(g,1)+' ≈ '+fmt($('tg').value*90/g,0)+' ms)':' ✓')+'. '+(pe!=pd?'Rodas desiguais: a '+(pe>pd?'esquerda':'direita')+' é mais rápida, o robô curva para a '+(pe>pd?'direita':'esquerda')+'.':'Rodas iguais ✓');}
+ else $('rE').textContent='…';}
+function loop(){k+=40;draw(k);if(k<simula().P.length)requestAnimationFrame(loop);else anim=false;}
+$('run').onclick=()=>{if(anim)return;anim=true;k=0;requestAnimationFrame(loop);};
+['tl','tg','pe','pd'].forEach(id=>$(id).oninput=()=>draw(1e9));draw(1e9);if(document.fonts)document.fonts.ready.then(()=>draw(1e9));
+
+</script>
+</body></html>

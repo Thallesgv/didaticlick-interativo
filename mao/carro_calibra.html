@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calibre o robô · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>Calibre o robô</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Este robô virtual tem uma velocidade escondida, sorteada a cada visita, e pequenos erros de medida, como um robô de verdade. Escolha o valor de PWM e o tempo, rode e anote.</p>
+<div class="duas"><label>Valor de PWM (frente): <b id="lp"></b><input type="range" id="p" min="0" max="255" step="5" value="200"></label>
+<label>Tempo (delay): <b id="lt"></b><input type="range" id="t" min="500" max="6000" step="500" value="2000"></label></div>
+<canvas id="cv" width="800" height="200"></canvas>
+<div class="row" style="margin-top:10px"><button id="run" class="or">▶ Rodar</button><button id="lim" class="alt">Limpar tabela</button><button id="rev" class="alt">Revelar a velocidade</button></div>
+<div class="msg info" id="msg">Dica: meça vários tempos com o mesmo PWM. A distância dividida pelo tempo deve dar sempre perto do mesmo número.</div>
+</div>
+<div class="card"><h2>Tabela e gráfico</h2>
+<table class="t" id="tab"><tr><th>PWM</th><th>tempo (s)</th><th>distância (cm)</th><th>d ÷ t (cm/s)</th></tr></table>
+<canvas id="gr" width="800" height="360" style="margin-top:10px"></canvas>
+<p class="muted" id="med"></p></div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Os pontos do gráfico ficam perto de uma reta que passa pela origem? O que isso quer dizer?</li><li>Calcule a média das velocidades com PWM 200. Qual o tempo para andar 50 cm?</li><li>Teste PWM 100 e PWM 50. A velocidade cai na mesma proporção do PWM? Por que não, perto de zero?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d'),gr=$('gr'),g=gr.getContext('2d'),q=new URLSearchParams(location.search);
+const V200=q.get('v')?+q.get('v'):16+Math.round(Math.random()*16)/2; // cm/s com PWM 200
+const vel=p=>p<=45?0:V200*(p-45)/155; // zona morta: abaixo de 45 o motor não vence o atrito
+let pos=0,alvo=0,anim=false,last=0,dados=[];
+function ruido(){return Math.round((Math.random()*2-1)*1.2*2)/2;}
+function draw(){c.clearRect(0,0,800,200);const x0=30,sc=3.6;c.fillStyle='#FFD23F';c.fillRect(x0-6,140,750,34);c.strokeStyle='#0E2354';c.fillStyle='#0E2354';c.font='11px Poppins';c.textAlign='center';
+ for(let k=0;k<=200;k++){const X=x0+k*sc;c.beginPath();c.moveTo(X,140);c.lineTo(X,140+(k%10==0?14:k%5==0?9:5));c.stroke();if(k%10==0)c.fillText(k,X,168);}
+ const X=x0+pos*sc;c.save();c.translate(X,100);c.fillStyle='#23262E';c.fillRect(-10,-38,22,8);c.fillRect(-10,30,22,8);c.fillStyle='#F3F6FA';c.strokeStyle='#0E2354';c.fillRect(-26,-30,52,60);c.strokeRect(-26,-30,52,60);
+ c.fillStyle='#0F7C8C';c.fillRect(-6,-16,24,32);c.fillStyle='#2F6FD6';c.fillRect(26,-14,6,28);c.restore();
+ c.strokeStyle='#F78D33';c.setLineDash([4,3]);c.beginPath();c.moveTo(X,60);c.lineTo(X,140);c.stroke();c.setLineDash([]);
+ c.fillStyle='#0E2354';c.font='600 14px Poppins';c.textAlign='left';c.fillText('eixo das rodas: '+fmt(pos,1)+' cm',20,30);}
+function grafico(){g.clearRect(0,0,800,360);const L=60,B=320,W=700,H=290,tm=6.5,dm=Math.max(60,...dados.map(d=>d[2]))*1.1;
+ g.strokeStyle='#E6E9F0';g.fillStyle='#6B7280';g.font='12px Poppins';g.textAlign='center';for(let t=0;t<=6;t++){g.beginPath();g.moveTo(L+t/tm*W,B);g.lineTo(L+t/tm*W,B-H);g.stroke();g.fillText(t,L+t/tm*W,B+16);}
+ const st=dm>150?40:20;g.textAlign='right';for(let d=0;d<=dm;d+=st){g.beginPath();g.moveTo(L,B-d/dm*H);g.lineTo(L+W,B-d/dm*H);g.stroke();g.fillText(d,L-6,B-d/dm*H+4);}
+ g.strokeStyle='#0E2354';g.lineWidth=2;g.beginPath();g.moveTo(L,B-H);g.lineTo(L,B);g.lineTo(L+W,B);g.stroke();g.lineWidth=1;g.fillStyle='#0E2354';g.textAlign='left';g.fillText('d (cm)',L+4,B-H-4);g.textAlign='right';g.fillText('t (s)',L+W,B+32);
+ const cores={};const pal=['#F78D33','#2457D6','#1C9C8C','#E53935','#8E44AD'];dados.forEach(d=>{if(!(d[0] in cores))cores[d[0]]=pal[Object.keys(cores).length%5];g.fillStyle=cores[d[0]];g.beginPath();g.arc(L+d[1]/tm*W,B-d[2]/dm*H,6,0,7);g.fill();});
+ let s='';Object.keys(cores).forEach(p=>{const ds=dados.filter(d=>d[0]==p),m=ds.reduce((a,d)=>a+d[2]/d[1],0)/ds.length;s+='<span style="color:'+cores[p]+'">●</span> PWM '+p+': média de d ÷ t = '+fmt(m,2)+' cm/s ('+ds.length+' medida'+(ds.length>1?'s':'')+'). ';});$('med').innerHTML=s;}
+function loop(ts){if(!anim)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;const v=vel(+$('p').value);pos=Math.min(alvo,pos+Math.max(v,10)*dt*1.5);draw();if(pos>=alvo){anim=false;fim();}else requestAnimationFrame(loop);}
+let pend=null;function fim(){dados.push(pend);const tr=document.createElement('tr');tr.innerHTML='<td>'+pend[0]+'</td><td>'+fmt(pend[1],1)+'</td><td>'+fmt(pend[2],1)+'</td><td>'+(pend[1]?fmt(pend[2]/pend[1],2):'')+'</td>';$('tab').appendChild(tr);grafico();}
+$('run').onclick=()=>{if(anim)return;const p=+$('p').value,t=+$('t').value/1000,v=vel(p);const d=Math.max(0,Math.min(200,v*t+(v?ruido():0)));pos=0;alvo=d;pend=[p,t,d];
+ if(d===0){draw();fim();$('msg').innerHTML='O robô não saiu do lugar: com PWM tão baixo, o motor não vence o atrito.';return;}anim=true;last=performance.now();requestAnimationFrame(loop);
+ $('msg').innerHTML=d>=200?'Passou do fim da trena! Use um tempo menor.':'Leia a régua no eixo das rodas e confira a tabela.';};
+$('lim').onclick=()=>{dados=[];$('tab').innerHTML='<tr><th>PWM</th><th>tempo (s)</th><th>distância (cm)</th><th>d ÷ t (cm/s)</th></tr>';grafico();};
+$('rev').onclick=()=>{$('msg').innerHTML='Velocidade deste robô com PWM 200: <b>'+fmt(V200,1)+' cm/s</b>. Para outros valores, cresce na proporção de (PWM − 45), e abaixo de 45 ele não anda.';};
+['p','t'].forEach(k=>$(k).oninput=()=>{$('lp').textContent=$('p').value;$('lt').textContent=$('t').value+' ms = '+fmt($('t').value/1000,1)+' s';});$('p').oninput();
+draw();grafico();if(document.fonts)document.fonts.ready.then(()=>{draw();grafico();});
+
+</script>
+</body></html>
