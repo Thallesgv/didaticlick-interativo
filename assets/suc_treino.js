@@ -49,6 +49,47 @@ const SUC_LIV = (() => {
         },
       },
     },
+    suc2: {
+      T: ['A história do motor', 'O motor e a pilha', 'O ventilador de garrafa', 'O robô que dança', 'O barquinho de hélice', 'Projeto: o brinquedo que gira'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1901, 2026); return { q: `Quantos anos se passaram de <b>1821</b> (o motor de Faraday) até <b>${a}</b>?`, a: a - 1821, exp: `De 1821 até 1900: 79 anos. De 1900 até ${a}: ${a - 1900} anos. Somando: 79 + ${a - 1900} = ${a - 1821} anos.` }; }
+          if (t == 1) { const v = R(2, 8) * 10; return { q: `No teste, cada 10 voltas de fio seguraram 1 clipe. Quantos clipes seguram <b>${v} voltas</b>?`, a: v / 10, exp: `${v} ÷ 10 = ${v / 10} clipes.` }; }
+          const c2 = R(2, 6) * 2; return { q: `Com 2 pilhas, cada 10 voltas seguram 2 clipes. Quantas voltas para segurar <b>${c2} clipes</b>?`, a: c2 / 2 * 10, exp: `Grupos de 2 clipes: ${c2} ÷ 2 = ${c2 / 2}. Cada grupo precisa de 10 voltas: ${c2 / 2} × 10 = ${c2 / 2 * 10} voltas.` };
+        },
+        2: () => {
+          const t = R(0, 2), v = P([30, 40, 50, 60, 80, 100, 120, 150]);
+          if (t == 0) return { q: `O eixo dá <b>${v} voltas por segundo</b>. Quantas voltas em 1 minuto?`, a: v * 60, exp: `1 minuto = 60 segundos. ${v} × 60 = ${v * 60} voltas.` };
+          if (t == 1) return { q: `Um motor deu <b>${v * 60} voltas</b> em 1 minuto. Quantas voltas por segundo?`, a: v, exp: `${v * 60} ÷ 60 = ${v} voltas por segundo.` };
+          const m = R(2, 9); return { q: `Quantos segundos há em <b>${m} minutos</b>?`, a: m * 60, exp: `${m} × 60 = ${m * 60} segundos.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(2, 8); return { q: `Uma hélice tem <b>${n} pás</b> iguais. Que fração da volta fica para cada pá?`, a: 0, opts: [`1/${n}`, `${n}/1`, `1/${2 * n}`], exp: `A volta dividida em ${n} partes iguais: 1/${n}.` }; }
+          if (t == 1) { const e = R(3, 12), n = R(2, 5); return { q: `A turma vai fazer <b>${e} ventiladores</b> de <b>${n} pás</b>. Quantas pás vão recortar?`, a: e * n, exp: `${e} × ${n} = ${e * n} pás.` }; }
+          const a = P([2, 3, 4, 5, 6, 8]), b = P([2, 3, 4, 5, 6, 8].filter(x => x != a)); return { q: `Qual fração é maior: <b>1/${a}</b> ou <b>1/${b}</b>?`, a: 0, opts: [`1/${Math.min(a, b)}`, `1/${Math.max(a, b)}`], exp: `Com menos pedaços, cada pedaço é maior: 1/${Math.min(a, b)} é maior que 1/${Math.max(a, b)}.` };
+        },
+        4: () => {
+          const t = R(0, 1), D = ['a frente', 'a direita', 'trás', 'a esquerda'];
+          if (t == 0) { const k = R(1, 11); return { q: `A bailarina olha para a frente e gira <b>1/4 de volta</b> no sentido horário, <b>${k} vez${k > 1 ? 'es' : ''}</b>. Para onde ela olha no fim?`, a: k % 4, opts: D, exp: `${k} quartos de volta: ${Math.floor(k / 4)} volta(s) inteira(s) e sobram ${k % 4} quarto(s). Ela olha para ${D[k % 4]}.` }; }
+          const p = R(2, 6), r = R(2, 6); return { q: `Uma coreografia tem <b>${p} passos</b> e é repetida <b>${r} vezes</b>. Quantos passos ao todo?`, a: p * r, exp: `${p} × ${r} = ${p * r} passos.` };
+        },
+        5: () => {
+          const t = R(0, 2), v = P([10, 20, 25, 40, 50]);
+          if (t == 0) { const m = R(1, 5); return { q: `O barco anda <b>${v} cm por segundo</b>. Quanto tempo leva para andar <b>${m} metro${m > 1 ? 's' : ''}</b>? (em segundos)`, a: m * 100 / v, tol: 0.01, exp: `${m} m = ${m * 100} cm. ${m * 100} ÷ ${v} = ${F(m * 100 / v)} segundos.` }; }
+          if (t == 1) { const s = R(2, 12); return { q: `O barco anda <b>${v} cm por segundo</b>. Quantos centímetros anda em <b>${s} segundos</b>?`, a: v * s, exp: `${v} × ${s} = ${v * s} cm.` }; }
+          const o = P([['garrafa PET fechada', 0], ['rolha', 0], ['bandeja de isopor', 0], ['pedra', 1], ['bloco de massinha', 1], ['moeda', 1]]);
+          return { q: `<b>${o[0]}</b>: flutua ou afunda?`, a: o[1], opts: ['flutua', 'afunda'], exp: o[1] ? 'É mais pesado que a mesma quantidade de água: afunda.' : 'É leve ou guarda ar: flutua.' };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(10, 40), b = R(5, a - 1); return { q: `No gráfico, o pião deu <b>${a} voltas</b> e o carrossel <b>${b}</b>. Quantas voltas a mais deu o pião?`, a: a - b, exp: `${a} − ${b} = ${a - b} voltas.` }; }
+          if (t == 1) { const v = R(5, 40); return { q: `Um brinquedo deu <b>${v} voltas em 10 segundos</b>. Quantas voltas daria em 1 minuto, no mesmo ritmo?`, a: v * 6, exp: `1 minuto tem 6 grupos de 10 segundos: 6 × ${v} = ${6 * v} voltas.` }; }
+          const n = R(2, 8), pr = P([0.25, 0.5, 0.75]), m = P([5, 6, 8]); return { q: `A equipe comprou <b>${n} palitos</b> a R$ ${F(pr)} cada e um motorzinho de R$ ${m},00. Quanto gastou? (em reais)`, a: n * pr + m, tol: 0.01, exp: `Palitos: ${n} × ${F(pr)} = R$ ${F(n * pr)}. Total: ${F(n * pr)} + ${m} = R$ ${F(n * pr + m)}.` };
+        },
+      },
+    },
   };
   // alternativas: o gerador devolve o índice; a página compara com o texto
   for (const k in LIV) for (const m in LIV[k].G) { const g = LIV[k].G[m]; LIV[k].G[m] = () => { const r = g(); if (r.opts && typeof r.a == 'number') r.a = r.opts[r.a]; return r; }; }

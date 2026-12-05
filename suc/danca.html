@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O robô que dança · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>O robô que dança</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">A bailarina fica em cima do disco do motor. Monte a coreografia com os passos e toque em Dançar. No fim, para onde ela está olhando?</p>
+<div class="tg"><button data-p="1">↻ ¼ de volta</button><button data-p="2">↻ ½ volta</button><button data-p="4">↻ 1 volta</button><button data-p="-1">↺ ¼ de volta</button><button data-p="-2">↺ ½ volta</button><button data-p="-4">↺ 1 volta</button></div>
+<div class="tg"><button id="bX">Repetir tudo 2 vezes</button><button id="bD" class="on">Dançar</button><button id="bZ">Apagar</button></div>
+<canvas id="cv" width="800" height="330"></canvas>
+<div class="read"><div>passos<b id="rN"></b></div><div>giro total<b id="rT"></b></div><div>no fim, olha para<b id="rF"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>¼ de volta + ¼ de volta dá quanto?</li><li>Depois de 1 volta inteira, para onde a bailarina olha?</li><li>Monte uma dança que termine olhando para trás.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+function motor(c,x,y,s,ang,cor){s=s||1;c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#B8C0CC';c.beginPath();c.roundRect(-60,-34,100,68,14);c.fill();c.fillStyle='#E2E6EC';c.fillRect(-60,-34,100,14);
+ c.fillStyle='#F5D04A';c.fillRect(-72,-20,12,40);c.fillStyle='#9AA3B5';c.fillRect(40,-5,46,10);c.restore()}
+function disco(c,x,y,r,ang,n,cores){for(let k=0;k<n;k++){c.fillStyle=cores[k%cores.length];c.beginPath();c.moveTo(x,y);c.arc(x,y,r,ang+k*2*Math.PI/n,ang+(k+1)*2*Math.PI/n);c.closePath();c.fill()}c.fillStyle='#333';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+
+let seq=[],rep=1,ang=0,alvo=0,fila=[];const cv=$('cv'),c=cv.getContext('2d'),NM={1:'↻ ¼',2:'↻ ½',4:'↻ 1',[-1]:'↺ ¼',[-2]:'↺ ½',[-4]:'↺ 1'};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(seq.length<8){seq.push(+b.dataset.p);info()}});
+$('bX').onclick=()=>{rep=rep==1?2:1;$('bX').classList.toggle('on',rep==2);info()};$('bZ').onclick=()=>{seq=[];ang=0;alvo=0;fila=[];info()};
+$('bD').onclick=()=>{ang=0;alvo=0;fila=[];for(let r=0;r<rep;r++)fila.push(...seq)};
+const DIR=['para a frente','para a direita','para trás','para a esquerda'];
+function info(){const tot=seq.reduce((a,b)=>a+b,0)*rep,q=((tot%4)+4)%4;$('rN').textContent=seq.length*rep;$('rT').textContent=fr(tot);$('rF').textContent=seq.length?DIR[q]:'para a frente';
+ $('msg').innerHTML=seq.length?'Coreografia: '+seq.map(p=>NM[p]).join(' , ')+(rep==2?' (2 vezes)':'')+'. Giro total no sentido horário: <b>'+fr(tot)+'</b>.':'Toque nos passos para montar a coreografia (até 8).'}
+function fr(q){const s=q<0?'−':'',a=Math.abs(q),v=Math.floor(a/4),r=a%4;let t=v?v+(v>1?' voltas':' volta'):'';if(r)t+=(t?' e ':'')+['','¼','½','¾'][r];return s+(t||'0')}
+function loop(){if(Math.abs(alvo-ang)<0.01&&fila.length){alvo+=fila.shift()*Math.PI/2}const d=alvo-ang;ang+=Math.sign(d)*Math.min(Math.abs(d),0.05);
+ c.clearRect(0,0,800,330);c.fillStyle='#E5E7EB';c.beginPath();c.ellipse(260,250,150,40,0,0,7);c.fill();disco(c,260,240,0,0,1,['#fff']);
+ const x=260+Math.sin(ang)*0,fw=Math.cos(ang);c.fillStyle='#F8BBD0';c.beginPath();c.ellipse(260,200,60*Math.abs(fw)+20,22,0,0,7);c.fill();c.fillStyle='#EC407A';c.fillRect(250,110,20,80);c.fillStyle='#FFCC80';c.beginPath();c.arc(260,95,22,0,7);c.fill();
+ const ex=260+Math.sin(ang)*12;if(fw>-0.2){c.fillStyle=AZ;c.beginPath();c.arc(ex-7,92,3,0,7);c.arc(ex+7,92,3,0,7);c.fill()}
+ c.save();c.translate(600,165);c.strokeStyle=AZ;c.lineWidth=2;c.beginPath();c.arc(0,0,90,0,7);c.stroke();['frente','direita','trás','esquerda'].forEach((t,i)=>{const a=i*Math.PI/2;txt(c,t,Math.sin(a)*118,-Math.cos(a)*108+5,CZ,13)});
+ c.rotate(ang);c.fillStyle=LJ;c.beginPath();c.moveTo(0,-80);c.lineTo(12,0);c.lineTo(-12,0);c.fill();c.restore();txt(c,'vista de cima',600,320,CZ,12);requestAnimationFrame(loop)}
+info();loop();
+
+</script>
+</body></html>
