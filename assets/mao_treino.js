@@ -128,5 +128,47 @@ const MAO_LIV = (() => {
         },
       },
     },
+    mao4: {
+      T: ['Motores e ponte H', 'Frente, ré e giro', 'O carrinho que desenha um quadrado', 'O carrinho que não bate', 'Feira de invenções', 'Projeto: o objeto da equipe'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(2, 10); return { q: `Quantos volts dão <b>${n}</b> pilhas AA de 1,5 V em fila?`, a: n * 1.5, tol: 0.01, exp: `${n} × 1,5 = ${F(n * 1.5, 1)} V.` }; }
+          if (t == 1) { const p = R(20, 255); return { q: `Que porcentagem do tempo o motor fica ligado com PWM <b>${p}</b>? (uma casa decimal)`, a: Math.round(p / 255 * 1000) / 10, tol: 0.11, exp: `${p} ÷ 255 ≈ ${F(p / 255, 4)} → ${F(p / 255 * 100, 1)}%.` }; }
+          const n = P([4, 6, 8]), V = n * 1.5 - 1.8, p = R(10, 25) * 10; return { q: `Com ${n} pilhas (${F(n * 1.5, 1)} V) e a queda de 1,8 V do L298N, qual é a tensão média no motor com PWM <b>${p}</b>? (duas casas)`, a: Math.round(V * p / 255 * 100) / 100, tol: 0.011, exp: `Sobra: ${F(n * 1.5, 1)} − 1,8 = ${F(V, 1)} V. Fração: ${p} ÷ 255 ≈ ${F(p / 255, 4)}. Média: ${F(p / 255, 4)} × ${F(V, 1)} ≈ ${F(V * p / 255, 2)} V.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = P(['HIGH', 'LOW']), b = P(['HIGH', 'LOW']), r = a == b ? 'parado' : a == 'HIGH' ? 'frente' : 'ré'; return { q: `IN1 = <b>${a}</b> e IN2 = <b>${b}</b>. O que faz o motor esquerdo?`, opts: ['frente', 'ré', 'parado'], a: r, exp: a == b ? 'Entradas iguais: o motor fica parado.' : a == 'HIGH' ? 'IN1 HIGH e IN2 LOW: frente.' : 'IN1 LOW e IN2 HIGH: ré.' }; }
+          if (t == 1) { const e = P([100, -100, 80, -80, 60]), d = P([100, -100, 80, -80, 60]); let r = e == d ? (e > 0 ? 'frente' : 'ré') : e * d < 0 ? (e > 0 ? 'gira para a direita' : 'gira para a esquerda') : 'curva'; return { q: `O que faz <b>motores(${e}, ${d})</b>?`, opts: ['frente', 'ré', 'gira para a direita', 'gira para a esquerda', 'curva'], a: r, exp: `Esquerda ${e > 0 ? 'para a frente' : 'de ré'} com ${Math.abs(e)}%, direita ${d > 0 ? 'para a frente' : 'de ré'} com ${Math.abs(d)}%: ${r}.` }; }
+          const e = R(5, 10) * 10, d = R(3, e / 10) * 10; return { q: `Na curva motores(${e}, ${d}), que porcentagem da força da roda esquerda tem a direita? (uma casa)`, a: Math.round(d / e * 1000) / 10, tol: 0.11, exp: `${d} ÷ ${e} ≈ ${F(d / e, 4)} → ${F(d / e * 100, 1)}%.` };
+        },
+        3: () => {
+          const t = R(0, 3);
+          if (t == 0) { const d = P([5, 6, 6.5, 7, 8, 10]); return { q: `Uma roda tem <b>${F(d, 1)} cm</b> de diâmetro. Quanto o carrinho anda numa volta? (π ≈ 3,14; duas casas)`, a: Math.round(3.14 * d * 100) / 100, tol: 0.011, exp: `3,14 × ${F(d, 1)} = ${F(3.14 * d, 2)} cm.` }; }
+          if (t == 1) { const v = P([15, 18, 20, 25]), d = R(2, 20) * 10; return { q: `A <b>${v} cm/s</b>, quanto tempo o carrinho leva para andar <b>${d} cm</b>, em ms?`, a: Math.round(d / v * 1000), tol: 0.6, exp: `${d} ÷ ${v} = ${F(d / v, 3)} s = ${Math.round(d / v * 1000)} ms.` }; }
+          if (t == 2) { const T = P([1600, 2000, 2400, 3000]), g = P([30, 45, 60, 90, 120, 180]); return { q: `A volta inteira leva <b>${T} ms</b>. Quanto tempo leva um giro de <b>${g}°</b>, em ms?`, a: g / 360 * T, tol: 0.01, exp: `${g} ÷ 360 × ${T} = ${F(g / 360 * T, 1)} ms.` }; }
+          const n = P([3, 4, 5, 6, 8, 9, 10, 12]); return { q: `Para desenhar um polígono regular de <b>${n}</b> lados, de quantos graus é cada virada?`, a: 360 / n, exp: `As viradas somam 360°: 360 ÷ ${n} = ${F(360 / n, 2)}°.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = P([10, 15, 20, 25, 30]), ms = P([50, 100, 150, 200, 300]); return { q: `A <b>${v} cm/s</b>, com leitura a cada <b>${ms} ms</b>, quanto o carrinho anda entre duas leituras, em cm?`, a: v * ms / 1000, tol: 0.01, exp: `${ms} ms = ${F(ms / 1000, 2)} s. ${v} × ${F(ms / 1000, 2)} = ${F(v * ms / 1000, 2)} cm.` }; }
+          if (t == 1) { const D = R(5, 20) * 10, L = R(1, 3) * 5, v = P([10, 20, 25]); return { q: `O carrinho está a <b>${D} cm</b> da parede, anda a <b>${v} cm/s</b> e deve parar a <b>${L} cm</b> dela. Quanto tempo anda, em s? (duas casas)`, a: Math.round((D - L) / v * 100) / 100, tol: 0.011, exp: `Precisa andar ${D} − ${L} = ${D - L} cm. ${D - L} ÷ ${v} = ${F((D - L) / v, 2)} s.` }; }
+          const d = R(5, 50), r = d > 40 ? '100%' : d >= 15 ? '40%' : 'parar'; return { q: `Regra: mais de 40 cm → 100%; de 15 a 40 cm → 40%; menos de 15 cm → parar. A parede está a <b>${d} cm</b>. O que o carrinho faz?`, opts: ['100%', '40%', 'parar'], a: r, exp: d > 40 ? `${d} > 40: força 100%.` : d >= 15 ? `${d} está entre 15 e 40: força 40%.` : `${d} < 15: parar.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(3, 10) * 10, b = R(2, 8) * 10, v = 20, T = 2000; return { q: `Rota em L: <b>${a} cm</b>, virada de 90°, <b>${b} cm</b>. A 20 cm/s e volta inteira em 2 s, quanto tempo leva, em s?`, a: a / v + 0.5 + b / v, tol: 0.01, exp: `${a} ÷ 20 = ${F(a / v, 2)} s; virada: 2000 ÷ 4 = 500 ms = 0,5 s; ${b} ÷ 20 = ${F(b / v, 2)} s. Total: ${F(a / v + 0.5 + b / v, 2)} s.` }; }
+          if (t == 1) { const n = R(3, 8), e = R(2, 6) * 10; return { q: `Um slalom tem <b>${n}</b> copos, a cada <b>${e} cm</b>. Quantos cm do primeiro ao último?`, a: (n - 1) * e, exp: `São ${n} − 1 = ${n - 1} espaços: ${n - 1} × ${e} = ${(n - 1) * e} cm.` }; }
+          const V = R(20, 35), c = R(12, 18); return { q: `Uma vaga tem <b>${V} cm</b> e o carrinho tem <b>${c} cm</b> de largura. Entrando no meio, quanto sobra de cada lado?`, a: (V - c) / 2, tol: 0.01, exp: `${V} − ${c} = ${V - c}; ${V - c} ÷ 2 = ${F((V - c) / 2, 1)} cm.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const e = R(50, 70), d = R(40, e - 1); return { q: `A roda esquerda deu <b>${e}</b> voltas por minuto e a direita, <b>${d}</b>. Com a direita em PWM 200, que PWM a esquerda deve receber? (arredonde para inteiro)`, a: Math.round(d / e * 200), tol: 0.6, exp: `${d} ÷ ${e} ≈ ${F(d / e, 4)}. ${F(d / e, 4)} × 200 ≈ ${Math.round(d / e * 200)}.` }; }
+          if (t == 1) { const xs = [R(18, 22) / 10, R(18, 22) / 10, R(18, 22) / 10], m = (xs[0] + xs[1] + xs[2]) / 3; return { q: `Três medidas da volta inteira: ${xs.map(x => F(x, 1)).join(' s, ')} s. Qual é a média, em s? (duas casas)`, a: Math.round(m * 100) / 100, tol: 0.011, exp: `(${xs.map(x => F(x, 1)).join(' + ')}) ÷ 3 = ${F(xs[0] + xs[1] + xs[2], 1)} ÷ 3 ≈ ${F(m, 2)} s.` }; }
+          const a = R(5, 15) * 10, b = R(3, 10) * 10; return { q: `Ronda num retângulo de <b>${a} cm</b> por <b>${b} cm</b>, a 20 cm/s, com 4 viradas de 0,5 s. Quanto tempo leva uma ronda, em s?`, a: 2 * (a + b) / 20 + 2, tol: 0.01, exp: `Perímetro: 2 × (${a} + ${b}) = ${2 * (a + b)} cm; ${2 * (a + b)} ÷ 20 = ${F(2 * (a + b) / 20, 1)} s; viradas: 4 × 0,5 = 2 s. Total: ${F(2 * (a + b) / 20 + 2, 1)} s.` };
+        },
+      },
+    },
   };
 })();

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A roda que rola · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>A roda que rola</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Numa volta sem escorregar, a roda anda o comprimento da sua circunferência: π · d. Com as voltas por minuto (rpm), dá para calcular a velocidade.</p>
+<div class="duas"><label>Diâmetro da roda: <b id="ld"></b><input type="range" id="d" min="3" max="12" step="0.5" value="6.5"></label>
+<label>Voltas por minuto: <b id="lr"></b><input type="range" id="r" min="10" max="300" step="10" value="60"></label></div>
+<canvas id="cv" width="800" height="300"></canvas>
+<div class="row" style="margin-top:10px"><button id="play" class="or">▶ Rolar</button><button id="reset" class="alt">↺ Recomeçar</button></div>
+<div class="read"><div>uma volta<b id="rV"></b></div><div>voltas por segundo<b id="rS"></b></div><div>velocidade<b id="rC"></b></div></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Dobre o diâmetro. O que acontece com o comprimento de uma volta? E com a velocidade?</li><li>Com a roda de 6,5 cm, quantas voltas para andar 1 metro?</li><li>A 200 rpm, a roda de 6,5 cm andaria quantos cm por segundo? Por que o robô de verdade anda mais devagar?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let s=0,run=false,last=0;const PX=5; // 5 px por cm
+function draw(){const d=+$('d').value,rpm=+$('r').value,C=Math.PI*d,vs=rpm/60,v=vs*C,r=d/2*PX;
+ $('ld').textContent=fmt(d)+' cm';$('lr').textContent=rpm+' rpm';$('rV').textContent=fmt(C,1)+' cm';$('rS').textContent=fmt(vs,2);$('rC').textContent=fmt(v,1)+' cm/s';
+ c.clearRect(0,0,800,300);const y0=220,x0=40;
+ c.fillStyle='#FFD23F';c.fillRect(x0-10,y0,760,30);c.strokeStyle='#0E2354';c.fillStyle='#0E2354';c.font='11px Poppins';c.textAlign='center';
+ for(let k=0;k<=148;k++){const X=x0+k*PX;c.beginPath();c.moveTo(X,y0);c.lineTo(X,y0+(k%10==0?14:k%5==0?9:5));c.stroke();if(k%10==0)c.fillText(k,X,y0+26);}
+ const cx=x0+s*PX,cy=y0-r,a=s/(d/2);
+ // marcas de cada volta
+ c.fillStyle='#E53935';for(let k=0;k*C<=148;k++){c.beginPath();c.arc(x0+k*C*PX,y0,3,0,7);c.fill();}
+ c.fillStyle='#23262E';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.fillStyle='#FFD23F';c.beginPath();c.arc(cx,cy,r*.6,0,7);c.fill();
+ c.fillStyle='#E53935';c.beginPath();c.arc(cx-r*.85*Math.sin(-a),cy+r*.85*Math.cos(-a),4,0,7);c.fill();
+ c.fillStyle='#0E2354';c.font='600 15px Poppins';c.textAlign='left';c.fillText('1 volta = π × '+fmt(d)+' ≈ 3,14 × '+fmt(d)+' ≈ '+fmt(C,1)+' cm',30,30);
+ c.fillText('velocidade = '+fmt(vs,2)+' voltas/s × '+fmt(C,1)+' cm = '+fmt(v,1)+' cm/s',30,56);
+ c.fillStyle='#6B7280';c.font='13px Poppins';c.fillText('andou '+fmt(s,1)+' cm = '+fmt(s/C,2)+' voltas (os pontos vermelhos marcam cada volta)',30,82);}
+function loop(ts){if(!run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;const d=+$('d').value,v=+$('r').value/60*Math.PI*d;s+=v*dt*.5;if(s>148-+$('d').value/2){s=148-+$('d').value/2;run=false;$('play').textContent='▶ Rolar';}draw();if(run)requestAnimationFrame(loop);}
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'⏸ Pausar':'▶ Continuar';if(run){last=performance.now();requestAnimationFrame(loop);}};
+$('reset').onclick=()=>{run=false;s=0;$('play').textContent='▶ Rolar';draw();};
+['d','r'].forEach(k=>$(k).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
