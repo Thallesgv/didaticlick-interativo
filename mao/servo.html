@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O servo e os ângulos · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O servo e os ângulos</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha o ângulo e toque em <b>Girar</b>. O braço do servo vai até lá na velocidade de um micro servo de verdade: 60° a cada 100 ms.</p>
+<label>Ângulo pedido: <b id="la"></b><input type="range" id="a" min="0" max="180" step="5" value="90"></label>
+<div class="tg"><button id="vai">▶ Girar</button><button data-v="0">0°</button><button data-v="45">45°</button><button data-v="90">90°</button><button data-v="135">135°</button><button data-v="180">180°</button></div>
+<canvas id="cv" width="800" height="330"></canvas>
+<div class="read"><div>ângulo agora<b id="rA"></b></div><div>parte da meia-volta<b id="rP"></b></div><div>tempo da última virada<b id="rT"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Do 0° ao 180°, quanto tempo o servo leva?</li><li>Que ângulo é a quarta parte da meia-volta? E a metade?</li><li>Por que o programa espera depois de mandar o servo girar?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let ang=0,alvo=0,ult=0;
+function vai(v){const d=Math.abs(v-ang);ult=d/60*100;alvo=v;$('msg').innerHTML='Virar de '+Math.round(ang)+'° para '+v+'°: são '+fmt(d,0)+'°. Tempo: '+fmt(d,0)+' ÷ 60 × 100 = <b>'+fmt(ult,1)+' ms</b>.'}
+$('a').oninput=()=>$('la').textContent=$('a').value+'°';$('a').oninput();
+$('vai').onclick=()=>vai(+$('a').value);document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('a').value=b.dataset.v;$('a').oninput();vai(+b.dataset.v)});
+let t0=performance.now();
+function draw(ts){const dt=ts-t0;t0=ts;const pas=0.6*dt;if(Math.abs(alvo-ang)<=pas)ang=alvo;else ang+=Math.sign(alvo-ang)*pas;
+ $('rA').textContent=Math.round(ang)+'°';$('rP').textContent=fmt(ang/180*100,1)+'%';$('rT').textContent=fmt(ult,1)+' ms';
+ c.clearRect(0,0,800,330);const cx=400,cy=290,R=230;c.fillStyle='#F6F8FC';c.beginPath();c.arc(cx,cy,R,Math.PI,0);c.fill();
+ for(let a=0;a<=180;a+=5){const r=a*Math.PI/180,l=a%45?8:(a%15?10:18);c.strokeStyle='#0E2354';c.lineWidth=a%45?1:2;c.beginPath();c.moveTo(cx+(R-l)*Math.cos(r),cy-(R-l)*Math.sin(r));c.lineTo(cx+R*Math.cos(r),cy-R*Math.sin(r));c.stroke();
+  if(a%45==0){c.fillStyle='#0E2354';c.font='600 15px Poppins';c.textAlign='center';c.fillText(a+'°',cx+(R+20)*Math.cos(r),cy-(R+20)*Math.sin(r)+5)}}
+ c.fillStyle='rgba(247,141,51,.25)';c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,70,-ang*Math.PI/180,0);c.fill();
+ c.fillStyle='#2457D6';c.fillRect(cx-60,cy-14,120,40);const r=ang*Math.PI/180;c.strokeStyle='#fff';c.lineWidth=18;c.lineCap='round';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+150*Math.cos(r),cy-150*Math.sin(r));c.stroke();
+ c.strokeStyle='#C9D2E3';c.lineWidth=2;c.stroke();c.lineCap='butt';c.fillStyle='#0E2354';c.beginPath();c.arc(cx,cy,7,0,7);c.fill();
+ c.fillStyle='#F78D33';c.font='700 16px Poppins';c.fillText(Math.round(ang)+'°',cx+95*Math.cos(r/2),cy-95*Math.sin(r/2)+6);requestAnimationFrame(draw)}
+vai(90);requestAnimationFrame(draw);
+
+</script>
+</body></html>
