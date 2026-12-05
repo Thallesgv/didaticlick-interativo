@@ -171,6 +171,47 @@ const SUC_LIV = (() => {
         },
       },
     },
+    suc5: {
+      T: ['Pascal e a força dos líquidos', 'Seringa empurra seringa', 'Medir em mL', 'O braço de seringas', 'A mão de canudos', 'Projeto: a garra da turma'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1624, 1662); return { q: `Pascal nasceu em <b>1623</b>. Quantos anos ele tinha em <b>${a}</b>?`, a: a - 1623, exp: `${a} − 1623 = ${a - 1623} anos.` }; }
+          if (t == 1) { const n = R(3, 12), j = R(2, 9) * 5; return { q: `A bola de Pascal tem <b>${n} furos</b> e cada jato mede <b>${j} cm</b>. Quanto dá a soma de todos os jatos? (em cm)`, a: n * j, exp: `O aperto chega igual a todos os furos: ${n} × ${j} = ${n * j} cm.` }; }
+          const k = P([5, 10, 20]), f = R(2, 9); return { q: `Numa prensa, o pistão grosso empurra com <b>${k} vezes</b> a força do fino. Empurrando o fino com <b>${f} kg</b>, o grosso aguenta quantos kg?`, a: k * f, exp: `${k} × ${f} = ${k * f} kg.` };
+        },
+        2: () => {
+          const t = R(0, 2), A = P([10, 20]);
+          if (t == 0) { const e = R(1, A); return { q: `Com água, você empurrou <b>${e} mL</b> na seringa A. Quantos mL entram em B?`, a: e, exp: `A água não se espreme: o que sai de A entra em B. ${e} mL.` }; }
+          if (t == 1) { const s = R(1, A - 1); return { q: `A seringa A tinha <b>${A} mL</b>. Você empurrou e sobraram <b>${s} mL</b>. Quantos mL foram para B?`, a: A - s, exp: `${A} − ? = ${s}. ${s} + ${A - s} = ${A}, então foram ${A - s} mL.` }; }
+          const g = P([10, 20]), f = P([2, 5]); return { q: `A fina empurra <b>${f} mL</b> numa grossa de <b>${g} mL</b>. Que fração do caminho a grossa anda?`, a: 0, opts: [`1/${g / f}`, `1/${f}`, `${f}/${f}`, `${g}/${f}`], exp: `${f} de ${g}: ${g} ÷ ${f} = ${g / f}, então anda 1/${g / f} do caminho.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const l = R(2, 9); return { q: `Quantos mL têm <b>${l} L</b>?`, a: l * 1000, exp: `${l} × 1000 = ${l * 1000} mL.` }; }
+          if (t == 1) { const s = P([5, 10, 20, 25, 50]), n = R(2, 20); return { q: `Quantas seringadas de <b>${s} mL</b> enchem um copo de <b>${s * n} mL</b>?`, a: n, exp: `${s * n} ÷ ${s} = ${n}. Conferindo: ${n} × ${s} = ${s * n}.` }; }
+          const s = P([3, 5, 10, 20]), n = R(2, 9); return { q: `Você deu <b>${n} seringadas</b> de <b>${s} mL</b> num copo. Quantos mL tem no copo?`, a: n * s, exp: `${n} × ${s} = ${n * s} mL.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(1, 10); return { q: `Cada 1 mL na seringa azul levanta o braço <b>9 graus</b>. Quantos graus com <b>${m} mL</b>?`, a: 9 * m, exp: `${m} × 9 = ${9 * m} graus.` }; }
+          if (t == 1) { const m = R(1, 10); return { q: `Com 9 graus por mL, quantos mL para o braço subir <b>${9 * m} graus</b>?`, a: m, exp: `${9 * m} ÷ 9 = ${m} mL. Conferindo: ${m} × 9 = ${9 * m}.` }; }
+          const g = P([30, 45, 60, 90, 120, 135, 150]); return { q: `O braço está em <b>${g} graus</b>. Esse ângulo é:`, a: g < 90 ? 0 : g == 90 ? 1 : 2, opts: ['menor que o reto', 'reto', 'maior que o reto'], exp: `O ângulo reto tem 90 graus. ${g} ${g < 90 ? 'é menor' : g == 90 ? 'é o reto' : 'é maior'}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = R(4, 9), k = R(2, 3); return { q: `Seu dedo mede <b>${d} cm</b>. Numa mão <b>${k} vezes</b> maior, quanto mede o dedo de canudo? (em cm)`, a: d * k, exp: `${d} × ${k} = ${d * k} cm.` }; }
+          if (t == 1) { const a = R(2, 4), b = R(1, 3), c = R(1, 2); return { q: `Um dedo de canudo tem pedaços de <b>${a} cm</b>, <b>${b} cm</b> e <b>${c} cm</b>. Quanto mede o dedo todo? (em cm)`, a: a + b + c, exp: `${a} + ${b} + ${c} = ${a + b + c} cm.` }; }
+          const n = R(1, 4), pol = R(0, 1); return { q: `Você puxa <b>${n}</b> dedo(s) de 3 juntas${pol ? ' e também o <b>polegar</b> (2 juntas)' : ''}. Quantas juntas dobram?`, a: 3 * n + 2 * pol, exp: `${n} × 3 = ${3 * n}${pol ? ` e ${3 * n} + 2 = ${3 * n + 2}` : ''} juntas.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const c = R(6, 10), v = R(2, 6); return { q: `Um algoritmo da garra tem <b>${c} comandos</b>. Repetindo <b>${v} vezes</b>, quantos comandos no total?`, a: c * v, exp: `${v} × ${c} = ${c * v} comandos.` }; }
+          if (t == 1) { const n = R(3, 10), ch = R(0, 3); return { q: `Cada tampinha no copo vale 2 pontos e cada uma no chão tira 1 ponto. A equipe pôs <b>${n}</b> no copo e deixou cair <b>${ch}</b>. Quantos pontos?`, a: 2 * n - ch, exp: `${n} × 2 = ${2 * n}; ${2 * n} − ${ch} = ${2 * n - ch} pontos.` }; }
+          const s = P([5, 6, 10, 12, 15, 20]); return { q: `A garra leva <b>${s} segundos</b> para levar uma tampinha e voltar. Quantas tampinhas em <b>1 minuto</b>?`, a: 60 / s, exp: `1 minuto = 60 s. 60 ÷ ${s} = ${60 / s} tampinhas.` };
+        },
+      },
+    },
   };
   // alternativas: o gerador devolve o índice; a página compara com o texto
   for (const k in LIV) for (const m in LIV[k].G) { const g = LIV[k].G[m]; LIV[k].G[m] = () => { const r = g(); if (r.opts && typeof r.a == 'number') r.a = r.opts[r.a]; return r; }; }
