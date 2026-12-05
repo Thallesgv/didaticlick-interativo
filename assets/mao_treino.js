@@ -87,5 +87,46 @@ const MAO_LIV = (() => {
         },
       },
     },
+    mao3: {
+      T: ['O servo motor', 'A cancela de estacionamento', 'O ultrassom mede a distância', 'A lixeira que abre sozinha', 'O comedouro com horário', 'Projeto: o objeto que se mexe'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(0, 12) * 15, b = R(0, 12) * 15, d = Math.abs(a - b) || 60; const b2 = a == b ? (a + 60 > 180 ? a - 60 : a + 60) : b; return { q: `O SG90 gira 60° a cada 100 ms. Quanto tempo leva para ir de <b>${a}°</b> a <b>${b2}°</b>, em ms?`, a: Math.abs(a - b2) / 60 * 100, tol: 0.01, exp: `Giro: ${Math.max(a, b2)} − ${Math.min(a, b2)} = ${Math.abs(a - b2)}°. Tempo: ${Math.abs(a - b2)} ÷ 60 × 100 = ${F(Math.abs(a - b2) / 60 * 100, 1)} ms.` }; }
+          if (t == 1) { const a = R(1, 36) * 5; return { q: `Que porcentagem da meia-volta (180°) é <b>${a}°</b>? (uma casa decimal)`, a: Math.round(a / 180 * 1000) / 10, tol: 0.11, exp: `${a} ÷ 180 ≈ ${F(a / 180, 4)} → ${F(a / 180 * 100, 1)}%.` }; }
+          const k = P([2, 3, 4, 5, 6, 9]); return { q: `Divida a meia-volta (180°) em <b>${k}</b> partes iguais. Quantos graus tem cada parte?`, a: 180 / k, exp: `180 ÷ ${k} = ${180 / k}°.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = P([2, 3, 4, 5, 6, 8, 10, 12]); return { q: `Passe <b>${v} km/h</b> para cm/s. (uma casa decimal)`, a: Math.round(v * 100000 / 3600 * 10) / 10, tol: 0.11, exp: `${v} km = ${M(v * 100000)} cm; 1 h = 3600 s. ${M(v * 100000)} ÷ 3600 ≈ ${F(v * 100000 / 3600, 1)} cm/s.` }; }
+          if (t == 1) { const L = R(20, 60) * 10, v = P([100, 125, 150, 200, 250]); return { q: `Um veículo de <b>${L} cm</b> sai da cancela a <b>${v} cm/s</b>. Em quantos segundos passa inteiro? (duas casas)`, a: Math.round(L / v * 100) / 100, tol: 0.011, exp: `${L} ÷ ${v} = ${F(L / v, 2)} s.` }; }
+          const s = R(2, 12) / 2; return { q: `A cancela deve ficar aberta <b>${F(s, 1)} s</b>. Que número vai no bloco “esperar … milissegundos”?`, a: s * 1000, exp: `${F(s, 1)} × 1000 = ${s * 1000} ms.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const d = R(5, 200); return { q: `A parede está a <b>${d} cm</b>. Quanto tempo leva o eco, em ms? (o som anda 34,3 cm por ms; duas casas)`, a: Math.round(2 * d / 34.3 * 100) / 100, tol: 0.011, exp: `Ida e volta: 2 × ${d} = ${2 * d} cm. Tempo: ${2 * d} ÷ 34,3 ≈ ${F(2 * d / 34.3, 2)} ms.` }; }
+          if (t == 1) { const e = R(1, 20) / 2; return { q: `O eco voltou em <b>${F(e, 1)} ms</b>. A que distância está o objeto, em cm? (som: 34,3 cm por ms; duas casas)`, a: Math.round(34.3 * e / 2 * 100) / 100, tol: 0.011, exp: `Caminho: 34,3 × ${F(e, 1)} = ${F(34.3 * e, 2)} cm. Metade: ${F(34.3 * e, 2)} ÷ 2 = ${F(34.3 * e / 2, 2)} cm.` }; }
+          const d = R(5, 90), c = d < 20 ? 'vermelho' : d <= 50 ? 'amarelo' : 'verde'; return { q: `Sensor de ré: vermelho abaixo de 20 cm, amarelo de 20 a 50 cm, verde acima de 50 cm. Que cor para <b>${d} cm</b>?`, opts: ['vermelho', 'amarelo', 'verde'], a: c, exp: d < 20 ? `${d} < 20: vermelho.` : d <= 50 ? `${d} não é menor que 20 e é até 50: amarelo.` : `${d} > 50: verde.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const L = R(2, 8) * 5, d = L + R(-3, 3); return { q: `A lixeira abre se a distância for <b>menor que ${L} cm</b>. A mão está a <b>${d} cm</b>. A tampa abre?`, opts: ['abre', 'fica fechada'], a: d < L ? 'abre' : 'fica fechada', exp: `${d} ${d < L ? 'é' : 'não é'} menor que ${L}${d == L ? ' (é igual)' : ''}: ${d < L ? 'abre' : 'fica fechada'}.` }; }
+          if (t == 1) { const n = R(10, 60), s = R(2, 6); return { q: `A lixeira abre <b>${n}</b> vezes por dia e fica <b>${s} s</b> aberta em cada vez. Quantos minutos por dia ela fica aberta? (uma casa)`, a: Math.round(n * s / 60 * 10) / 10, tol: 0.06, exp: `${n} × ${s} = ${n * s} s; ${n * s} ÷ 60 = ${F(n * s / 60, 1)} min.` }; }
+          const xs = Array.from({ length: 5 }, () => R(5, 80)), L = R(3, 8) * 5, k = xs.filter(x => x < L).length; return { q: `Leituras: ${xs.join(', ')} cm. Com limiar “menor que ${L}”, em quantas a tampa abre?`, a: k, exp: `Menores que ${L}: ${xs.filter(x => x < L).join(', ') || 'nenhuma'}. Total: ${k}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const h = P([1, 2, 3, 4, 6, 8, 12]); return { q: `Passe <b>${h} hora${h > 1 ? 's' : ''}</b> para milissegundos.`, a: h * 3600000, exp: `${h} × 60 = ${h * 60} min; ${h * 60} × 60 = ${M(h * 3600)} s; ${M(h * 3600)} × 1000 = ${M(h * 3600000)} ms.` }; }
+          if (t == 1) { const n = P([2, 3, 4, 6, 8]), g = P([20, 25, 30, 40, 50]), kg = P([1, 2, 3, 5]); return { q: `Um bicho come <b>${n}</b> refeições de <b>${g} g</b> por dia. Quantos dias <b>completos</b> dura um pacote de <b>${kg} kg</b>?`, a: Math.floor(kg * 1000 / (n * g)), exp: `Por dia: ${n} × ${g} = ${n * g} g. ${kg} kg = ${kg * 1000} g. ${kg * 1000} ÷ ${n * g} = ${F(kg * 1000 / (n * g), 2)}: ${Math.floor(kg * 1000 / (n * g))} dias completos.` }; }
+          const T = P([5000, 10000, 20000]), a = R(1, 4) * 500; return { q: `No Laboratório, 1 dia = ${M(T)} ms. A portinha abre <b>${a} ms</b>. Quanto tempo deve ficar fechada, em ms?`, a: T - a, exp: `${M(T)} − ${a} = ${M(T - a)} ms.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(2, 8); return { q: `Quantos volts dão <b>${n} pilhas AA</b> (1,5 V cada) em fila?`, a: n * 1.5, tol: 0.01, exp: `${n} × 1,5 = ${F(n * 1.5, 1)} V.` }; }
+          if (t == 1) { const a = R(1, 4) * 15, b = 180 - a, k = R(2, 4); return { q: `Um aceno vai de ${a}° a ${b}° e volta. O robô acena <b>${k}</b> vezes (60° a cada 100 ms). Quanto tempo, em ms?`, a: k * 2 * (b - a) / 60 * 100, tol: 0.01, exp: `Um giro: ${b} − ${a} = ${b - a}°, ${b - a} ÷ 60 × 100 = ${F((b - a) / 60 * 100, 1)} ms. Ida e volta, ${k} vezes: ${k} × 2 × ${F((b - a) / 60 * 100, 1)} = ${F(k * 2 * (b - a) / 60 * 100, 1)} ms.` }; }
+          const p = R(10, 60), h = R(2, 6); return { q: `Uma catraca contou <b>${p * h}</b> pessoas em <b>${h} horas</b>. Quantas pessoas por hora, em média?`, a: p, exp: `${p * h} ÷ ${h} = ${p}.` };
+        },
+      },
+    },
   };
 })();

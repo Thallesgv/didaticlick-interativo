@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A cancela e o carro · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>A cancela e o carro</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">A cancela fica aberta o tempo que o programa mandar. O carro precisa de tempo para passar inteiro. Escolha o tempo aberta e a velocidade do carro e toque em <b>Botão A</b>.</p>
+<div class="duas">
+<label>Cancela aberta: <b id="lt"></b><input type="range" id="t" min="500" max="6000" step="500" value="1000"></label>
+<label>Velocidade do carro: <b id="lv"></b><input type="range" id="v" min="2" max="20" step="1" value="5"></label>
+</div>
+<div class="tg"><button id="bt">Botão A</button></div>
+<canvas id="cv" width="800" height="260"></canvas>
+<div class="read"><div>o carro precisa de<b id="rP"></b></div><div>a cancela dá<b id="rD"></b></div><div>resultado<b id="rR">–</b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com o carro a 5 km/h, a cancela aberta 1 s é suficiente? E 3 s?</li><li>Por que é melhor sobrar tempo do que faltar?</li><li>Se a cancela fica aberta 3000 ms, quantos segundos são?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');const L=600,CANC=520;let st=null;
+function cont(){const T=+$('t').value,v=+$('v').value,cms=v*100000/3600,P=(CANC+60-(CANC-L-40))/cms*1000;return {T,v,cms,P}}
+function upd(){const {T,v,cms,P}=cont();$('lt').textContent=T+' ms ('+fmt(T/1000,1)+' s)';$('lv').textContent=v+' km/h';$('rP').textContent=fmt(P/1000,1)+' s';$('rD').textContent=fmt(T/1000,1)+' s';
+ $('msg').innerHTML=v+' km/h = '+v+' × 100 000 ÷ 3600 ≈ '+fmt(cms,1)+' cm/s. O carro tem 4 m e começa 3 m antes da cancela: precisa andar uns '+(L+100)+' cm para passar: '+(L+100)+' ÷ '+fmt(cms,1)+' ≈ <b>'+fmt(P/1000,1)+' s</b>.'}
+document.querySelectorAll('input').forEach(i=>i.oninput=()=>{upd();st=null;$('rR').textContent='–'});upd();
+$('bt').onclick=()=>{st={t:0,ab:0};$('rR').textContent='…'};
+let t0=performance.now();
+function draw(ts){const dt=Math.min(50,ts-t0);t0=ts;const {T,cms}=cont();let x=CANC-L-40,ab=0,bate=false;
+ if(st){st.t+=dt;const ab0=Math.min(90,st.t*0.6),fecha=st.t-T;ab=fecha>0?Math.max(0,90-fecha*0.6):ab0;x=CANC-L-40+cms*st.t/1000;
+  if(x+L>CANC-10&&x<CANC+10&&ab<60){bate=true;x=Math.min(x,CANC-L+10);st.bate=true}if(st.bate){x=CANC-L+10;$('rR').textContent='bateu!'}else if(x>CANC+20)$('rR').textContent='passou';
+  if(x>820)st=null}
+ c.clearRect(0,0,800,260);c.fillStyle='#CFD8DC';c.fillRect(0,200,800,60);c.fillStyle='#fff';for(let i=0;i<800;i+=60)c.fillRect(i,228,30,5);
+ c.save();c.translate(x,0);c.fillStyle='#E53935';c.beginPath();c.roundRect(0,140,L/1.6,55,12);c.fill();c.fillStyle='#B71C1C';c.beginPath();c.roundRect(L/1.6*0.25,110,L/1.6*0.5,40,10);c.fill();
+ c.fillStyle='#263238';c.beginPath();c.arc(70,198,18,0,7);c.arc(L/1.6-70,198,18,0,7);c.fill();c.restore();
+ c.fillStyle='#455A64';c.fillRect(CANC+5,120,20,90);const r=(ab)*Math.PI/180;c.save();c.translate(CANC+15,130);c.rotate(-r);
+ c.fillStyle='#fff';c.fillRect(-260,-7,260,14);c.fillStyle='#E53935';for(let i=0;i<260;i+=52)c.fillRect(-260+i,-7,26,14);c.restore();
+ if(bate||(st&&st.bate)){c.fillStyle='#E53935';c.font='700 26px Poppins';c.textAlign='center';c.fillText('BATEU!',400,60)}
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

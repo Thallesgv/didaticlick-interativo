@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O ultrassom e o sensor de ré · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Arduino na Mão</div><h1>O ultrassom e o sensor de ré</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O sensor grita um som agudo demais para o ouvido e espera o eco. O som anda cerca de <b>34,3 cm a cada milissegundo</b>. Arraste a parede e veja o tempo do eco, a conta da distância e a luz do sensor de ré.</p>
+<label>Distância até a parede: <b id="ld"></b><input type="range" id="d" min="2" max="200" step="1" value="60"></label>
+<canvas id="cv" width="800" height="250"></canvas>
+<div class="read"><div>ida e volta<b id="rC"></b></div><div>tempo do eco<b id="rT"></b></div><div>luz do sensor de ré<b id="rL"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com a parede a 50 cm, quantos centímetros o som anda ao todo?</li><li>O eco voltou em 2 ms. A que distância está a parede?</li><li>Por que a conta divide por 2?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const cv=$('cv'),c=cv.getContext('2d');let fase=0;
+function draw(){const d=+$('d').value,cam=2*d,t=cam/34.3,luz=d<20?['vermelho','#E53935']:d<=50?['amarelo','#FBC02D']:['verde','#43A047'];
+ $('ld').textContent=d+' cm';$('rC').textContent=cam+' cm';$('rT').textContent=fmt(t,2)+' ms';$('rL').textContent=luz[0];$('rL').style.color=luz[1];
+ $('msg').innerHTML='O som vai '+d+' cm e volta '+d+' cm: 2 × '+d+' = '+cam+' cm. Tempo: '+cam+' ÷ 34,3 ≈ <b>'+fmt(t,2)+' ms</b>. A placa faz a conta ao contrário: 34,3 × '+fmt(t,2)+' ≈ '+cam+' cm, e divide por 2: <b>'+d+' cm</b>.';
+ c.clearRect(0,0,800,250);const x0=80,X=v=>x0+640*v/200,xp=X(d);
+ c.fillStyle='#1E88E5';c.fillRect(20,90,60,60);c.fillStyle='#CFD8DC';c.beginPath();c.arc(50,105,12,0,7);c.arc(50,135,12,0,7);c.fill();
+ c.fillStyle='#37474F';c.fillRect(xp,40,24,170);c.fillStyle='#0E2354';c.font='600 13px Poppins';c.textAlign='center';c.fillText('parede',xp+12,30);
+ fase=(fase+4)%(2*(xp-x0)||1);const ida=fase<(xp-x0),px=ida?x0+fase:xp-(fase-(xp-x0));c.strokeStyle=ida?'#F78D33':'#2457D6';c.lineWidth=3;
+ for(let k=0;k<3;k++){c.beginPath();c.arc(px-(ida?k*10:-k*10),120,16+k*6,ida?-0.6:Math.PI-0.6,ida?0.6:Math.PI+0.6);c.stroke()}
+ c.strokeStyle='#0E2354';c.lineWidth=1;c.beginPath();c.moveTo(x0,225);c.lineTo(X(200),225);c.stroke();c.font='11px Poppins';c.fillStyle='#6B7280';
+ for(let v=0;v<=200;v+=20){c.beginPath();c.moveTo(X(v),221);c.lineTo(X(v),229);c.stroke();c.fillText(v,X(v),243)}
+ c.fillStyle=luz[1];c.beginPath();c.arc(740,60,22,0,7);c.fill();requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>
