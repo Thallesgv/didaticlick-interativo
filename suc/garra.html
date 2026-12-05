@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O algoritmo da garra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>O algoritmo da garra</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Monte a sequência de comandos para a garra pegar a tampinha da esquerda e soltar dentro do copo da direita. Regra de segurança: girar com o braço <b>baixo</b> derruba o que estiver no caminho!</p>
+<div class="tg" id="cmd"></div>
+<label>Tampinhas na pilha: <b id="lt"></b><input type="range" id="t" min="1" max="4" step="1" value="1"></label>
+<div class="tg"><button id="bR">Rodar</button><button id="bP">Repetir até acabar as tampinhas: não</button><button id="bD">Apagar o último</button><button id="bL">Apagar tudo</button></div>
+<div id="prog" style="font-family:monospace;margin:8px 0;min-height:24px"></div>
+<canvas id="cv" width="800" height="340"></canvas>
+<div class="read"><div>comandos<b id="rN"></b></div><div>no copo<b id="rC"></b></div><div>situação<b id="rS"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Quantos comandos tem o menor algoritmo que leva 1 tampinha ao copo?</li><li>Com 3 tampinhas e o botão Repetir, o programa roda quantas vezes?</li><li>Por que é preciso subir o braço antes de girar?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+const C=['girar para a esquerda','girar para a direita','descer','subir','abrir','fechar'];let P=[],rep=false,S,run=false;const cv=$('cv'),c=cv.getContext('2d');
+C.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{if(!run){P.push(k);reset();draw()}};$('cmd').appendChild(b)});
+$('bD').onclick=()=>{if(!run){P.pop();reset();draw()}};$('bL').onclick=()=>{if(!run){P=[];reset();draw()}};$('bP').onclick=()=>{rep=!rep;$('bP').classList.toggle('on',rep);$('bP').textContent='Repetir até acabar as tampinhas: '+(rep?'sim':'não')};
+$('t').oninput=()=>{reset();draw()};
+function reset(){S={pos:1,baixo:false,aberta:true,seg:false,pilha:+$('t').value,copo:0,chao:0,erro:'',i:-1}}reset();
+function passo(k){if(k.startsWith('girar')){if(S.baixo){S.erro='Girou com o braço baixo e derrubou tudo! Suba antes de girar.';return}S.pos=Math.max(0,Math.min(2,S.pos+(k.endsWith('esquerda')?-1:1)))}
+ else if(k=='descer')S.baixo=true;else if(k=='subir')S.baixo=false;
+ else if(k=='fechar'){S.aberta=false;if(S.baixo&&S.pos==0&&S.pilha>0&&!S.seg){S.seg=true;S.pilha--}}
+ else if(k=='abrir'){S.aberta=true;if(S.seg){S.seg=false;if(S.pos==2)S.copo++;else S.chao++}}}
+$('bR').onclick=async()=>{if(run||!P.length)return;run=true;reset();const tot=+$('t').value,vezes=rep?tot:1;
+ for(let v=0;v<vezes&&!S.erro;v++){for(let i=0;i<P.length&&!S.erro;i++){S.i=i;passo(P[i]);draw();await new Promise(r=>setTimeout(r,550))}}S.i=-1;run=false;draw()};
+function draw(){const tot=+$('t').value;$('lt').textContent=tot;$('rN').textContent=P.length;$('rC').textContent=S.copo+' de '+tot;
+ $('prog').innerHTML=P.length?P.map((k,i)=>'<span style="'+(i==S.i?'background:#F78D33;color:#fff;':'')+'padding:2px 4px;border-radius:4px">'+(i+1)+'. '+k+'</span>').join(' '):'(toque nos comandos para montar o programa)';
+ let st=S.erro?'erro':S.copo==tot?'conseguiu!':S.chao?'caiu no chão':'montando';$('rS').textContent=st;
+ $('msg').innerHTML=S.erro?S.erro:S.copo==tot?'Conseguiu! '+P.length+' comandos'+(rep&&tot>1?', repetidos '+tot+' vezes: '+tot+' × '+P.length+' = '+tot*P.length+' passos.':'.'):S.chao?'A tampinha caiu fora do copo: a garra abriu no lugar errado.':'Monte o programa e toque em Rodar. Dica: a tampinha está na esquerda, e a garra começa no meio, com o braço alto e a garra aberta.';
+ c.clearRect(0,0,800,340);c.fillStyle='#E5E7EB';c.fillRect(0,300,800,40);const X=[170,400,630],bx=400,by=300;
+ for(let k=0;k<S.pilha;k++){c.fillStyle='#E53935';c.fillRect(X[0]-22,286-k*14,44,14)}txt(c,'tampinhas',X[0],330,CZ,13);
+ c.fillStyle='#BFE6F2';c.fillRect(X[2]-40,220,80,80);c.strokeStyle='#7FC3D8';c.lineWidth=3;c.strokeRect(X[2]-40,220,80,80);for(let k=0;k<S.copo;k++){c.fillStyle='#E53935';c.fillRect(X[2]-22,284-k*14,44,14)}txt(c,'copo',X[2],330,CZ,13);
+ for(let k=0;k<S.chao;k++){c.fillStyle='#E53935';c.fillRect(X[S.pos]-60+k*20,292,18,8)}
+ c.fillStyle='#9C7340';c.fillRect(bx-40,by-20,80,20);const tx=X[S.pos],ty=S.baixo?230:90;c.strokeStyle='#C99A5B';c.lineWidth=16;c.lineCap='round';c.beginPath();c.moveTo(bx,by-20);c.lineTo(tx,ty-60);c.lineTo(tx,ty-20);c.stroke();
+ const ab=S.aberta?26:12;c.strokeStyle='#43A047';c.lineWidth=7;c.beginPath();c.moveTo(tx-ab,ty+40);c.lineTo(tx-ab,ty);c.lineTo(tx+ab,ty);c.lineTo(tx+ab,ty+40);c.stroke();
+ if(S.seg){c.fillStyle='#E53935';c.fillRect(tx-10,ty+20,20,14)}
+ if(S.erro){txt(c,'CRASH!',bx,170,'#E53935',30)}}
+draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

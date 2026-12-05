@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O braço de seringas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>O braço de seringas</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O braço tem 3 pares de seringas, cada um com água de uma cor. No nosso braço de teste, cada 1 mL empurrado gira a base 18 graus, levanta o braço 9 graus ou fecha um pouco a garra. Mexa nas seringas.</p>
+<label>Vermelha (gira a base): <b id="l1"></b><input type="range" id="s1" min="0" max="10" step="1" value="5"></label>
+<label>Azul (levanta o braço): <b id="l2"></b><input type="range" id="s2" min="0" max="10" step="1" value="3"></label>
+<label>Verde (fecha a garra): <b id="l3"></b><input type="range" id="s3" min="0" max="10" step="1" value="0"></label>
+<canvas id="cv" width="800" height="360"></canvas>
+<div class="read"><div>base<b id="rB"></b></div><div>braço<b id="rA"></b></div><div>garra<b id="rG"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Quantos mL na seringa azul deixam o braço em ângulo reto (90 graus)?</li><li>Com 5 mL na vermelha, a base gira quantos graus?</li><li>Por que cada par de seringas tem uma cor?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){const a=+$('s1').value,b=+$('s2').value,g=+$('s3').value,B=a*18,A=b*9;$('l1').textContent=a+' mL';$('l2').textContent=b+' mL';$('l3').textContent=g+' mL';
+ $('rB').textContent=B+'°';$('rA').textContent=A+'°'+(A==90?' (reto)':'');$('rG').textContent=g>=10?'fechada':g?'fechando':'aberta';
+ $('msg').innerHTML='Base: '+a+' × 18 = <b>'+B+' graus</b>. Braço: '+b+' × 9 = <b>'+A+' graus</b>'+(A==90?', um ângulo <b>reto</b>, como o canto de um caderno':A<90?', menor que o reto':'')+'. Garra: '+g+' de 10 mL.';
+ c.clearRect(0,0,800,360);c.fillStyle='#E5E7EB';c.fillRect(0,320,560,40);
+ const px=180,py=280;c.fillStyle='#9C7340';c.fillRect(px-70,py+10,140,30);c.fillStyle='#C99A5B';c.fillRect(px-14,py-30,28,42);
+ const r=A*Math.PI/180,L=200,ex=px+L*Math.cos(r),ey=py-20-L*Math.sin(r);c.strokeStyle='#C99A5B';c.lineWidth=22;c.lineCap='round';c.beginPath();c.moveTo(px,py-20);c.lineTo(ex,ey);c.stroke();
+ c.strokeStyle=LJ;c.lineWidth=2;c.beginPath();c.arc(px,py-20,60,-r,0);c.stroke();c.setLineDash([5,4]);c.strokeStyle=CZ;c.beginPath();c.moveTo(px,py-20);c.lineTo(px+90,py-20);c.stroke();c.setLineDash([]);txt(c,A+'°',px+80,py-30-(A>30?25:0),LJ,16,'left');
+ if(A==90){c.strokeStyle=LJ;c.strokeRect(px,py-38,18,18)}
+ const ab=(1-g/10)*0.55;c.save();c.translate(ex,ey);c.rotate(-r);c.strokeStyle='#43A047';c.lineWidth=8;[1,-1].forEach(s=>{c.beginPath();c.moveTo(0,0);c.lineTo(40*Math.cos(s*ab),40*Math.sin(s*ab)*-1);c.lineTo(62*Math.cos(s*ab*0.4),-62*Math.sin(s*ab*0.4)-s*0);c.stroke()});c.restore();
+ c.strokeStyle='#1E88E5';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(px+30,py+10);c.lineTo(px+30+90*Math.cos(r*0.5),py-20-90*Math.sin(r*0.5)+30);c.stroke();
+ const tx=670,ty=150,R=90;c.fillStyle='#EEF1F6';c.beginPath();c.arc(tx,ty,R,0,7);c.fill();c.strokeStyle=AZ;c.lineWidth=2;c.stroke();txt(c,'base vista de cima',tx,ty+R+28,CZ,13);
+ c.strokeStyle='#E53935';c.lineWidth=2;c.beginPath();c.arc(tx,ty,40,Math.PI,Math.PI+B*Math.PI/180);c.stroke();const rb=Math.PI+B*Math.PI/180;c.strokeStyle='#C99A5B';c.lineWidth=14;c.beginPath();c.moveTo(tx,ty);c.lineTo(tx+80*Math.cos(rb),ty+80*Math.sin(rb));c.stroke();
+ c.fillStyle='#9C7340';c.beginPath();c.arc(tx,ty,12,0,7);c.fill();txt(c,B+'°',tx,ty-R-10,'#E53935',16);
+ [['#E53935',a],['#1E88E5',b],['#43A047',g]].forEach(([cor,v],i)=>{const sx=40+i*40;c.fillStyle='#DCEFF5';c.fillRect(sx,40,22,110);c.fillStyle=cor;c.fillRect(sx+3,40+110*v/10,16,110-110*v/10);c.fillStyle='#9AA3B5';c.fillRect(sx+8,40+110*v/10-60,6,60)});
+ txt(c,'as 3 seringas',90,175,CZ,13)}
+['s1','s2','s3'].forEach(k=>$(k).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

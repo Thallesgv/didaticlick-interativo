@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A bola de Pascal · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Robótica de Sucata</div><h1>A bola de Pascal</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Uma seringa cheia de água está ligada a uma bola cheia de furinhos. Empurre o êmbolo: a água sai por <b>todos</b> os furos, com a mesma força. É a descoberta de Pascal: o aperto num líquido chega igual a todos os lugares.</p>
+<label>Força do empurrão: <b id="lf"></b><input type="range" id="f" min="0" max="10" step="1" value="5"></label>
+<label>Furos na bola: <b id="ln"></b><input type="range" id="n" min="2" max="12" step="1" value="6"></label>
+<div class="tg"><button id="bT">Tampar um furo com o dedo</button></div>
+<canvas id="cv" width="800" height="360"></canvas>
+<div class="read"><div>furos abertos<b id="rN"></b></div><div>tamanho de cada jato<b id="rJ"></b></div><div>os jatos são<b id="rI"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Os jatos de cima e os de baixo ficam do mesmo tamanho?</li><li>Se você empurrar com o dobro da força, o que acontece com os jatos?</li><li>Tampando um furo, os outros jatos param?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280';
+function led(c,x,y,cor,aceso,queimado,s){s=s||1;c.save();c.translate(x,y);c.scale(s,s);
+ if(aceso&&!queimado){c.fillStyle=cor+'33';c.beginPath();c.arc(0,-18,38,0,7);c.fill();c.strokeStyle='#FBC02D';c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*24,-18+Math.sin(a)*24);c.lineTo(Math.cos(a)*36,-18+Math.sin(a)*36);c.stroke()}}
+ c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(-5,0);c.lineTo(-5,26);c.moveTo(5,0);c.lineTo(5,18);c.stroke();
+ c.fillStyle=queimado?'#3B3B3B':(aceso?cor:shade(cor));c.fillRect(-12,-18,24,18);c.beginPath();c.arc(0,-18,12,Math.PI,0);c.fill();c.fillRect(-15,-2,30,5);
+ if(queimado){c.fillStyle='#9E9E9E';c.font='600 12px Poppins';c.textAlign='center';c.fillText('queimou!',0,-40)}c.restore()}
+function shade(h){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=r*.55|0;g=g*.55|0;b=b*.55|0;return 'rgb('+r+','+g+','+b+')'}
+function pilha(c,x,y,w,h,txt){c.fillStyle='#1F2937';c.beginPath();c.roundRect(x,y,w,h,6);c.fill();c.fillStyle='#C46A2B';c.fillRect(x+w-w*.25,y,w*.25,h);c.fillStyle='#9AA3B5';c.fillRect(x+w,y+h*.3,6,h*.4);
+ c.fillStyle='#fff';c.font='600 14px Poppins';c.textAlign='center';c.fillText(txt||'1,5 V',x+w*.38,y+h/2+5)}
+function fio(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.stroke()}
+function resistor(c,x,y){c.strokeStyle='#9AA3B5';c.lineWidth=3;c.beginPath();c.moveTo(x-30,y);c.lineTo(x+30,y);c.stroke();c.fillStyle='#D9C5A0';c.beginPath();c.roundRect(x-16,y-7,32,14,5);c.fill();
+ ['#7A4A1E','#111','#7A4A1E'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x-9+i*7,y-7,3,14)})}
+function txt(c,s,x,y,cor,tam,al){c.fillStyle=cor||AZ;c.font='600 '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+
+let tam=false,t=0;const cv=$('cv'),c=cv.getContext('2d');$('bT').onclick=()=>{tam=!tam;$('bT').classList.toggle('on',tam)};
+function loop(){const f=+$('f').value,n=+$('n').value,ab=tam?n-1:n,J=f*12;t+=1;$('lf').textContent=f;$('ln').textContent=n;$('rN').textContent=ab;$('rJ').textContent=f?J+' px':'sem jato';$('rI').textContent=f?'todos iguais':'parados';
+ $('msg').innerHTML=f?'O empurrão de força '+f+' chega igual a cada um dos '+ab+' furos abertos: todos os jatos têm <b>o mesmo tamanho</b>, em cima, embaixo e dos lados.'+(tam?' Com um furo tampado, os outros continuam iguais.':''):'Sem empurrão, a água fica parada dentro da bola.';
+ c.clearRect(0,0,800,360);const bx=480,by=180,R=70,emb=f*6;
+ c.fillStyle='#DCEFF5';c.fillRect(120,160,230,40);c.fillStyle='#3FA9F5';c.fillRect(120+emb,166,230-emb,28);c.fillStyle='#111';c.fillRect(116+emb,162,10,36);c.fillStyle='#9AA3B5';c.fillRect(30+emb,174,90,12);c.fillRect(20+emb,160,12,40);
+ c.fillStyle='#9AA3B5';c.fillRect(350,172,64,16);txt(c,'empurre',70,140,LJ,15);if(f){c.strokeStyle=LJ;c.lineWidth=3;c.beginPath();c.moveTo(30,120);c.lineTo(100,120);c.stroke();c.beginPath();c.moveTo(100,120);c.lineTo(90,113);c.lineTo(90,127);c.fill()}
+ c.fillStyle='#3FA9F5';c.beginPath();c.arc(bx,by,R,0,7);c.fill();c.strokeStyle='#1F7FC4';c.lineWidth=3;c.stroke();
+ for(let k=0;k<n;k++){const a=-Math.PI*0.8+k*(Math.PI*1.6)/(n-1)+0*Math.PI,x=bx+R*Math.cos(a),y=by+R*Math.sin(a);
+  if(tam&&k==0){c.fillStyle='#FFCC80';c.beginPath();c.ellipse(x+8*Math.cos(a),y+8*Math.sin(a),14,10,a,0,7);c.fill();continue}
+  c.fillStyle='#0E2354';c.beginPath();c.arc(x,y,4,0,7);c.fill();
+  if(f){c.strokeStyle='#3FA9F5';c.lineWidth=4;c.setLineDash([10,6]);c.lineDashOffset=-t;c.beginPath();c.moveTo(x,y);c.lineTo(x+J*Math.cos(a),y+J*Math.sin(a));c.stroke();c.setLineDash([])}}
+ requestAnimationFrame(loop)}
+loop();
+
+</script>
+</body></html>
