@@ -101,6 +101,27 @@
     const nomeAresta = (cs) => 'o meio ' + cs.map(c => NOME[c]).join(' e ');
     let guarda = 0;
 
+    // ---------------------------------------------------------- 0. APROVEITAR A CRUZ QUE JÁ EXISTE
+    etapa = 'Cruz branca';
+    const CRUZ = [[0, -1, 1], [1, -1, 0], [0, -1, -1], [-1, -1, 0]];
+    const cruzCertos = s => CRUZ.filter(p => normais(p).every(n => s.cor(p, n) === s.centro(n)));
+    {
+      let best = ['', cruzCertos(e).length];
+      for (const t of ['D', 'D2', "D'"]) { const c = cruzCertos(e.copia().aplica(t)).length; if (c > best[1]) best = [t, c]; }
+      if (best[0]) faz(best[0], 'Alinhe a camada de baixo', `${best[1] === 4 ? 'A cruz branca já está pronta' : 'Parte da cruz branca já está pronta'}, só falta girar a camada de baixo. Gire só a camada de baixo (${best[0].replace("'", '’')}): ${best[1] === 4 ? 'os 4 meios brancos' : best[1] === 1 ? '1 meio branco' : best[1] + ' meios brancos'} passam a combinar com os centros.`);
+    }
+    guarda = 0;
+    while (cruzCertos(e).length > 0 && cruzCertos(e).length < 4 && guarda++ < 4) {
+      const certos = cruzCertos(e);
+      const falta = CRUZ.find(p => !certos.includes(p));
+      const y = yPara(falta, [0, -1, 1]);
+      const cor = e.centro([falta[0], 0, falta[2]]);
+      if (y) faz(y, 'Gire o cubo inteiro', `${certos.length === 1 ? 'Um meio da cruz branca já está certo' : certos.length + ' meios da cruz branca já estão certos'}: vamos aproveitá-los. Gire o cubo inteiro, com o amarelo em cima, até o centro ${NOME[cor]} ficar de frente.`);
+      const seq = encaixaCruz(e, cor);
+      if (!seq) break;
+      faz(seq, `Encaixe o meio branco e ${NOME[cor]}`, `Faça ${seq.replace(/'/g, '’')}: o meio branco e ${NOME[cor]} entra na cruz, embaixo do centro ${NOME[cor]}, e os meios que já estavam certos continuam no lugar.`);
+    }
+
     // ---------------------------------------------------------- 1. MARGARIDA
     etapa = 'Margarida';
     const cruzPronta = () => [[0, -1, 1], [1, -1, 0], [0, -1, -1], [-1, -1, 0]].every(p => normais(p).every(n => e.cor(p, n) === e.centro(n)));
@@ -317,6 +338,51 @@
     if (fim) faz(fim, 'Alinhe a camada de cima', `Gire ${fim.replace("'", '’')}: a camada de cima encaixa e o cubo está montado!`);
     if (!e.resolvido()) return { erro: 'fim', passos };
     return { passos };
+  }
+  // ------ busca curta para encaixar um meio da cruz na frente-embaixo sem desmanchar os que já estão certos
+  let PERM = null;
+  function perms() {
+    if (PERM) return PERM;
+    PERM = {};
+    for (const t of ['U', "U'", 'U2', 'F', "F'", 'F2', 'R', "R'", 'R2', 'L', "L'", 'L2', 'B', "B'", 'B2']) {
+      const e = new Estado(); for (const p of POS) for (const n of normais(p)) e.m.set(k(p, n), k(p, n));
+      e.gira(t); const d = {}; for (const [key, lab] of e.m) d[lab] = key; PERM[t] = d;
+    }
+    return PERM;
+  }
+  function encaixaCruz(e, cor) {
+    const P = perms(), DOWN_ = [0, -1, 0];
+    // os 4 meios brancos: [chave do branco, chave da outra cor], e onde cada um precisa ficar
+    const pecas = [], alvo = [];
+    for (const p of ARESTAS) {
+      const ns = normais(p), b = ns.find(n => e.cor(p, n) === 'W'); if (!b) continue;
+      const o = ns.find(n => !eq(n, b)), c = e.cor(p, o);
+      const sn = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]].find(n => e.centro(n) === c);
+      const casa = [sn[0], -1, sn[2]];
+      const certo = eq(p, casa) && eq(b, DOWN_);
+      pecas.push([k(p, b), k(p, o)]);
+      alvo.push(certo || c === cor ? [k(casa, DOWN_), k(casa, sn)] : null);
+    }
+    const fim = st => st.every((x, i) => !alvo[i] || (x[0] === alvo[i][0] && x[1] === alvo[i][1]));
+    if (fim(pecas)) return '';
+    const chave = st => st.map(x => x.join('/')).join(';');
+    let fila = [[pecas, []]]; const visto = new Set([chave(pecas)]);
+    for (let prof = 0; prof < 7; prof++) {
+      const prox = [];
+      for (const [st, seq] of fila) {
+        const ult = seq.length ? seq[seq.length - 1][0] : '';
+        for (const t in P) {
+          if (t[0] === ult) continue;
+          const n2 = st.map(x => [P[t][x[0]], P[t][x[1]]]);
+          const kk = chave(n2); if (visto.has(kk)) continue; visto.add(kk);
+          const s2 = seq.concat([t]);
+          if (fim(n2)) return s2.join(' ');
+          prox.push([n2, s2]);
+        }
+      }
+      fila = prox;
+    }
+    return null;
   }
   function inv(alg) { return tokens(alg).reverse().map(t => t.endsWith('2') ? t : t.endsWith("'") ? t.slice(0, -1) : t + "'").join(' '); }
   function cap(s) { return s[0].toUpperCase() + s.slice(1); }

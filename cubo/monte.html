@@ -51,17 +51,18 @@ Os centros já vêm pintados: eles nunca saem do lugar.</p>
 <div class="card">
 <h2 style="margin-top:0">2. Confira no cubo 3D</h2>
 <p class="muted" style="margin-top:0">Este é o cubo do jeito que você pintou (cinza = ainda sem cor). Arraste para olhar todos os lados e compare com o seu.</p>
-<div id="cubo"></div>
+<div id="lugar2"><div id="cubo"></div></div>
 <div class="row" style="justify-content:center;margin-top:10px"><button id="resolver" style="min-width:200px">Mostrar os passos</button></div>
 <div id="msg" style="margin-top:10px"></div>
 </div>
 <div class="card" id="parte3" style="display:none">
 <h2 style="margin-top:0">3. Monte, passo a passo</h2>
-<p class="muted" style="margin-top:0">Os passos seguem o método do Livro 1. Faça cada passo no seu cubo, junto com o cubo 3D. Se errar, toque em "Voltar".</p>
+<p class="muted" style="margin-top:0">Os passos seguem o método do Livro 1. Toque em "Fazer este passo" e veja o cubo 3D girar; depois faça o mesmo no seu cubo. Se errar, toque em "Voltar".</p>
 <div class="etapas" id="etapas"></div>
 <p style="text-align:center;margin:4px 0" class="muted" id="contador"></p>
 <h3 id="ptit" style="text-align:center;margin:6px 0;color:#0E2354"></h3>
 <p id="ptxt" style="text-align:center"></p>
+<div id="lugar3"></div>
 <div class="chips" id="chips"></div>
 <div class="row" style="justify-content:center">
  <button class="alt" id="ini" title="Voltar ao começo" style="min-width:52px">⏮</button>
@@ -91,13 +92,20 @@ const vazio = () => { const o = {}; for (const f in CENTRO) o[f] = [0, 1, 2].map
 try { g = JSON.parse(localStorage.getItem('cubo-monte') || 'null') || vazio(); } catch (_) { g = vazio(); }
 const guarda = () => { try { localStorage.setItem('cubo-monte', JSON.stringify(g)); } catch (_) {} };
 const C = new Cubo3D('cubo', { max: 360 });
+function poe3D(onde) {            // o cubo 3D fica na parte 2 (pintura) ou junto dos passos (parte 3)
+  const cv = byId('cubo').querySelector('canvas');
+  byId(onde === 3 ? 'lugar3' : 'lugar2').appendChild(byId('cubo'));
+  if (cv) cv.style.maxWidth = (onde === 3 ? 300 : 360) + 'px';
+  C.desenha();
+}
+const fecha3 = () => { byId('parte3').style.display = 'none'; poe3D(2); };
 
 function desenhaTudo() {
   byId('abas').innerHTML = FACES.map(([f, n]) => `<button class="alt${f === face ? ' sel' : ''}" data-f="${f}">${n}</button>`).join('');
   byId('abas').querySelectorAll('button').forEach(b => b.onclick = () => { face = b.dataset.f; desenhaTudo(); });
   byId('como').textContent = FACES.find(x => x[0] === face)[2];
   byId('grade').innerHTML = g[face].flat().map((c, i) => `<div data-i="${i}" class="${i === 4 ? 'centro' : ''}" style="background:${COR[c]}"></div>`).join('');
-  byId('grade').querySelectorAll('div').forEach(d => d.onclick = () => { const i = +d.dataset.i; if (i === 4) return; g[face][Math.floor(i / 3)][i % 3] = cor; guarda(); desenhaTudo(); byId('parte3').style.display = 'none'; byId('msg').innerHTML = ''; });
+  byId('grade').querySelectorAll('div').forEach(d => d.onclick = () => { const i = +d.dataset.i; if (i === 4) return; g[face][Math.floor(i / 3)][i % 3] = cor; guarda(); fecha3(); desenhaTudo(); byId('msg').innerHTML = ''; });
   byId('pal').innerHTML = ['W', 'Y', 'B', 'G', 'R', 'O'].map(c => `<button class="${c === cor ? 'sel' : ''}" data-c="${c}" title="${R.NOME[c]}" style="background:${COR[c]}"></button>`).join('');
   byId('pal').querySelectorAll('button').forEach(b => b.onclick = () => { cor = b.dataset.c; desenhaTudo(); });
   const lugar = { U: 1, L: 4, F: 5, R: 6, B: 7, D: 9 };
@@ -109,8 +117,8 @@ function desenhaTudo() {
   R.para3D(R.daGrade(g), C); C.desenha();
 }
 function emb(k = 25) { const F = ['R', 'L', 'U', 'D', 'F', 'B'], S = ['', "'", '2']; let o = [], u = null; while (o.length < k) { const f = F[Math.floor(Math.random() * 6)]; if (f === u) continue; u = f; o.push(f + S[Math.floor(Math.random() * 3)]); } return o.join(' '); }
-byId('exemplo').onclick = () => { g = R.paraGrade(R.Estado.montado().aplica(emb())); guarda(); byId('parte3').style.display = 'none'; byId('msg').innerHTML = ''; desenhaTudo(); };
-byId('limpar').onclick = () => { g = vazio(); guarda(); byId('parte3').style.display = 'none'; byId('msg').innerHTML = ''; desenhaTudo(); };
+byId('exemplo').onclick = () => { g = R.paraGrade(R.Estado.montado().aplica(emb())); guarda(); fecha3(); byId('msg').innerHTML = ''; desenhaTudo(); };
+byId('limpar').onclick = () => { g = vazio(); guarda(); fecha3(); byId('msg').innerHTML = ''; desenhaTudo(); };
 
 // ------------------------------------------------ passos
 const ETAPAS = ['Margarida', 'Cruz branca', 'Primeira camada', 'Segunda camada', 'Cruz amarela', 'Meios amarelos', 'Quinas no lugar', 'Virar as quinas'];
@@ -148,18 +156,20 @@ byId('resolver').onclick = () => {
   const e = R.daGrade(g);
   if (Object.values(g).flat(2).some(c => !c)) { byId('msg').innerHTML = '<div class="erro">Ainda há quadradinhos sem cor. Pinte as 6 faces inteiras (no resumo, os cinza ainda faltam).</div>'; return; }
   const c = R.confere(e);
-  if (!c.ok) { byId('msg').innerHTML = `<div class="erro">${c.msg}</div>`; byId('parte3').style.display = 'none'; return; }
+  if (!c.ok) { byId('msg').innerHTML = `<div class="erro">${c.msg}</div>`; fecha3(); return; }
   const r = R.resolve(e);
   if (r.erro) { byId('msg').innerHTML = '<div class="erro">Não consegui resolver este cubo. Confira as cores, principalmente branco e amarelo, vermelho e laranja.</div>'; return; }
   base = e; PS = r.passos; i = 0;
-  byId('msg').innerHTML = PS.length ? `<p style="text-align:center">São <b>${PS.length} passos</b>. Vá para a parte 3, logo abaixo.</p>` : '<p style="text-align:center"><b>Seu cubo já está montado!</b></p>';
+  byId('msg').innerHTML = PS.length ? `<p style="text-align:center">São <b>${PS.length} passos</b>. O cubo 3D desceu para a parte 3, junto dos passos.</p>` : '<p style="text-align:center"><b>Seu cubo já está montado!</b></p>';
   byId('parte3').style.display = PS.length ? '' : 'none';
+  if (PS.length) poe3D(3); else poe3D(2);
   R.para3D(base, C); C.desenha(); C.vel = +byId('vel').value; mostraPasso();
   if (PS.length) byId('parte3').scrollIntoView({ behavior: 'smooth' });
 };
 byId('faz').onclick = async () => {
   if (ocupado || i >= PS.length) return; ocupado = true;
   const p = PS[i];
+  byId('cubo').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   for (let j = 0; j < p.movs.length; j++) { mostraPasso(j); await C.anima(p.movs[j]); }
   ocupado = false; i++; mostraPasso();
 };
