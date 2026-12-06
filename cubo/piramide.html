@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pirâmide 3D · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/fin.css">
+<script src="../assets/desafio.js"></script><script src="../assets/fin.js"></script><script src="../assets/crime.js?v=2"></script><script src="../assets/cubo.js?v=1"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Cubo Mágico na Escola</div><h1 id="titulo">Pirâmide 3D</h1></header>
+<main>
+<style>
+.chips2{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0}
+.chips2 span{font-weight:700;font-size:17px;min-width:34px;text-align:center;padding:5px 8px;border-radius:8px;background:#0E2354;color:#fff}
+.chips2 span.feito{background:#E5E7EB;color:#6B7280}
+.chips2 span.agora{background:#F7821F;color:#fff}
+.tec{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px;margin:0 auto}
+.tec button{font-size:17px;font-weight:700;padding:9px 0}
+</style>
+<div class="card"><p class="muted" id="sub" style="margin-top:0">A pirâmide começa no caso do livro: amarelo embaixo, verde de frente. Toque em <b>▶ Próximo</b> para ver um giro de cada vez, ou em <b>Rodar tudo</b>.</p>
+<canvas id="cv" style="width:100%;max-width:380px;display:block;margin:0 auto;touch-action:none;cursor:grab"></canvas>
+<p class="muted" style="text-align:center;margin:2px 0">Arraste para ver de outro lado.</p>
+<div class="chips2" id="chips"></div>
+<div class="row" style="justify-content:center">
+ <button class="alt" id="ini" style="min-width:52px">⏮</button><button class="alt" id="ant" style="min-width:90px">◀ Voltar</button>
+ <button id="prox" style="min-width:130px">▶ Próximo</button><button class="alt" id="tudo" style="min-width:110px">Rodar tudo</button></div>
+<div class="row" style="justify-content:center;margin-top:8px;align-items:center"><span class="muted">Velocidade</span>
+ <input type="range" id="vel" min="0.25" max="2.5" step="0.25" value="0.75" style="width:160px"></div></div>
+<div class="card"><h2 style="margin-top:0">Gire você mesmo</h2><div class="tec" id="tec"></div>
+<div class="row" style="margin-top:10px;justify-content:center"><button class="alt" id="emb">Embaralhar</button><button class="alt" id="mont">Montada</button><button class="alt" id="caso">Voltar ao caso</button></div>
+<h2 style="margin-top:14px">Escreva uma sequência</h2>
+<div class="row"><input id="seq" style="flex:1;min-width:180px;font-size:16px;padding:10px;border:2px solid #D7DEEA;border-radius:10px" placeholder="ex.: L' U L" autocomplete="off"><button id="ok">Usar</button></div>
+<p class="muted"><b>U L R B</b> giram a ponta e a camada abaixo dela; <b>u l r b</b> giram só a pontinha. Sem sinal: sentido do relógio olhando a ponta de fora; com ’, contra o relógio. U = em cima, L = frente-esquerda, R = frente-direita, B = atrás.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const COR={G:'#009B48',R:'#C8102E',B:'#0046AD',Y:'#FFD500'};
+const r8=Math.sqrt(8)/3, s3=Math.sqrt(3);
+const V={U:[0,1,0],B:[0,-1/3,-r8],L:[-r8*s3/2,-1/3,r8/2],R:[r8*s3/2,-1/3,r8/2]};
+const FACE={F:['B','G'],L:['R','R'],R:['L','B'],D:['U','Y']};
+const nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);};
+function rot(p,k,a){const c=Math.cos(a),s=Math.sin(a),d=p[0]*k[0]+p[1]*k[1]+p[2]*k[2];
+ const cr=[k[1]*p[2]-k[2]*p[1],k[2]*p[0]-k[0]*p[2],k[0]*p[1]-k[1]*p[0]];return [0,1,2].map(i=>p[i]*c+cr[i]*s+k[i]*d*(1-c));}
+function montada(){const et=[];for(const f in FACE){const [op,cor]=FACE[f];const ks=Object.keys(V).filter(k=>k!==op);const [A,B,C]=ks.map(k=>V[k]);
+ const Pt=(i,j)=>[0,1,2].map(t=>A[t]+(B[t]-A[t])*i/3+(C[t]-A[t])*j/3);
+ for(let i=0;i<3;i++)for(let j=0;j<3-i;j++){et.push({p:[Pt(i,j),Pt(i+1,j),Pt(i,j+1)],c:cor});if(i+j<2)et.push({p:[Pt(i+1,j),Pt(i+1,j+1),Pt(i,j+1)],c:cor});}}
+ return et;}
+let ET=montada();
+const tokens=a=>((a||'').replace(/[’`´]/g,"'").match(/[ULRBulrb][2']?/g)||[]);
+const inv=a=>tokens(a).reverse().map(t=>t.endsWith('2')?t:t.endsWith("'")?t[0]:t+"'").join(' ');
+const cen=e=>[0,1,2].map(i=>(e.p[0][i]+e.p[1][i]+e.p[2][i])/3);
+function sel(t){const k=nrm(V[t[0].toUpperCase()]);const lim=(t[0]===t[0].toLowerCase()?1-4/9:1-8/9)-1e-6;
+ return {k,ids:ET.map((e,i)=>{const g=cen(e);return g[0]*k[0]+g[1]*k[1]+g[2]*k[2]>lim?i:-1;}).filter(i=>i>=0),
+  q:t.endsWith("'")?1:t.endsWith('2')?-2:-1};}
+function gira(t){const s=sel(t),a=s.q*2*Math.PI/3;for(const i of s.ids)ET[i].p=ET[i].p.map(p=>rot(p,s.k,a));}
+const aplica=a=>{tokens(a).forEach(gira);desenha();};
+// ------------------------------------------------ desenho
+const cv=$('cv');let yaw=0.35,pitch=0.32,anim=null,vel=0.75;
+function desenha(){const dpr=window.devicePixelRatio||1,W=cv.clientWidth||320,H=W;cv.width=W*dpr;cv.height=H*dpr;
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),S=W*0.36;
+ const pv=p=>{const x1=p[0]*cy+p[2]*sy,z1=-p[0]*sy+p[2]*cy;return [x1,p[1]*cp-z1*sp,p[1]*sp+z1*cp];};
+ const fs=[];ET.forEach((e,i)=>{let ps=e.p;if(anim&&anim.ids.has(i))ps=ps.map(p=>rot(p,anim.k,anim.a));
+  const P=ps.map(pv);const a=[0,1,2].map(j=>P[1][j]-P[0][j]),b=[0,1,2].map(j=>P[2][j]-P[0][j]);
+  let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const g=[0,1,2].map(j=>(P[0][j]+P[1][j]+P[2][j])/3);
+  // normal para fora: compara com o vetor do centro da peça girada (o centro da pirâmide é a origem)
+  if(n[0]*g[0]+n[1]*g[1]+n[2]*g[2]<0)n=n.map(v=>-v);if(n[2]<=1e-6)return;fs.push([g[2],P,e.c]);});
+ fs.sort((u,v)=>u[0]-v[0]);
+ for(const [z,P,c] of fs){const q=P.map(p=>[W/2+p[0]*S,H/2+18-p[1]*S]);
+  x.beginPath();q.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle='#1F2937';x.strokeStyle='#1F2937';x.lineWidth=3;x.lineJoin='round';x.fill();x.stroke();
+  const gx=(q[0][0]+q[1][0]+q[2][0])/3,gy=(q[0][1]+q[1][1]+q[2][1])/3,f=0.78;
+  x.beginPath();q.forEach((p,i)=>{const r=[gx+(p[0]-gx)*f,gy+(p[1]-gy)*f];i?x.lineTo(...r):x.moveTo(...r);});x.closePath();x.fillStyle=COR[c];x.fill();}}
+function anima(t){return new Promise(res=>{const s=sel(t),alvo=s.q*2*Math.PI/3,dur=Math.abs(s.q)*420/vel,t0=performance.now();
+ anim={k:s.k,ids:new Set(s.ids),a:0};
+ const passo=now=>{const u=Math.min(1,(now-t0)/dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;anim.a=alvo*e;desenha();
+  if(u<1)requestAnimationFrame(passo);else{anim=null;gira(t);desenha();res();}};requestAnimationFrame(passo);});}
+let ini=null;
+cv.addEventListener('pointerdown',e=>{ini=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!ini)return;yaw=ini[2]-(e.clientX-ini[0])*0.011;pitch=Math.max(-1.45,Math.min(1.45,ini[3]+(e.clientY-ini[1])*0.011));desenha();});
+const fim=()=>{ini=null;};cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim);window.addEventListener('resize',desenha);
+// ------------------------------------------------ player
+const qs=new URLSearchParams(location.search);
+if(qs.get('t')){$('titulo').textContent=qs.get('t');document.title=qs.get('t')+' · DidatiClick';}
+let alg=qs.get('alg')||"L' U L",setup=qs.get('setup');if(setup===null)setup=inv(alg);
+let toks=[],i=0,ocup=false;
+const txt=t=>t.replace("'",'’');
+function chips(){$('chips').innerHTML=toks.map((t,k)=>`<span class="${k<i?'feito':k===i&&ocup?'agora':''}">${txt(t)}</span>`).join('');
+ $('prox').disabled=i>=toks.length;$('tudo').disabled=i>=toks.length;$('ant').disabled=i===0;}
+function caso(){ET=montada();tokens(setup).forEach(gira);toks=tokens(alg);i=0;desenha();chips();}
+async function um(){if(ocup||i>=toks.length)return;ocup=true;chips();await anima(toks[i]);i++;ocup=false;chips();}
+$('prox').onclick=um;
+$('tudo').onclick=async()=>{while(i<toks.length){await um();}};
+$('ant').onclick=async()=>{if(ocup||i===0)return;ocup=true;i--;chips();await anima(inv(toks[i]));ocup=false;chips();};
+$('ini').onclick=()=>{if(!ocup)caso();};
+$('vel').oninput=e=>vel=+e.target.value;
+$('tec').innerHTML=['U',"U'",'L',"L'",'R',"R'",'B',"B'",'u',"u'",'l',"l'",'r',"r'",'b',"b'"].map(m=>`<button class="alt" data-m="${m}">${txt(m)}</button>`).join('');
+let fila=Promise.resolve();
+document.querySelectorAll('#tec button').forEach(b=>b.onclick=()=>{fila=fila.then(()=>anima(b.dataset.m));});
+$('emb').onclick=()=>{const M=['U','L','R','B'],S=['',"'"];let a=[];for(let k=0;k<12;k++)a.push(M[Math.floor(Math.random()*4)]+S[Math.floor(Math.random()*2)]);
+ for(const m of 'ulrb'){const r=Math.floor(Math.random()*3);if(r)a.push(m+(r===2?"'":''));}ET=montada();aplica(a.join(' '));toks=[];i=0;chips();};
+$('mont').onclick=()=>{ET=montada();desenha();toks=[];i=0;chips();};
+$('caso').onclick=caso;
+$('ok').onclick=()=>{const s=$('seq').value.trim();if(!s)return;alg=s;setup=inv(s);$('sub').textContent='A pirâmide começa no caso que a sua sequência resolve. Toque em ▶ Próximo.';caso();};
+window.PIR={et:()=>ET};
+caso();
+})();
+</script>
+</body>
+</html>
