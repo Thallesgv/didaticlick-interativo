@@ -57,7 +57,7 @@ Os centros já vêm pintados: eles nunca saem do lugar.</p>
 </div>
 <div class="card" id="parte3" style="display:none">
 <h2 style="margin-top:0">3. Monte, passo a passo</h2>
-<p class="muted" style="margin-top:0">Os passos seguem o método do Livro 1. Toque em "Fazer este passo" e veja o cubo 3D girar; depois faça o mesmo no seu cubo. Se errar, toque em "Voltar".</p>
+<p class="muted" style="margin-top:0">Os passos seguem o método do Livro 1. Toque em "Próximo movimento" para ver o cubo 3D fazer um movimento de cada vez, e faça o mesmo no seu cubo. "Passo inteiro" faz o passo todo de uma vez; "Voltar" desfaz um movimento.</p>
 <div class="etapas" id="etapas"></div>
 <p style="text-align:center;margin:4px 0" class="muted" id="contador"></p>
 <h3 id="ptit" style="text-align:center;margin:6px 0;color:#0E2354"></h3>
@@ -67,7 +67,8 @@ Os centros já vêm pintados: eles nunca saem do lugar.</p>
 <div class="row" style="justify-content:center">
  <button class="alt" id="ini" title="Voltar ao começo" style="min-width:52px">⏮</button>
  <button class="alt" id="ant" style="min-width:90px">◀ Voltar</button>
- <button id="faz" style="min-width:150px">▶ Fazer este passo</button></div>
+ <button id="um" style="min-width:150px">▶ Próximo movimento</button>
+ <button class="alt" id="faz" style="min-width:150px">⏩ Passo inteiro</button></div>
 <div class="row" style="justify-content:center;margin-top:8px;align-items:center"><span class="muted">Velocidade</span>
  <input type="range" id="vel" min="0.25" max="2.5" step="0.25" value="0.75" style="width:160px"></div>
 <div id="confira"></div>
@@ -132,9 +133,9 @@ const CONFIRA = {
   'Quinas no lugar': 'Cada quina amarela tem as cores dos três centros em volta dela, mesmo que ainda esteja virada.',
   'Virar as quinas': 'Pronto: o cubo está montado!',
 };
-let PS = [], i = 0, ocupado = false, base = null;
+let PS = [], i = 0, jm = 0, ocupado = false, base = null;
 const txtMov = t => t[0] === 'y' ? (t === 'y' ? 'gire o cubo: a frente vai para a esquerda' : t === "y'" ? 'gire o cubo: a frente vai para a direita' : 'gire o cubo meia volta') : t.replace("'", '’');
-function mostraPasso(j = 0, feito = false) {
+function mostraPasso(j = jm, feito = false) {
   const p = PS[Math.min(i, PS.length - 1)];
   const fim = i >= PS.length;
   const et = fim ? 'Virar as quinas' : p.etapa;
@@ -150,7 +151,7 @@ function mostraPasso(j = 0, feito = false) {
   const prev = PS[i - 1];
   const acabou = prev && (fim || PS[i].etapa !== prev.etapa);
   byId('confira').innerHTML = acabou ? `<div class="confira"><b>Confira seu cubo · ${prev.etapa}.</b> ${CONFIRA[prev.etapa]}</div>` : '';
-  byId('faz').disabled = fim; byId('ant').disabled = i === 0;
+  byId('faz').disabled = fim; byId('um').disabled = fim; byId('ant').disabled = i === 0 && jm === 0;
 }
 byId('resolver').onclick = () => {
   const e = R.daGrade(g);
@@ -159,28 +160,38 @@ byId('resolver').onclick = () => {
   if (!c.ok) { byId('msg').innerHTML = `<div class="erro">${c.msg}</div>`; fecha3(); return; }
   const r = R.resolve(e);
   if (r.erro) { byId('msg').innerHTML = '<div class="erro">Não consegui resolver este cubo. Confira as cores, principalmente branco e amarelo, vermelho e laranja.</div>'; return; }
-  base = e; PS = r.passos; i = 0;
+  base = e; PS = r.passos; i = 0; jm = 0;
   byId('msg').innerHTML = PS.length ? `<p style="text-align:center">São <b>${PS.length} passos</b>. O cubo 3D desceu para a parte 3, junto dos passos.</p>` : '<p style="text-align:center"><b>Seu cubo já está montado!</b></p>';
   byId('parte3').style.display = PS.length ? '' : 'none';
   if (PS.length) poe3D(3); else poe3D(2);
   R.para3D(base, C); C.desenha(); C.vel = +byId('vel').value; mostraPasso();
   if (PS.length) byId('parte3').scrollIntoView({ behavior: 'smooth' });
 };
-byId('faz').onclick = async () => {
-  if (ocupado || i >= PS.length) return; ocupado = true;
-  const p = PS[i];
-  byId('cubo').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  for (let j = 0; j < p.movs.length; j++) { mostraPasso(j); await C.anima(p.movs[j]); }
-  ocupado = false; i++; mostraPasso();
+const mostra3D = () => byId('cubo').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+async function umMov() {              // faz o próximo movimento do passo atual
+  const p = PS[i]; ocupado = true; mostraPasso(jm);
+  await C.anima(p.movs[jm]); jm++;
+  if (jm >= p.movs.length) { i++; jm = 0; }
+  ocupado = false;
+}
+byId('um').onclick = async () => {
+  if (ocupado || i >= PS.length) return; mostra3D();
+  await umMov(); mostraPasso();
 };
+byId('faz').onclick = async () => {
+  if (ocupado || i >= PS.length) return; mostra3D();
+  const k = i; while (i === k) await umMov();
+  mostraPasso();
+};
+const invT = t => t.endsWith('2') ? t : t.endsWith("'") ? t.slice(0, -1) : t + "'";
 byId('ant').onclick = async () => {
-  if (ocupado || i === 0) return; ocupado = true; i--;
-  const m = PS[i].movs.slice().reverse().map(t => t.endsWith('2') ? t : t.endsWith("'") ? t.slice(0, -1) : t + "'");
-  mostraPasso(0, true);
-  for (const t of m) await C.anima(t);
+  if (ocupado || (i === 0 && jm === 0)) return; ocupado = true;
+  if (jm === 0) { i--; jm = PS[i].movs.length; }
+  jm--; mostraPasso(jm);
+  await C.anima(invT(PS[i].movs[jm]));
   ocupado = false; mostraPasso();
 };
-byId('ini').onclick = () => { if (ocupado) return; i = 0; R.para3D(base, C); C.desenha(); mostraPasso(); };
+byId('ini').onclick = () => { if (ocupado) return; i = 0; jm = 0; R.para3D(base, C); C.desenha(); mostraPasso(); };
 byId('vel').oninput = e => C.vel = +e.target.value;
 desenhaTudo();
 })();
