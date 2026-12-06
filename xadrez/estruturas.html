@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratório de estruturas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/xadrez.js?v=1"></script>
+<style>.leg{font-size:13px;line-height:2}.leg span{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-2px}
+.lista li{margin:3px 0}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Xadrez na Escola · Nível 4</div><h1>Laboratório de estruturas</h1></header>
+<main>
+<div class="card"><p class="muted" style="margin-top:0">Toque numa casa para trocar: vazia → peão branco → peão preto → vazia. A página analisa a estrutura na hora.</p>
+<div id="pre" class="row"></div>
+<div id="tab" style="margin:10px 0"></div>
+<div class="row" style="justify-content:center"><button class="alt" id="limpa">Tabuleiro vazio</button><button class="alt" id="gira">Virar tabuleiro</button></div>
+<div class="row" style="margin-top:10px"><label><input type="checkbox" id="vw" checked> casas fortes das Brancas</label><label><input type="checkbox" id="vb" checked> casas fortes das Pretas</label></div>
+<p class="leg"><span style="background:#C0392B"></span>isolado<span style="background:#7C3AED"></span>dobrado<span style="background:#B45309"></span>atrasado<span style="background:#15803D"></span>passado<span style="background:#60A5FA"></span>casa forte (Brancas)<span style="background:#F59E0B"></span>casa forte (Pretas)</p></div>
+<div class="card"><h2>O que a estrutura diz</h2><div id="txt"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const PRE=[['Isolado (d4)','8/pp3ppp/4p3/8/3P4/8/PP3PPP/8','O peão de d4 é isolado. Quem tem o isolado ataca (casas e5 e c5); quem joga contra bloqueia em d5 e troca peças.'],
+ ['Carlsbad','8/pp3ppp/2p5/3p4/3P4/4P3/PP3PPP/8','Ataque de minoria: as Brancas jogam b4 e b5. Experimente pôr os peões em b5 e ver o que acontece com c6 e d5.'],
+ ['Cadeia francesa','8/pp3ppp/4p3/2ppP3/3P4/2P5/PP3PPP/8','Cadeia d4–e5. A base é d4 (protegida só por c3). As Pretas atacam a base com ...c5.'],
+ ['Pendentes (c5 e d5)','8/5pp1/4p2p/2pp4/8/4P3/P4PPP/8','Os peões c5 e d5 das Pretas, sem vizinhos. Fortes enquanto estão lado a lado; fracos se um deles avança.'],
+ ['Todos os peões','8/pppppppp/8/8/8/8/PPPPPPPP/8','A estrutura do começo da partida.']];
+let pos,T=new Tabuleiro('tab',{toque:s=>{const p=pos.b[s];if((s>>3)===0||(s>>3)===7){$('txt').innerHTML='<p class="msg bad">Peão não pode ficar na 1ª nem na 8ª fileira.</p>';return;}
+ pos.b[s]=!p?'P':p==='P'?'p':null;analisa();}});
+function carrega(i){pos=new Posicao(PRE[i][1]+' w - - 0 1');analisa(PRE[i][2]);}
+function analisa(dica){
+ const B=pos.b,cols={w:[[],[],[],[],[],[],[],[]],b:[[],[],[],[],[],[],[],[]]};
+ for(let s=0;s<64;s++){if(B[s]==='P')cols.w[s&7].push(s>>3);if(B[s]==='p')cols.b[s&7].push(s>>3);}
+ const T2={iso:[],dob:[],atr:[],pas:[]},C={};
+ for(let s=0;s<64;s++){const p=B[s];if(p!=='P'&&p!=='p')continue;const w=p==='P',eu=w?cols.w:cols.b,ele=w?cols.b:cols.w,f=s&7,r=s>>3,d=w?1:-1;
+  const viz=[f-1,f+1].filter(x=>x>=0&&x<8);
+  const iso=viz.every(x=>!eu[x].length),dob=eu[f].length>1;
+  const pas=[f,...viz].every(x=>ele[x].every(rr=>w?rr<=r:rr>=r));
+  const frente=r+d,atacada=viz.some(x=>ele[x].includes(frente+d));
+  const atr=!iso&&!pas&&viz.every(x=>eu[x].every(rr=>w?rr>r:rr<r))&&atacada;
+  if(iso)T2.iso.push(s);if(dob)T2.dob.push(s);if(atr)T2.atr.push(s);if(pas)T2.pas.push(s);
+  C[s]=pas?'#15803D':iso?'#C0392B':atr?'#B45309':dob?'#7C3AED':null;if(!C[s])delete C[s];}
+ // casas fortes: nenhum peão inimigo pode atacá-las agora ou depois (não há peão inimigo atrás delas nas colunas vizinhas)
+ const fortes={w:[],b:[]};
+ for(let s=0;s<64;s++){if(B[s]==='P'||B[s]==='p')continue;const f=s&7,r=s>>3,viz=[f-1,f+1].filter(x=>x>=0&&x<8);
+  if($('vw').checked&&r>=3&&r<=5&&viz.every(x=>cols.b[x].every(rr=>rr<=r))&&viz.some(x=>cols.w[x].includes(r-1))){fortes.w.push(s);C[s]='#60A5FA';}
+  if($('vb').checked&&r>=2&&r<=4&&viz.every(x=>cols.w[x].every(rr=>rr>=r))&&viz.some(x=>cols.b[x].includes(r+1))){fortes.b.push(s);C[s]=C[s]?'#A3E635':'#F59E0B';}}
+ T.cores=C;T.desenha(pos);
+ const L=a=>a.length?a.map(nome).join(', '):'nenhum',lado=(lst,c)=>lst.filter(s=>c==='w'?B[s]==='P':B[s]==='p');
+ const semi=c=>{const o=[];for(let f=0;f<8;f++){const a=cols.w[f].length,b=cols.b[f].length;if(!a&&!b)continue;if(c==='w'&&!a)o.push(ARQ[f]);if(c==='b'&&!b)o.push(ARQ[f]);}return o;};
+ const abertas=[...Array(8).keys()].filter(f=>!cols.w[f].length&&!cols.b[f].length).map(f=>ARQ[f]);
+ const ala=(c,a,b)=>cols[c].slice(a,b).reduce((x,y)=>x+y.length,0);
+ const mw=ala('w',0,4),mb=ala('b',0,4),kw=ala('w',4,8),kb=ala('b',4,8);
+ let maior='';if(mw!==mb)maior+=`Na ala da dama (a–d): <b>${mw} x ${mb}</b>, maioria das ${mw>mb?'Brancas':'Pretas'}. `;if(kw!==kb)maior+=`Na ala do rei (e–h): <b>${kw} x ${kb}</b>, maioria das ${kw>kb?'Brancas':'Pretas'}.`;
+ $('txt').innerHTML=(dica?`<p class="msg info" style="margin-top:0">${dica}</p>`:'')+`<ul class="lista">
+ <li><b>Isolados:</b> Brancas ${L(lado(T2.iso,'w'))}; Pretas ${L(lado(T2.iso,'b'))}.</li>
+ <li><b>Dobrados:</b> Brancas ${L(lado(T2.dob,'w'))}; Pretas ${L(lado(T2.dob,'b'))}.</li>
+ <li><b>Atrasados:</b> Brancas ${L(lado(T2.atr,'w'))}; Pretas ${L(lado(T2.atr,'b'))}.</li>
+ <li><b>Passados:</b> Brancas ${L(lado(T2.pas,'w'))}; Pretas ${L(lado(T2.pas,'b'))}.</li>
+ <li><b>Colunas abertas:</b> ${abertas.join(', ')||'nenhuma'}. <b>Semiabertas</b> para as torres brancas: ${semi('w').join(', ')||'nenhuma'}; para as pretas: ${semi('b').join(', ')||'nenhuma'}.</li>
+ <li><b>Casas fortes</b> (protegidas por peão e que nenhum peão inimigo pode atacar): Brancas ${L(fortes.w)}; Pretas ${L(fortes.b)}.</li>
+ ${maior?`<li><b>Maioria:</b> ${maior} Avançar a maioria cria um peão passado.</li>`:''}</ul>`;}
+$('limpa').onclick=()=>{pos=new Posicao('8/8/8/8/8/8/8/8 w - - 0 1');analisa();};
+$('gira').onclick=()=>{T.flip=!T.flip;T.desenha();};$('vw').onchange=$('vb').onchange=()=>analisa();
+chips('pre',PRE.map(p=>p[0]),0,carrega);carrega(0);
+</script>
+</body>
+</html>

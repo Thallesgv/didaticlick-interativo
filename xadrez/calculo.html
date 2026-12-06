@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Árvore de variantes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/xadrez.js?v=1"></script>
+<style>.arv{font-size:14px;line-height:1.7}.arv ul{list-style:none;margin:0;padding-left:16px;border-left:2px solid #F5C9A0}.arv>ul{border:0;padding:0}
+.no{display:inline-block;padding:1px 7px;margin:1px 2px;border-radius:7px;background:#EEF2FB;color:#0E2354;cursor:pointer;font-weight:600}.no.at{background:#F7821F;color:#fff}
+.leg span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Xadrez na Escola · Nível 4</div><h1>Árvore de variantes</h1></header>
+<main>
+<div class="card"><p class="muted" style="margin-top:0">Toque numa peça e depois na casa para jogar. Cada lance vira um galho da árvore. Toque num lance da árvore para voltar àquela posição e testar outro caminho: um galho novo nasce ao lado.</p>
+<div id="pos" class="row"></div>
+<div id="tab" style="margin:10px 0"></div>
+<div class="row" style="justify-content:center"><button class="alt" id="volta">◀ Voltar um lance</button><button class="alt" id="raiz">Início</button><button class="alt" id="gira">Virar tabuleiro</button><button id="forc">Mostrar forçantes</button></div>
+<p class="leg muted" id="leg" hidden><span style="background:#C0392B"></span>xeque<span style="background:#F7821F"></span>captura<span style="background:#2457D6"></span>ameaça (ataca uma peça mais valiosa ou sem defesa)</p>
+<div class="msg info" id="info"></div></div>
+<div class="card"><h2>A árvore</h2><div class="arv" id="arv"></div></div>
+<div class="card"><h2>Outra posição</h2><p class="muted" style="margin-top:0">Cole uma FEN (copie do Lichess em "Compartilhar e exportar").</p>
+<div class="row"><input id="fen" style="flex:1;min-width:200px;font-size:14px;padding:9px;border:2px solid #D7DEEA;border-radius:10px" autocomplete="off"><button id="usa">Usar</button></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const POS=[['Lasker 1889','f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nc3 Bb7 Nf3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5'],
+ ['Fischer 1972','c4 e6 Nf3 d5 d4 Nf6 Nc3 Be7 Bg5 O-O e3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5 O-O Ra7 Be2 Nd7 Nd4 Qf8 Nxe6 fxe6 e4 d4 f4 Qe7 e5 Rb8 Bc4 Kh8 Qh3 Nf8 b3 a5 f5 exf5 Rxf5 Nh7 Rcf1 Qd8 Qg3 Re7 h4 Rbb7 e6 Rbc7 Qe5 Qe8 a4 Qd8 R1f2 Qe8 R2f3 Qd8 Bd3 Qe8 Qe4 Nf6'],
+ ['Capablanca 1924','d4 e6 Nf3 f5 c4 Nf6 Bg5 Be7 Nc3 O-O e3 b6 Bd3 Bb7 O-O Qe8 Qe2 Ne4 Bxe7 Nxc3 bxc3 Qxe7 a4 Bxf3 Qxf3 Nc6 Rfb1 Rae8 Qh3 Rf6 f4 Na5 Qf3 d6 Re1 Qd7 e4 fxe4 Qxe4 g6 g3 Kf8 Kg2 Rf7 h4 d5 cxd5 exd5 Qxe8+ Qxe8 Rxe8+ Kxe8 h5 Rf6 hxg6 hxg6 Rh1 Kf8 Rh7 Rc6 g4 Nc4 g5 Ne3+ Kf3 Nf5'],
+ ['Posição inicial','']];
+const qs=new URLSearchParams(location.search);
+let raiz,at,forc=false;
+const T=new Tabuleiro('tab',{toque:s=>toque(s)});
+const toque=moverComToque(T,m=>{const p=at.pos.copia(),san=at.pos.san(m);p.joga(m);let f=at.filhos.find(c=>c.san===san);
+ if(!f){f={san,pos:p,pai:at,filhos:[],ult:[m.de,m.para]};at.filhos.push(f);}at=f;mostra();});
+function no(pos){return{san:'',pos,pai:null,filhos:[]};}
+function comeca(fen){raiz=at=no(new Posicao(fen));mostra();}
+function forcantes(pos){const S=[];for(const m of pos.lances()){const q=pos.copia();q.joga(m);
+  if(q.emXeque()){S.push([m.de,m.para,'#C0392B']);continue;}
+  if(m.x){S.push([m.de,m.para,'#F7821F']);continue;}
+  // ameaça: depois do lance, a peça que se moveu ataca uma peça mais valiosa ou uma peça sem defesa
+  const el=q.vez,peca=q.b[m.para].toLowerCase();
+  if(q.ataques(m.para).some(t=>q.b[t]&&Posicao.cor(q.b[t])===el&&q.b[t].toLowerCase()!=='k'&&(VAL[q.b[t].toLowerCase()]>VAL[peca]||!q.atacantes(t,el).length)))S.push([m.de,m.para,'#2457D6']);}
+ return S;}
+function linha(n){const l=[];for(let x=n;x.pai;x=x.pai)l.unshift(x);return l;}
+function mostra(){T.cores={};if(at.ult){T.cores[at.ult[0]]='#F6E05E';T.cores[at.ult[1]]='#F6E05E';}
+ T.setas=forc?forcantes(at.pos):[];$('leg').hidden=!forc;T.desenha(at.pos);
+ const L=at.pos.lances(),n=forc?T.setas.length:0,cor=at.pos.vez==='w'?'Brancas':'Pretas';
+ $('info').innerHTML=L.length?`Vez das <b>${cor}</b>: ${L.length} lances legais${forc?`, dos quais <b>${n}</b> são forçantes (${T.setas.filter(s=>s[2]==='#C0392B').length} xeques, ${T.setas.filter(s=>s[2]==='#F7821F').length} capturas, ${T.setas.filter(s=>s[2]==='#2457D6').length} ameaças). Comece calculando por eles.`:'.'}`:
+  (at.pos.emXeque()?`<b>Xeque-mate!</b> As ${cor} perderam.`:'<b>Afogamento:</b> empate.');
+ const desenha=(nd,prof)=>{if(!nd.filhos.length)return'';return'<ul>'+nd.filhos.map(f=>{const brancas=nd.pos.vez==='w',num=nd.pos.f;
+   return`<li><span class="no${f===at?' at':''}" data-id="${ids.push(f)-1}">${brancas?num+'.':num+'...'}${ptSAN(f.san)}</span>${desenha(f,prof+1)}</li>`;}).join('')+'</ul>';};
+ const ids=[];$('arv').innerHTML=raiz.filhos.length?desenha(raiz,0):'<p class="muted">Jogue um lance para começar a árvore.</p>';
+ document.querySelectorAll('.no').forEach(e=>e.onclick=()=>{at=ids[+e.dataset.id];mostra();});
+ $('fen').value=at.pos.fen();}
+$('volta').onclick=()=>{if(at.pai){at=at.pai;mostra();}};$('raiz').onclick=()=>{at=raiz;mostra();};
+$('gira').onclick=()=>{T.flip=!T.flip;T.desenha();};
+$('forc').onclick=()=>{forc=!forc;$('forc').textContent=forc?'Esconder forçantes':'Mostrar forçantes';mostra();};
+$('usa').onclick=()=>{try{const p=new Posicao($('fen').value);if(p.rei('w')<0||p.rei('b')<0)throw 0;comeca(p.fen());}catch(e){$('info').textContent='Não consegui ler essa FEN.';}};
+chips('pos',POS.map(p=>p[0]),0,i=>comeca(aposLances(POS[i][1]).fen()));
+comeca(qs.get('fen')?qs.get('fen').replace(/_/g,' '):aposLances(POS[0][1]).fen());
+</script>
+</body>
+</html>

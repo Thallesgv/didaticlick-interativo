@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reis, casas-chave e oposição · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/xadrez.js?v=1"></script>
+<style>.leg{font-size:13px;line-height:2}.leg span{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-2px}#pal button{font-size:18px;padding:6px 10px}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Xadrez na Escola · Nível 4</div><h1>Reis, casas-chave e oposição</h1></header>
+<main>
+<div class="card"><p class="muted" style="margin-top:0">Escolha o que colocar e toque na casa. Ou use <b>Jogar</b> para mover os reis e o peão alternando a vez. A página pinta as <b>casas-chave</b> do peão branco (amarelo), mostra a <b>oposição</b> e conta os lances de cada rei.</p>
+<div id="pre" class="row"></div>
+<div id="tab" style="margin:10px 0"></div>
+<div id="pal" class="row"></div>
+<div class="row" style="margin-top:6px"><button class="alt" id="vez">Trocar a vez</button><button class="alt" id="desf">Desfazer lance</button><label style="align-self:center"><input type="checkbox" id="quad"> mostrar o quadrado do peão</label></div>
+<p class="leg"><span style="background:#FACC15"></span>casa-chave<span style="background:#93C5FD"></span>quadrado do peão</p></div>
+<div class="card"><h2>O que a conta diz</h2><div id="txt"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const PRE=[['Oposição distante','4k3/8/8/8/8/8/4P3/4K3 w - - 0 1'],['Oposição direta','8/8/4k3/8/4K3/4P3/8/8 b - - 0 1'],['Rei na frente','8/4k3/8/4P3/4K3/8/8/8 w - - 0 1'],['Peão de torre','8/8/8/k7/8/P7/8/1K6 w - - 0 1'],['Regra do quadrado','8/8/8/8/1P6/8/k7/6K1 b - - 0 1']];
+const MODOS=[['Jogar','j'],['Rei branco','K'],['Rei preto','k'],['Peão branco','P'],['Apagar','x']];
+let modo='j',hist=[];const T=new Tabuleiro('tab',{toque:s=>toque(s)});
+const joga=moverComToque(T,m=>{hist.push(T.pos.fen());T.pos.joga(m);analisa();});
+function toque(s){if(modo==='j')return joga(s);const b=T.pos.b;hist.push(T.pos.fen());
+ if(modo==='x')b[s]=null;else{if(modo==='P'&&((s>>3)===0||(s>>3)===7))return;if(modo!=='P'){const o=b.indexOf(modo);if(o>=0)b[o]=null;}else{const o=b.indexOf('P');if(o>=0)b[o]=null;}b[s]=modo;}
+ analisa();}
+const dist=(a,b)=>Math.max(Math.abs((a&7)-(b&7)),Math.abs((a>>3)-(b>>3)));
+function chaves(p){const f=p&7,r=p>>3,K=[];const add=(ff,rr)=>{if(ff>=0&&ff<8&&rr>=0&&rr<8)K.push(rr*8+ff);};
+ if(f===0||f===7){const g=f===0?1:6;add(g,6);add(g,7);return K;}
+ if(r<=3){for(let d=-1;d<=1;d++)add(f+d,r+2);}else if(r<=5){for(let d=-1;d<=1;d++){add(f+d,r+1);add(f+d,r+2);}}else{add(f-1,r);add(f+1,r);for(let d=-1;d<=1;d++)add(f+d,r+1);}
+ return K;}
+function analisa(){const p=T.pos,b=p.b,C={},out=[];const P=b.indexOf('P'),K=b.indexOf('K'),k=b.indexOf('k');
+ if(P>=0){const ks=chaves(P);ks.forEach(s=>C[s]='#FACC15');
+  out.push(`<p><b>Casas-chave do peão de ${nome(P)}:</b> ${ks.map(nome).join(', ')}. Se o rei branco pisar numa delas, o peão coroa (com raras exceções).</p>`);
+  if(K>=0){const d=Math.min(...ks.map(s=>dist(K,s)));out.push(`<p>O rei branco está a <b>${d}</b> lance(s) da casa-chave mais perto${d===0?': já está numa delas!':'.'}</p>`);}
+  if(k>=0){const d=Math.min(...ks.map(s=>dist(k,s)));out.push(`<p>O rei preto está a <b>${d}</b> lance(s) de ocupar a casa-chave mais perto (ocupando-a, ele impede o rei branco de pisar ali).</p>`);}
+  if($('quad').checked){const r=P>>3,ini=r===1?2:r,lado=7-ini,f=P&7,dir=f<=3?1:-1;
+   for(let rr=ini;rr<=7;rr++)for(let i=0;i<=lado;i++){const ff=f+dir*i;if(ff>=0&&ff<8&&!C[rr*8+ff])C[rr*8+ff]='#93C5FD';}
+   const n=7-ini,promo=56+f,dentro=k>=0&&dist(k,promo)<=n-(p.vez==='w'?1:0);
+   out.push(`<p><b>Regra do quadrado:</b> o quadrado vai da casa ${nome(ini*8+f)} até a 8ª fileira (lado de ${lado+1} casas${r===1?'; o peão em 2ª conta da 3ª, por causa do lance duplo':''}). ${p.vez==='b'?'Como as Pretas jogam, o rei preto pega o peão se puder entrar no quadrado neste lance.':'Com as Brancas jogando, o rei preto precisa já estar dentro do quadrado.'} ${k>=0?(dentro?'O rei preto <b>alcança</b> o peão.':'O rei preto <b>não alcança</b> o peão.'):''}</p>`);}}
+ if(K>=0&&k>=0){const df=Math.abs((K&7)-(k&7)),dr=Math.abs((K>>3)-(k>>3));
+  const tipo=df===0&&dr%2===0?'vertical':dr===0&&df%2===0?'horizontal':df===dr&&df%2===0?'diagonal':'';
+  if(tipo){const entre=Math.max(df,dr)-1,quem=p.vez==='w'?'Pretas':'Brancas';
+   out.push(`<p class="msg ${quem==='Brancas'?'ok':'info'}"><b>Oposição ${tipo}${entre>1?' distante':''}:</b> os reis estão em linha com ${entre} casa(s) entre eles (número ímpar). Quem <b>não</b> tem a vez tem a oposição: as <b>${quem}</b>.</p>`);}
+  else out.push('<p class="muted">Os reis não estão em oposição agora. Toque em "Trocar a vez" para ver de quem seria.</p>');}
+ out.push(`<p class="muted">Vez das ${p.vez==='w'?'Brancas':'Pretas'}.</p>`);
+ T.cores=C;T.desenha(p);$('txt').innerHTML=out.join('');}
+chips('pal',MODOS.map(m=>m[0]),0,i=>{modo=MODOS[i][1];T.sel=-1;T.alvos=[];T.desenha();});
+$('vez').onclick=()=>{T.pos.vez=T.pos.vez==='w'?'b':'w';T.sel=-1;T.alvos=[];analisa();};
+$('desf').onclick=()=>{if(hist.length){T.pos=new Posicao(hist.pop());analisa();}};$('quad').onchange=analisa;
+chips('pre',PRE.map(p=>p[0]),0,i=>{T.pos=new Posicao(PRE[i][1]);hist=[];$('quad').checked=i===4;analisa();});T.pos=new Posicao(PRE[0][1]);analisa();
+</script>
+</body>
+</html>

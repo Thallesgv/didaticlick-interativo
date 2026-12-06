@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de controle e mobilidade · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/xadrez.js?v=1"></script>
+<style>.leg{font-size:13px;line-height:2}.leg span{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-2px}#pal button{font-size:18px;padding:6px 10px}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Xadrez na Escola · Nível 4</div><h1>Mapa de controle e mobilidade</h1></header>
+<main>
+<div class="card"><p class="muted" style="margin-top:0">Cada casa fica <b>azul</b> se as Brancas a controlam com mais peças e <b>laranja</b> se as Pretas controlam mais. O número em cima de cada peça é quantas casas ela alcança (sua mobilidade). Peças com 0, 1 ou 2 ficam com o número em vermelho: são as peças ruins.</p>
+<div id="pre" class="row"></div>
+<div id="tab" style="margin:10px 0"></div>
+<div id="pal" class="row"></div>
+<div class="row" style="margin-top:6px"><button class="alt" id="gira">Virar tabuleiro</button><label style="align-self:center"><input type="checkbox" id="mapa" checked> pintar o controle</label></div>
+<p class="leg"><span style="background:#3B82F6"></span>Brancas controlam mais<span style="background:#F7821F"></span>Pretas controlam mais</p></div>
+<div class="card"><h2>Resumo</h2><div id="txt"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const PRE=[['Karpov 1974 (antes de 24.Ba7)','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2 Nc6 d5 Nd8 a4 Rb8 axb5 axb5 b4 Nb7 Nf1 Bd7 Be3 Ra8 Qd2 Rfc8 Bd3 g6 Ng3 Bf8 Ra2 c4 Bb1 Qd8'],
+ ['Francesa: bispo ruim','e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 Bd7'],
+ ['Capablanca: torre na 7ª','d4 e6 Nf3 f5 c4 Nf6 Bg5 Be7 Nc3 O-O e3 b6 Bd3 Bb7 O-O Qe8 Qe2 Ne4 Bxe7 Nxc3 bxc3 Qxe7 a4 Bxf3 Qxf3 Nc6 Rfb1 Rae8 Qh3 Rf6 f4 Na5 Qf3 d6 Re1 Qd7 e4 fxe4 Qxe4 g6 g3 Kf8 Kg2 Rf7 h4 d5 cxd5 exd5 Qxe8+ Qxe8 Rxe8+ Kxe8 h5 Rf6 hxg6 hxg6 Rh1 Kf8 Rh7'],['Posição inicial','']];
+let T=new Tabuleiro('tab',{toque:s=>ed(s)}),ed;T.pos=new Posicao();ed=editorLivre('pal',T,analisa);
+function mob(p,s){const c=p.copia();c.vez=Posicao.cor(p.b[s]);c.ep=-1;return c.pseudo().filter(m=>m.de===s&&!m.roque).length;}
+function analisa(){const p=T.pos,C={},S={};let cw=0,cb=0;const ruins={w:[],b:[]},tot={w:0,b:0};
+ for(let s=0;s<64;s++){const a=p.atacantes(s,'w').length,b=p.atacantes(s,'b').length;if(a>b)cw++;if(b>a)cb++;
+  if($('mapa').checked&&a!==b)C[s]=a>b?(a-b>1?'#1D4ED8':'#60A5FA'):(b-a>1?'#C2410C':'#FDBA74');}
+ for(let s=0;s<64;s++){const x=p.b[s];if(!x||x.toLowerCase()==='k')continue;const n=mob(p,s),cor=Posicao.cor(x);tot[cor]+=n;
+  S[s]={txt:n,cor:n<=2?'#B91C1C':NAVY};if(n<=2&&x.toLowerCase()!=='p')ruins[cor].push(ptSAN(x.toUpperCase())+nome(s));}
+ T.cores=C;T.selos=S;T.desenha(p);
+ $('txt').innerHTML=`<p><b>Casas controladas:</b> Brancas dominam ${cw}, Pretas dominam ${cb}.</p><p><b>Mobilidade total</b> (soma das casas que as peças alcançam, sem contar o rei): Brancas ${tot.w}, Pretas ${tot.b}.</p>
+ <p><b>Peças ruins</b> (peças, não peões, com 2 casas ou menos): Brancas ${ruins.w.join(', ')||'nenhuma'}; Pretas ${ruins.b.join(', ')||'nenhuma'}.</p>
+ <p class="muted">Na partida de Karpov, compare a mobilidade das torres pretas antes e depois de 24.Ba7 (mova o bispo de e3 para a7 com o botão Mover).</p>`;}
+$('gira').onclick=()=>{T.flip=!T.flip;T.desenha();};$('mapa').onchange=analisa;
+chips('pre',PRE.map(p=>p[0]),0,i=>{T.pos=aposLances(PRE[i][1]);analisa();});T.pos=aposLances(PRE[0][1]);analisa();
+</script>
+</body>
+</html>
