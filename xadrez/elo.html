@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de rating · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>.leg{font-size:13px;line-height:2}.leg span{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-2px}#pal button{font-size:18px;padding:6px 10px}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Xadrez na Escola · Nível 4</div><h1>Calculadora de rating</h1></header>
+<main>
+<div class="card"><p class="muted" style="margin-top:0">Mexa nos ratings, no K e no resultado. A curva mostra a pontuação esperada para cada diferença de rating; o ponto laranja é a sua partida. A conta aparece embaixo, passo a passo.</p>
+<div class="duas" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><label class="l" for="ra">Seu rating (Ra): <b id="vra"></b></label><input type="range" id="ra" min="800" max="2800" step="10" value="1500" style="width:100%"></div>
+<div><label class="l" for="rb">Rating do adversário (Rb): <b id="vrb"></b></label><input type="range" id="rb" min="800" max="2800" step="10" value="1700" style="width:100%"></div>
+<div><label class="l" for="k">Fator K: <b id="vk"></b></label><input type="range" id="k" min="10" max="40" step="5" value="40" style="width:100%"></div>
+<div><label class="l">Resultado</label><div id="res" class="row"></div></div></div>
+<label style="display:block;margin-top:8px"><input type="checkbox" id="cap" checked> regra FIDE: diferença acima de 400 conta como 400 (ratings abaixo de 2650)</label>
+<div id="graf" style="margin-top:10px"></div></div>
+<div class="card"><h2>A conta, passo a passo</h2><div id="conta"></div></div>
+<div class="card"><h2>Quais K a FIDE usa?</h2><p style="margin:0">K = 40 para quem é novo na lista (até 30 partidas) e para todos até o fim do ano em que fazem 18 anos, com rating abaixo de 2300. K = 20 com rating abaixo de 2400. K = 10 depois que o rating chegou a 2400. Fonte: <a href="https://handbook.fide.com/chapter/B022024" target="_blank" rel="noopener">regulamento de rating da FIDE</a>.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=id=>document.getElementById(id);const f=(v,n=2)=>v.toFixed(n).replace('.',',');
+let S=0;const RES=[['Derrota (0)',0],['Empate (½)',0.5],['Vitória (1)',1]];
+function chips(id,it,ini,cb){const el=$(id);it.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.className=i===ini?'':'alt';b.style.margin='0 6px 6px 0';b.onclick=()=>{[...el.children].forEach(x=>x.className='alt');b.className='';cb(i);};el.appendChild(b);});}
+function E(d){return 1/(1+Math.pow(10,d/400));}
+function calc(){const ra=+$('ra').value,rb=+$('rb').value,K=+$('k').value;$('vra').textContent=ra;$('vrb').textContent=rb;$('vk').textContent=K;
+ let d=rb-ra;const lim=$('cap').checked&&Math.max(ra,rb)<2650&&Math.abs(d)>400;if(lim)d=Math.sign(d)*400;
+ const pot=Math.pow(10,d/400),e=1/(1+pot),dv=K*(S-e);
+ // gráfico
+ const W=600,H=260,X=v=>40+(v+800)/1600*(W-60),Y=v=>H-30-v*(H-50);let pts='';for(let v=-800;v<=800;v+=10)pts+=`${X(v)},${Y(E(v))} `;
+ let g=`<line x1="40" y1="${Y(0)}" x2="${W-20}" y2="${Y(0)}" stroke="#CBD5E1"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(1)}" stroke="#CBD5E1"/>`;
+ for(const v of [-800,-400,0,400,800])g+=`<text x="${X(v)}" y="${H-12}" font-size="11" text-anchor="middle" fill="#6B7280">${v}</text>`;
+ for(const v of [0,0.5,1])g+=`<text x="34" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#6B7280">${f(v,1)}</text>`;
+ g+=`<polyline points="${pts}" fill="none" stroke="#0E2354" stroke-width="3"/><line x1="${X(d)}" y1="${Y(0)}" x2="${X(d)}" y2="${Y(e)}" stroke="#F7821F" stroke-dasharray="4 4"/>`+
+  `<circle cx="${X(d)}" cy="${Y(e)}" r="8" fill="#F7821F"/><text x="${X(d)+12}" y="${Y(e)-10}" font-size="13" font-weight="700" fill="#0E2354">E = ${f(e)}</text>`+
+  `<rect x="${X(d)-5}" y="${Y(Math.max(e,S))}" width="10" height="${Math.abs(Y(e)-Y(S))}" fill="${dv>=0?'#22C55E':'#DC2626'}" opacity=".5"/>`+
+  `<text x="${W/2}" y="${H-0}" font-size="11" text-anchor="middle" fill="#6B7280">diferença Rb − Ra</text>`;
+ $('graf').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%">${g}</svg>`;
+ $('conta').innerHTML=`<div class="step"><span class="why">1. Diferença: Rb − Ra = ${rb} − ${ra} = <b>${rb-ra}</b>${lim?` → pela regra dos 400 pontos, conta como <b>${d}</b>`:''}.</span></div>
+ <div class="step"><span class="why">2. Divida por 400: ${d} ÷ 400 = <b>${f(d/400,3)}</b>.</span></div>
+ <div class="step"><span class="why">3. 10 elevado a esse número: 10<sup>${f(d/400,3)}</sup> ≈ <b>${f(pot,3)}</b>.</span></div>
+ <div class="step"><span class="why">4. Some 1 e inverta: E = 1 ÷ (1 + ${f(pot,3)}) = 1 ÷ ${f(1+pot,3)} ≈ <b>${f(e)}</b>.</span></div>
+ <div class="step"><span class="why">5. Variação: K × (resultado − E) = ${K} × (${f(S,1)} − ${f(e)}) = ${K} × ${f(S-e)} ≈ <b style="color:${dv>=0?'#15803D':'#B91C1C'}">${dv>=0?'+':''}${f(dv,1)}</b> pontos.</span></div>
+ <p class="msg info">Seu novo rating ficaria perto de <b>${Math.round(ra+dv)}</b>. Repare: ganhar de alguém mais forte rende muito; perder dele custa pouco.</p>`;}
+['ra','rb','k','cap'].forEach(i=>$(i).oninput=$(i).onchange=calc);chips('res',RES.map(r=>r[0]),2,i=>{S=RES[i][1];calc();});S=1;calc();
+</script>
+</body>
+</html>

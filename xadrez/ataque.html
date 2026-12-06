@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zona do rei · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/xadrez.js?v=1"></script>
+<style>.leg{font-size:13px;line-height:2}.leg span{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-2px}#pal button{font-size:18px;padding:6px 10px}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Xadrez na Escola · Nível 4</div><h1>Zona do rei</h1></header>
+<main>
+<div class="card"><p class="muted" style="margin-top:0">Cada casa em volta dos reis mostra <b>atacantes : defensores</b>. Vermelho: o atacante tem mais peças ali. Laranja: empate de forças. Verde: a defesa está ganhando. Use a paleta para mexer em qualquer peça.</p>
+<div id="pre" class="row"></div>
+<div id="tab" style="margin:10px 0"></div>
+<div id="pal" class="row"></div>
+<div class="row" style="margin-top:6px"><button class="alt" id="gira">Virar tabuleiro</button><label style="align-self:center"><input type="checkbox" id="dois" checked> mostrar a zona dos dois reis</label></div>
+<p class="leg"><span style="background:#DC2626"></span>atacante ganhando<span style="background:#F59E0B"></span>igual<span style="background:#22C55E"></span>defesa ganhando</p></div>
+<div class="card"><h2>Resumo</h2><div id="txt"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const PRE=[['Lasker 1889 (antes de 15.Bxh7+)','f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nc3 Bb7 Nf3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5'],
+ ['Lasker depois de 18...Rh7','f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nc3 Bb7 Nf3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5 Bxh7+ Kxh7 Qxh5+ Kg8 Bxg7 Kxg7 Qg4+ Kh7'],
+ ['Dragão Iugoslavo','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O'],['Posição inicial','']];
+let T=new Tabuleiro('tab',{toque:s=>ed(s)}),ed;
+T.pos=new Posicao();ed=editorLivre('pal',T,analisa);
+function zona(k){const f=k&7,r=k>>3,z=[];for(let df=-1;df<=1;df++)for(let dr=-1;dr<=1;dr++){const ff=f+df,rr=r+dr;if(ff>=0&&ff<8&&rr>=0&&rr<8)z.push(rr*8+ff);}return z;}
+function analisa(){const p=T.pos,C={},S={},out=[];
+ for(const cor of ['w','b']){const k=p.rei(cor);if(k<0){out.push(`<p>Falta o rei ${cor==='w'?'branco':'preto'}.</p>`);continue;}
+  if(!$('dois').checked&&cor!==(p.vez==='w'?'b':'w'))continue;
+  const el=cor==='w'?'b':'w',atk=new Set(),def=new Set();let quente=0;
+  for(const s of zona(k)){const a=p.atacantes(s,el),d=p.atacantes(s,cor).filter(x=>x!==k);
+   a.forEach(x=>atk.add(x));d.forEach(x=>def.add(x));
+   if(!a.length&&!d.length)continue;C[s]=a.length>d.length?'#DC2626':a.length===d.length?(a.length?'#F59E0B':null):'#22C55E';if(!C[s])delete C[s];
+   if(a.length>d.length)quente++;S[s]={txt:a.length+':'+d.length,cor:a.length>d.length?'#B91C1C':NAVY};}
+  const nomeP=x=>ptSAN(p.b[x].toUpperCase().replace('P','')||'')+nome(x);
+  out.push(`<p><b>Rei ${cor==='w'?'branco':'preto'} em ${nome(k)}:</b> ${atk.size} peça(s) adversária(s) atacam a zona (${[...atk].map(nomeP).join(', ')||'nenhuma'}); ${def.size} peça(s) defendem (${[...def].map(nomeP).join(', ')||'nenhuma'}). Casas onde o atacante está ganhando: <b>${quente}</b>.</p>`);}
+ T.cores=C;T.selos=S;T.desenha(p);$('txt').innerHTML=out.join('')+'<p class="muted">Dica: quando 3 ou mais peças atacam a zona do rei e a defesa tem menos, procure um sacrifício que abra o roque. Mas confira na árvore de variantes!</p>';}
+$('gira').onclick=()=>{T.flip=!T.flip;T.desenha();};$('dois').onchange=analisa;
+chips('pre',PRE.map(p=>p[0]),0,i=>{T.pos=aposLances(PRE[i][1]);analisa();});T.pos=aposLances(PRE[0][1]);analisa();
+</script>
+</body>
+</html>

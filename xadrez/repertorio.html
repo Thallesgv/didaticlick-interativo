@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorador do repertório · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/xadrez.js?v=1"></script>
+<style>.ls span{cursor:pointer;padding:1px 3px;border-radius:5px}.ls span.at{background:#F7821F;color:#fff}</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Xadrez na Escola · Nível 4</div><h1>Explorador do repertório</h1></header>
+<main>
+<div class="card"><p class="muted" style="margin-top:0">Escolha a abertura e avance lance a lance. Cada lance importante tem um comentário; no fim aparece o plano. Os peões que formam a estrutura ficam destacados.</p>
+<div id="ab" class="row"></div>
+<div id="tab" style="margin:10px 0"></div>
+<div class="row" style="justify-content:center"><button class="alt" id="ini">⏮</button><button class="alt" id="ant">◀ Anterior</button><button id="prox">Próximo ▶</button><button class="alt" id="fim">⏭</button><button class="alt" id="gira">Virar</button></div>
+<div class="msg info" id="com"></div></div>
+<div class="card"><h2 id="tit"></h2><p class="ls" id="ls"></p><div id="plano"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const AB=[
+ {n:'Italiana lenta',lado:'w',l:'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7 h3',
+  c:{1:'1.e4: centro e linhas abertas para a dama e o bispo.',5:'3.Bc4: o bispo mira f7, o ponto mais fraco das Pretas.',7:'4.c3: prepara d4 no futuro.',9:'5.d3: a versão lenta. O centro fica firme e a partida vira de manobras.',13:'7.Te1: a torre apoia e4 e prepara Cbd2–f1.',16:'8...Ba7: o bispo se esconde do lance d4 (que o atacaria com d4–d5 ou b4).',17:'9.h3: impede ...Bg4, que cravaria o cavalo de f3.'},
+  p:'<b>Plano das Brancas:</b> Cbd2, Cf1 e Cg3 (rumo a f5); depois preparar <b>d4</b>. <b>Plano das Pretas:</b> ...Be6 para trocar o bispo de b3 e, no momento certo, a ruptura <b>...d5</b>.'},
+ {n:'Caro-Kann Clássica',lado:'b',l:'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6',
+  c:{2:'1...c6: prepara ...d5 com o peão de c6 protegendo.',4:'2...d5: o centro é disputado.',6:'3...dxe4: as Pretas trocam no centro.',8:'4...Bf5: o bispo das casas claras sai ANTES de ...e6. É a vantagem sobre a Francesa.',11:'6.h4: as Brancas ameaçam h5 e prender o bispo.',14:'7...Cd7: impede Ce5, que atacaria o bispo de g6.',18:'9...Bxd3: trocar o bispo resolve o problema.',20:'10...e6: estrutura c6–e6 sem fraquezas.'},
+  p:'<b>Plano das Pretas:</b> ...Cgf6, ...Be7 (ou ...Dc7), roque e a ruptura <b>...c5</b>. Se as Brancas ficarem com um peão isolado em d4, bloquear em d5 e trocar peças (Módulo 2). <b>Plano das Brancas:</b> espaço com h5, Bd2, De2 e roque grande.'},
+ {n:'Caro-Kann Avanço',lado:'b',l:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5',
+  c:{5:'3.e5: as Brancas fecham o centro e ganham espaço.',6:'3...Bf5: outra vez o bispo sai antes de ...e6.',8:'4...e6: agora a cadeia branca d4–e5 está formada.',10:'5...c5: ataque à BASE da cadeia (d4), como ensinou Nimzowitsch.'},
+  p:'Cadeia de peões d4–e5. <b>Pretas:</b> ...Cc6, ...Db6 e ...cxd4 contra a base. <b>Brancas:</b> espaço na ala do rei e c3 para segurar d4.'},
+ {n:'GDR Tartakower',lado:'b',l:'d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6',
+  c:{4:'2...e6: o Gambito da Dama Recusado. O peão de d5 fica firme.',8:'4...Be7: tira a cravada do cavalo de f6.',10:'5...O-O: rei seguro primeiro.',12:'6...h6: pergunta ao bispo onde ele quer ficar.',14:'7...b6: a Variante Tartakower. Prepara ...Bb7 e a ruptura ...c5.'},
+  p:'<b>Pretas:</b> ...Bb7, ...Cbd7 e <b>...c5</b>. Depois de trocas no centro podem nascer os <b>peões pendentes</b> c5 e d5, como na 6ª partida de Fischer x Spassky. <b>Brancas:</b> pressão em d5 e na coluna c.'},
+ {n:'GDR Troca (Carlsbad)',lado:'w',l:'d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1',
+  c:{7:'4.cxd5: a troca que cria a estrutura Carlsbad.',8:'4...exd5: Pretas com a7, b7, c6, d5; Brancas com a2, b2, d4, e3.',15:'8.Dc2: dama e bispo de d3 miram h7.',21:'11.Tab1: começa o ataque de minoria. Próximos lances: b4 e b5.'},
+  p:'<b>Ataque de minoria:</b> b4 e b5 para criar uma fraqueza em c6 (peão atrasado) ou d5 (peão isolado). <b>Pretas:</b> jogo na ala do rei com ...Ce4, ...f5 ou peças contra o roque.'}];
+let A=0,k=0,flip=false;const T=new Tabuleiro('tab',{toque:()=>prox()});
+function pos(){return aposLances(AB[A].l.split(' ').slice(0,k).join(' '));}
+function mostra(){const a=AB[A],L=a.l.split(' '),p=pos();T.flip=a.lado==='b'?!flip:flip;
+ T.cores={};for(let s=0;s<64;s++)if(p.b[s]==='P'||p.b[s]==='p')T.cores[s]='#FDE68A';
+ if(k){const q=aposLances(L.slice(0,k-1).join(' '));const m=q.porSAN(L[k-1]);T.cores[m.de]=T.cores[m.para]='#F7821F';}
+ T.desenha(p);
+ $('com').innerHTML=k===0?`Posição inicial. Você joga com as <b>${a.lado==='w'?'Brancas':'Pretas'}</b>. Toque em Próximo (ou no tabuleiro).`:(a.c[k]||`${Math.ceil(k/2)}${k%2?'.':'...'}${ptSAN(L[k-1])}`);
+ $('tit').textContent=a.n;
+ $('ls').innerHTML=L.map((s,i)=>(i%2===0?`${i/2+1}.`:'')+`<span data-i="${i+1}" class="${i+1===k?'at':''}">${ptSAN(s)}</span>`).join(' ');
+ document.querySelectorAll('#ls span').forEach(e=>e.onclick=()=>{k=+e.dataset.i;mostra();});
+ $('plano').innerHTML=k===L.length?`<p class="msg ok">${a.p}</p>`:'<p class="muted">O plano aparece quando você chegar ao último lance.</p>';
+ $('prox').disabled=$('fim').disabled=k===L.length;$('ant').disabled=$('ini').disabled=k===0;}
+function prox(){if(k<AB[A].l.split(' ').length){k++;mostra();}}
+$('prox').onclick=prox;$('ant').onclick=()=>{if(k){k--;mostra();}};$('ini').onclick=()=>{k=0;mostra();};$('fim').onclick=()=>{k=AB[A].l.split(' ').length;mostra();};
+$('gira').onclick=()=>{flip=!flip;mostra();};
+chips('ab',AB.map(a=>a.n),0,i=>{A=i;k=0;mostra();});mostra();
+</script>
+</body>
+</html>
