@@ -38,7 +38,7 @@ table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
 </head>
 <body>
 <header><div class="brand">Didati<b>Click</b> · Cálculo</div><h1>Zoom até a curva virar reta</h1></header>
-<main><div class="card"><p class="muted" style="margin-top:0">Escolha a curva e aproxime o zoom em volta do ponto marcado. Curvas lisas viram retas; o bico de |x| nunca vira.</p><div class="chips" id="fn" style="margin:6px 0"><button data-v="q">y = x²</button><button data-v="c">y = x³ − x</button><button data-v="s">y = sen x</button><button data-v="m">y = |x|</button></div><div class="fig" id="fig"></div><div class="sl" id="z"><b>zoom</b><input type="range"><span></span></div><div class="res" id="rs"></div><div class="nota" id="nt"></div></div>
+<main><div class="card"><p class="muted" style="margin-top:0">Escolha a curva, arraste o ponto ao longo dela e aproxime o zoom em volta dele. Curvas lisas viram retas em qualquer ponto; o bico de |x| em x = 0 nunca vira.</p><div class="chips" id="fn" style="margin:6px 0"><button data-v="q">y = x²</button><button data-v="c">y = x³ − x</button><button data-v="s">y = sen x</button><button data-v="m">y = |x|</button></div><div class="fig" id="fig"></div><div class="sl" id="p"><b>ponto x</b><input type="range"><span></span></div><div class="sl" id="z"><b>zoom</b><input type="range"><span></span></div><div class="res" id="rs"></div><div class="nota" id="nt"></div></div>
 <div class="card"><a href="../apostila.html?id=calculo">Todos os interativos da apostila</a></div></main>
 <footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
 <script>
@@ -64,13 +64,15 @@ function chart(P,cor,xl,yl){if(P.length<2)return '';const W=300,H=220,L=44,B=34,
 function chips(id,cb){const bs=document.querySelectorAll('#'+id+' button');bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.classList.toggle('on',x==b));cb(b.dataset.v);});bs[0].classList.add('on');}
 
 
-const F={q:[x=>x*x,1],c:[x=>x*x*x-x,0.5],s:[x=>Math.sin(x),1],m:[x=>Math.abs(x),0]};let k='q',z=0;
-function pinta(){const [f,a]=F[k],r=2/Math.pow(2,z),ya=f(a),m=(f(a+1e-6)-f(a-1e-6))/2e-6;
+const F={q:[x=>x*x,1],c:[x=>x*x*x-x,0.5],s:[x=>Math.sin(x),1],m:[x=>Math.abs(x),0]};let k='q',z=0,a=1;
+function pinta(){const f=F[k][0],r=2/Math.pow(2,z),ya=f(a),bico=k=='m'&&Math.abs(a)<1e-9,m=(f(a+1e-6)-f(a-1e-6))/2e-6;
  $('fig').innerHTML=PL({x0:a-r,x1:a+r,y0:ya-r,y1:ya+r,w:300,h:300,passo:r/2,rot:r,fns:[{f}],
-  extra:(sx,sy)=>k=='m'?'':seg(sx,sy,a-r,ya-r*m,a+r,ya+r*m,'#F7821F',1.6,'6 4'),pts:[{x:a,y:ya,cor:'#0E2354'}]});
- $('rs').innerHTML=cel('janela',f4(2*r)+' × '+f4(2*r))+cel('ponto','('+f2(a)+'; '+f2(ya)+')')+cel('inclinação',k=='m'?'não existe':f3(m),1);
- $('nt').innerHTML=k=='m'?'Por mais zoom que você dê, o gráfico continua um “V”: inclinação −1 de um lado e +1 do outro. Não há tangente em x = 0.':(z>=5?'A curva azul e a reta laranja já quase não se separam: perto o bastante, a curva é uma reta.':'Aumente o zoom.');}
-chips('fn',v=>{k=v;pinta();});D.sl('z',0,10,1,0,v=>{z=v;pinta();},v=>Math.pow(2,v)+'×');pinta();
+  extra:(sx,sy)=>bico?'':seg(sx,sy,a-r,ya-r*m,a+r,ya+r*m,'#F7821F',1.6,'6 4'),pts:[{x:a,y:ya,cor:'#0E2354'}]});
+ $('rs').innerHTML=cel('janela',f4(2*r)+' × '+f4(2*r))+cel('ponto','('+f2(a)+'; '+f2(ya)+')')+cel('inclinação',bico?'não existe':f3(m),1);
+ $('nt').innerHTML=bico?'Por mais zoom que você dê, o gráfico continua um “V”: inclinação −1 de um lado e +1 do outro. Não há tangente em x = 0. Desloque o ponto para fora do zero e compare.':
+  (k=='m'?'Longe do zero, |x| já é uma reta. Volte o ponto para x = 0 e veja o bico.':(z>=5?'A curva azul e a reta laranja já quase não se separam: perto o bastante, a curva é uma reta. Desloque o ponto: a inclinação muda, mas a curva vira reta em todo lugar.':'Aumente o zoom.'));}
+const P=D.sl('p',-2,2,0.05,a,v=>{a=Math.round(v*100)/100;pinta();},v=>f2(v));
+chips('fn',v=>{k=v;a=F[k][1];P.set(a);pinta();});D.sl('z',0,10,1,0,v=>{z=v;pinta();},v=>Math.pow(2,v)+'×');pinta();
 
 </script>
 </body>
