@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A secante e a taxa média · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto;touch-action:manipulation}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:8px 4px;display:flex;align-items:center;justify-content:center;overflow-x:auto;margin:8px 0}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.dq{font-size:17px;font-weight:600;color:var(--navy);line-height:1.6;margin:4px 0 6px}
+.dq .k,.k{color:var(--orange)}
+.lv{display:inline-block;background:var(--orange);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;margin-bottom:4px;letter-spacing:.3px}
+input.n{font-family:inherit;font-size:18px;padding:6px 8px;border:2px solid #D7DEEA;border-radius:10px;text-align:center}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0;font-size:16px;color:var(--navy);font-weight:500}
+.sl{display:grid;grid-template-columns:auto 1fr 64px;align-items:center;gap:8px;margin:8px 0}
+.sl b{color:var(--navy);font-size:14px}.sl span{font-weight:700;color:var(--orange);text-align:right}
+.sl input{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:#fff;color:var(--navy);border:2px solid #D7DEEA;min-width:46px;padding:8px 10px}
+.chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chips button.okk{background:#DCFCE7;border-color:var(--ok);color:var(--ok)}
+.chips button.bad{background:#FEE2E2;border-color:var(--bad);color:var(--bad)}
+.hide{display:none!important}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+table.t th{background:var(--navy);color:#fff;padding:6px;font-weight:600}
+table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin:8px 0}
+.res div{background:#F5F7FB;border-radius:10px;padding:6px;text-align:center;font-size:13px;color:#6B7280}
+.res div b{display:block;font-size:18px;color:var(--navy)}
+.res div.hl b{color:var(--orange)}
+.nota{background:#FFF7EF;border-left:5px solid var(--orange);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:8px}
+.fig svg{max-width:100%;height:auto}
+.duo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+</style>
+<script src="../assets/desafio.js"></script>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Cálculo</div><h1>A secante e a taxa média</h1></header>
+<main><div class="card"><p class="muted" style="margin-top:0">Escolha a função e mova a e b. A inclinação da secante é a taxa média Δy/Δx entre os dois pontos.</p><div class="chips" id="fn" style="margin:6px 0"><button data-v="af">y = 2x + 1</button><button data-v="q">y = x²/2</button><button data-v="c">y = x³/4</button><button data-v="r">y = √x · 3</button></div><div class="fig" id="fig"></div><div class="sl" id="a"><b>a</b><input type="range"><span></span></div><div class="sl" id="b"><b>b</b><input type="range"><span></span></div><div class="res" id="rs"></div><div class="nota" id="nt"></div></div>
+<div class="card"><a href="../apostila.html?id=calculo">Todos os interativos da apostila</a></div></main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+
+const f2=v=>fmt(Math.round(v*100)/100), f3=v=>fmt(Math.round(v*1000)/1000), f4=v=>fmt(Math.round(v*10000)/10000);
+const cel=(r,v,hl)=>`<div${hl?' class="hl"':''}>${r}<b>${v}</b></div>`;
+let _cp=0;const PL=o=>{_cp++;return D.plano(o).replace(/id="cp"/,`id="cp${_cp}"`).replace(/url\(#cp\)/,`url(#cp${_cp})`);};
+const seg=(sx,sy,x1,y1,x2,y2,c,w,da)=>`<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="${c||'#F7821F'}" stroke-width="${w||2.5}"${da?` stroke-dasharray="${da}"`:''}/>`;
+const ret=(sx,sy,x1,x2,y,fill,st)=>{const a=Math.min(sy(0),sy(y)),h=Math.abs(sy(0)-sy(y));return `<rect x="${sx(x1)}" y="${a}" width="${sx(x2)-sx(x1)}" height="${h}" fill="${fill||'#FDE3CC'}" stroke="${st||'#F7821F'}" stroke-width="1"/>`;};
+const reg=(sx,sy,f,a,b,fill)=>{let d=`M${sx(a)},${sy(0)}`;for(let i=0;i<=80;i++){const x=a+(b-a)*i/80;d+=`L${sx(x)},${sy(f(x))}`;}return `<path d="${d}L${sx(b)},${sy(0)}Z" fill="${fill||'#DBEAFE'}"/>`;};
+const tg=(sx,sy,f,df,a,L,c)=>seg(sx,sy,a-L,f(a)-L*df(a),a+L,f(a)+L*df(a),c||'#F7821F',2.5);
+function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r||1))),m=r/p;return (m<=1.5?1:m<=3?2:m<=7?5:10)*p;}
+function chart(P,cor,xl,yl){if(P.length<2)return '';const W=300,H=220,L=44,B=34,T=14,Rr=10,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+ let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(0,...ys);if(x1==x0)x1=x0+1;if(y1==y0)y1=y0+1;
+ const sx_=nice((x1-x0)/5),sy_=nice((y1-y0)/5);x0=Math.floor(x0/sx_)*sx_;x1=Math.ceil(x1/sx_)*sx_;y0=Math.floor(y0/sy_)*sy_;y1=Math.ceil(y1/sy_)*sy_;
+ const X=x=>L+(x-x0)/(x1-x0)*(W-L-Rr),Y=y=>H-B-(y-y0)/(y1-y0)*(H-B-T);let g='';
+ for(let x=x0;x<=x1+1e-9;x+=sx_)g+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${H-B}" stroke="#EEF2F7"/><text x="${X(x)}" y="${H-B+14}" text-anchor="middle" font-size="10" font-family="Poppins" fill="#6B7280">${fmt(Math.round(x*1e6)/1e6)}</text>`;
+ for(let y=y0;y<=y1+1e-9;y+=sy_)g+=`<line x1="${L}" y1="${Y(y)}" x2="${W-Rr}" y2="${Y(y)}" stroke="${Math.abs(y)<1e-9?'#9CA3AF':'#EEF2F7'}"/><text x="${L-4}" y="${Y(y)+3}" text-anchor="end" font-size="10" font-family="Poppins" fill="#6B7280">${fmt(Math.round(y*1e6)/1e6)}</text>`;
+ g+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#0E2354" stroke-width="1.5"/><line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="#0E2354" stroke-width="1.5"/>`;
+ g+=`<text x="${W-Rr}" y="${H-4}" text-anchor="end" font-size="11" font-weight="600" font-family="Poppins" fill="#0E2354">${xl}</text>`;
+ g+=`<path d="${P.map((p,i)=>(i?'L':'M')+X(p[0])+','+Y(p[1])).join('')}" fill="none" stroke="${cor}" stroke-width="2.4"/>`+P.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${cor}"/>`).join('');
+ return `<div><b style="font-size:13px">${yl}</b><br><svg viewBox="0 0 ${W} ${H}" width="${W}">${g}</svg></div>`;}
+function chips(id,cb){const bs=document.querySelectorAll('#'+id+' button');bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.classList.toggle('on',x==b));cb(b.dataset.v);});bs[0].classList.add('on');}
+
+
+const F={af:x=>2*x+1,q:x=>x*x/2,c:x=>x*x*x/4,r:x=>3*Math.sqrt(Math.max(x,0))};let k='af',a=1,b=3;
+function pinta(){const f=F[k];if(Math.abs(b-a)<1e-9){$('nt').innerHTML='a e b iguais: não há trecho (Δx = 0). Mova um deles.';$('rs').innerHTML='';$('fig').innerHTML=PL({x0:-0.5,x1:5,y0:-1,y1:14,w:340,h:280,passo:1,passoY:2,rot:1,rotY:2,fns:[{f}]});return;}
+ const m=(f(b)-f(a))/(b-a);
+ $('fig').innerHTML=PL({x0:-0.5,x1:5,y0:-1,y1:14,w:340,h:280,passo:1,passoY:2,rot:1,rotY:2,fns:[{f}],
+  extra:(sx,sy)=>seg(sx,sy,a-1,f(a)-m,b+1,f(b)+m,'#F7821F',2.6)+seg(sx,sy,a,f(a),b,f(a),'#15803D',2,'5 3')+seg(sx,sy,b,f(a),b,f(b),'#7C3AED',2,'5 3'),
+  pts:[{x:a,y:f(a),rot:'A'},{x:b,y:f(b),rot:'B'}]});
+ $('rs').innerHTML=cel('Δx = b − a',f2(b-a))+cel('Δy',f2(f(b)-f(a)))+cel('taxa média',isFinite(m)?f3(m):'—',1);
+ if(b!=a)$('nt').innerHTML=k=='af'?'Na função afim a taxa média é sempre 2, em qualquer trecho: o gráfico é uma reta.':'Mude o trecho: a taxa média muda, porque a curva entorta.';}
+chips('fn',v=>{k=v;pinta();});D.sl('a',0,4.5,0.1,1,v=>{a=v;pinta();},f2);D.sl('b',0,4.5,0.1,3,v=>{b=v;pinta();},f2);pinta();
+
+</script>
+</body>
+</html>
