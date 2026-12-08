@@ -35,6 +35,7 @@ troca('footer{', '.ferr{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;bor
       '.mini{min-height:30px;padding:0 9px;font-size:12.5px;border-width:1.5px}.rap{display:flex;gap:5px;flex-wrap:wrap;flex-basis:100%}\n'
       '#med{padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px;min-height:42px;background:#fff}#med b{color:var(--nav)}\n'
       '#avisos{display:none;padding:8px 12px;background:#fdecea;color:#8e1b1b;font-size:13.5px;font-weight:600;border-top:1px solid #f5c2bd}#avisos.on{display:block}\n'
+      '.resn{display:flex;align-items:center;gap:6px;margin-top:4px}.resn input{width:90px;font:600 15px Poppins,sans-serif;min-height:36px;border-radius:9px;border:1.5px solid var(--nav);color:var(--nav);padding:0 8px;text-align:right}.resn span{font-weight:600;color:var(--nav)}\n'
       '.desl select{font:600 14px Poppins,sans-serif;min-height:38px;border-radius:9px;border:1.5px solid var(--nav);color:var(--nav);background:#fff;padding:0 8px}\n'
       'footer{')
 corta('  <section class="painel placa">', '</main>', '''  <section class="painel placa">
