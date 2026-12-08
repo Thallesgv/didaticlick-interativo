@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A régua do critério · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+input[type=text],input[type=number],textarea,select{font-family:inherit;font-size:16px;border:2px solid #D7DEEA;border-radius:10px;padding:8px 10px;width:100%;box-sizing:border-box}
+textarea{min-height:120px}
+.big{font-size:28px;font-weight:700;color:var(--navy);text-align:center;margin:8px 0;word-break:break-word}
+.tag{display:inline-block;background:var(--peach);color:var(--navy);border-radius:8px;padding:2px 8px;margin:2px;font-size:13px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border-bottom:1px solid #E5E7EB;padding:5px 6px;text-align:left}table.t th{background:var(--navy);color:#fff}
+.bar{height:14px;background:var(--orange);border-radius:4px}
+.sl{display:flex;align-items:center;gap:10px;margin:8px 0}.sl input{flex:1}
+.lbl{font-weight:600;color:var(--navy);font-size:14px;margin-top:8px;display:block}
+svg{max-width:100%;height:auto;touch-action:none}
+.out{font-size:15px;color:var(--navy);margin-top:8px}
+.out b{color:var(--orange)}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Matemática e Filosofia</div><h1 id="title">A régua do critério</h1></header>
+<main>
+<div class="card"><h2>Mova as réguas</h2><p class="muted">Cada ponto é um aluno de uma turma de 24. O círculo laranja é o conjunto "altura acima da régua"; o azul é "idade acima da régua". Mova as réguas e escolha <b>e</b> (interseção) ou <b>ou</b> (união): veja os alunos mudarem de lugar e o total mudar.</p>
+<label class="lbl">Altura: mais de <span id="vh"></span> m</label><div class="sl"><input type="range" id="h" min="140" max="185" value="160"></div>
+<label class="lbl">Idade: mais de <span id="vi"></span> anos</label><div class="sl"><input type="range" id="i" min="11" max="17" value="14"></div>
+<div class="row"><button id="e">e (os dois critérios)</button><button id="ou">ou (pelo menos um)</button><button id="nao">não (complementar da altura)</button><button class="alt" id="nova">Outra turma</button></div>
+<svg id="sv" viewBox="0 0 400 260" style="background:#FFF8F0;border-radius:10px;margin-top:8px"></svg><div class="msg info" id="out"></div></div>
+<div class="card"><h2>Lembre</h2><p>Um conjunto é <b>bem definido</b> quando o critério decide, sem dúvida, quem está dentro. "Alunos altos" não é; "alunos com mais de 1,60 m" é. Mudando a régua, as pessoas são as mesmas, mas o conjunto, e o número que sai dele, mudam.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);let op='e',A=[];
+function turma(){A=Array.from({length:24},(_,k)=>({h:140+Math.round(Math.random()*45),i:11+Math.floor(Math.random()*7),r:Math.random(),s:Math.random()}))}
+const CA={x:155,y:130,r:95},CB={x:245,y:130,r:95};
+const GR={};(function(){for(let x=18;x<=382;x+=19)for(let y=40;y<=248;y+=19){const dA=Math.hypot(x-CA.x,y-CA.y),dB=Math.hypot(x-CB.x,y-CB.y);if(Math.abs(dA-CA.r)<9||Math.abs(dB-CB.r)<9)continue;const k=(dA<CA.r?1:0)+'|'+(dB<CB.r?1:0);(GR[k]=GR[k]||[]).push([x,y])}
+ const cen={'1|0':[105,130],'0|1':[295,130],'1|1':[200,130],'0|0':[200,250]};for(const k in GR)GR[k].sort((p,q)=>Math.hypot(p[0]-cen[k][0],p[1]-cen[k][1])-Math.hypot(q[0]-cen[k][0],q[1]-cen[k][1]))})();
+function draw(){const H=+$('h').value,I=+$('i').value;$('vh').textContent=(H/100).toFixed(2).replace('.',',');$('vi').textContent=I;
+ ['e','ou','nao'].forEach(k=>$(k).className=op==k?'or':'alt');
+ let g=`<circle cx="${CA.x}" cy="${CA.y}" r="${CA.r}" fill="#F7821F" fill-opacity=".12" stroke="#F7821F" stroke-width="2"/><circle cx="${CB.x}" cy="${CB.y}" r="${CB.r}" fill="#2457D6" fill-opacity=".1" stroke="#2457D6" stroke-width="2"/>`;
+ g+=`<text x="70" y="24" font-size="12" fill="#C2410C" font-weight="700">mais de ${(H/100).toFixed(2).replace('.',',')} m</text><text x="330" y="24" font-size="12" fill="#2457D6" font-weight="700" text-anchor="end">mais de ${I} anos</text>`;
+ let n=0;const usado={};A.map((p,k)=>[p,k]).sort((u,v)=>u[0].r-v[0].r).forEach(([p])=>{const a=p.h>H,b=p.i>I,sel=op=='e'?a&&b:op=='ou'?a||b:!a;if(sel)n++;const key=(a?1:0)+'|'+(b?1:0);usado[key]=(usado[key]||0)+1;const[x,y]=GR[key][(usado[key]-1)%GR[key].length];
+  g+=`<circle cx="${x}" cy="${y}" r="7" fill="${sel?'#0E2354':'#fff'}" stroke="#0E2354" stroke-width="1.5" style="transition:all .4s"><title>${(p.h/100).toFixed(2)} m, ${p.i} anos</title></circle>`});
+ $('sv').innerHTML=g;$('out').innerHTML=(op=='e'?`Interseção: mais de ${(H/100).toFixed(2).replace('.',',')} m <b>e</b> mais de ${I} anos`:op=='ou'?`União: mais de ${(H/100).toFixed(2).replace('.',',')} m <b>ou</b> mais de ${I} anos`:`Complementar: <b>${(H/100).toFixed(2).replace('.',',')} m ou menos</b> (quem tem exatamente essa altura também entra)`)+` → <b>${n}</b> de 24 alunos (pontos escuros).`}
+for(const k of['e','ou','nao'])$(k).onclick=()=>{op=k;draw()};$('h').oninput=draw;$('i').oninput=draw;$('nova').onclick=()=>{turma();draw()};turma();draw();
+</script>
+
+</body>
+</html>
