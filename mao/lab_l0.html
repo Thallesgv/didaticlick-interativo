@@ -415,7 +415,7 @@ function mostraMedida(){const m=document.getElementById('med');m.innerHTML=selP?
   montaEntradas()}
 
 /* ---------- ferramentas ---------- */
-const FERR=[['mao','Mexer e medir'],['fio','Fio'],['led','LED'],['res','Resistor'],['bot','Botão'],['buz','Buzzer'],['pot','Potenciômetro'],['gir','Girar'],['apa','Apagar']];
+const FERR=[['mao','Mexer e medir'],['fio','Fio'],['led','LED'],['res','Resistor'],['bot','Botão'],['buz','Buzzer'],['pot','Potenciômetro'],['mov','Mover'],['gir','Girar'],['apa','Apagar']];
 function montaFerr(){const f=document.getElementById('ferr');f.innerHTML='';
   for(const [k,n] of FERR){const b=document.createElement('button');b.className='fe'+(ferr===k?' on':'');b.textContent=n;b.setAttribute('aria-pressed',ferr===k);b.onclick=()=>{ferr=k;sel1=null;montaFerr();montaEntradas();desenha()};f.appendChild(b)}
   const vt=document.createElement('button');vt.className='fe';vt.id='bVolta';vt.textContent='↶ Voltar';vt.title='Desfaz a última ação (Ctrl+Z)';vt.disabled=!hist.length;vt.onclick=voltar;f.insertBefore(vt,f.firstChild);
@@ -446,12 +446,28 @@ cv.addEventListener('pointerdown',ev=>{ev.preventDefault();const [x,y]=lpos(ev);
   if(ferr==='mao'){if(p&&p.t==='bot'){p.ap=1;segura=p;ent.btn.A=1;if(rodando)S.log.push({t:S.t,k:'btn',b:'A',v:1});recalcula()}selP=p;mostraMedida();desenha();return}
   if(rodando&&ferr!=='mao'){st('Pare o programa para mudar a montagem.');return}
   if(ferr==='fio'){if(!k)return;if(!sel1){if(ocupado(k)){st('Esse furo já está ocupado.');return}sel1=k;st('Agora toque no outro ponto do fio.')}else if(sel1===k)sel1=null;else{if(ocupado(k)){st('Esse furo já está ocupado.');return}const f=P_F(sel1,k,corFio);circ.push(f);sel1=null;selP=f;salvaCirc();recalcula();mostraMedida();st('Fio ligado.')}desenha();return}
+  if(ferr==='mov'){let pf=null,ip=-1,dm=8;for(const q of circ)if(q.t==='fio')q.a.forEach((k,i)=>{const [px,py]=ptXY(k);const d=Math.hypot(px-x,py-y);if(d<dm){dm=d;pf=q;ip=i}});
+    if(pf){arr={p:pf,i:ip,orig:pf.a.slice()};selP=pf;st('Arraste a ponta do fio até outro furo e solte.')}else if(p){arr={p,i:-1,orig:p.a.slice(),x0:x,y0:y};selP=p;st('Arraste a peça até outro lugar da protoboard e solte.')}
+    try{cv.setPointerCapture(ev.pointerId)}catch(e){}desenha();return}
   if(ferr==='apa'){if(p){circ=circ.filter(q=>q!==p);if(selP===p)selP=null;salvaCirc();recalcula();mostraMedida()}desenha();return}
   if(ferr==='gir'){if(p&&p.t!=='fio'){p.a.reverse();p.on=0;salvaCirc();recalcula();selP=p;mostraMedida()}desenha();return}
   if(k)coloca(ferr,k);desenha()});
-const solta=()=>{if(segura){segura.ap=0;segura=null;ent.btn.A=0;if(rodando)S.log.push({t:S.t,k:'btn',b:'A',v:0});recalcula();if(selP)mostraMedida();if(!rodando)desenha()}};
+let arr=null;
+const livre=(k,p)=>k[0]==='p'||!circ.some(q=>q!==p&&q.a.includes(k));
+function arrasta(x,y){if(!arr)return;const p=arr.p;
+  if(arr.i>=0){const k=pontoPerto(x,y);if(k&&k!==p.a[1-arr.i]){p.a[arr.i]=k;hover=k}}
+  else{const [ax,ay]=ptXY(arr.orig[0]);let m=null,d=1e9;for(let c=0;c<NC;c++)for(let r=0;r<10;r++){const q=Math.hypot(colX(c)-(ax+x-arr.x0),ROWY[r]-(ay+y-arr.y0));if(q<d){d=q;m=[c,r]}}
+    const o=arr.orig[0].split(','),dc=m[0]-(+o[1]),dr=m[1]-(+o[2]);
+    p.a=arr.orig.map(k=>{const q=k.split(',');return 'h,'+(+q[1]+dc)+','+(+q[2]+dr)})}
+  desenha()}
+function largaArr(){if(!arr)return;const p=arr.p,ok=p.a.every(k=>{const q=k.split(',');return q[0]==='p'||q[0]!=='h'||(+q[1]>=0&&+q[1]<NC&&+q[2]>=0&&+q[2]<10)})&&p.a.every(k=>livre(k,p));
+  const mudou=p.a.join()!==arr.orig.join();
+  if(!ok){p.a=arr.orig;st('Não dá para soltar aí: algum furo já está ocupado ou a peça sairia da protoboard.')}
+  else if(mudou){p.on=0;st(p.t==='fio'?'Fio mudado de lugar.':'Peça mudada de lugar.')}
+  arr=null;hover=null;if(ok&&mudou)salvaCirc();recalcula();mostraMedida();desenha()}
+const solta=()=>{largaArr();if(segura){segura.ap=0;segura=null;ent.btn.A=0;if(rodando)S.log.push({t:S.t,k:'btn',b:'A',v:0});recalcula();if(selP)mostraMedida();if(!rodando)desenha()}};
 cv.addEventListener('pointerup',solta);cv.addEventListener('pointerleave',()=>{solta();hover=null;if(!rodando)desenha()});cv.addEventListener('pointercancel',solta);
-cv.addEventListener('pointermove',ev=>{const [x,y]=lpos(ev);const k=ferr==='mao'||ferr==='apa'||ferr==='gir'?null:pontoPerto(x,y);if(k!==hover){hover=k;if(!rodando)desenha()}});
+cv.addEventListener('pointermove',ev=>{const [x,y]=lpos(ev);if(arr){arrasta(x,y);return}const k=ferr==='mao'||ferr==='apa'||ferr==='gir'||ferr==='mov'?null:pontoPerto(x,y);if(k!==hover){hover=k;if(!rodando)desenha()}});
 document.addEventListener('keydown',ev=>{const t=document.activeElement;if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey||(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))||document.querySelector('.blocklyWidgetDiv input'))return;if(ev.key.toUpperCase()==='A')aperta('A',1)});
 document.addEventListener('keyup',ev=>{if(ev.key.toUpperCase()==='A')aperta('A',0)});
 
