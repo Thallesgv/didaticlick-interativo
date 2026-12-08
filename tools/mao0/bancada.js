@@ -82,8 +82,9 @@ function mostraMedida(){const m=document.getElementById('med');m.innerHTML=selP?
 const FERR=[['mao','Mexer e medir'],['fio','Fio'],['led','LED'],['res','Resistor'],['bot','Botão'],['buz','Buzzer'],['pot','Potenciômetro'],['gir','Girar'],['apa','Apagar']];
 function montaFerr(){const f=document.getElementById('ferr');f.innerHTML='';
   for(const [k,n] of FERR){const b=document.createElement('button');b.className='fe'+(ferr===k?' on':'');b.textContent=n;b.setAttribute('aria-pressed',ferr===k);b.onclick=()=>{ferr=k;sel1=null;montaFerr();montaEntradas();desenha()};f.appendChild(b)}
+  const vt=document.createElement('button');vt.className='fe';vt.id='bVolta';vt.textContent='↶ Voltar';vt.title='Desfaz a última ação (Ctrl+Z)';vt.disabled=!hist.length;vt.onclick=voltar;f.insertBefore(vt,f.firstChild);
   const lim=document.createElement('button');lim.className='fe';lim.textContent='Limpar tudo';lim.onclick=()=>{if(rodando)return;circ=[];selP=null;salvaCirc();recalcula();mostraMedida();desenha()};f.appendChild(lim);
-  const ori=document.createElement('button');ori.className='fe';ori.textContent='Circuito original';ori.onclick=()=>{if(rodando)return;try{localStorage.removeItem(chaveC(M.id))}catch(e){}carregaCirc();recalcula();mostraMedida();desenha()};f.appendChild(ori)}
+  const ori=document.createElement('button');ori.className='fe';ori.textContent='Circuito original';ori.onclick=()=>{if(rodando)return;const h0=hist.slice(),u0=ultimo;try{localStorage.removeItem(chaveC(M.id))}catch(e){}carregaCirc();hist=h0;ultimo=u0;salvaCirc();recalcula();mostraMedida();desenha()};f.appendChild(ori)}
 function montaEntradas(){const e=document.getElementById('ent');e.innerHTML='';
   const barra=(rot,min,max,v,step,fmt,fn)=>{const l=document.createElement('label');l.className='desl';l.innerHTML=`<span>${rot}: <b>${fmt(v)}</b></span><input type="range" min="${min}" max="${max}" step="${step}" value="${v}">`;e.appendChild(l);const i=l.querySelector('input'),o=l.querySelector('b');i.oninput=()=>{fn(+i.value);o.textContent=fmt(+i.value);recalcula();if(!rodando)desenha()};i.onchange=salvaCirc};
   const escolha=(rot,ops,v,fn)=>{const l=document.createElement('label');l.className='desl';l.innerHTML=`<span>${rot}</span>`;const s=document.createElement('select');s.innerHTML=ops.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${b}</option>`).join('');s.onchange=()=>{fn(s.value);recalcula();salvaCirc();desenha()};l.appendChild(s);e.appendChild(l)};
@@ -120,6 +121,11 @@ document.addEventListener('keyup',ev=>{if(ev.key.toUpperCase()==='A')aperta('A',
 
 /* ---------- guardar o circuito ---------- */
 const chaveC=id=>'dc-mao0-circ-'+id;
-function salvaCirc(){try{localStorage.setItem(chaveC(M.id),JSON.stringify(circ.map(p=>{const q={...p};delete q.on;delete q.ap;return q})))}catch(e){}}
+let hist=[],ultimo='[]';
+const fotoCirc=()=>JSON.stringify(circ.map(p=>{const q={...p};delete q.on;delete q.ap;delete q.iq;return q}));
+function salvaCirc(){const j=fotoCirc();if(j!==ultimo){hist.push(ultimo);if(hist.length>100)hist.shift();ultimo=j}try{localStorage.setItem(chaveC(M.id),j)}catch(e){}const b=document.getElementById('bVolta');if(b)b.disabled=!hist.length}
+function voltar(){if(rodando||!hist.length){if(rodando)st('Pare o programa para mudar a montagem.');return}ultimo=hist.pop();circ=JSON.parse(ultimo);selP=null;sel1=null;try{localStorage.setItem(chaveC(M.id),ultimo)}catch(e){}
+  const b=document.getElementById('bVolta');if(b)b.disabled=!hist.length;recalcula();mostraMedida();desenha();st('Última ação desfeita.')}
+document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&ev.key.toLowerCase()==='z'&&!document.querySelector('.blocklyWidgetDiv input')){const t=document.activeElement;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;if(t&&t.closest&&t.closest('#blk'))return;ev.preventDefault();voltar()}});
 function carregaCirc(){let x=null;try{x=localStorage.getItem(chaveC(M.id))}catch(e){}
-  if(x){try{circ=JSON.parse(x)}catch(e){x=null}}if(!x){const c=typeof M.circ==='function'?M.circ():(M.circ||[]);circ=JSON.parse(JSON.stringify(c))}selP=null;sel1=null}
+  if(x){try{circ=JSON.parse(x)}catch(e){x=null}}if(!x){const c=typeof M.circ==='function'?M.circ():(M.circ||[]);circ=JSON.parse(JSON.stringify(c))}selP=null;sel1=null;hist=[];ultimo=fotoCirc()}
