@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bancada Virtual · Arduino no Navegador · DidatiClick</title>
+<style>
+/* VOICE: oficina de eletrônica da escola, para 6º e 7º ano: clara, animada, sem infantilizar
+   IDEA: a mesa de montagem: blocos de um lado, a placa com as peças e a cena do projeto do outro
+   COLOUR and TYPE: azul-marinho DidatiClick #0E2354, laranja #F78D33, pêssego #FDE9D8; Poppins
+   LAYOUT: barra da missão no topo; blocos à esquerda, placa e cena à direita; no celular, a placa primeiro */
+@font-face{font-family:Poppins;src:url(lib/fonts/Poppins-Regular.ttf) format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:Poppins;src:url(lib/fonts/Poppins-Medium.ttf) format('truetype');font-weight:500;font-display:block}
+@font-face{font-family:Poppins;src:url(lib/fonts/Poppins-SemiBold.ttf) format('truetype');font-weight:600;font-display:block}
+@font-face{font-family:Poppins;src:url(lib/fonts/Poppins-Bold.ttf) format('truetype');font-weight:700;font-display:block}
+:root{color-scheme:light;--nav:#0E2354;--lar:#F78D33;--pes:#FDE9D8;--ink:#14213d;--mut:#5b6785;--line:#dfe4ee;--bg:#f5f7fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--nav);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(2vw,14px);flex-wrap:wrap}
+.marca{font-weight:700;font-size:20px;letter-spacing:.2px}.marca b{color:var(--lar)}
+header h1{font-size:16px;font-weight:500;margin:0;opacity:.9}
+.missao{background:#fff;border-bottom:1px solid var(--line);padding:12px max(2vw,14px);display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.missao select{font:600 15px Poppins,sans-serif;padding:9px 12px;border-radius:10px;border:2px solid var(--nav);color:var(--nav);background:#fff;min-height:44px}
+#txt{margin:0;font-size:14.5px}
+#txt strong{color:var(--nav)}
+#dica{grid-column:2;font-size:13px;color:var(--mut);margin:0}
+main{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:14px;padding:14px max(2vw,14px)}
+.painel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:600;color:var(--nav);font-size:14px;flex-wrap:wrap}
+#blk{height:min(70vh,640px);min-height:440px}
+.fig{position:relative;aspect-ratio:440/262;background:#fff;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#ok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);background:var(--lar);color:#fff;font-weight:700;font-size:clamp(20px,3vw,30px);padding:14px 26px;border-radius:16px;box-shadow:0 10px 30px rgba(14,35,84,.3);opacity:0;pointer-events:none;transition:.35s}
+#ok.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ctr{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+button,.ctr select{font:600 14px Poppins,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--nav);background:#fff;color:var(--nav);cursor:pointer}
+button.pri{background:var(--lar);border-color:var(--lar);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+.ent{display:flex;gap:10px 16px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);align-items:center;background:#fbfcfe}
+.ent:empty{display:none}
+.bt{min-width:64px;border-radius:999px;background:#fff;user-select:none;touch-action:none}
+.bt.on{background:var(--nav);color:#fff}
+.desl{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;font-size:13px;color:var(--mut);font-weight:500}
+.desl b{color:var(--nav)}
+.desl input{width:100%;accent-color:var(--lar);min-height:28px}
+.sens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.sens div{background:#fff;padding:8px 12px}
+.sens small{display:block;color:var(--mut);font-size:12px}
+.sens span{font-weight:700;color:var(--nav);font-size:17px;white-space:nowrap}
+.mon{border-top:1px solid var(--line)}
+#serial{margin:0;padding:8px 12px;height:110px;overflow:auto;background:#10182F;color:#9EF0C8;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre}
+#ardBox{display:none}#ardBox.on{display:block}
+#ard{margin:0;padding:12px 14px;background:#10182F;color:#E6F1FF;font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:380px}
+.st{font-size:13px;color:var(--mut);font-weight:500}
+.ferr{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#fbfcfe}
+.fe{min-height:36px;padding:0 11px;font-size:13px;border-width:1.5px}.fe.on{background:var(--nav);color:#fff}
+.mini{min-height:30px;padding:0 9px;font-size:12.5px;border-width:1.5px}.rap{display:flex;gap:5px;flex-wrap:wrap;flex-basis:100%}
+#med{padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px;min-height:42px;background:#fff}#med b{color:var(--nav)}
+#avisos{display:none;padding:8px 12px;background:#fdecea;color:#8e1b1b;font-size:13.5px;font-weight:600;border-top:1px solid #f5c2bd}#avisos.on{display:block}
+.desl select{font:600 14px Poppins,sans-serif;min-height:38px;border-radius:9px;border:1.5px solid var(--nav);color:var(--nav);background:#fff;padding:0 8px}
+footer{padding:8px max(2vw,14px) 18px;color:var(--mut);font-size:12.5px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.placa{order:-1}#blk{height:60vh}.missao{grid-template-columns:1fr}#dica{grid-column:1}}
+@media(prefers-reduced-motion:reduce){#ok{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="marca" translate="no">Didati<b>Click</b></div><h1>Bancada Virtual · Arduino no Navegador</h1></header>
+<section class="missao">
+  <select id="sel" aria-label="Escolher missão"></select>
+  <p id="txt">Carregando o laboratório…</p>
+  <p id="dica"></p>
+</section>
+<main>
+  <section class="painel">
+    <div class="tit">Programa em blocos <span style="display:flex;gap:6px;flex-wrap:wrap" id="titB"><button id="ga" style="min-height:34px;padding:0 12px;font-size:13px">Gerar código Arduino</button></span></div>
+    <div id="blk"></div>
+    <div id="ardBox"><div class="tit" style="border-top:1px solid var(--line)">Código Arduino (.ino) <span><button id="aCopia" style="min-height:30px;padding:0 10px;font-size:13px">Copiar</button> <button id="aBaixa" style="min-height:30px;padding:0 10px;font-size:13px">Baixar .ino</button></span></div><pre id="ard"></pre></div>
+  </section>
+  <section class="painel placa">
+    <div class="tit">Bancada virtual <span class="st" id="st">Parado</span></div>
+    <div class="ferr" id="ferr" role="toolbar" aria-label="Ferramentas da bancada"></div>
+    <div class="fig"><canvas id="cv" aria-label="Placa Arduino e protoboard: toque nos furos para montar o circuito"></canvas><div id="ok">Missão cumprida!</div></div>
+    <div id="avisos" role="alert"></div>
+    <div id="med" aria-live="polite"></div>
+    <div class="ent" id="ent"></div>
+    <div class="ctr">
+      <button class="pri" id="bRun">▶ Executar</button>
+      <button id="bStep">Passo a passo</button>
+      <button id="bStop" disabled>■ Parar</button>
+      <button id="bReset">↺ Recomeçar</button>
+      <select id="vel" aria-label="Velocidade da simulação"><option value="0.25">Velocidade 0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      <button id="bSom" aria-pressed="true">Som ligado</button>
+    </div>
+    <div class="sens">
+      <div><small>Tempo desde o início</small><span id="sT">0 ms</span></div>
+      <div><small>Botão</small><span id="sBt">solto</span></div>
+      <div><small>Pino A0</small><span id="sA0">–</span></div>
+      <div><small>Som</small><span id="sSom">silêncio</span></div>
+      <div style="grid-column:span 2"><small>Variáveis</small><span id="sVar" style="white-space:normal;font-size:15px">–</span></div>
+    </div>
+    <div class="mon"><div class="tit">Monitor serial <button id="bLimpa" style="min-height:30px;padding:0 10px;font-size:13px">Limpar</button></div><pre id="serial" aria-live="polite"></pre></div>
+  </section>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:#F78D33;font-weight:600;text-decoration:none">@didaticlick</a> · Blocos feitos com a biblioteca livre Blockly (licença Apache 2.0). Dica: a tecla A também aperta o botão da bancada. Os cálculos usam LED com 2 V (vermelho, amarelo e verde) e 3 V (azul).</footer>
+
+<script src="lib/blockly_compressed.js"></script>
+<script src="lib/blocks_compressed.js"></script>
+<script src="lib/pt-br.js"></script>
+<script>
+Promise.race([Promise.all(['400','500','600','700'].map(w=>document.fonts.load(w+' 12px Poppins'))),new Promise(r=>setTimeout(r,2500))]).then(()=>{
+const ESCONDE=['ard_brilho','ard_luz','ard_distancia','ard_servo'];
+const LEDS={vm:['vermelho','#e53935',8,'LED_VERMELHO'],am:['amarelo','#fbc02d',9,'LED_AMARELO'],vd:['verde','#43a047',10,'LED_VERDE'],az:['azul','#1e88e5',6,'LED_AZUL'],pl:['da placa','#ff9800',13,'LED_PLACA']};
+const BOT={A:2,B:3,C:4,D:5,E:7};
+const NOTAS=[['dó',262],['ré',294],['mi',330],['fá',349],['sol',392],['lá',440],['si',494],['dó agudo',523]];
+const NOMENOTA=f=>{const n=NOTAS.find(q=>q[1]===f);return n?n[0]+' ('+f+' Hz)':f+' Hz'};
+const W=440,H=262;
+const xmlIni=(corpo)=>`<xml xmlns="https://developers.google.com/blockly/xml"><block type="ard_inicio" x="20" y="20" deletable="false">${corpo?`<next>${corpo}</next>`:''}</block></xml>`;
+const num=(n)=>`<shadow type="math_number"><field name="NUM">${n}</field></shadow>`;
+const nx=s=>s?`<next>${s}</next>`:'';
+const led=(o,c,s='')=>`<block type="ard_led"><field name="O">${o}</field><field name="L">${c}</field>${nx(s)}</block>`;
+const esp=(n,s='')=>`<block type="ard_esperar"><value name="N">${num(n)}</value>${nx(s)}</block>`;
+const sempre=(c)=>`<block type="ard_sempre"><statement name="DO">${c}</statement></block>`;
+const nota=(f,ms,s='')=>`<block type="ard_nota"><field name="F">${f}</field><value name="MS">${num(ms)}</value>${nx(s)}</block>`;
+const bot=(b)=>`<block type="ard_botao"><field name="B">${b}</field></block>`;
+const se=(cond,faz,senao,s='')=>`<block type="controls_if">${senao!=null?'<mutation else="1"></mutation>':''}<value name="IF0">${cond}</value><statement name="DO0">${faz}</statement>${senao!=null?`<statement name="ELSE">${senao}</statement>`:''}${nx(s)}</block>`;
+const cmp=(op,a,b)=>`<block type="logic_compare"><field name="OP">${op}</field><value name="A">${a}</value><value name="B">${b}</value></block>`;
+const nb=n=>`<block type="math_number"><field name="NUM">${n}</field></block>`;
+const rep=(n,c,s='')=>`<block type="controls_repeat_ext"><value name="TIMES">${num(n)}</value><statement name="DO">${c}</statement>${nx(s)}</block>`;
+const ate=(c,s='')=>`<block type="ard_esperar_ate"><value name="C">${c}</value>${nx(s)}</block>`;
+const A0B='<block type="ard_a0"></block>';
+
+/* ---------- a bancada: pontos de ligação ---------- */
+const NC=25,LIN='abcdefghij';
+const colX=c=>104+c*13;
+const ROWY=[62,75,88,101,114,140,153,166,179,192];
+const RAILY={'T+':28,'T-':40,'B+':214,'B-':226};
+const PINOS=['13','12','11','10','9','8','7','6','5','4','3','2','5V','GND','A0'];
+const pinY=i=>22+i*14.8,PINX=70;
+function ptXY(k){const p=k.split(',');if(p[0]==='p'){const i=PINOS.indexOf(p[1]);return [PINX,pinY(i)]}
+  if(p[0]==='h')return [colX(+p[1]),ROWY[+p[2]]];return [colX(+p[1]),RAILY[p[0]]]}
+function grupo(k){const p=k.split(',');if(p[0]==='p')return 'pino'+p[1];if(p[0]==='h')return 'col'+p[1]+(+p[2]<5?'s':'i');return 'trilho'+p[0]}
+const h=(c,r)=>'h,'+c+','+LIN.indexOf(r),tr=(t,c)=>t+','+c,pn=n=>'p,'+n;
+function todosPontos(){const L=[];PINOS.forEach(n=>L.push(pn(n)));for(let c=0;c<NC;c++){for(let r=0;r<10;r++)L.push('h,'+c+','+r);for(const t in RAILY)L.push(t+','+c)}return L}
+const PONTOS=todosPontos();
+const nomePonto=k=>{const p=k.split(',');if(p[0]==='p')return 'pino '+p[1];if(p[0]==='h')return 'furo '+LIN[+p[2]]+(+p[1]+1);return 'trilho '+(p[0][1]==='+'?'+':'−')+(p[0][0]==='T'?' de cima':' de baixo')};
+
+/* ---------- peças ---------- */
+const CORES={vm:['vermelho','#e53935','#8e1b1b',2.0],am:['amarelo','#fbc02d','#a07400',2.0],vd:['verde','#43a047','#1f6b24',2.0],az:['azul','#1e88e5','#0d4f91',3.0]};
+const FIOS=['#e53935','#1b1f2a','#1e88e5','#43a047','#f2b705','#F78D33'];
+const VAL_R=[10,47,100,150,220,270,330,470,680,1000,2200,4700,10000];
+let nid=1;
+// pernas por tipo (deslocamento de colunas)
+const PERNAS={led:[0,1],res:[0,3],bot:[0,2],buz:[0,2],pot:[0,1,2]};
+const P_LED=(cor,c,r,inv)=>({t:'led',cor,a:inv?[h(c+1,r),h(c,r)]:[h(c,r),h(c+1,r)]});
+const P_R=(ohm,c,r)=>({t:'res',r:ohm,a:[h(c,r),h(c+3,r)]});
+const P_B=(c,r)=>({t:'bot',a:[h(c,r),h(c+2,r)]});
+const P_Z=(c,r)=>({t:'buz',a:[h(c,r),h(c+2,r)]});
+const P_P=(c,r)=>({t:'pot',p:50,a:[h(c,r),h(c+1,r),h(c+2,r)]});
+const P_F=(a,b,cor=0)=>({t:'fio',cor,a:[a,b]});
+// um LED com resistor ligado a um pino (bloco de montagem usado nas missões prontas)
+function kitLed(cor,pino,cb,ohm=220,inv=false){return [P_F(pn(pino),h(cb,'a'),{vm:0,am:4,vd:3,az:2}[cor]),P_R(ohm,cb,'c'),P_LED(cor,cb+3,'b',inv),P_F(h(cb+4,'a'),tr('T-',cb+4),1)]}
+const GND_T=P_F(pn('GND'),tr('T-',0),1),GND_B=P_F(pn('GND'),tr('B-',0),1),V5_T=P_F(pn('5V'),tr('T+',0),0),V5_B=P_F(pn('5V'),tr('B+',0),0);
+const SEMAFORO=()=>[GND_T,...kitLed('vm','8',1),...kitLed('am','9',7),...kitLed('vd','10',13)];
+const BOTAO_A=()=>[GND_B,P_F(pn('2'),h(19,'f'),5),P_B(19,'g'),P_F(h(21,'h'),tr('B-',21),1)];
+
+/* ---------- missões ---------- */
+const fases=c=>{const ev=S.log.filter(e=>e.k==='led'&&e.c===c),f=[];for(let i=0;i<ev.length;i++)f.push({v:ev[i].v>0,t0:ev[i].t,t1:i+1<ev.length?ev[i+1].t:null});return f};
+function segmentos(cs){const st={};cs.forEach(c=>st[c]=0);const seg=[];let ini=0,ch='';const k=()=>cs.filter(c=>st[c]>0).join('+');
+  for(const e of S.log){if(e.k!=='led'||!cs.includes(e.c))continue;const a=k();st[e.c]=e.v;const b=k();if(a!==b){if(e.t>ini+5)seg.push({k:a,t0:ini,t1:e.t});ini=e.t}}return seg}
+const perto=(a,b,tol)=>Math.abs(a-b)<=tol;
+function pisca(c,ms,tol){const f=fases(c).filter(q=>q.t1!=null),i=f.findIndex(q=>q.v),g=i<0?[]:f.slice(i);const on=g.filter(q=>q.v),of=g.filter(q=>!q.v);return on.length>=2&&of.length>=2&&g.every(q=>perto(q.t1-q.t0,ms,tol))}
+function ciclo(tv,ta,tm,tol=150){const s=segmentos(['vd','am','vm']);for(let i=0;i+2<s.length;i++)if(s[i].k==='vd'&&perto(s[i].t1-s[i].t0,tv,tol)&&s[i+1].k==='am'&&perto(s[i+1].t1-s[i+1].t0,ta,tol)&&s[i+2].k==='vm'&&perto(s[i+2].t1-s[i+2].t0,tm,tol))return true;return false}
+const ledsOk=(cor,lo=5,hi=20)=>C.leds.filter(l=>l.cor===cor&&!l.queimado&&l.I*1000>=lo&&l.I*1000<=hi).length>0;
+const algumQueimado=()=>circ.some(p=>p.t==='led'&&p.queimado);
+function aceso(c,ms){const f=fases(c).filter(q=>q.v);return f.some(q=>(q.t1??S.t)-q.t0>=ms)}
+function botaoLed(c){let on=0,off=0,depois=0,bad=0;for(const a of S.am){if(a.t<100)continue;const p=a.bt,l=a.luz[c]>0;if(p===l){if(p)on++;else{off++;if(on>=10)depois++}}else bad++}return on>=10&&off>=10&&depois>=10&&bad<=4}
+const MISSOES=[
+ {id:'oficina',g:'Módulo 1 · Uma oficina sem peças',nome:'Acender sem programa',circ:[],
+  txt:'<strong>Missão:</strong> sem programa nenhum, acenda um <strong>LED vermelho</strong> usando o pino <strong>5V</strong>, um <strong>resistor de 220 Ω</strong> e o <strong>GND</strong>. A corrente precisa ficar entre 5 e 20 mA.',
+  dica:'Caminho da corrente: 5V → resistor → perna longa do LED (+) → perna curta → GND. Peças na mesma coluna de 5 furos ficam ligadas.',
+  ini:xmlIni(''),circOk:()=>ledsOk('vm')},
+ {id:'acende',g:'Módulo 2 · O LED que acende e o que queima',nome:'O LED no pino 8',circ:[],
+  txt:'<strong>Missão:</strong> monte o <strong>LED vermelho</strong> com resistor de 220 Ω no <strong>pino 8</strong> e execute o programa. O LED deve acender sem passar de 20 mA.',
+  dica:'Fio do pino 8 até uma coluna; resistor dessa coluna até a perna longa do LED; perna curta até o trilho azul (−); trilho azul até o GND.',
+  ini:xmlIni(led('ON','vm')),passo:()=>aceso('vm',250)&&ledsOk('vm')},
+ {id:'queima',g:'Módulo 2 · O LED que acende e o que queima',nome:'Queime um LED (de mentira!)',circ:()=>[GND_T,...kitLed('vm','8',1)],
+  txt:'<strong>Missão:</strong> aqui pode! <strong>Tire o resistor</strong>, ligue a coluna dele com um fio e execute. Veja o que acontece com o LED quando nada segura a corrente.',
+  dica:'Use “Apagar” no resistor e depois um “Fio” entre as duas colunas. Depois clique no LED queimado (com “Mexer e medir”) para trocar por um novo.',
+  ini:xmlIni(led('ON','vm')),circOk:algumQueimado},
+ {id:'invertido',g:'Módulo 2 · O LED que acende e o que queima',nome:'O LED ao contrário',circ:()=>[GND_T,...kitLed('vm','8',1,220,true)],
+  txt:'<strong>Missão:</strong> o circuito está quase certo, mas o LED não acende. <strong>Descubra o defeito</strong> e conserte. O LED tem que acender quando o programa rodar.',
+  dica:'O LED só deixa a corrente passar num sentido: da perna longa (+) para a curta (−). A ferramenta “Girar” troca as pernas de lugar.',
+  ini:xmlIni(led('ON','vm')),passo:()=>aceso('vm',250)},
+ {id:'dezma',g:'Módulo 2 · O LED que acende e o que queima',nome:'Exatamente 10 mA',circ:()=>[V5_T,GND_T,P_F(tr('T+',2),h(2,'a'),0),P_R(1000,2,'c'),P_LED('vm',5,'b'),P_F(h(6,'a'),tr('T-',6),1)],
+  txt:'<strong>Missão:</strong> o LED está fraquinho com 1000 Ω. Troque o valor do resistor para a corrente ficar em <strong>10 mA</strong> (entre 9,8 e 10,2 mA).',
+  dica:'Sobram 5 − 2 = 3 V para o resistor. Corrente = tensão ÷ resistência, então resistência = 3 ÷ 0,010. Clique no resistor (com “Mexer e medir”) e use a barra.',
+  ini:xmlIni(''),circOk:()=>ledsOk('vm',9.8,10.2)},
+ {id:'dois',g:'Módulo 2 · O LED que acende e o que queima',nome:'Um forte e um fraco',circ:()=>[V5_T,GND_T],
+  txt:'<strong>Missão:</strong> monte <strong>dois LEDs</strong> ligados no 5V, cada um com o seu resistor: um bem forte e outro fraquinho. A corrente do forte tem que ser <strong>pelo menos 3 vezes</strong> a do fraco.',
+  dica:'Resistor maior = corrente menor = LED mais fraco. Compare 220 Ω com 1000 Ω e meça os dois.',
+  ini:xmlIni(''),circOk:()=>{const I=C.leds.filter(l=>!l.queimado&&l.I>0.001).map(l=>l.I);return I.length>=2&&Math.max(...I)>=3*Math.min(...I)&&Math.max(...I)<=0.020}},
+ {id:'pisca',g:'Módulo 3 · Piscar: o primeiro programa',nome:'O LED que pisca',circ:()=>[GND_T,...kitLed('vm','8',1)],
+  txt:'<strong>Missão:</strong> o circuito já está pronto. Faça o <strong>LED vermelho piscar</strong>: 1 segundo aceso, 1 segundo apagado, para sempre. O programa acende, mas esqueceu de apagar.',
+  dica:'1 segundo = 1000 milissegundos. Depois de esperar aceso, apague o LED e espere de novo.',
+  ini:xmlIni(sempre(led('ON','vm',esp(1000)))),passo:()=>pisca('vm',1000,120)},
+ {id:'rapido',g:'Módulo 3 · Piscar: o primeiro programa',nome:'Pisca rápido no pino 10',circ:()=>[GND_T],
+  txt:'<strong>Missão:</strong> monte um <strong>LED verde no pino 10</strong> (com resistor) e faça ele piscar <strong>rápido</strong>: 200 ms aceso, 200 ms apagado.',
+  dica:'Monte igual ao LED do pino 8, mas com o fio saindo do pino 10. No programa, falta o apagar e a segunda espera.',
+  ini:xmlIni(sempre(led('ON','vd',esp(200)))),passo:()=>pisca('vd',200,40)},
+ {id:'sos',g:'Módulo 3 · Piscar: o primeiro programa',nome:'SOS em código Morse',circ:()=>[GND_T,...kitLed('vm','8',1)],
+  txt:'<strong>Missão:</strong> pisque <strong>SOS</strong>: 3 piscadas curtas (200 ms), 3 longas (600 ms) e 3 curtas. Entre uma piscada e outra, 200 ms apagado. O programa já faz o primeiro S.',
+  dica:'Use “repetir 3 vezes” para cada letra. O O é igual ao S, só que com 600 ms aceso.',
+  ini:xmlIni(rep(3,led('ON','vm',esp(200,led('OFF','vm',esp(200)))))),
+  passo(){const on=fases('vm').filter(q=>q.v&&q.t1!=null).map(q=>q.t1-q.t0>400?'l':'s').join('');const d=fases('vm').filter(q=>q.v&&q.t1!=null).every(q=>perto(q.t1-q.t0,200,60)||perto(q.t1-q.t0,600,80));return d&&on.includes('ssslllsss')}},
+ {id:'semaforo',g:'Módulo 4 · O semáforo',nome:'O semáforo',circ:()=>[GND_T],
+  txt:'<strong>Missão:</strong> monte os três LEDs (vermelho no 8, amarelo no 9, verde no 10) e faça o semáforo: <strong>verde 3 s, amarelo 1 s, vermelho 3 s</strong>, e repete. O programa já faz o verde e o amarelo.',
+  dica:'Cada LED com o seu resistor, e todas as pernas curtas no trilho azul. No programa, siga o modelo do verde: acender, esperar, apagar.',
+  ini:xmlIni(sempre(led('ON','vd',esp(3000,led('OFF','vd',led('ON','am',esp(1000,led('OFF','am')))))))),passo:()=>ciclo(3000,1000,3000)},
+ {id:'alerta',g:'Módulo 4 · O semáforo',nome:'Modo noturno',circ:SEMAFORO,
+  txt:'<strong>Missão:</strong> de madrugada, o semáforo fica no <strong>amarelo piscando</strong>: 500 ms aceso, 500 ms apagado, com o vermelho e o verde apagados.',
+  dica:'Só o amarelo muda. Comece apagando o vermelho e o verde, antes do “repetir para sempre”.',
+  ini:xmlIni(sempre(led('ON','am',esp(500)))),passo:()=>pisca('am',500,80)&&!fases('vm').some(q=>q.v)&&!fases('vd').some(q=>q.v)},
+ {id:'avenida',g:'Módulo 4 · O semáforo',nome:'O semáforo da avenida',circ:SEMAFORO,
+  txt:'<strong>Missão:</strong> numa avenida larga, o ciclo é outro: <strong>verde 5 s, amarelo 2 s, vermelho 4 s</strong>. Quanto tempo dura uma volta inteira? Programe e confira.',
+  dica:'5 + 2 + 4 = 11 segundos por volta. Em milissegundos: 5000, 2000 e 4000.',
+  ini:xmlIni(sempre(led('ON','vd',esp(3000,led('OFF','vd',led('ON','am',esp(1000,led('OFF','am',led('ON','vm',esp(3000,led('OFF','vm'))))))))))),passo:()=>ciclo(5000,2000,4000,200)},
+ {id:'botao',g:'Módulo 5 · O botão',nome:'O botão que acende',circ:()=>[GND_T,...kitLed('vd','10',13)],
+  txt:'<strong>Missão:</strong> ligue um <strong>botão entre o pino 2 e o GND</strong>. O LED verde deve ficar aceso <strong>só enquanto</strong> o botão estiver apertado.',
+  dica:'Uma perna do botão vai ao pino 2, a outra ao trilho azul (−) de baixo, e o trilho de baixo ao GND. No programa, use o “se … senão”. Segure o botão na tela (ou a tecla A).',
+  ini:xmlIni(sempre(se(bot('A'),led('ON','vd')))),passo:()=>botaoLed('vd')},
+ {id:'pedestre',g:'Módulo 5 · O botão',nome:'O semáforo de pedestre',circ:()=>[...SEMAFORO(),...BOTAO_A()],
+  txt:'<strong>Missão:</strong> o sinal fica <strong>verde</strong> até o pedestre apertar o botão. Aí vem <strong>amarelo 1 s</strong>, <strong>vermelho 3 s</strong> (o pedestre atravessa) e volta o verde.',
+  dica:'Dentro do “repetir para sempre”: acender verde, esperar até o botão ser apertado, apagar verde, amarelo 1 s, vermelho 3 s.',
+  ini:xmlIni(sempre(led('ON','vd',ate(bot('A'),led('OFF','vd',led('ON','am',esp(1000,led('OFF','am')))))))),
+  passo(){const s=segmentos(['vd','am','vm']);for(let i=0;i+2<s.length;i++)if(s[i].k==='vd'&&s[i+1].k==='am'&&perto(s[i+1].t1-s[i+1].t0,1000,150)&&s[i+2].k==='vm'&&perto(s[i+2].t1-s[i+2].t0,3000,150)&&s.slice(i+3).some(q=>q.k==='vd'))return true;return false}},
+ {id:'campainha',g:'Módulo 5 · O botão',nome:'A campainha',circ:()=>[GND_T,...BOTAO_A()],
+  txt:'<strong>Missão:</strong> ligue o <strong>buzzer</strong> com o + no <strong>pino 12</strong> e o − no GND. Ao apertar o botão, ele toca a nota <strong>dó</strong>. Toque 3 vezes.',
+  dica:'Buzzer: perna + (marcada) numa coluna ligada ao pino 12, perna − no trilho azul. O programa já está pronto: o desafio é a montagem.',
+  ini:xmlIni(sempre(se(bot('A'),nota('262',300)))),passo:()=>{const t=S.log.filter(e=>e.k==='tom'&&e.real);let n=0,ult=-1e9;for(const e of t){if(e.bt&&e.t-ult>350)n++;ult=e.t}return n>=3&&t.every(e=>e.bt)}},
+ {id:'pot',g:'Módulo 5 · O botão',nome:'O botão de girar',circ:()=>[GND_T,...kitLed('vm','8',1)],
+  txt:'<strong>Missão:</strong> monte o <strong>potenciômetro</strong>: pontas no 5V e no GND, perna do meio no <strong>A0</strong>. O LED acende quando o valor passa de 512. Gire o botão para os dois lados.',
+  dica:'O A0 lê de 0 (0 V) a 1023 (5 V). Na metade do giro dá uns 512. Use a barra “Giro do potenciômetro” embaixo da bancada.',
+  ini:xmlIni(sempre(se(cmp('GT',A0B,nb(512)),led('ON','vm'),led('OFF','vm')))),
+  passo(){let hi=0,lo=0,bad=0;for(const a of S.am){if(a.t<100)continue;const q=a.a0>512,l=a.luz.vm>0;if(q===l){q?hi++:lo++}else bad++}return hi>=10&&lo>=10&&bad<=4}},
+ {id:'def1',g:'Módulo 6 · Caça ao defeito',nome:'Defeito 1: o semáforo torto',circ:()=>{const s=[GND_T,...kitLed('vm','8',1),...kitLed('am','9',7,220,true),...kitLed('vd','10',13)];s[9].a[0]=pn('11');return s},
+  txt:'<strong>Missão:</strong> o programa do semáforo está <strong>certo</strong>, mas a montagem tem <strong>dois defeitos</strong>. Ache e conserte para o ciclo verde 3 s, amarelo 1 s, vermelho 3 s funcionar.',
+  dica:'Confira cada LED: o fio sai do pino certo (8, 9 e 10)? A perna longa está do lado do resistor?',
+  ini:xmlIni(sempre(led('ON','vd',esp(3000,led('OFF','vd',led('ON','am',esp(1000,led('OFF','am',led('ON','vm',esp(3000,led('OFF','vm'))))))))))),passo:()=>ciclo(3000,1000,3000)},
+ {id:'def2',g:'Módulo 6 · Caça ao defeito',nome:'Defeito 2: o tempo errado',circ:SEMAFORO,
+  txt:'<strong>Missão:</strong> agora a montagem está <strong>certa</strong> e o defeito está no <strong>programa</strong>. O ciclo deveria ser verde 3 s, amarelo 1 s, vermelho 3 s. Ache os números errados.',
+  dica:'Use o “Passo a passo” e olhe o tempo no painel. Quantos milissegundos tem 1 segundo?',
+  ini:xmlIni(sempre(led('ON','vd',esp(3000,led('OFF','vd',led('ON','am',esp(100,led('OFF','am',led('ON','vm',esp(300,led('OFF','vm'))))))))))),passo:()=>ciclo(3000,1000,3000)},
+ {id:'def3',g:'Módulo 6 · Caça ao defeito',nome:'Defeito 3: o botão que não obedece',circ:()=>[GND_T,...kitLed('vd','10',13),V5_B,P_F(pn('2'),h(19,'f'),5),P_B(19,'g'),P_F(h(21,'h'),tr('B+',21),0)],
+  txt:'<strong>Missão:</strong> o LED verde deveria acender só com o botão apertado, mas o botão não faz nada. O programa está certo. <strong>Conserte a montagem.</strong>',
+  dica:'Com INPUT_PULLUP, o pino 2 já fica em 5 V sozinho. O botão apertado precisa levar o pino para 0 V. Para onde vai a outra perna do botão?',
+  ini:xmlIni(sempre(se(bot('A'),led('ON','vd'),led('OFF','vd')))),passo:()=>botaoLed('vd')},
+ {id:'def4',g:'Módulo 6 · Caça ao defeito',nome:'Defeito 4: o LED que sempre queima',circ:()=>[GND_T,...kitLed('vm','8',1,10)],
+  txt:'<strong>Missão:</strong> toda vez que o programa roda, o LED queima. <strong>Troque o resistor</strong> por um valor que deixe a corrente entre 5 e 20 mA e faça o LED acender sem queimar.',
+  dica:'Com 10 Ω: 3 ÷ 10 = 0,3 A = 300 mA. Muito! Experimente 220 Ω: 3 ÷ 220 ≈ 0,0136 A = 13,6 mA. Troque também o LED queimado.',
+  ini:xmlIni(led('ON','vm')),passo:()=>aceso('vm',250)&&ledsOk('vm')&&!algumQueimado()},
+ {id:'livre',g:'Projeto livre',nome:'Projeto livre da equipe',circ:()=>[GND_T,GND_B,V5_T],
+  txt:'<strong>Projeto livre:</strong> invente um projeto com LEDs, botão, buzzer e potenciômetro: um jogo de reflexo, um alarme, um semáforo diferente… Aqui não tem resposta certa.',
+  dica:'Comece pelo circuito, teste cada peça com “Mexer e medir” e só depois escreva o programa.',
+  ini:xmlIni('')},
+];
+
+/* ---------- estado ---------- */
+let M=MISSOES[0],S={},rodando=false,parar=false,passoAPasso=false,libera=null,vel=1,venceu=false,vars={},prox=0,ops=0;
+let circ=[],C={leds:[],nets:{},V:{},avisos:[],curto:false},sujo=true,modos={},ferr='mao',corLed='vm',valR=220,sel1=null,selP=null,corFio=0;
+const ent={btn:{A:0,B:0,C:0,D:0,E:0}};
+function novoS(){S={t:0,pin:{},luz:{vm:0,am:0,vd:0,az:0,pl:0},tom:null,som:null,log:[],am:[],nAm:0};}
+function reset(){novoS();modos={};venceu=false;circ.forEach(p=>{if(p.t==='bot')p.ap=0});document.getElementById('ok').classList.remove('on');recalcula();somSync();desenha()}
+const btApert=()=>circ.some(p=>p.t==='bot'&&p.ap);
+function setLed(c,v){S.pin[LEDS[c][2]]=v>0?1:0;recalcula()}
+function aperta(b,v){const bs=circ.filter(p=>p.t==='bot');if(!bs.length)return;if(b==='A'){bs[0].ap=v;}ent.btn[b]=v;if(rodando)S.log.push({t:S.t,k:'btn',b,v});recalcula();if(!rodando)desenha()}
+function amostra(){if(S.t+1e-9<S.nAm)return;S.nAm+=50;if(S.am.length<20000)S.am.push({t:S.t,luz:{...S.luz},bt:btApert(),a0:C.a0??0,som:!!S.som})}
+function vitoria(){if(venceu)return;venceu=true;S.tV=S.t;document.getElementById('ok').classList.add('on');st('Missão cumprida!')}
+
+/* ---------- o circuito: nós e correntes ---------- */
+function redes(){const pai={};const ach=x=>{while(pai[x]!==x){pai[x]=pai[pai[x]];x=pai[x]}return x};const add=x=>{if(!(x in pai))pai[x]=x};
+  const une=(a,b)=>{add(a);add(b);a=ach(a);b=ach(b);if(a!==b)pai[a]=b};
+  for(const p of circ){p.a.forEach(k=>add(grupo(k)));if(p.t==='fio')une(grupo(p.a[0]),grupo(p.a[1]))}
+  ['pinoGND','pino5V','pinoA0'].concat(PINOS.map(n=>'pino'+n)).forEach(add);
+  const net={};for(const g in pai)net[g]=ach(g);return net}
+function resolve(net,ligada){
+  const terra=net['pinoGND'];const nos=[...new Set(Object.values(net))].filter(n=>n!==terra);const ix={};nos.forEach((n,i)=>ix[n]=i);const n=nos.length;
+  const I=k=>k===terra?-1:ix[k];
+  const els=[];// {a,b,g,j} corrente j injetada em a (sai de b)
+  const fonte=(no,V,g)=>els.push({a:no,b:terra,g,j:V*g});
+  if(ligada){fonte(net['pino5V'],5,1e3);for(const p in modos){const k=net['pino'+p];if(modos[p]==='out')fonte(k,S.pin[p]?5:0,1e3);else if(modos[p]==='pull')fonte(k,5,1/35000)}}
+  for(const p of circ){const N=p.a.map(k=>net[grupo(k)]);
+    if(p.t==='res')els.push({a:N[0],b:N[1],g:1/Math.max(0.01,p.r),j:0,p});
+    else if(p.t==='bot')els.push({a:N[0],b:N[1],g:p.ap?100:1e-9,j:0,p});
+    else if(p.t==='buz')els.push({a:N[0],b:N[1],g:1/150,j:0,p});
+    else if(p.t==='pot'){const q=Math.max(0.001,Math.min(0.999,p.p/100));els.push({a:N[0],b:N[1],g:1/(10000*q),j:0,p});els.push({a:N[1],b:N[2],g:1/(10000*(1-q)),j:0,p})}
+    else if(p.t==='led'){const vf=CORES[p.cor][3];const e={a:N[0],b:N[1],g:1e-9,j:0,p,led:1,vf};if(p.queimado)e.g=1e-12;else if(p.on){e.g=1e3;e.j=vf*1e3}els.push(e)}}
+  let V=new Array(n).fill(0);
+  for(let it=0;it<40;it++){
+    const A=Array.from({length:n},()=>new Array(n+1).fill(0));for(let i=0;i<n;i++)A[i][i]=1e-9;
+    for(const e of els){const a=I(e.a),b=I(e.b);if(a>=0){A[a][a]+=e.g;A[a][n]+=e.j}if(b>=0){A[b][b]+=e.g;A[b][n]-=e.j}if(a>=0&&b>=0){A[a][b]-=e.g;A[b][a]-=e.g}}
+    for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];const d=A[c][c]||1e-15;for(let r=c+1;r<n;r++){const f=A[r][c]/d;if(f)for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k]}}
+    V=new Array(n).fill(0);for(let r=n-1;r>=0;r--){let s=A[r][n];for(let k=r+1;k<n;k++)s-=A[r][k]*V[k];V[r]=s/(A[r][r]||1e-15)}
+    const vv=k=>k===terra?0:V[ix[k]];let muda=false;
+    for(const e of els)if(e.led&&!e.p.queimado){const d=vv(e.a)-vv(e.b);if(!e.p.on&&d>e.vf+1e-6){e.p.on=1;e.g=1e3;e.j=e.vf*1e3;muda=true}else if(e.p.on&&d<e.vf-1e-6){e.p.on=0;e.g=1e-9;e.j=0;muda=true}}
+    if(!muda){const out={};for(const k of nos)out[k]=V[ix[k]];out[terra]=0;return {V:out,els}}}
+  const out={};for(const k of nos)out[k]=V[ix[k]];out[terra]=0;return {V:out,els}}
+function recalcula(){sujo=false;const net=redes();const terra=net['pinoGND'];const av=[];let ligada=true;
+  if(net['pino5V']===terra){ligada=false;av.push('Curto-circuito! O 5V está ligado direto no GND. A placa desligou para se proteger.')}
+  for(const p in modos)if(modos[p]==='out'&&S.pin[p]&&net['pino'+p]===terra){ligada=false;av.push('Curto-circuito! O pino '+p+' ligado (5 V) está encostado no GND.')}
+  for(const p in modos)if(modos[p]==='out'&&S.pin[p]&&net['pino'+p]===net['pino5V']){}
+  let r=resolve(net,ligada);
+  const corr=(e)=>e.g*((r.V[e.a]??0)-(r.V[e.b]??0))-e.j;
+  // fonte do 5V: curto pela corrente
+  let i5=0;if(ligada){for(const e of r.els){if(e.a===net['pino5V'])i5+=corr(e);if(e.b===net['pino5V'])i5-=corr(e)}}
+  if(ligada&&i5>0.5){ligada=false;av.push('Curto-circuito! Passou corrente demais pelo 5V. A placa desligou para se proteger.');r=resolve(net,false)}
+  // LEDs: corrente, brilho e queima
+  let queimou=false;C.leds=[];const luz={vm:0,am:0,vd:0,az:0,pl:0};
+  for(const e of r.els)if(e.led){const p=e.p;let i=p.on?corr(e):0;if(i>0.030&&!p.queimado){p.queimado=1;p.on=0;queimou=true;p.iq=i}
+    const d=(r.V[e.a]??0)-(r.V[e.b]??0);C.leds.push({p,cor:p.cor,I:p.queimado?0:Math.max(0,i),V:d,queimado:!!p.queimado});if(!p.queimado&&i>0.0005)luz[p.cor]=Math.max(luz[p.cor],Math.min(1,i/0.015))}
+  if(queimou){r=resolve(net,ligada);const q=circ.filter(p=>p.t==='led'&&p.queimado&&p.iq);q.forEach(p=>{av.push('O LED '+CORES[p.cor][0]+' queimou: passaram '+fmtI(p.iq)+'. Um LED aguenta uns 20 mA (no máximo 30 mA). Clique nele com “Mexer e medir” para trocar.');delete p.iq})}
+  else circ.filter(p=>p.t==='led'&&p.queimado).forEach(p=>av.push('Tem um LED '+CORES[p.cor][0]+' queimado na bancada. Clique nele com “Mexer e medir” para trocar.'));
+  if(ligada&&S.pin['13']&&modos['13']==='out')luz.pl=1;
+  for(const p in modos)if(modos[p]==='out'&&ligada){let ip=0;const k=net['pino'+p];for(const e of r.els){if(e.a===k)ip+=corr(e);if(e.b===k)ip-=corr(e)}if(Math.abs(ip)>0.040)av.push('Cuidado: o pino '+p+' está fornecendo '+fmtI(Math.abs(ip))+'. Um pino do Arduino aguenta no máximo 40 mA.')}
+  C.V=r.V;C.net=net;C.els=r.els;C.ligada=ligada;C.avisos=av;C.corr=corr;C.a0=Math.max(0,Math.min(1023,Math.round((r.V[net['pinoA0']]??0)/5*1023)));
+  // buzzer: só toca com tone() no pino que alimenta o + dele
+  let som=null;if(S.tom&&ligada)for(const e of r.els)if(e.p&&e.p.t==='buz'){const d=(r.V[e.a]??0)-(r.V[e.b]??0);if(d>2.5&&e.a===net['pino12']&&modos['12']==='out')som=S.tom.f}
+  S.som=som;
+  for(const c in luz){const v=luz[c]>0?Math.round(luz[c]*255):0;if((S.luz[c]>0)!==(v>0)){if(rodando)S.log.push({t:S.t,k:'led',c,v})}S.luz[c]=v}
+  if(!rodando&&M.circOk&&!venceu&&M.circOk())vitoria();
+  if(rodando&&M.circOk&&!venceu&&M.circOk())vitoria();
+  if(selP)mostraMedida()}
+const fmtN=(x,d=1)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const fmtI=i=>i>=1?'mais de 1 A':i>=0.0995?fmtN(i*1000,0)+' mA':fmtN(i*1000,1)+' mA';
+const fmtR=r=>r>=1000?fmtN(r/1000,1)+' kΩ':fmtN(r,0)+' Ω';
+
+/* ---------- som ---------- */
+let somOn=true,ac=null,osc=null,oscF=0;
+function somSync(){const quer=somOn&&rodando&&S.som&&vel===1?S.som:0;
+  if(!quer){if(osc){try{osc.stop()}catch(e){}osc=null;oscF=0}return}
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(!osc){const g=ac.createGain();g.gain.value=0.05;osc=ac.createOscillator();osc.type='square';osc.connect(g).connect(ac.destination);osc.start()}if(oscF!==quer){osc.frequency.value=quer;oscF=quer}}catch(e){}}
+document.getElementById('bSom').onclick=e=>{somOn=!somOn;e.target.textContent=somOn?'Som ligado':'Som desligado';e.target.setAttribute('aria-pressed',somOn);somSync()};
+
+/* ---------- desenho ---------- */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function txt(t,x,y,tam=8,cor='#0E2354',al='center',p=600){cx.font=`${p} ${tam}px Poppins, sans-serif`;cx.fillStyle=cor;cx.textAlign=al;cx.fillText(t,x,y)}
+let hover=null;
+function placaArd(){cx.fillStyle='#0B6E79';rr(6,8,78,H-16,7);cx.fill();cx.fillStyle='#09595F';rr(10,12,30,24,3);cx.fill();txt('UNO',25,28,7,'#ffffff');
+  txt('Arduino',30,H-22,8,'#ffffff');cx.fillStyle='#1b1f2a';cx.fillRect(18,H-62,22,30);txt('USB',29,H-12,6,'#cfe8ea',600);
+  // LED da placa (pino 13)
+  const b=S.luz.pl/255;cx.fillStyle=b?'#ff9800':'#7a4a10';cx.fillRect(46,18,6,4);if(b){cx.globalAlpha=.35;cx.fillStyle='#ffb74d';cx.beginPath();cx.arc(49,20,6,0,7);cx.fill();cx.globalAlpha=1}txt('L',49,30,6,'#cfe8ea');
+  // ligada
+  cx.fillStyle=C.ligada?'#7CFC9A':'#5a6b6d';cx.fillRect(46,38,6,4);txt('ON',49,50,6,'#cfe8ea');
+  PINOS.forEach((n,i)=>{const y=pinY(i);cx.fillStyle='#1b1f2a';rr(PINX-5,y-5,10,10,2);cx.fill();cx.fillStyle='#3d4455';cx.fillRect(PINX-2,y-2,4,4);
+    txt(n,PINX-9,y+3,n.length>2?6.5:7.5,n==='5V'?'#ffd0cc':n==='GND'?'#d4e3ff':'#ffffff','right',700)})}
+function protoboard(){cx.fillStyle='#d9d3c3';rr(92,14,H>0?344:0,226,6);cx.fill();cx.fillStyle='#F4F1E8';rr(90,12,344,226,6);cx.fill();
+  cx.fillStyle='#e6e1d3';cx.fillRect(94,124,336,8);
+  for(const t in RAILY){const y=RAILY[t];cx.strokeStyle=t[1]==='+'?'#e53935':'#1e5fb4';cx.lineWidth=1;cx.beginPath();cx.moveTo(98,y+(t[0]==='T'?(t[1]==='+'?-6:6):(t[1]==='+'?-6:6)),);cx.lineTo(428,y+(t[1]==='+'?-6:6));cx.stroke();txt(t[1]==='+'?'+':'−',96,y+3,8,t[1]==='+'?'#e53935':'#1e5fb4','center',700)}
+  for(let c=0;c<NC;c++){const x=colX(c);if(c%5===0||c===NC-1)txt(String(c+1),x,ROWY[0]-7,5.5,'#9a927f',600);
+    for(let r=0;r<10;r++){cx.fillStyle='#8f887a';cx.fillRect(x-1.8,ROWY[r]-1.8,3.6,3.6)}for(const t in RAILY){cx.fillStyle='#8f887a';cx.fillRect(x-1.8,RAILY[t]-1.8,3.6,3.6)}}
+  for(let r=0;r<10;r++)txt(LIN[r],97,ROWY[r]+2.5,5.5,'#9a927f',600)}
+function cortaFio(i){return FIOS[i%FIOS.length]}
+function desFio(p,destaque){const [x1,y1]=ptXY(p.a[0]),[x2,y2]=ptXY(p.a[1]);const mx=(x1+x2)/2,my=(y1+y2)/2-Math.min(26,Math.hypot(x2-x1,y2-y1)*.18);
+  cx.lineCap='round';if(destaque){cx.strokeStyle='#7fb2ff';cx.lineWidth=6;cx.beginPath();cx.moveTo(x1,y1);cx.quadraticCurveTo(mx,my,x2,y2);cx.stroke()}
+  cx.strokeStyle=cortaFio(p.cor);cx.lineWidth=2.6;cx.beginPath();cx.moveTo(x1,y1);cx.quadraticCurveTo(mx,my,x2,y2);cx.stroke();
+  cx.fillStyle='#9aa1ad';for(const [x,y] of [[x1,y1],[x2,y2]]){cx.beginPath();cx.arc(x,y,2.2,0,7);cx.fill()}}
+function cores(r){const d=['#1b1f2a','#6B3A1E','#e53935','#F78D33','#f2d10a','#43a047','#1e88e5','#8E5BD9','#8a8f9c','#ffffff'];let e=0,v=Math.round(r);if(v<10)return null;while(v>=100){v=Math.round(v/10);e++}const s=String(v).padStart(2,'0');return [d[+s[0]],d[+s[1]],d[e]]}
+function desPeca(p,destaque){const xy=p.a.map(ptXY);const [x1,y1]=xy[0],[x2,y2]=xy[xy.length-1],xm=(x1+x2)/2,ym=(y1+y2)/2;
+  if(destaque){cx.fillStyle='#7fb2ff55';rr(Math.min(x1,x2)-7,Math.min(y1,y2)-22,Math.abs(x2-x1)+14,30,5);cx.fill()}
+  cx.strokeStyle='#9aa1ad';cx.lineWidth=1.6;cx.lineCap='round';
+  if(p.t==='res'){cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x1,y1-5);cx.lineTo(x2,y2-5);cx.lineTo(x2,y2);cx.stroke();cx.fillStyle='#D9B98A';rr(xm-11,ym-9,22,8,3);cx.fill();
+    const k=cores(p.r);if(k)k.forEach((c,i)=>{cx.fillStyle=c;cx.fillRect(xm-7+i*4.5,ym-9,2.2,8)});cx.fillStyle='#C9A227';cx.fillRect(xm+6,ym-9,2,8);txt(fmtR(p.r),xm,ym-12,6,'#0E2354',700)}
+  else if(p.t==='led'){const [ax,ay]=xy[0],[kx,ky]=xy[1];const cc=CORES[p.cor];const lc=C.leds.find(l=>l.p===p),b=lc&&!p.queimado?Math.min(1,lc.I/0.015):0;
+    cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(ax,ay-4);cx.lineTo(xm-2,ym-9);cx.stroke();cx.beginPath();cx.moveTo(kx,ky);cx.lineTo(xm+2,ym-9);cx.stroke();
+    if(b>0.02){const g=cx.createRadialGradient(xm,ym-15,2,xm,ym-15,16);g.addColorStop(0,cc[1]);g.addColorStop(1,cc[1]+'00');cx.globalAlpha=Math.min(1,.25+b*.75);cx.fillStyle=g;cx.beginPath();cx.arc(xm,ym-15,16,0,7);cx.fill();cx.globalAlpha=1}
+    const corpo=p.queimado?'#6b6f78':cc[1];cx.fillStyle=p.queimado?'#45484f':cc[2];cx.fillRect(xm-6,ym-10,12,2.5);cx.fillStyle=corpo;cx.globalAlpha=p.queimado?1:.55+.45*b;rr(xm-5,ym-20,10,10,[5,5,0,0]);cx.fill();cx.globalAlpha=1;
+    if(b>0.02){cx.fillStyle='#ffffffcc';cx.beginPath();cx.arc(xm-1.5,ym-16,1.6+b*1.4,0,7);cx.fill()}
+    txt('+',ax-5,ay-3,6.5,'#c62828',800);
+    if(p.queimado){cx.fillStyle='#b9bdc7cc';for(const [dx,dy,r] of [[0,-25,3],[3,-30,4],[-1,-36,4.6],[4,-42,3.6]]){cx.beginPath();cx.arc(xm+dx+Math.sin(S.t/300+dy)*1.2,ym+dy,r,0,7);cx.fill()}}}
+  else if(p.t==='bot'){cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x1,y1-4);cx.moveTo(x2,y2);cx.lineTo(x2,y2-4);cx.stroke();cx.fillStyle='#1b1f2a';rr(xm-9,ym-15,18,13,2);cx.fill();cx.fillStyle=p.ap?'#8e1b1b':'#e53935';cx.beginPath();cx.arc(xm,ym-8.5,p.ap?4:5,0,7);cx.fill();if(p.ap)txt('apertado',xm,ym-19,5.5,'#0E2354',700)}
+  else if(p.t==='buz'){cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(xm-4,ym-6);cx.moveTo(x2,y2);cx.lineTo(xm+4,ym-6);cx.stroke();cx.fillStyle='#1b1f2a';cx.beginPath();cx.arc(xm,ym-12,9,0,7);cx.fill();cx.fillStyle='#3a4152';cx.beginPath();cx.arc(xm,ym-12,2.5,0,7);cx.fill();txt('+',x1-5,y1-3,6.5,'#c62828',800);
+    if(S.som){cx.strokeStyle='#F78D33';cx.lineWidth=1.4;for(let i=1;i<=3;i++){cx.globalAlpha=1-i*.25;cx.beginPath();cx.arc(xm+6,ym-12,5+i*4,-.7,.7);cx.stroke()}cx.globalAlpha=1}}
+  else if(p.t==='pot'){xy.forEach(([x,y])=>{cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-5);cx.stroke()});cx.fillStyle='#1e5fb4';rr(xm-12,ym-21,24,16,3);cx.fill();cx.fillStyle='#e9eef7';cx.beginPath();cx.arc(xm,ym-13,5.5,0,7);cx.fill();
+    const a=(-135+p.p*2.7)*Math.PI/180;cx.strokeStyle='#0E2354';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(xm,ym-13);cx.lineTo(xm+Math.sin(a)*5,ym-13-Math.cos(a)*5);cx.stroke()}}
+function desenha(){const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;if(!r.width)return;
+  if(cv.width!==Math.round(r.width*dp)){cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp)}
+  if(sujo)recalcula();
+  const k=cv.width/W;cx.setTransform(k,0,0,k,0,0);cx.clearRect(0,0,W,H);placaArd();protoboard();
+  for(const p of circ)if(p.t!=='fio')desPeca(p,p===selP);
+  for(const p of circ)if(p.t==='fio')desFio(p,p===selP);
+  if(sel1){const [x,y]=ptXY(sel1);cx.strokeStyle='#F78D33';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,5,0,7);cx.stroke()}
+  if(hover){const [x,y]=ptXY(hover);cx.strokeStyle='#1e88e5';cx.lineWidth=1.4;cx.beginPath();cx.arc(x,y,4.5,0,7);cx.stroke();txt(nomePonto(hover),Math.min(W-30,Math.max(30,x)),y>H-30?y-8:y+13,6.5,'#0E2354',700)}
+  if(!C.ligada){cx.fillStyle='#c62828e0';rr(120,H/2-13,290,22,6);cx.fill();txt('CURTO-CIRCUITO · placa desligada',265,H/2+2,9,'#fff',700)}
+  painel()}
+function painel(){const $=(i,v)=>document.getElementById(i).textContent=v;
+  $('sT',Math.round(S.t).toLocaleString('pt-BR')+' ms');$('sSom',S.som?NOMENOTA(S.som):S.tom?'tone() sem buzzer ligado':'silêncio');$('sBt',btApert()?'apertado':'solto');$('sA0',C.a0+' ('+fmtN(C.a0*5/1023,2)+' V)');
+  $('sVar',Object.keys(vars).length?Object.entries(vars).map(([k,v])=>`${(ws.getVariableMap?ws.getVariableMap().getVariableById(k):null)?.name||k} = ${typeof v==='number'?String(Math.round(v*100)/100).replace('.',','):v}`).join('  ·  '):'–');
+  const av=document.getElementById('avisos');const t=C.avisos.join(' ');if(av.textContent!==t){av.textContent=t;av.classList.toggle('on',!!t)}}
+new ResizeObserver(()=>{desenha();if(window.ws)Blockly.svgResize(ws)}).observe(cv);
+
+/* ---------- multímetro (peça selecionada) ---------- */
+function medida(p){if(!p)return '';const N=p.a.map(k=>C.net[grupo(k)]);const v=k=>C.V[k]??0;
+  if(p.t==='fio')return `<b>Fio</b> de ${nomePonto(p.a[0])} até ${nomePonto(p.a[1])}. Os dois pontos ficam na mesma tensão: ${fmtN(v(N[0]),2)} V.`;
+  const e=C.els.find(q=>q.p===p);const I=e?Math.abs(C.corr(e)):0;
+  if(p.t==='led'){const l=C.leds.find(q=>q.p===p);if(p.queimado)return `<b>LED ${CORES[p.cor][0]} queimado.</b> Não passa mais corrente. <button id="troca" class="mini">Trocar por um LED novo</button>`;
+    return `<b>LED ${CORES[p.cor][0]}</b> · tensão nas pernas: ${fmtN(l.V,2)} V · corrente: ${fmtI(l.I)} · ${l.I>0.0005?'aceso':l.V<0?'apagado: está ao contrário (perna longa no −)':'apagado'}${l.I>0.020?' · <b style="color:#c62828">acima de 20 mA!</b>':''}`}
+  if(p.t==='res')return `<b>Resistor de ${fmtR(p.r)}</b> · tensão: ${fmtN(Math.abs(v(N[0])-v(N[1])),2)} V · corrente: ${fmtI(Math.abs((v(N[0])-v(N[1]))/Math.max(.01,p.r)))}`;
+  if(p.t==='bot')return `<b>Botão</b> ${p.ap?'apertado (passa corrente)':'solto (não passa corrente)'}. Segure o botão na bancada (ou a tecla A) para apertar.`;
+  if(p.t==='buz')return `<b>Buzzer</b> · tensão: ${fmtN(v(N[0])-v(N[1]),2)} V · ${S.som?'tocando '+NOMENOTA(S.som):'em silêncio (ele só toca com tone() no pino ligado ao +)'}`;
+  if(p.t==='pot')return `<b>Potenciômetro de 10 kΩ</b> · giro ${p.p}% · tensão no meio: ${fmtN(v(N[1]),2)} V`;return ''}
+function mostraMedida(){const m=document.getElementById('med');m.innerHTML=selP?medida(selP):'Escolha <b>Mexer e medir</b> e toque numa peça para ver a tensão e a corrente dela.';
+  const t=document.getElementById('troca');if(t)t.onclick=()=>{delete selP.queimado;selP.on=0;salvaCirc();recalcula();desenha()};
+  montaEntradas()}
+
+/* ---------- ferramentas ---------- */
+const FERR=[['mao','Mexer e medir'],['fio','Fio'],['led','LED'],['res','Resistor'],['bot','Botão'],['buz','Buzzer'],['pot','Potenciômetro'],['gir','Girar'],['apa','Apagar']];
+function montaFerr(){const f=document.getElementById('ferr');f.innerHTML='';
+  for(const [k,n] of FERR){const b=document.createElement('button');b.className='fe'+(ferr===k?' on':'');b.textContent=n;b.setAttribute('aria-pressed',ferr===k);b.onclick=()=>{ferr=k;sel1=null;montaFerr();montaEntradas();desenha()};f.appendChild(b)}
+  const lim=document.createElement('button');lim.className='fe';lim.textContent='Limpar tudo';lim.onclick=()=>{if(rodando)return;circ=[];selP=null;salvaCirc();recalcula();mostraMedida();desenha()};f.appendChild(lim);
+  const ori=document.createElement('button');ori.className='fe';ori.textContent='Circuito original';ori.onclick=()=>{if(rodando)return;try{localStorage.removeItem(chaveC(M.id))}catch(e){}carregaCirc();recalcula();mostraMedida();desenha()};f.appendChild(ori)}
+function montaEntradas(){const e=document.getElementById('ent');e.innerHTML='';
+  const barra=(rot,min,max,v,step,fmt,fn)=>{const l=document.createElement('label');l.className='desl';l.innerHTML=`<span>${rot}: <b>${fmt(v)}</b></span><input type="range" min="${min}" max="${max}" step="${step}" value="${v}">`;e.appendChild(l);const i=l.querySelector('input'),o=l.querySelector('b');i.oninput=()=>{fn(+i.value);o.textContent=fmt(+i.value);recalcula();if(!rodando)desenha()};i.onchange=salvaCirc};
+  const escolha=(rot,ops,v,fn)=>{const l=document.createElement('label');l.className='desl';l.innerHTML=`<span>${rot}</span>`;const s=document.createElement('select');s.innerHTML=ops.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${b}</option>`).join('');s.onchange=()=>{fn(s.value);recalcula();salvaCirc();desenha()};l.appendChild(s);e.appendChild(l)};
+  if(ferr==='led')escolha('Cor do próximo LED',Object.entries(CORES).map(([k,v])=>[k,v[0]]),corLed,v=>corLed=v);
+  if(ferr==='res')barra('Valor do próximo resistor',0,10000,valR,10,fmtR,v=>valR=Math.max(1,v));
+  if(ferr==='fio')escolha('Cor do próximo fio',FIOS.map((c,i)=>[i,['vermelho','preto','azul','verde','amarelo','laranja'][i]]),corFio,v=>corFio=+v);
+  if(ferr==='mao'&&selP&&selP.t==='res'){barra('Valor deste resistor',0,10000,selP.r,10,fmtR,v=>selP.r=Math.max(1,v));const l=document.createElement('div');l.className='rap';VAL_R.forEach(v=>{const b=document.createElement('button');b.className='mini';b.textContent=fmtR(v);b.onclick=()=>{selP.r=v;salvaCirc();recalcula();mostraMedida();desenha()};l.appendChild(b)});e.appendChild(l)}
+  if(ferr==='mao'&&selP&&selP.t==='led'&&!selP.queimado)escolha('Cor deste LED',Object.entries(CORES).map(([k,v])=>[k,v[0]]),selP.cor,v=>{selP.cor=v;selP.on=0});
+  circ.filter(p=>p.t==='pot').forEach((p,i)=>barra('Giro do potenciômetro'+(i?' '+(i+1):''),0,100,p.p,1,v=>v+'%',v=>p.p=v));}
+const ocupado=k=>k[0]!=='p'&&circ.some(p=>p.a.includes(k));
+function pontoPerto(x,y){let m=null,d=9;for(const k of PONTOS){const [px,py]=ptXY(k);const q=Math.hypot(px-x,py-y);if(q<d){d=q;m=k}}return m}
+function pecaPerto(x,y){let m=null,d=11;for(const p of circ){if(p.t==='fio'){const [x1,y1]=ptXY(p.a[0]),[x2,y2]=ptXY(p.a[1]);const mx=(x1+x2)/2,my=(y1+y2)/2-Math.min(26,Math.hypot(x2-x1,y2-y1)*.18);
+      for(let s=0;s<=20;s++){const t=s/20,qx=(1-t)**2*x1+2*(1-t)*t*mx+t*t*x2,qy=(1-t)**2*y1+2*(1-t)*t*my+t*t*y2;const q=Math.hypot(qx-x,qy-y);if(q<d*.6){d=q/.6;m=p}}}
+    else{const xy=p.a.map(ptXY);const xm=xy.reduce((s,q)=>s+q[0],0)/xy.length,ym=xy.reduce((s,q)=>s+q[1],0)/xy.length;const q=Math.hypot(xm-x,ym-10-y);if(q<d){d=q;m=p}}}return m}
+function coloca(t,k){const p=k.split(',');if(p[0]!=='h'){st('Peças vão nos furos do meio da protoboard. Use um fio para chegar aos trilhos e aos pinos.');return}
+  const c=+p[1],r=LIN[+p[2]],pe=PERNAS[t];if(c+pe[pe.length-1]>=NC){st('Não cabe aqui: as pernas sairiam da protoboard.');return}
+  const nova=t==='led'?P_LED(corLed,c,r):t==='res'?P_R(valR,c,r):t==='bot'?P_B(c,r):t==='buz'?P_Z(c,r):P_P(c,r);
+  if(nova.a.some(ocupado)){st('Algum desses furos já está ocupado.');return}
+  circ.push(nova);selP=nova;salvaCirc();recalcula();mostraMedida();st('Peça colocada. Dica: "Mexer e medir" mostra a corrente dela.')}
+const lpos=ev=>{const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H]};
+let segura=null;
+cv.addEventListener('pointerdown',ev=>{ev.preventDefault();const [x,y]=lpos(ev);const k=pontoPerto(x,y),p=pecaPerto(x,y);
+  if(ferr==='mao'){if(p&&p.t==='bot'){p.ap=1;segura=p;ent.btn.A=1;if(rodando)S.log.push({t:S.t,k:'btn',b:'A',v:1});recalcula()}selP=p;mostraMedida();desenha();return}
+  if(rodando&&ferr!=='mao'){st('Pare o programa para mudar a montagem.');return}
+  if(ferr==='fio'){if(!k)return;if(!sel1){if(ocupado(k)){st('Esse furo já está ocupado.');return}sel1=k;st('Agora toque no outro ponto do fio.')}else if(sel1===k)sel1=null;else{if(ocupado(k)){st('Esse furo já está ocupado.');return}const f=P_F(sel1,k,corFio);circ.push(f);sel1=null;selP=f;salvaCirc();recalcula();mostraMedida();st('Fio ligado.')}desenha();return}
+  if(ferr==='apa'){if(p){circ=circ.filter(q=>q!==p);if(selP===p)selP=null;salvaCirc();recalcula();mostraMedida()}desenha();return}
+  if(ferr==='gir'){if(p&&p.t!=='fio'){p.a.reverse();p.on=0;salvaCirc();recalcula();selP=p;mostraMedida()}desenha();return}
+  if(k)coloca(ferr,k);desenha()});
+const solta=()=>{if(segura){segura.ap=0;segura=null;ent.btn.A=0;if(rodando)S.log.push({t:S.t,k:'btn',b:'A',v:0});recalcula();if(selP)mostraMedida();if(!rodando)desenha()}};
+cv.addEventListener('pointerup',solta);cv.addEventListener('pointerleave',()=>{solta();hover=null;if(!rodando)desenha()});cv.addEventListener('pointercancel',solta);
+cv.addEventListener('pointermove',ev=>{const [x,y]=lpos(ev);const k=ferr==='mao'||ferr==='apa'||ferr==='gir'?null:pontoPerto(x,y);if(k!==hover){hover=k;if(!rodando)desenha()}});
+document.addEventListener('keydown',ev=>{const t=document.activeElement;if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey||(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))||document.querySelector('.blocklyWidgetDiv input'))return;if(ev.key.toUpperCase()==='A')aperta('A',1)});
+document.addEventListener('keyup',ev=>{if(ev.key.toUpperCase()==='A')aperta('A',0)});
+
+/* ---------- guardar o circuito ---------- */
+const chaveC=id=>'dc-mao0-circ-'+id;
+function salvaCirc(){try{localStorage.setItem(chaveC(M.id),JSON.stringify(circ.map(p=>{const q={...p};delete q.on;delete q.ap;return q})))}catch(e){}}
+function carregaCirc(){let x=null;try{x=localStorage.getItem(chaveC(M.id))}catch(e){}
+  if(x){try{circ=JSON.parse(x)}catch(e){x=null}}if(!x){const c=typeof M.circ==='function'?M.circ():(M.circ||[]);circ=JSON.parse(JSON.stringify(c))}selP=null;sel1=null}
+
+/* ---------- blocos ---------- */
+const CO='#F78D33',CI='#1E9E8F',CT='#E0A21B',CSN='#8E5BD9',CSV='#3D7BD9',CMN='#5B6785';
+const LEDOPT=Object.entries(LEDS).map(([k,v])=>['LED '+v[0]+' (pino '+v[2]+')',k]);
+Blockly.common.defineBlocksWithJsonArray([
+ {type:'ard_inicio',message0:'quando iniciar',nextStatement:null,colour:'#0E2354',hat:'cap',tooltip:'O programa começa aqui. Os blocos de cima vão para o setup() do Arduino.'},
+ {type:'ard_sempre',message0:'repetir para sempre %1 %2',args0:[{type:'input_dummy'},{type:'input_statement',name:'DO'}],previousStatement:null,colour:CT,tooltip:'Tudo o que fica aqui dentro vai para o loop() do Arduino.'},
+ {type:'ard_led',message0:'%1 o %2',args0:[{type:'field_dropdown',name:'O',options:[['acender','ON'],['apagar','OFF']]},{type:'field_dropdown',name:'L',options:LEDOPT}],previousStatement:null,nextStatement:null,colour:CO},
+ {type:'ard_brilho',message0:'brilho do LED azul %1 (0 a 255)',args0:[{type:'input_value',name:'N',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CO,tooltip:'0 = apagado, 255 = brilho máximo. Só o pino 6 (com ~) faz isso.'},
+ {type:'ard_esperar',message0:'esperar %1 milissegundos',args0:[{type:'input_value',name:'N',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CT,tooltip:'1000 milissegundos = 1 segundo.'},
+ {type:'ard_esperar_ate',message0:'esperar até %1',args0:[{type:'input_value',name:'C',check:'Boolean'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CT},
+ {type:'ard_tempo',message0:'tempo desde o início (ms)',output:'Number',colour:CT,tooltip:'É o millis() do Arduino.'},
+ {type:'ard_botao',message0:'botão %1 apertado',args0:[{type:'field_dropdown',name:'B',options:[['A (pino 2)','A']]}],output:'Boolean',colour:CI},
+ {type:'ard_a0',message0:'valor lido no pino A0 (0 a 1023)',output:'Number',colour:CI,tooltip:'0 = 0 V, 1023 = 5 V. É o analogRead(A0).'},
+ {type:'ard_luz',message0:'sensor de luz (0 a 1023)',output:'Number',colour:CI,tooltip:'Mais luz = número maior.'},
+ {type:'ard_distancia',message0:'distância do ultrassom (cm)',output:'Number',colour:CI},
+ {type:'ard_nota',message0:'tocar a nota %1 por %2 ms',args0:[{type:'field_dropdown',name:'F',options:NOTAS.map(n=>[n[0],String(n[1])])},{type:'input_value',name:'MS',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CSN,tooltip:'Toca e espera a nota acabar.'},
+ {type:'ard_som',message0:'tocar %1 Hz por %2 ms',args0:[{type:'input_value',name:'F',check:'Number'},{type:'input_value',name:'MS',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CSN,tooltip:'Hz = vibrações por segundo. Número maior = som mais agudo.'},
+ {type:'ard_silencio',message0:'parar o som',previousStatement:null,nextStatement:null,colour:CSN},
+ {type:'ard_servo',message0:'girar o servo para %1 graus',args0:[{type:'input_value',name:'A',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CSV,tooltip:'De 0 a 180 graus. O servo leva cerca de 0,1 s para girar 60°.'},
+ {type:'ard_mostrar',message0:'mostrar no monitor %1',args0:[{type:'input_value',name:'V'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:CMN,tooltip:'Escreve uma linha no monitor serial (Serial.println).'},
+]);
+const sh=(n)=>({shadow:{type:'math_number',fields:{NUM:n}}});
+const CATS=[
+ {name:'Luzes',colour:CO,contents:[{type:'ard_led'},{type:'ard_led',fields:{O:'OFF'}},{type:'ard_brilho',inputs:{N:sh(128)}}]},
+ {name:'Tempo',colour:CT,contents:[{type:'ard_esperar',inputs:{N:sh(1000)}},{type:'ard_esperar_ate'},{type:'ard_tempo'}]},
+ {name:'Sensores',colour:CI,contents:[{type:'ard_botao'},{type:'ard_a0'},{type:'ard_luz'},{type:'ard_distancia'}]},
+ {name:'Som',colour:CSN,contents:[{type:'ard_nota',inputs:{MS:sh(300)}},{type:'ard_som',inputs:{F:sh(440),MS:sh(300)}},{type:'ard_silencio'}]},
+ {name:'Servo',colour:CSV,contents:[{type:'ard_servo',inputs:{A:sh(90)}}]},
+ {name:'Monitor',colour:CMN,contents:[{type:'ard_mostrar',inputs:{V:{shadow:{type:'text',fields:{TEXT:'Olá!'}}}}},{type:'text'}]},
+ {name:'Controle',colour:CT,contents:[{type:'ard_sempre'},{type:'controls_repeat_ext',inputs:{TIMES:sh(3)}},{type:'controls_if'},{type:'controls_if',extraState:{hasElse:true}},{type:'controls_whileUntil'}]},
+ {name:'Lógica',colour:'#5B80A5',contents:[{type:'logic_compare'},{type:'logic_operation'},{type:'logic_negate'},{type:'logic_boolean'}]},
+ {name:'Matemática',colour:'#5B67A5',contents:[{type:'math_number'},{type:'math_arithmetic',inputs:{A:sh(1),B:sh(1)}},{type:'math_random_int',inputs:{FROM:sh(1),TO:sh(6)}}]},
+];
+const TOOL={kind:'categoryToolbox',contents:[...CATS.map(c=>({kind:'category',name:c.name,colour:c.colour,contents:c.contents.filter(b=>!ESCONDE.includes(b.type)).map(b=>({kind:'block',...b}))})).filter(c=>c.contents.length),{kind:'category',name:'Variáveis',colour:'#A55B80',custom:'VARIABLE'}]};
+const tema=Blockly.Theme.defineTheme('dc',{base:Blockly.Themes.Classic,fontStyle:{family:'Poppins, sans-serif',weight:'500',size:11},componentStyles:{workspaceBackgroundColour:'#fbfcfe',toolboxBackgroundColour:'#0E2354',toolboxForegroundColour:'#ffffff',flyoutBackgroundColour:'#eef1f7',flyoutOpacity:1,scrollbarColour:'#c4cbda'}});
+const ws=Blockly.inject('blk',{toolbox:TOOL,renderer:'zelos',theme:tema,sounds:false,media:'lib/media/',trashcan:true,zoom:{controls:true,wheel:true,startScale:.8},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:'#e3e8f1',snap:true}});
+
+/* ---------- interpretador (tempo de mentira, em milissegundos) ---------- */
+const PARE={},FR=1000/60;
+const quadro=()=>new Promise(r=>requestAnimationFrame(()=>{somSync();desenha();r()}));
+async function tick(dt){if(parar)throw PARE;let resto=dt;
+  do{const p=Math.min(resto,1);S.t+=p;resto-=p;if(S.tom&&S.t>=S.tom.ate){S.tom=null;S.pin['12']=0;recalcula()}amostra()}while(resto>1e-9);
+  if(!venceu&&M.passo&&S.t>=S.chk){S.chk=S.t+50;if(M.passo())vitoria()}
+  if(S.t>=prox){prox=S.t+FR*vel;await quadro()}}
+async function esperaMs(n){let r=Math.max(0,n);while(r>1e-9){const p=Math.min(r,FR);await tick(p);r-=p}}
+async function ponto(b){ws.highlightBlock(b.id);if(passoAPasso){desenha();st('Passo a passo: clique em “Próximo passo”');await new Promise(r=>libera=r);libera=null;st('Executando…')}if(parar)throw PARE;if(++ops%4000===0)await quadro()}
+const val=async(b,n,def=0)=>{const t=b.getInputTargetBlock(n);return t?await avalia(t):def};
+const inteiro=x=>Number.isInteger(x);
+async function avalia(b){switch(b.type){
+ case 'math_number':return Number(b.getFieldValue('NUM'));
+ case 'text':return b.getFieldValue('TEXT');
+ case 'math_arithmetic':{const a=+await val(b,'A'),c=+await val(b,'B'),o=b.getFieldValue('OP');if(o==='DIVIDE')return c?(inteiro(a)&&inteiro(c)?Math.trunc(a/c):a/c):0;return {ADD:a+c,MINUS:a-c,MULTIPLY:a*c,POWER:a**c}[o]}
+ case 'math_random_int':{const a=Math.round(await val(b,'FROM')),c=Math.round(await val(b,'TO'));return a+Math.floor(Math.random()*(c-a+1))}
+ case 'logic_compare':{const a=await val(b,'A'),c=await val(b,'B');return {EQ:a==c,NEQ:a!=c,LT:a<c,LTE:a<=c,GT:a>c,GTE:a>=c}[b.getFieldValue('OP')]}
+ case 'logic_operation':{const a=await val(b,'A',false);if(b.getFieldValue('OP')==='AND')return !!a&&!!await val(b,'B',false);return !!a||!!await val(b,'B',false)}
+ case 'logic_negate':return !await val(b,'BOOL',false);
+ case 'logic_boolean':return b.getFieldValue('BOOL')==='TRUE';
+ case 'variables_get':return vars[b.getFieldValue('VAR')]??0;
+ case 'ard_tempo':return Math.round(S.t);
+ case 'ard_botao':{if(sujo)recalcula();return C.ligada&&(C.V[C.net['pino2']]??5)<1.5}
+ case 'ard_a0':if(sujo)recalcula();return C.a0;
+ case 'ard_luz':return ent.luz;
+ case 'ard_distancia':return Math.round(ent.dist);
+ default:return 0}}
+async function seq(b){while(b){if(b.isEnabled())await exec(b);b=b.getNextBlock()}}
+async function toca(f,ms){S.tom={f,ate:S.t+ms};S.pin['12']=1;recalcula();S.log.push({t:S.t,k:'tom',f,bt:btApert(),real:!!S.som});await esperaMs(ms)}
+async function exec(b){await ponto(b);switch(b.type){
+ case 'ard_led':setLed(b.getFieldValue('L'),b.getFieldValue('O')==='ON'?255:0);await tick(.01);break;
+ case 'ard_brilho':setLed('az',await val(b,'N'));await tick(.01);break;
+ case 'ard_esperar':await esperaMs(+await val(b,'N'));break;
+ case 'ard_esperar_ate':while(!await val(b,'C',false))await tick(1);break;
+ case 'ard_sempre':for(;;){await seq(b.getInputTargetBlock('DO'));await tick(1)}
+ case 'controls_repeat_ext':{const n=Math.round(await val(b,'TIMES'));for(let i=0;i<n;i++){await seq(b.getInputTargetBlock('DO'));await tick(.01)}break}
+ case 'controls_whileUntil':{const u=b.getFieldValue('MODE')==='UNTIL';while(!!(await val(b,'BOOL',false))!==u){await seq(b.getInputTargetBlock('DO'));await tick(1)}break}
+ case 'controls_if':{let i=0,feito=false;while(b.getInput('IF'+i)){if(await val(b,'IF'+i,false)){await seq(b.getInputTargetBlock('DO'+i));feito=true;break}i++}if(!feito&&b.getInput('ELSE'))await seq(b.getInputTargetBlock('ELSE'));break}
+ case 'variables_set':vars[b.getFieldValue('VAR')]=await val(b,'VALUE');break;
+ case 'math_change':{const k=b.getFieldValue('VAR');vars[k]=(+vars[k]||0)+ +await val(b,'DELTA');break}
+ case 'ard_nota':await toca(+b.getFieldValue('F'),+await val(b,'MS'));break;
+ case 'ard_som':{const f=Math.max(31,Math.round(+await val(b,'F')));await toca(f,+await val(b,'MS'));break}
+ case 'ard_silencio':S.tom=null;S.pin['12']=0;recalcula();break;
+ case 'ard_servo':{const a=Math.max(0,Math.min(180,Math.round(+await val(b,'A'))));S.sA=a;S.log.push({t:S.t,k:'srv',a,dist:Math.round(ent.dist),dA:ent.btn.A?0:S.t-S.prA,bt:btTxt()});await tick(.01);break}
+ case 'ard_mostrar':{let v=await val(b,'V','');if(typeof v==='boolean')v=v?1:0;if(typeof v==='number'&&!inteiro(v))v=Math.round(v*100)/100;S.log.push({t:S.t,k:'print',v});escreve(String(v).replace(/^(-?\d+)\.(\d+)$/,'$1.$2'));break}
+}}
+const serial=document.getElementById('serial');
+function escreve(l){serial.textContent+=l+'\n';const ls=serial.textContent.split('\n');if(ls.length>400)serial.textContent=ls.slice(-300).join('\n');serial.scrollTop=serial.scrollHeight}
+document.getElementById('bLimpa').onclick=()=>serial.textContent='';
+
+/* ---------- código Arduino ---------- */
+let usa={};
+function ardNome(t){return (t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_]/g,'_').replace(/^(\d)/,'_$1'))||'v'}
+function aVal(b){if(!b)return '0';const v=n=>aVal(b.getInputTargetBlock(n));switch(b.type){
+ case 'math_number':return String(b.getFieldValue('NUM'));
+ case 'text':return JSON.stringify(b.getFieldValue('TEXT'));
+ case 'math_arithmetic':{const o=b.getFieldValue('OP');return o==='POWER'?`pow(${v('A')}, ${v('B')})`:`(${v('A')} ${{ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/'}[o]} ${v('B')})`}
+ case 'math_random_int':usa.sorteio=1;return `random(${v('FROM')}, ${v('TO')} + 1)`;
+ case 'logic_compare':return `${v('A')} ${{EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='}[b.getFieldValue('OP')]} ${v('B')}`;
+ case 'logic_operation':return `(${v('A')} ${b.getFieldValue('OP')==='AND'?'&&':'||'} ${v('B')})`;case 'logic_negate':return `!(${v('BOOL')})`;
+ case 'logic_boolean':return b.getFieldValue('BOOL')==='TRUE'?'true':'false';case 'variables_get':return ardNome(b.getField('VAR').getText());
+ case 'ard_tempo':return 'millis()';
+ case 'ard_botao':{const k=b.getFieldValue('B');usa['b'+k]=1;return `digitalRead(BOTAO_${k}) == LOW`}
+ case 'ard_a0':usa.a0=1;return 'analogRead(POT)';
+ case 'ard_luz':usa.luz=1;return 'analogRead(SENSOR_LUZ)';
+ case 'ard_distancia':usa.dist=1;return 'distancia()';default:return '0'}}
+function aSeq(b,i){let o='';while(b){if(b.isEnabled())o+=aBlk(b,i);b=b.getNextBlock()}return o}
+function aBlk(b,i){const p='  '.repeat(i),v=n=>aVal(b.getInputTargetBlock(n)),s=n=>aSeq(b.getInputTargetBlock(n),i+1);switch(b.type){
+ case 'ard_led':{const k=b.getFieldValue('L');usa['l'+k]=1;return `${p}digitalWrite(${LEDS[k][3]}, ${b.getFieldValue('O')==='ON'?'HIGH':'LOW'});   // ${b.getFieldValue('O')==='ON'?'acende':'apaga'} o LED ${LEDS[k][0]}\n`}
+ case 'ard_brilho':usa.laz=1;return `${p}analogWrite(LED_AZUL, ${v('N')});   // brilho de 0 a 255\n`;
+ case 'ard_esperar':{const n=v('N');return `${p}delay(${n});${/^\d+$/.test(n)?`   // ${(n/1000).toLocaleString('pt-BR')} s`:''}\n`}
+ case 'ard_esperar_ate':return `${p}while (!(${v('C')})) {   // espera até a condição\n${p}  delay(1);\n${p}}\n`;
+ case 'ard_sempre':return `${p}// (o "repetir para sempre" virou o loop(), lá embaixo)\n`;
+ case 'controls_repeat_ext':{const c='ijkmn'[i%5]||'i';return `${p}for (int ${c} = 0; ${c} < ${v('TIMES')}; ${c}++) {   // repetir\n${s('DO')}${p}}\n`}
+ case 'controls_whileUntil':return b.getFieldValue('MODE')==='UNTIL'?`${p}while (!(${v('BOOL')})) {   // repetir até\n${s('DO')}${p}}\n`:`${p}while (${v('BOOL')}) {\n${s('DO')}${p}}\n`;
+ case 'controls_if':{let o='',k=0;while(b.getInput('IF'+k)){o+=`${p}${k?'} else if':'if'} (${v('IF'+k)}) {\n${s('DO'+k)}`;k++}if(b.getInput('ELSE'))o+=`${p}} else {\n${s('ELSE')}`;return o+`${p}}\n`}
+ case 'variables_set':return `${p}${ardNome(b.getField('VAR').getText())} = ${v('VALUE')};\n`;
+ case 'math_change':{const n=ardNome(b.getField('VAR').getText());return `${p}${n} = ${n} + ${v('DELTA')};\n`}
+ case 'ard_nota':{usa.bz=1;const f=b.getFieldValue('F'),ms=v('MS');return `${p}tone(BUZZER, ${f}, ${ms});   // nota ${NOTAS.find(q=>String(q[1])===f)[0]}\n${p}delay(${ms});\n`}
+ case 'ard_som':{usa.bz=1;const ms=v('MS');return `${p}tone(BUZZER, ${v('F')}, ${ms});\n${p}delay(${ms});\n`}
+ case 'ard_silencio':usa.bz=1;return `${p}noTone(BUZZER);\n`;
+ case 'ard_servo':usa.sv=1;return `${p}servo.write(${v('A')});   // ângulo em graus\n`;
+ case 'ard_mostrar':usa.mon=1;return `${p}Serial.println(${v('V')});\n`;
+ default:return `${p}// (bloco sem tradução)\n`}}
+function ardCodigo(){usa={};const h=ws.getTopBlocks(true).find(b=>b.type==='ard_inicio');if(!h)return '// Coloque os blocos embaixo de "quando iniciar".';
+ let set='',loop=null,depois=false;for(let b=h.getNextBlock();b;b=b.getNextBlock()){if(!b.isEnabled())continue;if(loop!=null){depois=true;continue}if(b.type==='ard_sempre')loop=aSeq(b.getInputTargetBlock('DO'),1);else set+=aBlk(b,1)}
+ const vs=(ws.getVariableMap?ws.getVariableMap().getAllVariables():ws.getAllVariables()).map(x=>ardNome(x.getName?x.getName():x.name));const L=[];
+ L.push('// Gerado pela Bancada Virtual DidatiClick · Arduino no Navegador','// Missão: '+M.nome,'');
+ if(usa.sv)L.push('#include <Servo.h>   // biblioteca que já vem com o Arduino','');
+ L.push('// ===== pinos =====');
+ for(const k in LEDS)if(usa['l'+k]||(k==='az'&&usa.laz))L.push(`const int ${LEDS[k][3]} = ${LEDS[k][2]};`);
+ for(const k in BOT)if(usa['b'+k])L.push(`const int BOTAO_${k} = ${BOT[k]};   // botão entre o pino ${BOT[k]} e o GND`);
+ if(usa.bz)L.push('const int BUZZER = 12;   // buzzer passivo: + no pino 12, − no GND');if(usa.a0)L.push('const int POT = A0;   // perna do meio do potenciômetro');if(usa.luz)L.push('const int SENSOR_LUZ = A0;   // LDR com resistor de 10 kΩ');
+ if(usa.sv)L.push('const int SERVO_PINO = 11;');if(usa.dist)L.push('const int TRIG = A2, ECHO = A3;   // ultrassom HC-SR04');
+ if(usa.sv)L.push('','Servo servo;');
+ if(vs.length)L.push('','// ===== variáveis =====',...vs.map(n=>`long ${n} = 0;`));
+ if(usa.dist)L.push('','// ===== ultrassom: distância = velocidade do som × tempo ÷ 2 =====','long distancia() {','  digitalWrite(TRIG, LOW); delayMicroseconds(2);','  digitalWrite(TRIG, HIGH); delayMicroseconds(10);   // grito de 10 microssegundos','  digitalWrite(TRIG, LOW);','  long t = pulseIn(ECHO, HIGH, 30000);   // ida e volta, em microssegundos','  if (t == 0) return 999;                // sem eco: nada perto','  return t * 0.0343 / 2;                 // o som anda 0,0343 cm por microssegundo','}');
+ L.push('','void setup() {');
+ for(const k in LEDS)if(usa['l'+k]||(k==='az'&&usa.laz))L.push(`  pinMode(${LEDS[k][3]}, OUTPUT);`);
+ for(const k in BOT)if(usa['b'+k])L.push(`  pinMode(BOTAO_${k}, INPUT_PULLUP);   // solto = HIGH, apertado = LOW`);
+ if(usa.bz)L.push('  pinMode(BUZZER, OUTPUT);');if(usa.dist)L.push('  pinMode(TRIG, OUTPUT);','  pinMode(ECHO, INPUT);');
+ if(usa.sv)L.push('  servo.attach(SERVO_PINO);');if(usa.mon)L.push('  Serial.begin(9600);   // abra o Monitor Serial em 9600');
+ if(usa.sorteio)L.push('  randomSeed(analogRead(A5));   // sorteios diferentes a cada vez');
+ L.push('','  // ===== o que roda uma vez =====');
+ let o=L.join('\n')+'\n'+(set||'')+'}\n\nvoid loop() {\n';
+ o+=loop!=null?'  // ===== o que fica repetindo para sempre =====\n'+(loop||'')+'}\n':'  // vazio: o programa não tem "repetir para sempre"\n}\n';
+ if(depois)o+='\n// Atenção: os blocos que estavam DEPOIS do "repetir para sempre" nunca rodam.\n';
+ return o}
+const ardBox=document.getElementById('ardBox'),ard=document.getElementById('ard');
+function atualizaArd(){if(ardBox.classList.contains('on'))ard.textContent=ardCodigo()}
+document.getElementById('ga').onclick=e=>{ardBox.classList.toggle('on');e.target.textContent=ardBox.classList.contains('on')?'Esconder Arduino':'Gerar código Arduino';atualizaArd();setTimeout(()=>Blockly.svgResize(ws),0)};
+document.getElementById('aCopia').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(ard.textContent).then(()=>{document.getElementById('aCopia').textContent='Copiado!';setTimeout(()=>document.getElementById('aCopia').textContent='Copiar',1500)})};
+document.getElementById('aBaixa').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ard.textContent],{type:'text/plain'}));a.download=(M.id||'projeto')+'.ino';a.click()};
+
+/* ---------- controles ---------- */
+const bRun=document.getElementById('bRun'),bStep=document.getElementById('bStep'),bStop=document.getElementById('bStop');
+const st=t=>document.getElementById('st').textContent=t;
+function defineModos(){modos={};for(const b of ws.getAllBlocks(false)){if(!b.isEnabled())continue;
+  if(b.type==='ard_led')modos[String(LEDS[b.getFieldValue('L')][2])]='out';if(b.type==='ard_nota'||b.type==='ard_som'||b.type==='ard_silencio')modos['12']='out';if(b.type==='ard_botao')modos['2']='pull'}}
+async function executa(passo){
+  if(rodando){if(libera)libera();return}
+  sel1=null;reset();defineModos();recalcula();S.chk=0;rodando=true;parar=false;passoAPasso=passo;vars={};prox=0;ops=0;bRun.disabled=true;bStop.disabled=false;bStep.textContent=passo?'Próximo passo':'Passo a passo';bStep.disabled=!passo;st('Executando…');
+  for(const c in S.luz)S.log.push({t:0,k:'led',c,v:S.luz[c],ja:1});
+  const h=ws.getTopBlocks(true).find(b=>b.type==='ard_inicio');let msg='Programa terminou';
+  try{if(h)await seq(h.getNextBlock());await esperaMs(300)}catch(e){if(e!==PARE){console.error(e);msg='Erro no programa'}else msg='Parado'}
+  ws.highlightBlock(null);if(!venceu&&M.passo&&M.passo())vitoria();rodando=false;libera=null;S.tom=null;S.som=null;S.pin['12']=0;recalcula();somSync();bRun.disabled=false;bStop.disabled=true;bStep.disabled=false;bStep.textContent='Passo a passo';
+  st(venceu?'Missão cumprida!':M.circOk&&!M.passo?msg+'. Esta missão é de montagem: ela é conferida sozinha quando o circuito fica certo.':msg==='Programa terminou'&&!/^livre/.test(M.id)?'Programa terminou. Ainda não foi desta vez: ajuste e tente de novo.':msg==='Parado'&&!/^livre/.test(M.id)?'Parado. Ainda não foi desta vez: ajuste e tente de novo.':msg);desenha();
+}
+bRun.onclick=()=>executa(false);
+bStep.onclick=()=>rodando?libera&&libera():executa(true);
+bStop.onclick=()=>{parar=true;if(libera)libera()};
+document.getElementById('bReset').onclick=()=>{if(rodando){parar=true;if(libera)libera()}setTimeout(()=>{reset();serial.textContent='';st('Parado')},50)};
+document.getElementById('vel').onchange=e=>vel=+e.target.value;
+
+/* ---------- missões ---------- */
+const sel=document.getElementById('sel');sel.innerHTML=[...new Set(MISSOES.map(m=>m.g))].map(g=>`<optgroup label="${g}">`+MISSOES.filter(m=>m.g===g).map(m=>`<option value="${m.id}">${m.nome}</option>`).join('')+'</optgroup>').join('');
+const chave=id=>'dc-mao0-'+id;
+function guarda(){try{localStorage.setItem(chave(M.id),Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws)))}catch(e){}}
+let abrindo=false;
+function abre(id){
+  if(rodando){parar=true;if(libera)libera()}
+  M=MISSOES.find(m=>m.id===id)||MISSOES[0];sel.value=M.id;
+  document.getElementById('txt').innerHTML=M.txt;document.getElementById('dica').textContent=M.dica;
+  let x=null;try{x=localStorage.getItem(chave(M.id))}catch(e){}
+  abrindo=true;ws.clear();Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(x||M.ini),ws);abrindo=false;
+  for(const k in ent.btn)ent.btn[k]=0;modos={};carregaCirc();montaFerr();serial.textContent='';reset();mostraMedida();st('Parado');atualizaArd();
+  try{if(location.hash!=='#'+M.id)history.replaceState(null,'','#'+M.id)}catch(e){}
+}
+sel.onchange=()=>abre(sel.value);
+window.addEventListener('hashchange',()=>abre(location.hash.slice(1)));
+ws.addChangeListener(e=>{if(e.isUiEvent||abrindo)return;guarda();atualizaArd()});
+const bOrig=document.createElement('button');bOrig.textContent='Programa original';bOrig.style.cssText='min-height:34px;padding:0 12px;font-size:13px';
+bOrig.onclick=()=>{try{localStorage.removeItem(chave(M.id))}catch(e){}abre(M.id)};document.getElementById('titB').appendChild(bOrig);
+abre(location.hash.slice(1)||'oficina');
+window.__dc={kit:{kitLed,P_LED,P_R,P_B,P_Z,P_P,P_F,h,tr,pn,GND_T,GND_B,V5_T,V5_B,SEMAFORO,BOTAO_A},S:()=>S,C:()=>C,circ:()=>circ,desenha,forca:o=>{for(const k in o){modos[k]='out';S.pin[k]=o[k]}recalcula()},setCirc:c=>{circ=c;recalcula();desenha()},recalcula,abre,executa,ws,MISSOES,vel:v=>vel=v,venceu:()=>venceu,ard:ardCodigo,aperta,parar:()=>{parar=true;if(libera)libera()},serial:()=>serial.textContent,rodando:()=>rodando};
+});
+</script>
+</body>
+</html>

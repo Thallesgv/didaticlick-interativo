@@ -6,6 +6,47 @@ const MAO_LIV = (() => {
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
   const M = n => n.toLocaleString('pt-BR');
   return {
+    mao0: {
+      T: ['Uma oficina sem peças', 'O LED que acende e o que queima', 'Piscar: o primeiro programa', 'O semáforo', 'O botão e o semáforo de pedestre', 'Caça ao defeito'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const ma = P([2, 5, 8, 12, 13.6, 15, 20, 30, 40]); return { q: `Quantos ampères são <b>${F(ma, 1)} mA</b>?`, a: ma / 1000, tol: 0.00001, exp: `Para passar de mA para A, divida por 1000: ${F(ma, 1)} ÷ 1000 = ${String(ma / 1000).replace('.', ',')} A.` }; }
+          if (t == 1) { const a = P([0.002, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03]); return { q: `Quantos miliampères são <b>${String(a).replace('.', ',')} A</b>?`, a: a * 1000, tol: 0.01, exp: `Para passar de A para mA, multiplique por 1000: ${String(a).replace('.', ',')} × 1000 = ${F(a * 1000, 1)} mA.` }; }
+          const c = R(10, 40), r = P([2, 4]); return { q: `Uma protoboard tem <b>${c}</b> colunas em cima e ${c} embaixo, cada uma com 5 furos, e ${r} trilhos de ${c} furos. Quantos furos tem ao todo?`, a: c * 2 * 5 + r * c, exp: `Meio: ${c} × 2 × 5 = ${c * 10}. Trilhos: ${r} × ${c} = ${r * c}. Total: ${c * 10} + ${r * c} = ${c * 10 + r * c}.` };
+        },
+        2: () => {
+          const t = R(0, 2), vf = P([2, 2, 2, 3]);
+          if (t == 0) { const r = P([100, 150, 220, 270, 330, 470, 680, 1000]); const i = (5 - vf) / r * 1000; return { q: `Um LED que usa <b>${vf} V</b> está ligado a 5 V com resistor de <b>${r} Ω</b>. Qual é a corrente, em mA? (uma casa decimal)`, a: Math.round(i * 10) / 10, tol: 0.11, exp: `Sobram 5 − ${vf} = ${5 - vf} V. ${5 - vf} ÷ ${r} = ${F((5 - vf) / r, 4)} A = ${F(i, 1)} mA.` }; }
+          if (t == 1) { const ma = P([5, 6, 8, 10, 12, 15, 20]); return { q: `Que resistor deixa <b>${ma} mA</b> num LED de ${vf} V ligado a 5 V? (em Ω, sem casas decimais)`, a: Math.round((5 - vf) / (ma / 1000)), tol: 1, exp: `Sobram ${5 - vf} V. ${ma} mA = ${String(ma / 1000).replace('.', ',')} A. ${5 - vf} ÷ ${String(ma / 1000).replace('.', ',')} = ${F((5 - vf) / (ma / 1000), 0)} Ω.` }; }
+          const r = P([10, 22, 47, 68, 100]); const i = 3 / r * 1000; return { q: `Com resistor de <b>${r} Ω</b> (LED de 2 V, 5 V no pino), o LED queima? (limite de 30 mA)`, opts: ['queima', 'não queima'], a: i > 30 ? 'queima' : 'não queima', exp: `3 ÷ ${r} = ${F(i / 1000, 4)} A = ${F(i, 1)} mA, que ${i > 30 ? 'passa' : 'não passa'} de 30 mA.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1, 10) * 100, b = R(1, 10) * 100; return { q: `Um LED fica <b>${a} ms</b> aceso e <b>${b} ms</b> apagado. Quantas piscadas dá em 1 minuto? (uma casa decimal)`, a: Math.round(60000 / (a + b) * 10) / 10, tol: 0.11, exp: `Uma piscada: ${a} + ${b} = ${a + b} ms. 60 000 ÷ ${a + b} = ${F(60000 / (a + b), 1)}.` }; }
+          if (t == 1) { const n = R(2, 6), a = R(1, 8) * 100, b = R(1, 8) * 100; return { q: `Um “repetir ${n} vezes” tem dentro uma piscada de ${a} ms aceso e ${b} ms apagado. Quanto tempo leva, em ms?`, a: n * (a + b), exp: `${n} × (${a} + ${b}) = ${n} × ${a + b} = ${n * (a + b)} ms.` }; }
+          const c = P([100, 150, 200, 250]), l = c * 3; return { q: `No SOS, curto = ${c} ms, longo = ${l} ms e cada sinal tem ${c} ms apagado depois. Quanto dura o SOS inteiro, em ms?`, a: 6 * (c + c) + 3 * (l + c), exp: `S: 3 × (${c} + ${c}) = ${6 * c}. O: 3 × (${l} + ${c}) = ${3 * (l + c)}. S + O + S = ${6 * c} + ${3 * (l + c)} + ${6 * c} = ${12 * c + 3 * (l + c)} ms.` };
+        },
+        4: () => {
+          const g = R(2, 12) * 5, y = R(2, 5), r = R(2, 12) * 5, C = g + y + r, t = R(0, 2);
+          if (t == 0) return { q: `Verde ${g} s, amarelo ${y} s e vermelho ${r} s. Quanto dura o ciclo, em ms?`, a: C * 1000, exp: `${g} + ${y} + ${r} = ${C} s = ${C * 1000} ms.` };
+          if (t == 1) return { q: `Com ciclo de ${g} + ${y} + ${r} = ${C} s, quantos ciclos <b>completos</b> cabem em 1 hora (3600 s)?`, a: Math.floor(3600 / C), exp: `3600 ÷ ${C} = ${F(3600 / C)}. Ciclos completos: ${Math.floor(3600 / C)}.` };
+          return { q: `Verde ${g} s, amarelo ${y} s, vermelho ${r} s. Que porcentagem do ciclo é <b>vermelho</b>? (uma casa decimal)`, a: Math.round(r / C * 1000) / 10, tol: 0.11, exp: `Ciclo: ${C} s. ${r} ÷ ${C} ≈ ${F(r / C, 4)} → ${F(r / C * 100, 1)}%.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = P([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5]); return { q: `O pino A0 lê de 0 (0 V) a 1023 (5 V). Que número ele lê com <b>${F(v, 1)} V</b>? (arredonde para inteiro)`, a: Math.round(v / 5 * 1023), tol: 1, exp: `${F(v, 1)} ÷ 5 = ${F(v / 5, 2)}. ${F(v / 5, 2)} × 1023 = ${F(v / 5 * 1023, 1)} ≈ ${Math.round(v / 5 * 1023)}.` }; }
+          if (t == 1) { const n = R(50, 1000); return { q: `O A0 leu <b>${n}</b>. Qual é a tensão, em V? (duas casas decimais)`, a: Math.round(n / 1023 * 500) / 100, tol: 0.011, exp: `${n} ÷ 1023 ≈ ${F(n / 1023, 4)}. × 5 = ${F(n / 1023 * 5, 2)} V.` }; }
+          const a = R(1, 4), v = R(5, 20); return { q: `Semáforo de pedestre: depois do botão, amarelo ${a} s e vermelho ${v} s. Quanto tempo até o verde voltar, em segundos?`, a: a + v, exp: `${a} + ${v} = ${a + v} s.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const r = P([10, 22, 33, 47]); return { q: `Com resistor de <b>${r} Ω</b>, LED de 2 V e pino de 5 V, quantos mA passariam? (uma casa decimal)`, a: Math.round(3 / r * 10000) / 10, tol: 0.11, exp: `3 ÷ ${r} = ${F(3 / r, 4)} A = ${F(3 / r * 1000, 1)} mA. É muito mais que 20 mA: o LED queima.` }; }
+          if (t == 1) { const c = P([1, 2, 3]) * 1000, e = P([100, 300, 500]); return { q: `O programa deveria esperar ${c / 1000} s, mas tem “esperar ${e} milissegundos”. Quantos ms faltam?`, a: c - e, exp: `${c / 1000} s = ${c} ms. ${c} − ${e} = ${c - e} ms.` }; }
+          const n = R(2, 4), i = P([9.1, 13.6, 6.4]); return { q: `${n} LEDs com ${F(i, 1)} mA cada, cada um no seu pino. Qual é a corrente total, em mA? (uma casa decimal)`, a: Math.round(n * i * 10) / 10, tol: 0.11, exp: `${n} × ${F(i, 1)} = ${F(n * i, 1)} mA. Cada pino fornece só ${F(i, 1)} mA, abaixo de 40 mA.` };
+        },
+      },
+    },
     mao1: {
       T: ['A placa e a protoboard', 'O LED que pisca', 'O semáforo', 'A luz que acende no escuro', 'O dado eletrônico', 'Projeto: a luz da turma'],
       G: {
