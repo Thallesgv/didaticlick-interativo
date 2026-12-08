@@ -1,0 +1,20 @@
+<!--T: Fácil de multiplicar, difícil de desfazer-->
+<div class="card"><h2>Multiplique</h2><p class="muted">Escolha dois números. A multiplicação é instantânea: o retângulo de pontos mostra o produto.</p>
+<label class="lbl">Primeiro número: <span id="va"></span></label><div class="sl"><input type="range" id="a" min="2" max="300" value="61"></div>
+<label class="lbl">Segundo número: <span id="vb"></span></label><div class="sl"><input type="range" id="b" min="2" max="300" value="53"></div>
+<svg id="sv" viewBox="0 0 400 220" style="background:#FFF8F0;border-radius:10px"></svg><div class="big" id="prod"></div></div>
+<div class="card"><h2>Agora desfaça</h2><p class="muted">O simulador recebe só o produto e testa divisores, um por um, até a raiz quadrada. Cada quadradinho é uma tentativa: cinza não divide, laranja divide.</p>
+<div class="row"><button class="or" id="go">Desfazer a conta</button></div>
+<svg id="sv2" viewBox="0 0 400 160" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;margin-top:8px"></svg><div class="msg info" id="out">Aperte o botão.</div></div>
+<script>
+const $=i=>document.getElementById(i);let timer=null;
+function draw(){const a=+$('a').value,b=+$('b').value;$('va').textContent=a;$('vb').textContent=b;const N=a*b;$('prod').textContent=`${a} × ${b} = ${N.toLocaleString('pt-BR')}`;
+ const W=380,H=200,s=Math.min(W/a,H/b);let g=`<rect x="10" y="10" width="${a*s}" height="${b*s}" fill="#FDE9D8" stroke="#F7821F" stroke-width="2"/>`;
+ if(s>=3)for(let i=0;i<a;i++)for(let j=0;j<b;j++)g+=`<circle cx="${10+(i+.5)*s}" cy="${10+(j+.5)*s}" r="${Math.max(.8,s*.3)}" fill="#0E2354"/>`;
+ g+=`<text x="${10+a*s/2}" y="${Math.min(216,b*s+24)}" font-size="12" text-anchor="middle" fill="#0E2354">${a}</text>`;$('sv').innerHTML=g;clearInterval(timer);$('sv2').innerHTML='';$('out').textContent='Aperte o botão.'}
+$('go').onclick=()=>{clearInterval(timer);const N=+$('a').value*+$('b').value,lim=Math.floor(Math.sqrt(N));let d=2,g='',k=0;const cols=40,sz=9.5;
+ timer=setInterval(()=>{for(let rep=0;rep<3&&d<=lim;rep++,d++){const ok=N%d==0;const x=5+(k%cols)*sz,y=5+Math.floor(k/cols)*sz;g+=`<rect x="${x}" y="${y}" width="${sz-1.5}" height="${sz-1.5}" fill="${ok?'#F7821F':'#D1D5DB'}"><title>${d}</title></rect>`;k++;
+  if(ok){clearInterval(timer);$('sv2').innerHTML=g;$('out').innerHTML=`Achou! ${N.toLocaleString('pt-BR')} = <b>${d} × ${N/d}</b> depois de <b>${k}</b> tentativas (testando de 2 até ${d}).`;return}}
+  $('sv2').innerHTML=g;$('out').innerHTML=`Testando ${d-1}... (${k} tentativas)`;if(d>lim){clearInterval(timer);$('out').innerHTML=`Nenhum divisor até ${lim}: <b>${N.toLocaleString('pt-BR')} é primo</b>. Foram ${k} tentativas.`}},60)};
+$('a').oninput=draw;$('b').oninput=draw;draw();
+</script>

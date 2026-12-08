@@ -1,0 +1,21 @@
+<!--T: A herança dos camelos-->
+<div class="card"><h2>Monte o testamento</h2><p class="muted">Escolha o número de camelos e a fração de cada irmão. Beremiz pode emprestar camelos para a conta fechar. Veja quem recebe quantos e quantos sobram.</p>
+<label class="lbl">Camelos da herança: <span id="vN"></span></label><div class="sl"><input type="range" id="N" min="1" max="80" value="35"></div>
+<div class="row" style="align-items:center"><span>Mais velho: 1/</span><select id="d1" style="width:70px"></select><span>do meio: 1/</span><select id="d2" style="width:70px"></select><span>mais novo: 1/</span><select id="d3" style="width:70px"></select></div>
+<label class="lbl">Camelos emprestados por Beremiz: <span id="vk"></span></label><div class="sl"><input type="range" id="k" min="0" max="10" value="1"></div>
+<svg id="sv" viewBox="0 0 400 260" style="background:#FFF8F0;border-radius:10px"></svg><div class="msg info" id="out"></div></div>
+<script>
+const $=i=>document.getElementById(i);const C=['#C2410C','#0E2354','#2457D6'];
+for(const[id,v]of[['d1',2],['d2',3],['d3',9]]){$(id).innerHTML=Array.from({length:19},(_,i)=>i+2).map(d=>`<option${d==v?' selected':''}>${d}</option>`).join('');$(id).onchange=draw}
+const mdc=(a,b)=>b?mdc(b,a%b):a;
+function draw(){const N=+$('N').value,k=+$('k').value,d=[+$('d1').value,+$('d2').value,+$('d3').value];$('vN').textContent=N;$('vk').textContent=k;const T=N+k;
+ const sh=d.map(x=>T/x),inteiro=sh.every(x=>Number.isInteger(x)),tot=sh.reduce((a,b)=>a+b,0);let g='';const per=15,sz=22;
+ let lab=[];if(inteiro){sh.forEach((q,i)=>{for(let j=0;j<q;j++)lab.push(i)});}
+ for(let i=0;i<T;i++){const x=10+(i%per)*25.5,y=6+Math.floor(i/per)*34;const own=inteiro?lab[i]:undefined;const emp=i>=N;
+  g+=`<text x="${x}" y="${y+16}" font-size="${sz}">${'🐪'}</text>`;g+=`<rect x="${x}" y="${y+24}" width="22" height="6" rx="2" fill="${own!==undefined?C[own]:'#15803D'}"/>`;if(emp)g+=`<text x="${x+11}" y="${y+40}" font-size="9" text-anchor="middle" fill="#15803D">emprestado</text>`}
+ $('sv').innerHTML=g+[['mais velho',C[0]],['do meio',C[1]],['mais novo',C[2]],['sobra',"#15803D"]].map((q,i)=>`<rect x="${10+i*95}" y="244" width="14" height="8" rx="2" fill="${q[1]}"/><text x="${28+i*95}" y="252" font-size="11" fill="#0E2354">${q[0]}</text>`).join('');
+ const f=d.map(x=>`1/${x}`).join(' + ');const den=d.reduce((a,b)=>a*b/mdc(a,b)),num=d.reduce((s,x)=>s+den/x,0);
+ if(!inteiro){$('out').innerHTML=`Com ${T} camelos, a divisão não fica inteira (${sh.map(x=>+x.toFixed(2)).join('; ').replace(/\./g,',')}). Mude o empréstimo ou as frações. As frações somam ${f} = ${num}/${den}.`;return}
+ const sobra=T-tot;$('out').innerHTML=`Com ${T} camelos: ${sh.join(', ')} → entregues <b>${tot}</b>, sobram <b>${sobra}</b>. `+(sobra>=k?(k==1?`Beremiz recebe de volta o camelo emprestado`:`Beremiz recebe de volta os ${k} emprestados`)+(sobra>k?` e ainda fica com ${sobra-k} camelo${sobra-k>1?'s':''}.`:'.'):`Faltam camelos: o testamento passa do total!`)+` Segredo: ${f} = <b>${num}/${den}</b>${num<den?', menos que a herança inteira':num==den?', a herança inteira':', mais que a herança inteira'}.`}
+$('N').oninput=draw;$('k').oninput=draw;draw();
+</script>

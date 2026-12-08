@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estimativa de Fermi · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+input[type=text],input[type=number],textarea,select{font-family:inherit;font-size:16px;border:2px solid #D7DEEA;border-radius:10px;padding:8px 10px;width:100%;box-sizing:border-box}
+textarea{min-height:120px}
+.big{font-size:28px;font-weight:700;color:var(--navy);text-align:center;margin:8px 0;word-break:break-word}
+.tag{display:inline-block;background:var(--peach);color:var(--navy);border-radius:8px;padding:2px 8px;margin:2px;font-size:13px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border-bottom:1px solid #E5E7EB;padding:5px 6px;text-align:left}table.t th{background:var(--navy);color:#fff}
+.bar{height:14px;background:var(--orange);border-radius:4px}
+.sl{display:flex;align-items:center;gap:10px;margin:8px 0}.sl input{flex:1}
+.lbl{font-weight:600;color:var(--navy);font-size:14px;margin-top:8px;display:block}
+svg{max-width:100%;height:auto;touch-action:none}
+.out{font-size:15px;color:var(--navy);margin-top:8px}
+.out b{color:var(--orange)}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Matemática e Filosofia</div><h1 id="title">Estimativa de Fermi</h1></header>
+<main>
+<div class="card"><h2>Escolha a pergunta</h2><p class="muted">Ajuste cada suposição. O resultado aparece como uma fileira de blocos: cada bloco é uma potência de 10 (10, 100, 1 000...). Veja quais escolhas mudam a ordem de grandeza.</p>
+<div class="row" id="qs"></div><div id="ctl"></div>
+<svg id="sv" viewBox="0 0 400 130" style="background:#FFF8F0;border-radius:10px;margin-top:8px"></svg><div class="big" id="res"></div><div class="msg info" id="out"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const f=x=>Math.round(x).toLocaleString('pt-BR');
+const Q={coracao:{t:'Batidas do coração num dia',v:[['Batidas por minuto',40,180,70,1],['Horas no dia (pode mudar para contar só parte do dia)',1,24,24,1]],c:v=>v[0]*60*v[1],e:v=>`${v[0]} × 60 × ${v[1]}`},
+ sono:{t:'Horas de sono num ano',v:[['Horas por noite',4,12,8,.5],['Noites no ano',100,365,365,1]],c:v=>v[0]*v[1],e:v=>`${String(v[0]).replace('.',',')} × ${v[1]}`},
+ banho:{t:'Litros de água no banho de uma família num mês',v:[['Minutos de banho',2,30,10,1],['Litros por minuto do chuveiro',3,20,10,1],['Pessoas',1,10,4,1],['Dias',1,31,30,1]],c:v=>v[0]*v[1]*v[2]*v[3],e:v=>v.join(' × ')},
+ cabelo:{t:'Fios de cabelo numa cabeça',v:[['Área da cabeça com cabelo (cm²)',200,900,600,10],['Fios por cm²',50,300,200,10]],c:v=>v[0]*v[1],e:v=>v.join(' × ')}};
+let q='coracao';$('qs').innerHTML=Object.keys(Q).map(k=>`<button data-q="${k}">${Q[k].t}</button>`).join('');document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=b.dataset.q;build()});
+function build(){document.querySelectorAll('[data-q]').forEach(b=>b.className=b.dataset.q==q?'or':'alt');$('ctl').innerHTML=Q[q].v.map((v,i)=>`<label class="lbl">${v[0]}: <span id="l${i}"></span></label><div class="sl"><input type="range" id="s${i}" min="${v[1]}" max="${v[2]}" step="${v[4]}" value="${v[3]}"></div>`).join('');Q[q].v.forEach((_,i)=>$('s'+i).oninput=draw);draw()}
+function draw(){const v=Q[q].v.map((_,i)=>+$('s'+i).value);v.forEach((x,i)=>$('l'+i).textContent=String(x).replace('.',','));const r=Q[q].c(v),lg=Math.log10(Math.max(1,r));let g='';
+ for(let k=0;k<8;k++){const fill=Math.max(0,Math.min(1,lg-k));g+=`<rect x="${10+k*48}" y="30" width="44" height="60" rx="6" fill="#fff" stroke="#D7DEEA"/><rect x="${10+k*48}" y="30" width="${44*fill}" height="60" rx="6" fill="${k<Math.floor(lg)?'#0E2354':'#F7821F'}"/><text x="${32+k*48}" y="110" font-size="10" text-anchor="middle" fill="#6B7280">10${['¹','²','³','⁴','⁵','⁶','⁷','⁸'][k]}</text>`}
+ $('sv').innerHTML=g;$('res').textContent=f(r);const ord=10**Math.round(lg);$('out').innerHTML=`${Q[q].e(v)} = <b>${f(r)}</b>. Resposta honesta: "na casa de <b>${f(ord)}</b>". Mude uma suposição e veja se a ordem de grandeza muda.`}
+build();
+</script>
+
+</body>
+</html>

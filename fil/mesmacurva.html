@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A mesma curva em lugares diferentes · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+input[type=text],input[type=number],textarea,select{font-family:inherit;font-size:16px;border:2px solid #D7DEEA;border-radius:10px;padding:8px 10px;width:100%;box-sizing:border-box}
+textarea{min-height:120px}
+.big{font-size:28px;font-weight:700;color:var(--navy);text-align:center;margin:8px 0;word-break:break-word}
+.tag{display:inline-block;background:var(--peach);color:var(--navy);border-radius:8px;padding:2px 8px;margin:2px;font-size:13px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border-bottom:1px solid #E5E7EB;padding:5px 6px;text-align:left}table.t th{background:var(--navy);color:#fff}
+.bar{height:14px;background:var(--orange);border-radius:4px}
+.sl{display:flex;align-items:center;gap:10px;margin:8px 0}.sl input{flex:1}
+.lbl{font-weight:600;color:var(--navy);font-size:14px;margin-top:8px;display:block}
+svg{max-width:100%;height:auto;touch-action:none}
+.out{font-size:15px;color:var(--navy);margin-top:8px}
+.out b{color:var(--orange)}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Matemática e Filosofia</div><h1 id="title">A mesma curva em lugares diferentes</h1></header>
+<main>
+<div class="card"><h2>Corte o cone</h2><p class="muted">Mude a inclinação do plano que corta o cone. À esquerda, o cone visto de lado e o corte; à direita, a curva que aparece. A mesma curva aparece no céu e no campo de futebol.</p>
+<label class="lbl">Inclinação do corte: <span id="vt"></span>°</label><div class="sl"><input type="range" id="t" min="0" max="85" value="20"></div>
+<label class="lbl">Altura do corte</label><div class="sl"><input type="range" id="c" min="20" max="80" value="45"></div>
+<svg id="sv" viewBox="0 0 400 240" style="background:#FFF8F0;border-radius:10px"></svg><div class="big" id="nome"></div><div class="msg info" id="out"></div></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=i=>document.getElementById(i);const AL=35;// abertura do cone (graus, entre a geratriz e o eixo)
+function draw(){const t=+$('t').value,c=+$('c').value;$('vt').textContent=t;const e=Math.sin(t*Math.PI/180)/Math.cos(AL*Math.PI/180);// excentricidade
+ let g='';const ax=100,ay=120,tg=Math.tan(AL*Math.PI/180);
+ g+=`<polygon points="${ax},${ay} ${ax-95*tg},${ay-95} ${ax+95*tg},${ay-95}" fill="#FDE9D8" stroke="#0E2354"/><polygon points="${ax},${ay} ${ax-95*tg},${ay+95} ${ax+95*tg},${ay+95}" fill="#FDE9D8" stroke="#0E2354"/>`;
+ const yc=ay-95+c*0.9+40,sl=Math.tan(t*Math.PI/180);g+=`<line x1="${ax-95}" y1="${yc+95*sl}" x2="${ax+95}" y2="${yc-95*sl}" stroke="#F7821F" stroke-width="3"/>`;
+ g+=`<line x1="200" y1="10" x2="200" y2="230" stroke="#E5E7EB"/>`;
+ const cx=300,cy=120;let pts=[];const p=40;// r = p/(1+e cosθ) com o foco em (cx,cy)
+ for(let k=0;k<=720;k++){const th=-Math.PI+k*2*Math.PI/720,den=1+e*Math.cos(th);if(den<=0.02){pts.push(null);continue}const r=p/den;if(r>400){pts.push(null);continue}pts.push([cx+r*Math.cos(th)*.9,cy-r*Math.sin(th)*.9])}
+ let d='',pen=false;pts.forEach(q=>{if(!q||q[0]<205||q[0]>398||q[1]<5||q[1]>235){pen=false;return}d+=(pen?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1);pen=true});
+ g+=`<path d="${d}" fill="none" stroke="#F7821F" stroke-width="3"/>`;
+ const tipo=e<0.02?'círculo':e<0.985?'elipse':e<1.015?'parábola':'hipérbole';
+ if(tipo=='círculo'||tipo=='elipse')g+=`<circle cx="${cx}" cy="${cy}" r="10" fill="#FBBF24"/><text x="${cx}" y="${cy+26}" font-size="10" text-anchor="middle" fill="#6B7280">Sol</text>`+(()=>{const th=Date.now()/900%(2*Math.PI),r=p/(1+e*Math.cos(th));return`<circle cx="${cx+r*Math.cos(th)*.9}" cy="${cy-r*Math.sin(th)*.9}" r="6" fill="#2457D6"/>`})();
+ else g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="#0E2354"/>`;
+ $('sv').innerHTML=g;$('nome').textContent=tipo;
+ $('out').innerHTML={'círculo':'Corte reto, perpendicular ao eixo: um <b>círculo</b>.','elipse':'Corte inclinado que atravessa o cone inteiro: uma <b>elipse</b>. É o caminho dos planetas em volta do Sol, como Kepler descobriu em 1609. O ponto azul é o planeta.','parábola':'Corte paralelo à lateral do cone: uma <b>parábola</b>. É o caminho de uma bola chutada (sem contar o ar) e o formato das antenas parabólicas.','hipérbole':'Corte mais inclinado que a lateral, pegando os dois cones: uma <b>hipérbole</b>. Aparece na sombra de um abajur na parede e no caminho de cometas que passam pelo Sol e não voltam.'}[tipo]}
+for(const k of['t','c'])$(k).oninput=draw;setInterval(()=>{if(['círculo','elipse'].includes($('nome').textContent))draw()},60);draw();
+</script>
+
+</body>
+</html>

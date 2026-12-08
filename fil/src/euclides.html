@@ -1,0 +1,21 @@
+<!--T: Sempre falta um primo-->
+<div class="card"><h2>Monte a sua lista de primos</h2><p class="muted">Clique nos primos para pôr ou tirar da lista. Suponha que eles fossem <b>todos</b> os primos do mundo. O simulador multiplica, soma 1 e procura os fatores do resultado.</p>
+<div class="row" id="ps"></div>
+<svg id="sv" viewBox="0 0 400 230" style="background:#FFF8F0;border-radius:10px;margin-top:10px"></svg>
+<div class="msg info" id="out"></div></div>
+<div class="card"><h2>Lembre</h2><p>O número "produto + 1" <b>nem sempre é primo</b> (tente 2, 3, 5, 7, 11, 13). Mas ele sempre tem um fator primo que <b>não estava na lista</b>. Por isso nenhuma lista finita tem todos os primos.</p></div>
+<script>
+const $=i=>document.getElementById(i);const P=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47];let sel=new Set([2,3,5]);
+$('ps').innerHTML=P.map(p=>`<button data-p="${p}">${p}</button>`).join('');document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);draw()});
+function fat(N){const f=[];let d=2n;while(d*d<=N&&d<2000000n){while(N%d==0n){f.push(d);N/=d}d+=d==2n?1n:2n}if(N>1n)f.push(N);return f}
+function draw(){document.querySelectorAll('[data-p]').forEach(b=>b.className=sel.has(+b.dataset.p)?'or':'alt');const L=[...sel].sort((a,b)=>a-b);
+ if(!L.length){$('sv').innerHTML='';$('out').textContent='Escolha pelo menos um primo.';return}
+ let prod=1n;L.forEach(p=>prod*=BigInt(p));const N=prod+1n,F=fat(N);let g='';const w=Math.min(52,380/L.length);
+ L.forEach((p,i)=>{const x=10+i*w+w/2;g+=`<circle cx="${x}" cy="40" r="${w*.38}" fill="#0E2354"/><text x="${x}" y="45" font-size="${Math.min(14,w*.35)}" fill="#fff" text-anchor="middle">${p}</text><text x="${x}" y="${40+w*.38+16}" font-size="10" fill="#C2410C" text-anchor="middle">resto 1</text>`});
+ g+=`<text x="200" y="118" font-size="15" text-anchor="middle" fill="#0E2354">${L.join(' × ')} + 1 = <tspan font-weight="700">${N.toLocaleString('pt-BR')}</tspan></text>`;
+ const uniq=[...new Set(F.map(String))];const fw=Math.min(120,380/uniq.length);
+ uniq.forEach((f,i)=>{const x=10+i*fw+fw/2;g+=`<rect x="${x-fw/2+4}" y="150" width="${fw-8}" height="44" rx="10" fill="#F7821F"/><text x="${x}" y="177" font-size="${f.length>9?10:14}" fill="#fff" text-anchor="middle" font-weight="700">${Number(f).toLocaleString('pt-BR')}</text>`});
+ g+=`<text x="200" y="218" font-size="12" text-anchor="middle" fill="#6B7280">primo(s) que faltava(m) na lista</text>`;$('sv').innerHTML=g;
+ $('out').innerHTML=(F.length==1?`${N.toLocaleString('pt-BR')} é <b>primo</b> e não estava na lista.`:`${N.toLocaleString('pt-BR')} <b>não é primo</b>: é ${F.map(f=>Number(f).toLocaleString('pt-BR')).join(' × ')}. Mesmo assim, os fatores não estavam na lista.`)+` Dividido por qualquer primo da lista, ele deixa resto 1. Contradição: a lista não tinha todos os primos.`}
+draw();
+</script>

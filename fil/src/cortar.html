@@ -1,0 +1,25 @@
+<!--T: Cortar ou não cortar?-->
+<div class="card"><h2>Escolha a fração</h2><p class="muted">Mude o numerador e o denominador. O "corte" apaga um algarismo que aparece em cima e embaixo. As barras mostram o valor de verdade da fração e o valor do que sobrou depois do corte.</p>
+<label class="lbl">Numerador: <span id="va"></span></label><div class="sl"><button class="alt" id="am">−</button><input type="range" id="a" min="10" max="99" value="16"><button class="alt" id="ap">+</button></div>
+<label class="lbl">Denominador: <span id="vb"></span></label><div class="sl"><button class="alt" id="bm">−</button><input type="range" id="b" min="10" max="99" value="64"><button class="alt" id="bp">+</button></div>
+<svg id="sv" viewBox="0 0 400 190" style="background:#FFF8F0;border-radius:10px"></svg>
+<div class="msg info" id="out"></div></div>
+<div class="card"><h2>Caça aos acertos por acaso</h2><p class="muted">Entre todas as frações com dois algarismos em cima e embaixo (menores que 1), em quantas o corte acerta? Aperte o botão para procurar (os casos com zero no fim, como 30/60, não contam).</p>
+<div class="row"><button class="or" id="caca">Procurar todos</button></div><div class="out" id="lista"></div></div>
+<script>
+const $=i=>document.getElementById(i);const br=x=>(+x.toFixed(4)).toString().replace('.',',');
+function corte(a,b){const A=String(a),B=String(b);for(let i=0;i<2;i++)for(let j=0;j<2;j++)if(A[i]==B[j]){const r1=+(A[1-i]),r2=+(B[1-j]);return{d:A[i],n:r1,m:r2}}return null}
+function draw(){const a=+$('a').value,b=+$('b').value;$('va').textContent=a;$('vb').textContent=b;const v=a/b,c=corte(a,b);
+ let s='';const W=340,x0=40,mx=Math.max(1,v,c&&c.m?c.n/c.m:0);
+ const bar=(y,val,cor,txt)=>{s+=`<text x="${x0}" y="${y-6}" font-size="12" fill="#0E2354">${txt}</text><rect x="${x0}" y="${y}" width="${W}" height="26" fill="#fff" stroke="#D7DEEA" rx="5"/><rect x="${x0}" y="${y}" width="${Math.min(W,W*val/mx)}" height="26" fill="${cor}" rx="5"/>`};
+ bar(30,v,'#0E2354',`Fração de verdade: ${a}/${b} = ${br(v)}`);
+ if(c&&c.m){const cv=c.n/c.m;bar(100,cv,'#F7821F',`Cortando o ${c.d}: ${c.n}/${c.m} = ${br(cv)}`);
+  const ok=Math.abs(cv-v)<1e-9;s+=`<text x="200" y="175" font-size="15" text-anchor="middle" font-weight="700" fill="${ok?'#15803D':'#B91C1C'}">${ok?'O corte acertou (por acaso!)':'O corte errou'}</text>`;
+  $('out').innerHTML=ok?`${a}/${b} = ${c.n}/${c.m}. A resposta coincide, mas cortar algarismos <b>não</b> é uma regra: troque um número e veja falhar.`:`${a}/${b} vale ${br(v)}, mas ${c.n}/${c.m} vale ${br(cv)}. Um contraexemplo derruba a "regra".`}
+ else{s+=`<text x="200" y="125" font-size="14" text-anchor="middle" fill="#6B7280">${c?'O corte deixaria zero embaixo: não dá para dividir.':'Não há algarismo repetido para cortar.'}</text>`;$('out').textContent='Escolha números que tenham um algarismo em comum.'}
+ $('sv').innerHTML=s}
+for(const k of['a','b']){$(k).oninput=draw;$(k+'m').onclick=()=>{$(k).value=+$(k).value-1;draw()};$(k+'p').onclick=()=>{$(k).value=+$(k).value+1;draw()}}
+$('caca').onclick=()=>{let ok=[],tot=0;for(let a=10;a<100;a++)for(let b=a+1;b<100;b++){const c=corte(a,b);if(!c||!c.m||(a%10==0&&b%10==0))continue;tot++;if(Math.abs(c.n/c.m-a/b)<1e-9)ok.push(a+'/'+b)}
+ $('lista').innerHTML=`De <b>${tot}</b> frações em que dá para cortar, o corte acerta em só <b>${ok.length}</b>: ${ok.map(f=>`<span class="tag" style="cursor:pointer" onclick="const[p,q]='${f}'.split('/');$('a').value=p;$('b').value=q;draw()">${f}</span>`).join(' ')}. Em todas as outras, ele erra.`};
+draw();
+</script>
