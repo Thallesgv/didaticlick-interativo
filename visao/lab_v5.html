@@ -157,7 +157,7 @@ function segmentos(seed,total,a,b){const r=rng(seed),out=[];let t=0,k=0;while(t<
 const seg=(L,t)=>L.find(s=>t>=s[0]&&t<s[1])||L[L.length-1];
 const CENAS={};
 CENAS.cartoes={nome:'Cartões coloridos',tipo:'img',fim:24,seq:['vermelho','verde','azul','amarelo','vermelho','azul','laranja','verde'],
-  verdade(t){return {cor:this.seq[Math.floor(t/3)%this.seq.length]}},
+  verdade(t){const n=this.seq.length;return {cor:this.seq[((Math.floor(t/3)%n)+n)%n]}},
   desenha(c,t){mesaFundo(c,3);const cor=this.verdade(t).cor;c.save();c.translate(160,120);c.rotate(Math.sin(t*1.3)*.05);
     c.fillStyle='rgba(40,45,60,.2)';rr(c,-92,-62,190,134,10);c.fill();c.fillStyle='#fafafa';rr(c,-95,-67,190,134,10);c.fill();
     const g=c.createLinearGradient(-80,-55,80,55);g.addColorStop(0,css(mist(RGB[cor],1.05)));g.addColorStop(1,css(mist(RGB[cor],.9)));c.fillStyle=g;rr(c,-82,-54,164,108,6);c.fill();c.restore()}};
@@ -233,7 +233,7 @@ CENAS.roupas={nome:'Roupas para combinar',tipo:'img',fim:32,
     c.fillStyle='rgb(205,150,115)';c.beginPath();c.arc(106,128,7,0,7);c.arc(214,128,7,0,7);c.fill();
     c.fillStyle=css(b);c.fillRect(128,134,64,14);c.fillRect(128,140,29,62);c.fillRect(163,140,29,62);c.fillStyle='#2a2a2e';rr(c,124,200,36,12,5);c.fill();rr(c,160,200,36,12,5);c.fill()}};
 /* medidas usadas pelo "aprender com exemplos": cor média, textura e reflexo do centro da imagem */
-function medidas(){let n=0,r=0,g=0,b=0,tex=0,ref=0;for(let y=60;y<180;y+=2)for(let x=100;x<220;x+=2){const i=y*IW+x;if(SS[i]<18&&VV[i]<40)continue;
+function medidas(){if(!IMG)return null;let n=0,r=0,g=0,b=0,tex=0,ref=0;for(let y=60;y<180;y+=2)for(let x=100;x<220;x+=2){const i=y*IW+x;if(SS[i]<18&&VV[i]<40)continue;
     const j=i*4;n++;r+=IMG[j];g+=IMG[j+1];b+=IMG[j+2];tex+=Math.abs(VV[i]-VV[i+2]);if(VV[i]>92&&SS[i]<12)ref++}
   if(n<40)return null;return {vermelho:Math.round(r/n),verde:Math.round(g/n),azul:Math.round(b/n),textura:Math.round(tex/n*10)/10,reflexo:Math.round(ref/n*1000)/10,tamanho:Math.round(n/3600*100)}}
 function roupa(parte){let r=0,g=0,b=0,n=0;const [y0,y1]=parte==='cima'?[75,125]:[150,195];for(let y=y0;y<y1;y+=2)for(let x=135;x<186;x+=2){const j=(y*IW+x)*4;r+=IMG[j];g+=IMG[j+1];b+=IMG[j+2];n++}
@@ -357,7 +357,7 @@ const MISSOES=[
   chk:{tipo:'treino'}},
  {id:'lixeira',modo:'aprende',cena:'esteira',t:'A lixeira da coleta seletiva',txt:'Para cada item da esteira, <strong>abra a tampa da classe que a máquina reconheceu</strong>.',dica:'Sem exemplos ainda? Aperte “Usar exemplos prontos”. Vale 5 itens certos.',
   chk:{tipo:'janelaSoma',meta:5,grace:1},k:v=>v.k,ok:v=>v.pronto?R.tampa===v.classe:true},
- {id:'duvida',modo:'aprende',cena:'duvida',t:'Na dúvida, peça ajuda',txt:'Agora passam itens difíceis, como a caixa de leite (papel, plástico e alumínio juntos). Quando a <strong>certeza</strong> da máquina for baixa, o robô deve <strong>pedir ajuda</strong> em vez de abrir uma tampa.',dica:'Use “certeza da máquina (%)”. Teste limites diferentes: 60, 70, 80… Vale 6 itens certos.',
+ {id:'duvida',modo:'aprende',cena:'duvida',t:'Na dúvida, peça ajuda',txt:'Agora passam itens difíceis, como a caixa de leite (papel, plástico e alumínio juntos). Quando a <strong>certeza</strong> ou a <strong>semelhança</strong> forem baixas, o robô deve <strong>pedir ajuda</strong> em vez de abrir uma tampa.',dica:'A caixa de leite engana: a máquina pode ter muita certeza e errar. Use também “semelhança com o exemplo mais parecido”. Vale 6 itens certos.',
   chk:{tipo:'janelaSoma',meta:6,grace:1},k:v=>v.k,ok:v=>v.classe==='mista'?(R.ajuda&&!R.tampa):R.tampa===v.classe},
  {id:'moda',modo:'moda',cena:'roupas',t:'O consultor de moda',txt:'Acenda o LED <strong>verde</strong> quando as roupas combinam e <strong>vermelho</strong> quando não combinam. A regra desta missão: combina se uma das cores é neutra, se a distância no círculo cromático é <strong>até 40°</strong> (cores vizinhas) ou <strong>150° ou mais</strong> (cores opostas).',dica:'“distância no círculo cromático” já faz a conta. Vale 5 roupas seguidas.',
   chk:janela(5,.8),k:v=>v.k,ok:v=>R.led===(v.combina?'verde':'vermelho')},
@@ -417,6 +417,7 @@ Blockly.common.defineBlocksWithJsonArray([
  {type:'vis_classe',message0:'o que a máquina reconheceu',output:'String',colour:CL},
  {type:'vis_classe_eh',message0:'a máquina reconheceu %1',args0:[{type:'field_dropdown',name:'C',options:()=>CLASSES.map(c=>[c,c])}],output:'Boolean',colour:CL},
  {type:'vis_conf',message0:'certeza da máquina (%%)',output:'Number',colour:CL,tooltip:'Quantos dos vizinhos mais parecidos são da classe escolhida.'},
+ {type:'vis_sem',message0:'semelhança com o exemplo mais parecido (%%)',output:'Number',colour:CL,tooltip:'100% = igual a um exemplo guardado. Perto de 0 = a máquina nunca viu nada parecido.'},
  {type:'vis_medida',message0:'medida %1 do item',args0:[{type:'field_dropdown',name:'Q',options:[['vermelho médio','vermelho'],['verde médio','verde'],['azul médio','azul'],['textura','textura'],['reflexo','reflexo'],['tamanho','tamanho']]}],output:'Number',colour:CL},
  {type:'vis_tampa',message0:'abrir a tampa %1',args0:[{type:'field_dropdown',name:'C',options:()=>CLASSES.map(c=>[c,c])}],previousStatement:null,nextStatement:null,colour:CL},
  {type:'vis_tampa_classe',message0:'abrir a tampa da classe reconhecida',previousStatement:null,nextStatement:null,colour:CL},
@@ -441,7 +442,7 @@ const sh=n=>({shadow:{type:'math_number',fields:{NUM:n}}}),tx=s=>({shadow:{type:
 const CAT={
  robo:{kind:'category',name:'Robô',colour:CA,contents:[{kind:'block',type:'vis_dizer',inputs:{V:tx('Olá!')}},{kind:'block',type:'vis_led'},{kind:'block',type:'vis_andar',inputs:{N:sh(50)}},{kind:'block',type:'vis_girar',inputs:{N:sh(30)}},{kind:'block',type:'vis_parar'}]},
  cor:{kind:'category',name:'Visão',colour:CS,contents:[{kind:'block',type:'vis_centro'},{kind:'block',type:'vis_cor_tem'},{kind:'block',type:'vis_cor_pct'},{kind:'block',type:'vis_cor_pos'},{kind:'block',type:'vis_cor_obj'},{kind:'block',type:'vis_pixel',inputs:{X:sh(160),Y:sh(120)}}]},
- aprende:{kind:'category',name:'Aprender',colour:CL,contents:[{kind:'block',type:'vis_classe'},{kind:'block',type:'vis_classe_eh'},{kind:'block',type:'vis_conf'},{kind:'block',type:'vis_tampa_classe'},{kind:'block',type:'vis_tampa'},{kind:'block',type:'vis_fechar'},{kind:'block',type:'vis_ajuda'},{kind:'block',type:'vis_medida'}]},
+ aprende:{kind:'category',name:'Aprender',colour:CL,contents:[{kind:'block',type:'vis_classe'},{kind:'block',type:'vis_classe_eh'},{kind:'block',type:'vis_conf'},{kind:'block',type:'vis_sem'},{kind:'block',type:'vis_tampa_classe'},{kind:'block',type:'vis_tampa'},{kind:'block',type:'vis_fechar'},{kind:'block',type:'vis_ajuda'},{kind:'block',type:'vis_medida'}]},
  moda:{kind:'category',name:'Moda',colour:CL,contents:[{kind:'block',type:'vis_difmatiz'},{kind:'block',type:'vis_neutra'},{kind:'block',type:'vis_roupa'}]},
  pose:{kind:'category',name:'Corpo',colour:CB,contents:[{kind:'block',type:'vis_pessoa'},{kind:'block',type:'vis_ang'},{kind:'block',type:'vis_ang3',fields:{B:'25',A:'23',C:'27'}},{kind:'block',type:'vis_ponto',fields:{P:'15'}},{kind:'block',type:'vis_ponto',fields:{E:'Y',P:'0'}},{kind:'block',type:'vis_dist',fields:{A:'15',B:'16'}},{kind:'block',type:'vis_braco',inputs:{N:sh(90)}}]},
  som:{kind:'category',name:'Som',colour:CO,contents:[{kind:'block',type:'vis_volume'},{kind:'block',type:'vis_freq'},{kind:'block',type:'vis_palavra'},{kind:'block',type:'vis_esquece'}]},
@@ -458,10 +459,10 @@ const ws=Blockly.inject('blk',{toolbox:toolbox(ENTRA[0].modo),renderer:'zelos',t
 /* ---------- leituras ---------- */
 const ptos=()=>POSE.L;
 const pto=i=>{const L=ptos();return L&&L[i]?L[i]:{x:-1,y:-1}};
-function knn(){if(!MED||!EX.length)return {classe:'?',conf:0,viz:[]};const f=vetor(MED),d=EX.map(e=>({e,d:Math.hypot(...vetor(e.m).map((v,i)=>v-f[i]))})).sort((a,b)=>a.d-b.d),k=Math.min(APR.k,d.length),viz=d.slice(0,k),cont={};
-  viz.forEach(v=>cont[v.e.c]=(cont[v.e.c]||0)+1);let best=null;for(const c in cont)if(!best||cont[c]>cont[best]||(cont[c]===cont[best]&&viz.find(v=>v.e.c===c).d<viz.find(v=>v.e.c===best).d))best=c;return {classe:best,conf:Math.round(cont[best]/k*100),viz}}
+function knn(){if(!MED||!EX.length)return {classe:'?',conf:0,viz:[],sem:0};const f=vetor(MED),d=EX.map(e=>({e,d:Math.hypot(...vetor(e.m).map((v,i)=>v-f[i]))})).sort((a,b)=>a.d-b.d),k=Math.min(APR.k,d.length),viz=d.slice(0,k),cont={};
+  viz.forEach(v=>cont[v.e.c]=(cont[v.e.c]||0)+1);let best=null;for(const c in cont)if(!best||cont[c]>cont[best]||(cont[c]===cont[best]&&viz.find(v=>v.e.c===c).d<viz.find(v=>v.e.c===best).d))best=c;return {classe:best,conf:Math.round(cont[best]/k*100),viz,sem:Math.max(0,Math.round(100*(1-d[0].d/.3)))}}
 const vetor=m=>[m.vermelho/255,m.verde/255,m.azul/255,Math.min(m.textura,40)/40,Math.min(m.reflexo,30)/30];
-let KNN={classe:'?',conf:0,viz:[]};
+let KNN={classe:'?',conf:0,viz:[],sem:0};
 function leSensores(){if(!CENA)return;if(CENA.tipo==='img'||CENA.tipo==='pose')analisa();
   if(M.modo==='aprende'){MED=medidas();KNN=knn()}
   if(M.modo==='moda'){ROUPA.cima=roupa('cima');ROUPA.baixo=roupa('baixo')}}
@@ -470,7 +471,7 @@ function leSensores(){if(!CENA)return;if(CENA.tipo==='img'||CENA.tipo==='pose')a
 const APR={k:3,classeAtiva:0,teste:null};let EX=[];
 try{const g=JSON.parse(localStorage.getItem('dc-visao-exemplos')||'null');if(g&&g.ex){EX=g.ex;if(g.classes)CLASSES=g.classes}}catch(e){}
 const guardaEx=()=>{try{localStorage.setItem('dc-visao-exemplos',JSON.stringify({ex:EX,classes:CLASSES}))}catch(e){}};
-function medidasDe(item,seed){sx.clearRect(0,0,IW,IH);esteiraFundo(sx,0);desenhaItem(sx,item,rng(seed),160,120);analisa();return medidas()}
+function medidasDe(item,seed){sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,IW,IH);esteiraFundo(sx,0);desenhaItem(sx,item,rng(seed),160,120);analisa();return medidas()}
 function exemplosProntos(){EX=[];const L=ITENS.filter(i=>i.c!=='mista');let s=500;CLASSES=['plástico','papel','metal','orgânico'];for(const it of L)for(let q=0;q<3;q++){const m=medidasDe(it,s++);if(m)EX.push({m,c:it.c})}guardaEx();desenhaFonte();analisa()}
 function testa20(){const L=ITENS.filter(i=>i.c!=='mista'&&CLASSES.includes(i.c)),r=rng(9090),erros=[];let ok=0,n=0;const salvaMED=MED;
   for(let q=0;q<20;q++){const it=L[Math.floor(r()*L.length)];MED=medidasDe(it,8000+q);const p=knn();n++;if(p.classe===it.c)ok++;else erros.push(it.n+' → '+p.classe)}
@@ -501,7 +502,8 @@ function ligaFala(on){if(!on){if(rec){rec.onend=null;rec.stop();rec=null}return}
 function ouviu(w){PAL.txt=String(w).toLowerCase().trim().replace(/[.!?]+$/,'');PAL.t=T}
 
 /* ---------- fonte da imagem/som ---------- */
-function desenhaFonte(){if(!CENA)return;if(fonte==='cam'&&camStream){const v=$('vid');if(v.readyState>=2){sx.save();sx.translate(IW,0);sx.scale(-1,1);const k=Math.max(IW/v.videoWidth,IH/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;sx.drawImage(v,(IW-w)/2,(IH-h)/2,w,h);sx.restore()}
+function desenhaFonte(){if(!CENA)return;sx.setTransform(1,0,0,1,0,0);sx.globalAlpha=1;try{desenhaFonte_()}catch(e){console.error(e)}finally{sx.setTransform(1,0,0,1,0,0)}}
+function desenhaFonte_(){if(fonte==='cam'&&camStream){const v=$('vid');if(v.readyState>=2){sx.save();sx.translate(IW,0);sx.scale(-1,1);const k=Math.max(IW/v.videoWidth,IH/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;sx.drawImage(v,(IW-w)/2,(IH-h)/2,w,h);sx.restore()}
     if(CENA.tipo==='pose'){if(poseLM&&v.readyState>=2&&v.currentTime!==ultimoVideoT){ultimoVideoT=v.currentTime;try{const r=poseLM.detectForVideo(v,performance.now());const l=r.landmarks&&r.landmarks[0];
       POSE.L=l?l.map(p=>({x:Math.round((1-((p.x-.5)*v.videoWidth*k/IW+.5))*IW*10)/10,y:Math.round(((p.y-.5)*v.videoHeight*k/IH+.5)*IH*10)/10,v:p.visibility??1})):null}catch(e){}}}
     return}
@@ -549,6 +551,7 @@ async function avalia(b){switch(b.type){
  case 'vis_classe':return KNN.classe;
  case 'vis_classe_eh':return KNN.classe===b.getFieldValue('C');
  case 'vis_conf':return KNN.conf;
+ case 'vis_sem':return KNN.sem;
  case 'vis_medida':return MED?MED[b.getFieldValue('Q')]:0;
  case 'vis_roupa':{const r=ROUPA[b.getFieldValue('P')];return r?r[b.getFieldValue('Q')]:0}
  case 'vis_difmatiz':return ROUPA.cima?difH(ROUPA.cima.matiz,ROUPA.baixo.matiz):0;
@@ -623,9 +626,9 @@ function desenhaOlho(){const A=ajusta(cv);if(!A)return;const k=A.w/IW;cx.setTran
     L.forEach((p,i)=>{if(!p)return;cx.fillStyle=i<11?'#ffd54f':i%2?'#29b6f6':'#ef5350';cx.beginPath();cx.arc(p.x,p.y,2.6,0,7);cx.fill();if(mostra.numeros&&(i===0||i>10)){cx.fillStyle='#0E2354';cx.font='700 8px Poppins';cx.fillText(i,p.x+3,p.y-3)}});
     const [a,b,c]=ANGS['joelho esquerdo'];if(L[a]&&L[b]&&L[c]){const g=Math.round(angulo3(L[a],L[b],L[c]));cx.fillStyle='rgba(14,35,84,.85)';rr(cx,L[b].x+8,L[b].y-9,40,16,5);cx.fill();cx.fillStyle='#fff';cx.font='700 10px Poppins';cx.fillText(g+'°',L[b].x+13,L[b].y+3)}}
   cx.restore();
-  const q=fix||lupa;if(q&&CENA.tipo!=='som'){const p=pixel(q.x,q.y),h=hsv(...p),z=9,cel=7,X=A.w-z*cel-10,Y=10;cx.fillStyle='#fff';cx.fillRect(X-4,Y-4,z*cel+8,z*cel+52);
+  const q=fix||lupa;if(q&&CENA.tipo!=='som'){const p=pixel(q.x,q.y),h=hsv(...p),z=9,cel=11,X=A.w-160,Y=10;cx.fillStyle='rgba(255,255,255,.95)';cx.fillRect(X-6,Y-6,158,z*cel+64);
     for(let i=0;i<z;i++)for(let j=0;j<z;j++){const pp=pixel(q.x+i-4,q.y+j-4);cx.fillStyle=css(pp);cx.fillRect(X+i*cel,Y+j*cel,cel,cel)}cx.strokeStyle='#0E2354';cx.lineWidth=2;cx.strokeRect(X+4*cel,Y+4*cel,cel,cel);
-    cx.fillStyle='#0E2354';cx.font='600 10.5px Poppins';cx.fillText(`x ${q.x}  y ${q.y}`,X,Y+z*cel+13);cx.fillText(`R ${p[0]} G ${p[1]} B ${p[2]}`,X,Y+z*cel+27);cx.fillText(nomeHSV(...h)+` · matiz ${h[0]}`,X,Y+z*cel+41)}}
+    cx.fillStyle='#0E2354';cx.font='600 12px Poppins';cx.fillText(`x ${q.x}  y ${q.y}`,X,Y+z*cel+16);cx.fillText(`R ${p[0]}  G ${p[1]}  B ${p[2]}`,X,Y+z*cel+32);cx.fillText(nomeHSV(...h)+` · matiz ${h[0]}°`,X,Y+z*cel+48)}}
 function desenhaSom(c,w,h){c.fillStyle='#0E2354';c.fillRect(0,0,w,h);const o=SOM.onda,n=o.length,hm=h*.42;
   c.strokeStyle='rgba(255,255,255,.15)';c.beginPath();c.moveTo(0,hm/2+8);c.lineTo(w,hm/2+8);c.stroke();c.strokeStyle='#F78D33';c.lineWidth=1.6;c.beginPath();
   const ms=n/SOM.fs*1000;for(let i=0;i<n;i++){const x=i/n*w,y=hm/2+8-o[i]*hm*.9;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
@@ -649,7 +652,7 @@ function desenhaRobo(){const A=ajusta(rb);if(!A)return;const c=rx,k=A.w/480;c.se
   c.fillStyle=R.led?LEDC[R.led]:'#39466b';c.beginPath();c.arc(X,Y+10,9,0,7);c.fill();if(R.led){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.5;c.stroke()}
   c.fillStyle='#14213d';rr(c,X-34,Y+48,20,18,5);c.fill();rr(c,X+14,Y+48,20,18,5);c.fill();
   c.fillStyle='#5b6785';c.font='600 10px Poppins';c.textAlign='center';c.fillText(R.va?'andando '+Math.round(R.va):(R.vg?'girando':'parado'),X,183);c.textAlign='left';
-  const fala=R.ajuda?'Não tenho certeza. Alguém me ajuda?':R.fala;if(fala){c.font='600 12px Poppins';const tw=Math.min(190,c.measureText(fala).width+18);c.fillStyle='#FDE9D8';rr(c,X+36,6,tw,26,9);c.fill();c.beginPath();c.moveTo(X+44,31);c.lineTo(X+30,44);c.lineTo(X+58,31);c.fill();c.fillStyle='#0E2354';c.fillText(corta(c,fala,tw-14),X+45,23)}
+  const fala=R.ajuda?'Não tenho certeza. Alguém me ajuda?':R.fala;if(fala){c.font='600 12px Poppins';const lin=quebra(c,fala,128).slice(0,3),tw=Math.max(...lin.map(l=>c.measureText(l).width))+18,th=10+lin.length*15;c.fillStyle='#FDE9D8';rr(c,X+36,4,tw,th,9);c.fill();c.beginPath();c.moveTo(X+44,th+3);c.lineTo(X+30,th+14);c.lineTo(X+58,th+3);c.fill();c.fillStyle='#0E2354';lin.forEach((l,i)=>c.fillText(l,X+45,19+i*15))}
   /* painel da direita */
   const P=250;c.save();c.translate(P,0);
   if(M.modo==='aprende'){const n=CLASSES.length,w=Math.min(56,214/n);CLASSES.forEach((nome,i)=>{const x=i*(w+4)+4,ab=R.tampa===nome;c.fillStyle=['#e53935','#1e88e5','#fdd835','#8d6e63','#43a047','#8e24aa'][i%6];rr(c,x,70,w,90,6);c.fill();
@@ -667,11 +670,12 @@ function desenhaRobo(){const A=ajusta(rb);if(!A)return;const c=rx,k=A.w/480;c.se
   else if(M.modo==='cor'){const N=['vermelho','laranja','amarelo','verde','azul','roxo','rosa','branco','cinza','preto'];c.fillStyle='#0E2354';c.font='600 11px Poppins';c.fillText('Quanto da imagem é de cada cor',4,14);
     N.forEach((n,i)=>{const p=stats(n).pct,y=26+i*15.5;c.fillStyle='#5b6785';c.font='500 10px Poppins';c.fillText(n,4,y+9);c.fillStyle=n==='branco'?'#e5e8ef':LEDC[n]||css(RGB[n]);c.fillRect(64,y,Math.max(1,p*1.4),10);c.fillStyle='#0E2354';c.fillText(fmt(Math.round(p*10)/10)+'%',70+Math.min(140,p*1.4),y+9)})}
   c.restore()}
+function quebra(c,s,w){const ps=String(s).split(' '),o=[];let l='';for(const p of ps){const t=l?l+' '+p:p;if(c.measureText(t).width>w&&l){o.push(l);l=p}else l=t}if(l)o.push(l);return o.map(x=>corta(c,x,w))}
 function corta(c,s,w){if(c.measureText(s).width<=w)return s;while(s.length>1&&c.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'}
 let ultSens=0;
 function atualizaSens(){if(performance.now()-ultSens<120)return;ultSens=performance.now();const L=[['Tempo',fmt(Math.floor(T*10)/10)+' s']];
   if(M.modo==='cor'){const p=pixel(160,120),h=hsv(...p);L.push(['Centro (R, G, B)',p.join(', ')],['Nome da cor no centro',nomeHSV(...h)]);const s=stats(mostra.mascara);L.push(['Objetos '+mostra.mascara,s.blobs.length],['Posição x do '+mostra.mascara,s.blobs.length?Math.round(s.x):'–'],['Giro do robô',Math.round(R.ang)+'°'])}
-  if(M.modo==='aprende')L.push(['Reconheceu',EX.length?KNN.classe:'–'],['Certeza',EX.length?KNN.conf+'%':'–'],['Cor média',MED?MED.vermelho+', '+MED.verde+', '+MED.azul:'–'],['Textura',MED?fmt(MED.textura):'–'],['Reflexo',MED?fmt(MED.reflexo):'–']);
+  if(M.modo==='aprende')L.push(['Reconheceu',EX.length?KNN.classe:'–'],['Certeza',EX.length?KNN.conf+'%':'–'],['Semelhança',EX.length?KNN.sem+'%':'–'],['Cor média',MED?MED.vermelho+', '+MED.verde+', '+MED.azul:'–'],['Textura',MED?fmt(MED.textura):'–'],['Reflexo',MED?fmt(MED.reflexo):'–']);
   if(M.modo==='moda'&&ROUPA.cima)L.push(['Cima: matiz · sat · brilho',ROUPA.cima.matiz+'° · '+ROUPA.cima.sat+'% · '+ROUPA.cima.bri+'%'],['Baixo: matiz · sat · brilho',ROUPA.baixo.matiz+'° · '+ROUPA.baixo.sat+'% · '+ROUPA.baixo.bri+'%'],['Distância no círculo',difH(ROUPA.cima.matiz,ROUPA.baixo.matiz)+'°']);
   if(M.modo==='pose'){const Lp=ptos();L.push(['Pessoa',Lp?'sim':'não'],['Nariz (x, y)',Lp?Math.round(Lp[0].x)+', '+Math.round(Lp[0].y):'–'],['Punho esq. (x, y)',Lp?Math.round(Lp[15].x)+', '+Math.round(Lp[15].y):'–'],['Braços do robô',Math.round(R.bE)+'° e '+Math.round(R.bD)+'°'])}
   if(M.modo==='som')L.push(['Volume',SOM.vol],['Frequência',SOM.freq?SOM.freq+' Hz':'–'],['Palavra ouvida',T-PAL.t<2.5&&PAL.txt?'“'+PAL.txt+'”':'–'],['Robô',R.va?'andando':R.vg<0?'girando à esquerda':R.vg>0?'girando à direita':'parado']);
@@ -774,7 +778,7 @@ $('bPausa').onclick=()=>{pausa=!pausa;$('bPausa').textContent=pausa?'▶ Continu
 $('vel').onchange=e=>vel=+e.target.value;
 /* cena viva quando o programa não está rodando */
 let antes=performance.now();
-function vivo(agora){const dt=Math.min(.1,(agora-antes)/1000);antes=agora;if(!rodando&&M){if(!pausa){T+=dt;if(CENA&&CENA.fim&&CENA.fim<9999&&T>CENA.fim+1&&fonte==='ex')T=0}desenhaFonte();leSensores();if(M.chk&&M.chk.tipo==='treino')desenhaSc();desenha();somExemplo(CENA&&CENA.verdade?CENA.verdade(T):{})}
+function vivo(agora){const dt=Math.min(.1,(agora-antes)/1000);antes=agora;if(!rodando&&M){if(!pausa){T+=dt;if(CENA&&CENA.fim&&CENA.fim<9999&&T>CENA.fim+1&&fonte==='ex')T=0}desenhaFonte();leSensores();if(M.modo==='aprende')desenhaSc();desenha();somExemplo(CENA&&CENA.verdade?CENA.verdade(T):{})}
   else if(rodando)somExemplo(CENA&&CENA.verdade?CENA.verdade(T):{});requestAnimationFrame(vivo)}
 
 /* ---------- missões: abrir e guardar ---------- */
@@ -791,7 +795,7 @@ $('sel').onchange=e=>abre(e.target.value);
 const bOrig=document.createElement('button');bOrig.className='mini';bOrig.textContent='Começar do zero';bOrig.onclick=()=>{try{localStorage.removeItem(chave(M.id))}catch(e){}abre(M.id)};document.querySelector('.tit span').appendChild(bOrig);
 new ResizeObserver(()=>{if(M)desenha();Blockly.svgResize(ws)}).observe(cv);
 opcoesMissao();const ini=location.hash.slice(1);$('sel').value=ENTRA.some(m=>m.id===ini)?ini:ENTRA[0].id;abre($('sel').value);requestAnimationFrame(vivo);
-window.__lab={ws,R,CENAS,MISSOES,get M(){return M},get T(){return T},get venceu(){return venceu},abre,executa,SOM,POSE,EX:()=>EX,exemplosProntos,testa20,APR,KNN:()=>KNN};
+window.__lab={setT:t=>{T=t;desenhaFonte();leSensores();desenha()},mostra,setFix:(x,y)=>{fix=x==null?null:{x,y}},setPausa:v=>{pausa=v},ws,R,CENAS,MISSOES,get M(){return M},get T(){return T},get venceu(){return venceu},abre,executa,SOM,POSE,EX:()=>EX,exemplosProntos:()=>{exemplosProntos();APR.teste=null;montaFerr()},testa20,APR,KNN:()=>KNN};
 
 });
 </script>

@@ -51,7 +51,7 @@ function segmentos(seed,total,a,b){const r=rng(seed),out=[];let t=0,k=0;while(t<
 const seg=(L,t)=>L.find(s=>t>=s[0]&&t<s[1])||L[L.length-1];
 const CENAS={};
 CENAS.cartoes={nome:'Cartões coloridos',tipo:'img',fim:24,seq:['vermelho','verde','azul','amarelo','vermelho','azul','laranja','verde'],
-  verdade(t){return {cor:this.seq[Math.floor(t/3)%this.seq.length]}},
+  verdade(t){const n=this.seq.length;return {cor:this.seq[((Math.floor(t/3)%n)+n)%n]}},
   desenha(c,t){mesaFundo(c,3);const cor=this.verdade(t).cor;c.save();c.translate(160,120);c.rotate(Math.sin(t*1.3)*.05);
     c.fillStyle='rgba(40,45,60,.2)';rr(c,-92,-62,190,134,10);c.fill();c.fillStyle='#fafafa';rr(c,-95,-67,190,134,10);c.fill();
     const g=c.createLinearGradient(-80,-55,80,55);g.addColorStop(0,css(mist(RGB[cor],1.05)));g.addColorStop(1,css(mist(RGB[cor],.9)));c.fillStyle=g;rr(c,-82,-54,164,108,6);c.fill();c.restore()}};
@@ -127,7 +127,7 @@ CENAS.roupas={nome:'Roupas para combinar',tipo:'img',fim:32,
     c.fillStyle='rgb(205,150,115)';c.beginPath();c.arc(106,128,7,0,7);c.arc(214,128,7,0,7);c.fill();
     c.fillStyle=css(b);c.fillRect(128,134,64,14);c.fillRect(128,140,29,62);c.fillRect(163,140,29,62);c.fillStyle='#2a2a2e';rr(c,124,200,36,12,5);c.fill();rr(c,160,200,36,12,5);c.fill()}};
 /* medidas usadas pelo "aprender com exemplos": cor média, textura e reflexo do centro da imagem */
-function medidas(){let n=0,r=0,g=0,b=0,tex=0,ref=0;for(let y=60;y<180;y+=2)for(let x=100;x<220;x+=2){const i=y*IW+x;if(SS[i]<18&&VV[i]<40)continue;
+function medidas(){if(!IMG)return null;let n=0,r=0,g=0,b=0,tex=0,ref=0;for(let y=60;y<180;y+=2)for(let x=100;x<220;x+=2){const i=y*IW+x;if(SS[i]<18&&VV[i]<40)continue;
     const j=i*4;n++;r+=IMG[j];g+=IMG[j+1];b+=IMG[j+2];tex+=Math.abs(VV[i]-VV[i+2]);if(VV[i]>92&&SS[i]<12)ref++}
   if(n<40)return null;return {vermelho:Math.round(r/n),verde:Math.round(g/n),azul:Math.round(b/n),textura:Math.round(tex/n*10)/10,reflexo:Math.round(ref/n*1000)/10,tamanho:Math.round(n/3600*100)}}
 function roupa(parte){let r=0,g=0,b=0,n=0;const [y0,y1]=parte==='cima'?[75,125]:[150,195];for(let y=y0;y<y1;y+=2)for(let x=135;x<186;x+=2){const j=(y*IW+x)*4;r+=IMG[j];g+=IMG[j+1];b+=IMG[j+2];n++}
