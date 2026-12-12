@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os ângulos do voo · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+.pm{display:flex;gap:6px;align-items:center}.pm button{padding:2px 10px;font-size:16px;min-width:34px}.pm input{flex:1}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem Regressiva</div><h1>Os ângulos do voo</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Mesmo foguete, mesma velocidade de saída: só o ângulo muda. Sem o ar, 45° vai mais longe e ângulos “gêmeos” (como 30° e 60°) empatam. Ligue o ar e descubra o que muda.</p>
+<div class="duas"><label class="l">Ângulo: <b id="la"></b><input type="range" id="a" min="5" max="85" step="1" value="45"></label>
+<label class="l">Velocidade de saída: <b id="lv"></b><input type="range" id="v" min="10" max="50" step="1" value="30"></label>
+<label class="l">Freio do ar (0 = sem ar): <b id="lk"></b><input type="range" id="k" min="0" max="10" step="1" value="0"></label>
+<label class="l">Gravidade: <b id="lg"></b><input type="range" id="g" min="1.6" max="25" step="0.1" value="9.8"></label></div>
+<div class="tg"><button id="bG" class="alt">Mostrar o ângulo gêmeo</button><button id="bM" class="alt">Achar o melhor ângulo</button></div>
+<canvas id="cv" width="800" height="330"></canvas>
+<div class="read"><div>alcance<b id="rA"></b></div><div>altura máxima<b id="rH"></b></div><div>tempo de voo<b id="rT"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Sem ar, compare 30° e 60°. E 20° e 70°?</li><li>Ligue o freio do ar em 5. O melhor ângulo continua 45°?</li><li>Ponha a gravidade da Lua (1,6). O foguete vai mais longe? O melhor ângulo muda?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const cv=$('cv'),c=cv.getContext('2d');let gem=false;
+function sim(a,v,k,g){const dt=0.002,b=k*0.004;let x=0,y=0,vx=v*Math.cos(a*Math.PI/180),vy=v*Math.sin(a*Math.PI/180),t=0,H=0;const P=[[0,0]];
+ while(t<200){const s=Math.hypot(vx,vy);vx+=-b*s*vx*dt;vy+=(-g-b*s*vy)*dt;x+=vx*dt;y+=vy*dt;t+=dt;H=Math.max(H,y);if(Math.round(t/dt)%10==0)P.push([x,y]);if(y<0)break}P.push([x,0]);return {x,H,t,P}}
+let melhor=null;
+function draw(){const a=+$('a').value,v=+$('v').value,k=+$('k').value,g=+$('g').value;$('la').textContent=a+'°';$('lv').textContent=v+' m/s';$('lk').textContent=k;$('lg').textContent=fmt(g,1)+' m/s²';
+ const s=sim(a,v,k,g);$('rA').textContent=fmt(s.x,1)+' m';$('rH').textContent=fmt(s.H,1)+' m';$('rT').textContent=fmt(s.t,1)+' s';
+ const ref=sim(45,v,k,g),xs=[s,ref];let g2=null;if(gem){g2=sim(90-a,v,k,g);xs.push(g2)}
+ const xm=Math.max(...xs.map(q=>q.x))*1.1,ym=Math.max(...xs.map(q=>q.H))*1.15,x0=50,y0=290,W=720,H=250;const esc=Math.min(W/xm,H/ym);
+ c.clearRect(0,0,800,330);c.fillStyle='#C9E7C1';c.fillRect(0,y0,800,40);
+ const des=(q,cor,lw)=>{c.strokeStyle=cor;c.lineWidth=lw;c.beginPath();q.P.forEach((p,i)=>{const X=x0+p[0]*esc,Y=y0-p[1]*esc;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke()};
+ if(a!=45){c.setLineDash([6,5]);des(ref,'#B0B8C6',2);c.setLineDash([]);txt(c,'45°: '+fmt(ref.x,1)+' m',x0+ref.x*esc,y0+30,CZ,12)}
+ if(g2){des(g2,VD,2.5);txt(c,(90-a)+'°: '+fmt(g2.x,1)+' m',x0+g2.x*esc,y0-10,VD,12)}des(s,LJ,3.5);txt(c,a+'°: '+fmt(s.x,1)+' m',x0+s.x*esc,y0+18,LJ,13);
+ c.strokeStyle=LJ;c.lineWidth=2;c.beginPath();c.arc(x0,y0,40,-a*Math.PI/180,0);c.stroke();
+ let m=k==0?'Sem ar, o alcance é máximo em 45°, e ângulos à mesma distância do 45° empatam.':'Com o ar freando, o voo longo perde mais. O melhor ângulo fica um pouco abaixo de 45°.';
+ if(melhor)m+=' Melhor ângulo com estes controles: <b>'+melhor[0]+'°</b> ('+fmt(melhor[1],1)+' m).';$('msg').innerHTML=m}
+$('bG').onclick=()=>{gem=!gem;$('bG').classList.toggle('on',gem);draw()};
+$('bM').onclick=()=>{const v=+$('v').value,k=+$('k').value,g=+$('g').value;let b=[0,0];for(let a=5;a<=85;a++){const x=sim(a,v,k,g).x;if(x>b[1])b=[a,x]}melhor=b;$('a').value=b[0];draw()};
+['a','v','k','g'].forEach(i=>$(i).oninput=()=>{melhor=null;draw()});draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
