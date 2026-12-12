@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O laboratório de lançamento · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+.pm{display:flex;gap:6px;align-items:center}.pm button{padding:2px 10px;font-size:16px;min-width:34px}.pm input{flex:1}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem Regressiva</div><h1>O laboratório de lançamento</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Todos os controles do foguete de garrafa livres. Monte a versão 1 e aperte Guardar; depois mude o que quiser para a versão 2 e compare. A linha verde é a meta da Jornada de Foguetes (90 m). O modelo é simplificado: o voo real também depende do vento e da montagem.</p>
+<div class="duas"><label class="l">Água: <b id="la"></b><input type="range" id="a" min="0" max="2500" step="50" value="700"></label>
+<label class="l">Pressão: <b id="lp"></b><input type="range" id="p" min="10" max="120" step="5" value="60"></label>
+<label class="l">Ângulo: <b id="lg"></b><input type="range" id="g" min="5" max="85" step="1" value="45"></label>
+<label class="l">Garrafa (tanque): <b id="lv"></b><input type="range" id="v" min="0.6" max="3" step="0.1" value="2"></label>
+<label class="l">Massa vazia: <b id="lm"></b><input type="range" id="m" min="100" max="600" step="10" value="250"></label>
+<label class="l">Bico: <b id="lb"></b><input type="range" id="b" min="5" max="30" step="1" value="21"></label>
+<label class="l">Diâmetro do foguete: <b id="ld"></b><input type="range" id="d" min="6" max="14" step="0.5" value="10"></label>
+<label class="l">Freio do ar (aletas e coifa): <b id="lc"></b><input type="range" id="c" min="0.1" max="1.2" step="0.05" value="0.45"></label></div>
+<div class="tg"><button id="bG">Guardar como versão 1</button><button id="bZ" class="alt">Apagar versão 1</button></div>
+<canvas id="cv" width="800" height="340"></canvas>
+<div class="read"><div>alcance oficial<b id="rA"></b></div><div>altura máxima<b id="rH"></b></div><div>velocidade máxima<b id="rV"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Comece com a versão 1 do livro (60 psi, 700 mL, 250 g) e guarde. Agora faça a versão 2 (80 psi, 800 mL, 200 g). Quantos por cento melhorou?</li><li>Qual controle, sozinho, mais aumenta o alcance? E qual piora?</li><li>Ache uma combinação que passe de 90 m sem passar de 100 psi.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const cv=$('cv'),c=cv.getContext('2d');let V1=null;
+function par(){const vol=+$('v').value;$('a').max=Math.round(vol*950/50)*50;return {agua:Math.min(+$('a').value,+$('a').max),psi:+$('p').value,ang:+$('g').value,vol:vol,massa:+$('m').value,bico:+$('b').value,diam:+$('d').value,cd:+$('c').value}}
+function draw(){const o=par();$('la').textContent=o.agua+' mL';$('lp').textContent=o.psi+' psi';$('lg').textContent=o.ang+'°';$('lv').textContent=fmt(o.vol,1)+' L';$('lm').textContent=o.massa+' g';$('lb').textContent=o.bico+' mm';$('ld').textContent=fmt(o.diam,1)+' cm';$('lc').textContent=fmt(o.cd,2);
+ const r=voo(o),of=Math.ceil(r.alc);$('rA').textContent=of+' m';$('rH').textContent=fmt(r.ymax,1)+' m';$('rV').textContent=fmt(r.vmax*3.6,0)+' km/h';
+ let m='Alcance calculado: '+fmt(r.alc,2)+' m → anotado como <b>'+of+' m</b> (inteiro seguinte, regra da OBAFOG). ';
+ if(V1){const d=of-V1.of;m+='Versão 1: '+V1.of+' m. Diferença: '+(d>=0?'+':'')+d+' m = '+(d>=0?'+':'')+fmt(100*d/V1.of,1)+'%.'}
+ if(o.psi>100)m+=' <b>Cuidado:</b> no mundo real, quem decide a pressão máxima segura da garrafa é o professor.';if(o.ang!=45)m+=' Na OBAFOG, o Modelo 3 lança a 45°.';$('msg').innerHTML=m;
+ const xm=Math.max(100,Math.ceil(Math.max(r.alc,V1?V1.r.alc:0)/20)*20),x0=50,y0=290,W=720,esc=W/xm;c.clearRect(0,0,800,340);c.fillStyle='#C9E7C1';c.fillRect(0,y0,800,50);
+ for(let v=0;v<=xm;v+=10){c.fillStyle=CZ;c.fillRect(x0+v*esc,y0,1,v%50?5:10);if(v%20==0)txt(c,v+'',x0+v*esc,y0+24,CZ,11)}txt(c,'m',x0+W+14,y0+24,CZ,11);
+ c.strokeStyle=VD;c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(x0+90*esc,y0);c.lineTo(x0+90*esc,y0-240);c.stroke();c.setLineDash([]);txt(c,'90 m',x0+90*esc,y0-246,VD,12);
+ const des=(rr,cor,lw)=>{c.strokeStyle=cor;c.lineWidth=lw;c.beginPath();rr.pts.forEach((p,i)=>{const X=x0+p[0]*esc,Y=y0-p[1]*esc;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke()};
+ if(V1){c.setLineDash([6,5]);des(V1.r,AZB,2);c.setLineDash([]);txt(c,'v1',x0+V1.r.alc*esc,y0+40,AZB,12)}des(r,LJ,3);
+ const q=r.pts[Math.floor(r.pts.length*0.35)],q2=r.pts[Math.floor(r.pts.length*0.35)+1]||q;foguete(c,x0+q[0]*esc,y0-q[1]*esc,Math.atan2(q2[1]-q[1],q2[0]-q[0]),44,11,0);
+ c.fillStyle=VM;c.beginPath();c.arc(x0+r.alc*esc,y0,5,0,7);c.fill();txt(c,of+' m',x0+r.alc*esc,y0+40,AZ,13)}
+$('bG').onclick=()=>{const r=voo(par());V1={r,of:Math.ceil(r.alc)};draw()};$('bZ').onclick=()=>{V1=null;draw()};
+['a','p','g','v','m','b','d','c'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
