@@ -3,7 +3,7 @@
 em toda página .html do site que ainda não o tenha.
 
 Uso: python3 tools/aplicar_bloqueio.py [pasta]   (padrão: raiz do repositório)
-Rodar antes de publicar páginas novas. Pula fragmentos sem </head>
+Roda sozinho a cada publicação no main (.github/workflows/bloqueio.yml). Pula fragmentos sem </head>
 (ex.: */src/*.html, que não são páginas servidas).
 """
 import os, re, sys
