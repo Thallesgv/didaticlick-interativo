@@ -10,4 +10,4 @@ Site: https://thallesgv.github.io/didaticlick-interativo/
 
 Todas as páginas incluem `assets/bloqueio.js`, que bloqueia seleção de texto, copiar/recortar, botão direito (e toque longo no celular) e arrastar imagens. Campos de digitação continuam livres. Não há marca d'água.
 
-**Antes de publicar páginas novas**, rode `python3 tools/aplicar_bloqueio.py` na raiz do repositório: ele inclui o bloqueio em toda página `.html` que ainda não o tenha (e não mexe nas que já têm).
+Páginas novas recebem o bloqueio sozinhas: a cada publicação no `main`, a automação `.github/workflows/bloqueio.yml` roda `tools/aplicar_bloqueio.py`, que inclui o bloqueio em toda página `.html` que ainda não o tenha (e não mexe nas que já têm). Se quiser, rode o script antes de publicar para a página já subir com o bloqueio.

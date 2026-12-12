@@ -1,0 +1,36 @@
+name: Bloqueio de cópia nas páginas novas
+# A cada publicação no main, inclui assets/bloqueio.js em qualquer página .html que
+# ainda não o tenha (de qualquer projeto). Não mexe nas páginas que já têm o bloqueio.
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', '**.htm']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: bloqueio
+  cancel-in-progress: false
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/aplicar_bloqueio.py .
+      - name: Gravar e republicar se alguma página mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Todas as páginas já têm o bloqueio."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Bloqueio de cópia nas páginas novas"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then ok=1; break; fi
+            sleep 5
+          done
+          [ "$ok" = 1 ] || exit 1
+          # garante que o site seja republicado com o bloqueio
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
