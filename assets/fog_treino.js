@@ -4,6 +4,58 @@ const FOG_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
   const LIV = {
+    fog6: {
+      T: ['A história do foguete químico', 'Ácido, base e gás', 'Quanto gás sai da reação', 'O motor de vinagre', 'O lançamento oblíquo', 'Testes e Diário de Falhas', 'Propelente sólido: ler e calcular', 'O dia do lançamento'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const M = R(40, 70), m = R(2, 6), u = R(2, 6); return { q: `Um skatista de <b>${M} kg</b>, parado, joga uma bola de <b>${m} kg</b> a <b>${u} m/s</b>. Com que velocidade ele recua, em m/s?`, a: +(m * u / M).toFixed(3), tol: 0.01, exp: `${m} × ${u} = ${m * u}; ${m * u} ÷ ${M} ≈ ${F(m * u / M, 3)} m/s.` }; }
+          if (t == 1) { const M = P([0.1, 0.2, 0.25, 0.4, 0.5]), m = P([0.3, 0.5, 0.6, 1]), u = R(10, 25); return { q: `Um foguete que fica com <b>${F(M)} kg</b> joga <b>${F(m)} kg</b> de líquido para trás, de uma vez, a <b>${u} m/s</b>. Sem ar e sem gravidade, com que velocidade ele sai, em m/s?`, a: +(m * u / M).toFixed(2), tol: 0.1, exp: `${F(m)} × ${u} = ${F(m * u)} kg·m/s; ${F(m * u)} ÷ ${F(M)} = ${F(m * u / M)} m/s.` }; }
+          const d = R(20, 90) + 10, t2 = P([2, 2.5, 4, 5]); return { q: `Um foguete andou <b>${d} m</b> em <b>${F(t2, 1)} s</b>. Qual a velocidade média, em m/s?`, a: +(d / t2).toFixed(2), tol: 0.05, exp: `${d} ÷ ${F(t2, 1)} = ${F(d / t2)} m/s.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = R(1, 10) * 100; return { q: `Quantos gramas de ácido acético há em <b>${v} mL</b> de vinagre a 4%?`, a: v / 100 * 4, exp: `${v / 100} × 4 = ${v / 100 * 4} g.` }; }
+          if (t == 1) { const a = R(2, 15) * 2; return { q: `Quantos gramas de bicarbonato reagem com <b>${a} g</b> de ácido acético? (60 g de ácido para 84 g de bicarbonato)`, a: +(a * 84 / 60).toFixed(2), tol: 0.05, exp: `${a} × 84 ÷ 60 = ${a * 84} ÷ 60 = ${F(a * 84 / 60)} g.` }; }
+          const a = R(2, 15) * 3; return { q: `Quantos gramas de gás carbônico saem de <b>${a} g</b> de ácido acético? (60 g de ácido dão 44 g de gás)`, a: +(a * 44 / 60).toFixed(2), tol: 0.05, exp: `${a} × 44 ÷ 60 = ${a * 44} ÷ 60 = ${F(a * 44 / 60)} g.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const g = R(3, 30); return { q: `<b>${g} g</b> de ácido acético são quantos mols? (60 g por mol; 3 casas)`, a: +(g / 60).toFixed(3), tol: 0.002, exp: `${g} ÷ 60 ≈ ${F(g / 60, 3)} mol.` }; }
+          if (t == 1) { const n = P([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]); return { q: `Quantos litros ocupam <b>${F(n)} mol</b> de gás na temperatura ambiente? (24,5 L por mol)`, a: +(n * 24.5).toFixed(3), tol: 0.02, exp: `${F(n)} × 24,5 = ${F(n * 24.5, 3)} L.` }; }
+          const vol = P([1.5, 2, 2.5, 3]), vin = R(2, 6) * 100; const livre = vol - vin / 1000, G = vin * 0.04 / 60 * 24.5, p = 14.7 * G / livre;
+          return { q: `Garrafa de <b>${F(vol, 1)} L</b> com <b>${vin} mL</b> de vinagre e bicarbonato de sobra. Qual a pressão máxima no manômetro, em psi? (inteiro)`, a: Math.round(p), tol: 1, exp: `Ácido: ${F(vin * 0.04, 1)} g → ${F(vin * 0.04 / 60, 3)} mol → × 24,5 = ${F(G, 2)} L. Espaço: ${F(livre, 2)} L. ${F(G, 2)} ÷ ${F(livre, 2)} × 14,7 ≈ ${Math.round(p)} psi.` };
+        },
+        4: () => {
+          const t = R(0, 1);
+          if (t == 0) { const m = R(14, 22) * 10, x = R(18, 24), p = R(1, 6) * 10, xp = R(34, 40); const cg = (m * x + p * xp) / (m + p); return { q: `Foguete vazio de <b>${m} g</b> com equilíbrio a <b>${x} cm</b> do bocal; peso de <b>${p} g</b> a <b>${xp} cm</b>. Onde fica o novo equilíbrio, em cm?`, a: +cg.toFixed(2), tol: 0.1, exp: `(${m} × ${x} + ${p} × ${xp}) ÷ ${m + p} = ${m * x + p * xp} ÷ ${m + p} ≈ ${F(cg)} cm.` }; }
+          const c = R(15, 25) * 10, b = R(2, 6) * 10, v = R(3, 6) * 100; return { q: `Foguete vazio de <b>${c} g</b>, <b>${b} g</b> de bicarbonato e <b>${v} mL</b> de vinagre (≈ ${v} g). Qual a massa na base, em gramas?`, a: c + b + v, exp: `${c} + ${b} + ${v} = ${c + b + v} g.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = R(15, 40); return { q: `Um foguete sai a <b>${v} m/s</b> a 45°. Qual a velocidade horizontal, em m/s? (cos 45° ≈ 0,707)`, a: +(v * 0.707).toFixed(2), tol: 0.05, exp: `${v} × 0,707 = ${F(v * 0.707)} m/s.` }; }
+          if (t == 1) { const v = R(15, 40); return { q: `Sem ar, a 45°, qual o alcance de um foguete que sai a <b>${v} m/s</b>? (g = 9,8; 1 casa)`, a: +(v * v / 9.8).toFixed(1), tol: 0.2, exp: `${v} × ${v} = ${v * v}; ${v * v} ÷ 9,8 ≈ ${F(v * v / 9.8, 1)} m.` }; }
+          const vy = R(10, 30); return { q: `A velocidade vertical é <b>${vy} m/s</b>. Sem ar, quanto tempo o foguete leva para subir, em segundos? (g = 9,8)`, a: +(vy / 9.8).toFixed(2), tol: 0.02, exp: `${vy} ÷ 9,8 ≈ ${F(vy / 9.8)} s.` };
+        },
+        6: () => {
+          const t = R(0, 2), n = R(3, 5), base = R(50, 70), v = Array.from({ length: n }, () => base + R(-4, 4)), s = v.reduce((a, b) => a + b, 0);
+          if (t == 0) return { q: `Testes de <b>${v.join(', ')} m</b>. Qual a média, em metros?`, a: +(s / n).toFixed(2), tol: 0.05, exp: `${v.join(' + ')} = ${s}; ${s} ÷ ${n} = ${F(s / n)} m.` };
+          if (t == 1) return { q: `Testes de <b>${v.join(', ')} m</b>. Qual a amplitude (maior − menor), em metros?`, a: Math.max(...v) - Math.min(...v), exp: `${Math.max(...v)} − ${Math.min(...v)} = ${Math.max(...v) - Math.min(...v)} m.` };
+          const sim = base + R(4, 10); return { q: `O simulador previa <b>${sim} m</b> e a média dos testes foi <b>${base} m</b>. Quantos por cento abaixo do simulador? (inteiro)`, a: Math.round(100 * (sim - base) / sim), tol: 1, exp: `${sim} − ${base} = ${sim - base}; ${sim - base} ÷ ${sim} ≈ ${F((sim - base) / sim, 3)} ≈ ${Math.round(100 * (sim - base) / sim)}%.` };
+        },
+        7: () => {
+          const t = R(0, 2);
+          if (t == 0) { const pc = P([65, 35]); return { q: `O propelente do Modelo 5 tem 22 g. Quanto é <b>${pc}%</b> disso, em gramas?`, a: +(22 * pc / 100).toFixed(2), tol: 0.05, exp: `0,${pc} × 22 = ${F(22 * pc / 100, 1)} g.` }; }
+          if (t == 1) { const f = R(10, 50), s = P([0.2, 0.3, 0.4, 0.5, 0.8]); return { q: `Um motor empurra com força média de <b>${f} N</b> durante <b>${F(s, 1)} s</b>. Qual o impulso, em N·s?`, a: +(f * s).toFixed(2), tol: 0.05, exp: `${f} × ${F(s, 1)} = ${F(f * s)} N·s.` }; }
+          const I = R(5, 20), m = P([0.1, 0.15, 0.2, 0.25]); return { q: `Impulso de <b>${I} N·s</b> num foguete de <b>${F(m)} kg</b>. Sem ar e sem gravidade na queima, qual a velocidade, em m/s?`, a: +(I / m).toFixed(2), tol: 0.1, exp: `${I} ÷ ${F(m)} = ${F(I / m)} m/s.` };
+        },
+        8: () => {
+          const t = R(0, 1);
+          if (t == 0) { const d = R(500, 1200) / 10 + 0.01 * R(1, 9); return { q: `O alcance deu <b>${F(d, 2)} m</b>. Que número vai para a ficha?`, a: Math.ceil(d), exp: `Sempre o inteiro seguinte: ${Math.ceil(d)} m.` }; }
+          const fr = R(40, 110), la = R(3, 25), al = Math.sqrt(fr * fr + la * la); return { q: `O foguete parou <b>${fr} m</b> para a frente e <b>${la} m</b> para o lado. Que número vai para a ficha?`, a: Math.ceil(Math.round(al * 100) / 100), exp: `${fr}² + ${la}² = ${fr * fr} + ${la * la} = ${fr * fr + la * la}; raiz ≈ ${F(al)} m; na ficha, ${Math.ceil(Math.round(al * 100) / 100)} m.` };
+        },
+      },
+    },
     fog4: {
       T: ['A história dos foguetes de estágios', 'Por que dois estágios?', 'O encaixe que se solta', 'Massa e equilíbrio', 'O momento da separação', 'Testes e Diário de Falhas', 'A versão 2', 'O dia do lançamento'],
       G: {

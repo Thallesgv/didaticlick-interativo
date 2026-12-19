@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O equilíbrio do foguete · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem Regressiva</div><h1>O equilíbrio do foguete</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Foguete de 2 L com coifa, medido a partir do bocal. O ponto de equilíbrio (vermelho) é a média das massas; o ponto onde o ar empurra (azul) é a média das áreas de lado. O foguete é estável quando o equilíbrio fica pelo menos um diâmetro (10 cm) à frente.</p>
+<div class="duas"><label class="l">Peso na ponta: <b id="lp"></b><input type="range" id="p" min="0" max="80" step="5" value="30"></label>
+<label class="l">Tamanho das aletas: <b id="la"></b><input type="range" id="a" min="0" max="12" step="0.5" value="8"></label>
+<label class="l">Foguete vazio (sem o peso): <b id="lm"></b><input type="range" id="m" min="120" max="260" step="10" value="170"></label></div>
+<canvas id="cv" width="800" height="260"></canvas>
+<div class="read"><div>ponto de equilíbrio<b id="rG"></b></div><div>onde o ar empurra<b id="rP"></b></div><div>situação<b id="rE"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Sem peso na ponta, o foguete ainda é estável?</li><li>Tire as aletas. O que acontece com o ponto azul?</li><li>Quanto peso leva o equilíbrio para 25 cm?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+// Modelo 4: pressão máxima pela conta do livro (vinagre a 4%, 24,5 L por mol, gás espremido no espaço livre) e voo com o mesmo modelo do Livro 3.
+function quim(vol,vin,bic){const acido=vin*0.04,nA=acido/60,nB=bic/84,n=Math.min(nA,nB),G=n*24.5,livre=vol-vin/1000;
+ return {acido,nA,nB,n,G,livre,lim:nB<nA?'o bicarbonato':'o vinagre',reage:n*84,sobra:Math.max(0,bic-n*84),co2:n*44,psi:livre>0.01?14.7*G/livre:999}}
+function vooq(o){const q=quim(o.vol,o.vin,o.bic);const r=voo({agua:o.vin,psi:Math.min(q.psi,400),ang:o.ang,vol:o.vol,massa:o.casco+o.bic,bico:21,cd:o.cd,diam:o.vol<=2?10:11});r.psi=q.psi;r.q=q;return r}
+// Ponto lançado com velocidade v e ângulo a; com ar (cd, diâmetro em cm, massa em kg) ou sem ar.
+function traj(v,a,m,cd,d,ar){const g=9.81,S_=Math.PI*Math.pow(d/200,2),dt=0.002;let x=0,y=0,vx=v*Math.cos(a*Math.PI/180),vy=v*Math.sin(a*Math.PI/180),t=0,ym=0;const pts=[[0,0]];
+ while(t<200){const s=Math.hypot(vx,vy),D=ar?0.5*1.2*cd*S_*s*s/m:0;vx-=D*vx/s*dt;vy-=(g+D*vy/s)*dt;x+=vx*dt;y+=vy*dt;t+=dt;ym=Math.max(ym,y);if(Math.round(t/dt)%10==0)pts.push([x,y]);if(y<0)break}
+ pts.push([x,0]);return {alc:x,ymax:ym,t:t,pts:pts}}
+function manometro(c,mx,my,R,p,max){c.fillStyle='#fff';c.strokeStyle=AZ;c.lineWidth=3;c.beginPath();c.arc(mx,my,R,0,7);c.fill();c.stroke();
+ for(let k=0;k<=max;k+=max/8){const ang=Math.PI*(0.75+1.5*k/max);c.strokeStyle=k>80?VM:AZ;c.lineWidth=2;c.beginPath();c.moveTo(mx+R*0.82*Math.cos(ang),my+R*0.82*Math.sin(ang));c.lineTo(mx+R*0.95*Math.cos(ang),my+R*0.95*Math.sin(ang));c.stroke();txt(c,String(k),mx+R*0.66*Math.cos(ang),my+R*0.66*Math.sin(ang)+4,k>80?VM:AZ,11)}
+ const pa=Math.PI*(0.75+1.5*Math.min(p,max*1.05)/max);c.strokeStyle=VM;c.lineWidth=4;c.beginPath();c.moveTo(mx,my);c.lineTo(mx+R*0.8*Math.cos(pa),my+R*0.8*Math.sin(pa));c.stroke();txt(c,'psi',mx,my+R*0.45,AZ,13,'center','bold')}
+
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){const p=+$('p').value,a=+$('a').value,m=+$('m').value;$('lp').textContent=p+' g';$('la').textContent=fmt(a,1)+' cm';$('lm').textContent=m+' g';
+ const cg=(m*22+p*38)/(m+p),Ac=288,An=40,Af=7.2*a*a,cp=(Ac*16+An*34.7+Af*5)/(Ac+An+Af),k=(cg-cp)/10;
+ $('rG').textContent=fmt(cg,1)+' cm';$('rP').textContent=fmt(cp,1)+' cm';const ok=k>=1&&k<=2.2;$('rE').textContent=k<1?'instável':k>2.2?'estável demais':'estável';
+ c.clearRect(0,0,800,260);const sx=17,x0=60,y=130;c.fillStyle=PETE;c.fillRect(x0,y-12,30,24);c.fillStyle=PET;c.beginPath();c.roundRect(x0+30,y-85,(32*sx)-30,170,30);c.fill();
+ c.fillStyle=VM;c.beginPath();c.moveTo(x0+32*sx,y-85);c.quadraticCurveTo(x0+39*sx,y-80,x0+40*sx,y);c.quadraticCurveTo(x0+39*sx,y+80,x0+32*sx,y+85);c.fill();
+ if(p>0){c.fillStyle='#B0B8C6';c.beginPath();c.arc(x0+37.5*sx,y,6+p/8,0,7);c.fill()}
+ c.fillStyle=AZB;[1,-1].forEach(s=>{c.beginPath();c.moveTo(x0+2*sx,y+s*85);c.lineTo(x0+(2+a*0.9)*sx,y+s*85);c.lineTo(x0+1*sx,y+s*(85+a*sx*0.55));c.lineTo(x0-0.5*sx,y+s*(85+a*sx*0.55));c.fill()});
+ c.strokeStyle='#CBD5E1';c.lineWidth=1;for(let k2=0;k2<=40;k2+=5){c.beginPath();c.moveTo(x0+k2*sx,248);c.lineTo(x0+k2*sx,240);c.stroke();txt(c,k2+'',x0+k2*sx,235,CZ,10)}
+ c.fillStyle=VM;c.beginPath();c.arc(x0+cg*sx,y,8,0,7);c.fill();c.fillStyle=AZ;c.beginPath();c.arc(x0+cp*sx,y,8,0,7);c.fill();
+ txt(c,'equilíbrio',x0+cg*sx,y-18,VM,12,'center','bold');txt(c,'ar',x0+cp*sx,y+26,AZ,12,'center','bold');txt(c,'bocal',x0,y+108,AZ,11);txt(c,'ponta',x0+40*sx,y+108,AZ,11);
+ $('msg').innerHTML='Equilíbrio: ('+m+' × 22 + '+p+' × 38) ÷ '+(m+p)+' = <b>'+fmt(cg,1)+' cm</b> do bocal. Ar: '+fmt(cp,1)+' cm. Distância ÷ diâmetro: ('+fmt(cg,1)+' − '+fmt(cp,1)+') ÷ 10 = <b>'+fmt(k,2)+'</b>. '+(k<1?'Menos de 1: o foguete pode cambalhotar. Mais peso na ponta ou aletas maiores.':k>2.2?'Muito estável: vira contra qualquer vento. Diminua as aletas.':'Entre 1 e 2: pode lançar.')}
+['p','a','m'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
