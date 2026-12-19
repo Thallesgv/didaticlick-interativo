@@ -726,7 +726,8 @@ W.troco = function (el, p) {
     if (isNaN(pr) || isNaN(pg) || pr <= 0 || pg < pr) { $('tn').innerHTML = 'O valor pago precisa ser maior ou igual ao preço.'; $('tf').innerHTML = ''; $('tt').innerHTML = ''; return; }
     let cur = pr; const passos = []; const peças = [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 25, 10, 5];
     while (cur < pg) { // completa até o próximo "redondo" ou até o pago
-      let c = peças.find(v => cur + v <= pg && (cur + v) % v == 0) || peças.find(v => cur + v <= pg) || pg - cur; passos.push([c, cur + c]); cur += c; }
+      const L = [10, 50, 100, 500, 1000, 2000, 5000, 10000, 20000, 100000].find(l => cur % l != 0) || 100000; let alvo = Math.min(pg, Math.ceil(cur / L) * L); if (alvo <= cur) alvo = pg;
+      const c = alvo - cur; passos.push([c, alvo]); cur = alvo; }
     $('tf').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center">${reais(pr)} ${passos.map(([c, v]) => `<span style="color:${OR};font-weight:700">+</span> ${[20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 25, 10, 5].includes(c) ? DIN(c) : reais(c)} <span style="font-size:13px;color:#64748B">→ ${reais(v)}</span>`).join(' ')}</div>`;
     $('tt').innerHTML = `Troco: <span class="r">${reais(pg - pr)}</span>`;
     $('tn').innerHTML = `Contamos <b>para cima</b>, do preço até o valor pago, como faz quem está no caixa. Somando o que foi dado: ${passos.map(x => reais(x[0])).join(' + ')} = <b>${reais(pg - pr)}</b>. Conferindo: ${reais(pg)} − ${reais(pr)} = ${reais(pg - pr)}.`; }
