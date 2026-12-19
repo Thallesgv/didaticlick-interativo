@@ -275,3 +275,94 @@ W.armada = function (el, p) {
 W.gen.estima = () => { const a = rnd(11, 89) * 10 + rnd(1, 9), b = rnd(11, 59) * 10 + rnd(1, 9), op = pick(['+', '−']); const [x, y] = op == '+' ? [a, b] : [Math.max(a, b), Math.min(a, b)]; const ex = op == '+' ? x + y : x - y;
   const r = n => Math.round(n / 100) * 100, est = op == '+' ? r(x) + r(y) : r(x) - r(y); const op4 = shuffle([...new Set([est, est + 100, Math.max(0, est - 100), est + 1000])]);
   return { q: `Sem fazer a conta exata, qual é a melhor estimativa para <b>${fmt(x)} ${op} ${fmt(y)}</b>?`, o: op4.map(fmt), a: op4.indexOf(est), e: `Arredondando para a centena: ${fmt(r(x))} ${op} ${fmt(r(y))} = ${fmt(est)}. O exato é ${fmt(ex)}.` }; };
+
+// ---------------------------------------------------------------- I05 multiplicação
+// Grupos iguais: n grupos de k objetos -> soma de parcelas iguais e multiplicação. p:{n,k,emoji}
+W.grupos = function (el, p) {
+  H(el, '<div id="gc"></div><div class="fig" id="gf" style="flex-wrap:wrap;gap:8px"></div><div class="big" id="gt"></div><div class="nota" id="gn"></div>');
+  const N = CT($('gc'), 'Grupos', 1, 10, p.n || 3, 1, go), K = CT($('gc'), 'Em cada um', 1, 10, p.k || 4, 1, go);
+  function go() { if (!N || !K) return; const n = N.v, k = K.v, em = p.emoji || '🍓';
+    $('gf').innerHTML = [...Array(n)].map((_, i) => `<div style="border:2px solid ${CORES[i % 8]};border-radius:14px;padding:4px 6px;font-size:22px;max-width:140px">${em.repeat(k)}</div>`).join('');
+    $('gt').innerHTML = `${n} × ${k} = <span class="r">${n * k}</span>`;
+    $('gn').innerHTML = `${n} grupos de ${k}: ${Array(n).fill(k).join(' + ')} = <b>${n * k}</b>` + (n == 2 ? `<br>2 vezes é o <b>dobro</b> de ${k}.` : n == 3 ? `<br>3 vezes é o <b>triplo</b> de ${k}.` : ''); }
+  setTimeout(go);
+};
+// Disposição retangular: linhas × colunas; gira para mostrar a troca de ordem. p:{l,c}
+W.retangular = function (el, p) {
+  let gir = false;
+  H(el, '<div id="rc"></div><div class="w-row"><button class="alt" id="rg">Girar a figura</button></div><div class="fig" id="rf"></div><div class="big" id="rt"></div><div class="nota" id="rn"></div>');
+  const L = CT($('rc'), 'Fileiras', 1, 12, p.l || 3, 1, go), C = CT($('rc'), 'Em cada fileira', 1, 12, p.c || 5, 1, go);
+  $('rg').onclick = () => { gir = !gir; go(); };
+  function go() { if (!L || !C) return; let l = L.v, c = C.v; if (gir) [l, c] = [c, l]; const s = Math.min(36, 420 / Math.max(l, c)); let g = '';
+    for (let i = 0; i < l; i++) for (let j = 0; j < c; j++) g += `<circle cx="${20 + j * s + s / 2}" cy="${10 + i * s + s / 2}" r="${s * .36}" fill="${CORES[i % 8]}"/>`;
+    $('rf').innerHTML = SVG(40 + c * s, 20 + l * s, g); $('rt').innerHTML = `${l} × ${c} = <span class="r">${l * c}</span>`;
+    $('rn').innerHTML = `${l} fileiras com ${c} em cada uma: ${l * c}.` + (gir ? ` Girando, ficou ${l} × ${c}, mas a quantidade é a <b>mesma</b> de ${c} × ${l}.` : ' Toque em Girar: a quantidade muda?'); }
+  setTimeout(go);
+};
+// Tabuada: escolha o número; toque num resultado para ver a figura. p:{n}
+W.tabuada = function (el, p) {
+  let n = p.n || 2, sel = 3;
+  H(el, `<div class="w-row">${[...Array(10)].map((_, i) => `<button class="alt" data-n="${i + 1}" style="min-width:44px">${i + 1}</button>`).join('')}</div><div class="grid" id="tg" style="grid-template-columns:repeat(2,1fr);max-width:360px"></div><div class="fig" id="tf"></div><div class="nota" id="tn"></div>`);
+  const padrao = { 2: 'Todos são pares: terminam em 0, 2, 4, 6 ou 8.', 5: 'Terminam sempre em 0 ou 5.', 10: 'É só acrescentar um zero.', 9: 'Os algarismos somam 9 (18: 1 + 8 = 9; 27: 2 + 7 = 9…).', 4: 'É o dobro da tabuada do 2.', 6: 'É o dobro da tabuada do 3.', 8: 'É o dobro da tabuada do 4.', 3: 'Some 3 a cada linha: 3, 6, 9, 12…', 7: 'Some 7 a cada linha. Dica: 7 × 8 = 56 (5, 6, 7, 8).', 1: 'Multiplicar por 1 não muda o número.' };
+  function go() { el.querySelectorAll('[data-n]').forEach(b => b.className = +b.dataset.n == n ? 'or' : 'alt');
+    $('tg').innerHTML = [...Array(10)].map((_, i) => `<button data-i="${i + 1}" class="${i + 1 == sel ? 'on' : ''}">${n} × ${i + 1} = <b>${n * (i + 1)}</b></button>`).join('');
+    $('tg').querySelectorAll('button').forEach(b => b.onclick = () => { sel = +b.dataset.i; falar(`${n} vezes ${sel} é igual a ${n * sel}`); go(); });
+    const s = Math.min(28, 400 / Math.max(n, sel)); let g = ''; for (let i = 0; i < n; i++) for (let j = 0; j < sel; j++) g += `<rect x="${10 + j * s}" y="${10 + i * s}" width="${s - 3}" height="${s - 3}" rx="4" fill="${CORES[i % 8]}"/>`;
+    $('tf').innerHTML = SVG(20 + sel * s, 20 + n * s, g); $('tn').innerHTML = `${n} × ${sel} = ${n * sel}: ${n} fileiras de ${sel}.<br><b>Padrão:</b> ${padrao[n]}`; }
+  el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { n = +b.dataset.n; go(); }); go();
+};
+// Proporcionalidade: tabela de 1, 2, 3… pacotes. p:{item, por, preco, un}
+W.proporcao = function (el, p) {
+  H(el, '<div id="pc"></div><table class="t" id="pt"></table><div class="nota" id="pn"></div>');
+  const N = CT($('pc'), p.rot || 'Pacotes', 1, 12, p.n || 4, 1, go);
+  function go() { if (!N) return; const n = N.v; let h = `<tr><th>${p.rot || 'Pacotes'}</th>${p.cols.map(c => `<th>${c[0]}</th>`).join('')}</tr>`;
+    for (let i = 1; i <= n; i++) h += `<tr${i == n ? ' style="background:#FFF1E4;font-weight:700"' : ''}><td>${i}</td>${p.cols.map(c => `<td>${fmt(c[1] * i)}${c[2] || ''}</td>`).join('')}</tr>`;
+    $('pt').innerHTML = h; $('pn').innerHTML = `Com ${n} ${(p.rot || 'pacotes').toLowerCase()}, tudo fica <b>${n} vezes</b> maior: ` + p.cols.map(c => `${fmt(c[1])} × ${n} = ${fmt(c[1] * n)}${c[2] || ''}`).join('; ') + '.'; }
+  setTimeout(go);
+};
+// Combinações: escolha quantos de cada tipo; mostra todas as combinações (tabela) e o produto. p:{a:[nomes], b:[nomes], ta, tb}
+W.combina = function (el, p) {
+  H(el, '<div id="cc"></div><div class="fig" id="cf"></div><div class="big" id="ct"></div><div class="nota" id="cn"></div>');
+  const A = CT($('cc'), p.ta || 'Camisetas', 1, p.a.length, p.na || 3, 1, go), B = CT($('cc'), p.tb || 'Bermudas', 1, p.b.length, p.nb || 2, 1, go);
+  function go() { if (!A || !B) return; const a = A.v, b = B.v; let g = '', y = 14; const h = 22;
+    for (let i = 0; i < a; i++) { const yy = y + i * b * h + (b * h) / 2 - h / 2; g += `<rect x="6" y="${yy - 12}" width="120" height="24" rx="8" fill="${CORES[i % 8]}"/>` + T(66, yy + 5, p.a[i], { fs: 13, c: '#fff' });
+      for (let j = 0; j < b; j++) { const y2 = y + (i * b + j) * h; g += `<line x1="126" y1="${yy}" x2="200" y2="${y2}" stroke="#9CA3AF" stroke-width="1.5"/>` + T(206, y2 + 5, `${p.b[j]}`, { fs: 13, a: 'start' }) + T(380, y2 + 5, `${p.a[i]} + ${p.b[j]}`, { fs: 11, a: 'start', c: '#6B7280', w: 500 }); } }
+    $('cf').innerHTML = SVG(540, y + a * b * h + 6, g); $('ct').innerHTML = `${a} × ${b} = <span class="r">${a * b}</span>`;
+    $('cn').innerHTML = `Cada uma das ${a} ${(p.ta || 'camisetas').toLowerCase()} combina com cada uma das ${b} ${(p.tb || 'bermudas').toLowerCase()}: ${Array(a).fill(b).join(' + ')} = <b>${a * b}</b> jeitos.`; }
+  setTimeout(go);
+};
+W.gen.tabuada = p => { const n = p.n || rnd(2, 9), k = rnd(2, 10), r = n * k; const op = shuffle([...new Set([r, r + n, r - n > 0 ? r - n : r + 2 * n, n + k])]);
+  return { q: `Quanto é <b>${n} × ${k}</b>?`, o: op.map(String), a: op.indexOf(r), e: `${n} × ${k} = ${r}: ${k} vezes o ${n}.` }; };
+
+// ---------------------------------------------------------------- I06 divisão
+// Repartir igualmente (um para cada, rodada por rodada) ou medir (grupos de k). p:{n,k,modo:'repartir'|'medir',emoji}
+W.repartir = function (el, p) {
+  const md = p.modo || 'repartir', em = p.emoji || '🍬'; let dados = 0;
+  H(el, `<div id="rc"></div><div class="w-row"><button class="or" id="r1">${md == 'repartir' ? 'Dar uma rodada' : 'Formar um grupo'}</button><button class="alt" id="rt">Tudo de uma vez</button><button class="alt" id="r0">Recomeçar</button></div><div class="fig" id="rf" style="flex-wrap:wrap;gap:8px;align-items:flex-start"></div><div class="big" id="rr"></div><div class="nota" id="rn"></div>`);
+  const N = CT($('rc'), md == 'repartir' ? 'Total' : 'Total', 1, 60, p.n || 17, 1, () => { dados = 0; go(); }), K = CT($('rc'), md == 'repartir' ? 'Pessoas' : 'Em cada grupo', 1, 10, p.k || 4, 1, () => { dados = 0; go(); });
+  function go() { if (!N || !K) return; const n = N.v, k = K.v, q = Math.floor(n / k), r = n % k;
+    let h = '';
+    if (md == 'repartir') { const rod = Math.floor(dados / k), extra = dados % k; for (let i = 0; i < k; i++) { const c = rod + (i < extra ? 1 : 0); h += `<div style="border:2px solid ${CORES[i % 8]};border-radius:14px;padding:6px;min-width:70px;text-align:center"><div style="font-size:28px">🧒</div><div style="font-size:20px;max-width:120px">${em.repeat(c)}</div><b>${c}</b></div>`; } }
+    else { const g = Math.floor(dados / k); for (let i = 0; i < g; i++) h += `<div style="border:2px solid ${CORES[i % 8]};border-radius:14px;padding:4px 6px;font-size:20px;max-width:130px">${em.repeat(k)}</div>`; }
+    const sobra = n - dados; h += `<div style="border:2px dashed #9CA3AF;border-radius:14px;padding:6px;text-align:center;min-width:90px"><div class="muted">ainda na mesa</div><div style="font-size:20px;max-width:160px">${em.repeat(sobra)}</div><b>${sobra}</b></div>`;
+    $('rf').innerHTML = h; const fim = md == 'repartir' ? dados >= q * k : dados >= q * k;
+    $('rr').innerHTML = fim ? `${n} ÷ ${k} = <span class="r">${q}</span>` + (r ? ` e sobra <span class="r">${r}</span>` : '') : '';
+    $('rn').innerHTML = fim ? (md == 'repartir' ? `Cada pessoa ficou com <b>${q}</b>.` : `Formamos <b>${q}</b> grupos de ${k}.`) + (r ? ` Sobraram <b>${r}</b>: não dá para ${md == 'repartir' ? 'dar mais uma rodada para todos' : 'formar mais um grupo'}.` : ' Não sobrou nada: a divisão é <b>exata</b>.') + ` Conferindo: ${q} × ${k}${r ? ' + ' + r : ''} = ${n}.` : (md == 'repartir' ? 'Toque em Dar uma rodada: cada pessoa recebe 1.' : `Toque em Formar um grupo: separamos ${k} de cada vez.`);
+    $('r1').disabled = fim; }
+  $('r1').onclick = () => { dados += K.v; falar(md == 'repartir' ? 'Uma para cada' : 'Mais um grupo'); go(); };
+  $('rt').onclick = () => { dados = Math.floor(N.v / K.v) * K.v; go(); }; $('r0').onclick = () => { dados = 0; go(); };
+  setTimeout(go);
+};
+// Partilha desigual: total dividido em 2 partes, uma k vezes a outra. p:{t,k,na,nb}
+W.partilha = function (el, p) {
+  H(el, '<div id="pc"></div><div class="fig" id="pf"></div><div class="nota" id="pn"></div>');
+  const Tt = CT($('pc'), 'Total', 2, 120, p.t || 30, 1, go), K = CT($('pc'), 'Vezes', 2, 5, p.k || 2, 1, go);
+  function go() { if (!Tt || !K) return; const t = Tt.v, k = K.v, u = t / (k + 1), ok = Number.isInteger(u); const W = 500, s = W / (k + 1); let g = '';
+    g += T(10, 34, p.na || 'Ana', { a: 'start', fs: 14 }); g += `<rect x="110" y="16" width="${s * 0.86}" height="28" rx="6" fill="${BL}"/>` + T(110 + s * .43, 36, ok ? u : '?', { c: '#fff' });
+    g += T(10, 84, p.nb || 'Beto', { a: 'start', fs: 14 }); for (let i = 0; i < k; i++) g += `<rect x="${110 + i * s * .86}" y="66" width="${s * 0.86 - 4}" height="28" rx="6" fill="${OR}"/>` + T(110 + i * s * .86 + s * .41, 86, ok ? u : '?', { c: '#fff' });
+    $('pf').innerHTML = SVG(560, 110, g);
+    $('pn').innerHTML = `${p.nb || 'Beto'} recebe ${k} vezes o que ${p.na || 'Ana'} recebe. São <b>${k + 1} partes iguais</b> ao todo: ${t} ÷ ${k + 1} = ${ok ? u : (t / (k + 1)).toFixed(1).replace('.', ',')}.` + (ok ? ` ${p.na || 'Ana'}: <b>${u}</b>; ${p.nb || 'Beto'}: ${k} × ${u} = <b>${k * u}</b>. Conferindo: ${u} + ${k * u} = ${t}. A razão entre as partes é 1 para ${k}.` : ` Não dá um número inteiro: escolha outro total.`); }
+  setTimeout(go);
+};
+W.gen.divide = () => { const k = rnd(2, 9), q = rnd(2, 10), r = Math.random() < .5 ? 0 : rnd(1, k - 1), n = k * q + r; const op = shuffle([...new Set([`${q} e sobra ${r}`, `${q + 1} e sobra ${r ? k - r : 1}`, `${q} e sobra ${r + 1 < k ? r + 1 : 0}`, `${Math.max(1, q - 1)} e sobra ${r + k}`])]);
+  return { q: `<b>${n} ÷ ${k}</b> =`, o: op, a: op.indexOf(`${q} e sobra ${r}`), e: `${k} × ${q} = ${k * q}${r ? ` e sobram ${r}` : ' e não sobra nada'}. O resto (${r}) é menor que ${k}.` }; };
