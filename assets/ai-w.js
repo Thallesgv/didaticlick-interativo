@@ -1162,3 +1162,54 @@ W.gen.temp = () => { const k = rnd(0, 1);
   const [a, b] = shuffle(CIDADES).slice(0, 2); const qual = rnd(0, 1); const o = [a[0], b[0]]; const r = qual ? (a[1] > b[1] ? 0 : 1) : (a[2] < b[2] ? 0 : 1);
   if (a[1] == b[1] || a[2] == b[2]) return W.gen.temp();
   return { q: qual ? `Máximas do dia: ${a[0]} <b>${a[1]} °C</b>, ${b[0]} <b>${b[1]} °C</b>. Onde fez mais calor?` : `Mínimas do dia: ${a[0]} <b>${a[2]} °C</b>, ${b[0]} <b>${b[2]} °C</b>. Onde fez mais frio?`, o, a: r, e: qual ? 'Mais calor: o número maior.' : 'Mais frio: o número menor (abaixo de zero é ainda mais frio).' }; };
+
+// ---------------------------------------------------------------- I17 comprimento, massa e capacidade
+function REGUA(cm, ini, fim, cor) { const S = 34; let g = `<rect x="0" y="44" width="${cm * S + 24}" height="50" rx="5" fill="#FFE9A8" stroke="${NV}" stroke-width="2"/>`;
+  for (let k = 0; k <= cm * 10; k++) { const x = 12 + k * S / 10, h = k % 10 ? (k % 5 ? 7 : 12) : 18; g += `<line x1="${x}" y1="44" x2="${x}" y2="${44 + h}" stroke="${NV}" stroke-width="${k % 10 ? .8 : 1.6}"/>` + (k % 10 ? '' : T(x, 86, k / 10, { fs: 14 })); }
+  if (ini !== undefined) { const x0 = 12 + ini * S, x1 = 12 + fim * S; g += `<rect x="${x0 + 16}" y="14" width="${x1 - x0 - 34}" height="20" fill="${cor || OR}" stroke="${NV}" stroke-width="1.5"/><rect x="${x0}" y="14" width="16" height="20" fill="${PK}" stroke="${NV}" stroke-width="1.5"/><path d="M${x1 - 18} 14 L${x1} 24 L${x1 - 18} 34Z" fill="#F3D2A2" stroke="${NV}" stroke-width="1.5"/><path d="M${x1 - 6} 21 L${x1} 24 L${x1 - 6} 27Z" fill="${NV}"/>`
+    + `<line x1="${x0}" y1="8" x2="${x0}" y2="48" stroke="${BL}" stroke-dasharray="4 3"/><line x1="${x1}" y1="8" x2="${x1}" y2="48" stroke="${BL}" stroke-dasharray="4 3"/>`; }
+  return `<svg viewBox="-2 4 ${cm * S + 28} 96" width="${cm * S + 28}" style="max-width:100%">${g}</svg>`; }
+W.gen.regua = () => { const ini = pick([0, 0, 1, 2]), L = rnd(25, 85) / 10 * (Math.random() < .5 ? 1 : 1), Lr = Math.round(L * (Math.random() < .5 ? 1 : 2)) / (Math.random() < .5 ? 1 : 2); const comp = Math.min(Lr, 10 - ini - .5);
+  const c = fmt(comp), o = shuffle([...new Set([comp, comp + 1, ini + comp, comp + .5].map(x => fmt(Math.round(x * 10) / 10)))]).slice(0, 4); if (!o.includes(c)) o[0] = c;
+  return { q: `Quantos centímetros mede o lápis?${ini ? ' Atenção: ele <b>não</b> começa no zero!' : ''}`, fig: REGUA(10, ini, ini + comp), o: o.map(x => x + ' cm'), a: o.indexOf(c), e: ini ? `Ele vai do ${ini} até o ${fmt(ini + comp)}: ${fmt(ini + comp)} − ${ini} = ${c} cm.` : `Começa no zero e termina no ${c}: ${c} cm.` }; };
+const UNID = [['a distância entre duas cidades', 'quilômetro (km)'], ['o comprimento de um lápis', 'centímetro (cm)'], ['a espessura de uma moeda', 'milímetro (mm)'], ['a altura da porta', 'metro (m)'], ['a massa de um saco de arroz', 'quilograma (kg)'], ['a massa de uma bala', 'grama (g)'], ['a massa de um comprimido de remédio', 'miligrama (mg)'], ['a água de uma garrafa grande', 'litro (L)'], ['uma colher de xarope', 'mililitro (mL)'], ['a duração de uma aula', 'minuto (min)'], ['o tempo de uma corrida de 50 metros', 'segundo (s)']];
+W.gen.unidade = () => { const [x, u] = pick(UNID); const o = shuffle([u, ...shuffle([...new Set(UNID.map(z => z[1]))].filter(z => z != u)).slice(0, 3)]);
+  return { q: `Qual unidade é a melhor para medir <b>${x}</b>?`, o, a: o.indexOf(u), e: `Para ${x}, o mais prático é ${u}.` }; };
+const CONVS = [['m', 'cm', 100], ['km', 'm', 1000], ['cm', 'mm', 10], ['kg', 'g', 1000], ['g', 'mg', 1000], ['L', 'mL', 1000]];
+W.gen.conv = () => { const [a, b, f] = pick(CONVS), meio = Math.random() < .3, n = meio ? rnd(1, 5) + .5 : rnd(1, 9), r = n * f; const fmtN = x => fmt(x);
+  const o = shuffle([...new Set([r, r / 10, r * 10, n * (f == 1000 ? 100 : 1000)])]).slice(0, 4);
+  return { q: `<b>${fmtN(n)} ${a}</b> é o mesmo que quantos <b>${b}</b>?`, o: o.map(x => fmtN(x) + ' ' + b), a: o.indexOf(r), e: `1 ${a} = ${fmtN(f)} ${b}. Então ${fmtN(n)} × ${fmtN(f)} = ${fmtN(r)} ${b}.` }; };
+const PARES = [['🐘', 'elefante', '🐭', 'ratinho', 'mais pesado'], ['🦒', 'girafa', '🐶', 'cachorro', 'mais alto'], ['🛁', 'banheira', '🥤', 'copo', 'cabe mais'], ['🚌', 'ônibus', '🚲', 'bicicleta', 'mais comprido'], ['🍉', 'melancia', '🍓', 'morango', 'mais pesado'], ['🪣', 'balde', '☕', 'xícara', 'cabe mais'], ['🌳', 'árvore', '🌷', 'flor', 'mais alto'], ['🐍', 'cobra', '🐛', 'lagarta', 'mais comprido']];
+W.gen.compara = () => { const [e1, n1, e2, n2, adj] = pick(PARES), inv = Math.random() < .5; const adj2 = { 'mais pesado': 'mais leve', 'mais alto': 'mais baixo', 'cabe mais': 'cabe menos', 'mais comprido': 'mais curto' }[adj]; const usa = inv ? adj2 : adj, r = inv ? 1 : 0;
+  const ord = Math.random() < .5; const o = ord ? [`${e1} ${n1}`, `${e2} ${n2}`] : [`${e2} ${n2}`, `${e1} ${n1}`];
+  return { q: `Quem é <b>${usa}</b>?`, fig: `<div style="font-size:60px;text-align:center">${ord ? e1 + ' ' + e2 : e2 + ' ' + e1}</div>`, o, a: ord ? r : 1 - r, e: `${[n1, n2][r][0].toUpperCase() + [n1, n2][r].slice(1)} é ${usa}.` }; };
+// Juntar pacotes na balança até a massa pedida. p: {alvos: [g...]}
+W.pesar = function (el, p) {
+  const PAC = [['🧈', 'manteiga', 200], ['☕', 'café', 500], ['🍫', 'chocolate', 100], ['🧂', 'sal', 1000], ['🍬', 'balas', 50], ['🥜', 'amendoim', 250]];
+  let alvo, itens = [], ac = 0, tt = 0, feito;
+  H(el, '<div class="placar" id="pp">Acertos: 0 de 0</div><div class="dq" id="pq"></div><div class="fig" id="pf"></div><div class="chips" id="pb" style="justify-content:center"></div><div class="row"><button class="or" id="pok">OK</button><button class="alt" id="pz">Tirar tudo</button><button class="alt" id="pn">Outro pedido</button></div><div id="pm"></div>');
+  const kg = g => g >= 1000 ? `${fmt(g / 1000)} kg` : `${g} g`;
+  function draw() { const tot = itens.reduce((a, i) => a + PAC[i][2], 0);
+    $('pf').innerHTML = `<div style="font-size:34px;min-height:44px">${itens.map(i => PAC[i][0]).join(' ') || '&nbsp;'}</div>` + DIG(0, 0).replace(/00:00/, (tot >= 1000 ? fmt(tot / 1000) + ' kg' : tot + ' g').padStart(7, ' ')).replace('monospace', 'monospace;min-width:180px');
+    $('pb').innerHTML = PAC.map(([e, n, g], k) => `<button data-k="${k}">${e} ${n} ${kg(g)}</button>`).join('');
+    $('pb').querySelectorAll('button').forEach(b => b.onclick = () => { if (feito) return; if (itens.length < 12) itens.push(+b.dataset.k); draw(); }); return tot; }
+  function novo() { alvo = pick(p.alvos || [1000, 1500, 2000, 750, 1250, 600, 2500, 900]); itens = []; feito = false; $('pq').innerHTML = `Coloque pacotes na balança até ela marcar <b>${kg(alvo)}</b>.`; msg('pm', ''); draw(); }
+  $('pok').onclick = () => { if (feito) return; const tot = draw(); feito = true; tt++; if (tot == alvo) ac++; $('pp').textContent = `Acertos: ${ac} de ${tt}`;
+    msg('pm', tot == alvo ? `Certo! ${kg(tot)}. Lembre: 1 kg = 1 000 g.` : `A balança marca ${kg(tot)}, mas o pedido era ${kg(alvo)}. ${tot > alvo ? 'Passou' : 'Faltou'} ${kg(Math.abs(tot - alvo))}.`, tot == alvo ? 'ok' : 'bad'); };
+  $('pz').onclick = () => { if (feito) return; itens = []; draw(); }; $('pn').onclick = novo; novo();
+};
+function JARRA(ml, cap) { cap = cap || 1000; const Hh = 230, Y = v => 250 - v / cap * Hh; let g = `<path d="M30 ${Y(cap) - 8} L30 250 Q30 262 42 262 L138 262 Q150 262 150 250 L150 ${Y(cap) - 8}" fill="#fff" stroke="${NV}" stroke-width="3"/><path d="M150 70 Q190 76 186 130 Q182 172 150 178" fill="none" stroke="${NV}" stroke-width="7"/>`;
+  if (ml > 0) g += `<path d="M33 ${Y(Math.min(ml, cap))} L147 ${Y(Math.min(ml, cap))} L147 250 Q147 259 137 259 L43 259 Q33 259 33 250Z" fill="${BL}" fill-opacity=".45"/>`;
+  const st = cap > 1000 ? 250 : 100; for (let v = st; v <= cap; v += st) g += `<line x1="30" y1="${Y(v)}" x2="${v % (st * 2) ? 42 : 52}" y2="${Y(v)}" stroke="${NV}" stroke-width="2"/>` + (v % (cap > 1000 ? 500 : 200) ? '' : T(58, Y(v) + 5, v % 1000 ? v : v / 1000 + ' L', { fs: 14, a: 'start' }));
+  return `<svg viewBox="0 ${Y(cap) - 18} 200 ${280 - Y(cap) + 18}" width="200" style="max-width:100%">${g}${ml > cap ? T(90, Y(cap) - 2, 'transbordou!', { c: RD, fs: 16 }) : ''}</svg>`; }
+// Encher a jarra com copos e colheres até a marca pedida. p: {cap}
+W.encher = function (el, p) {
+  const cap = p.cap || 1000, MED = [['🥄', 'colher', 10], ['🧃', 'caixinha', 200], ['🥛', 'copo', 250], ['🍶', 'garrafinha', 500], ['🧴', 'pote', 100]];
+  let alvo, ml = 0, ac = 0, tt = 0, feito;
+  H(el, '<div class="placar" id="jp">Acertos: 0 de 0</div><div class="dq" id="jq"></div><div class="fig" id="jf"></div><div class="chips" id="jb" style="justify-content:center"></div><div class="row"><button class="or" id="jok">OK</button><button class="alt" id="jz">Esvaziar</button><button class="alt" id="jn">Outro pedido</button></div><div id="jm"></div>');
+  function draw() { $('jf').innerHTML = JARRA(ml, cap) + `<div style="font-weight:700">${ml} mL</div>`; $('jb').innerHTML = MED.map(([e, n, v], k) => `<button data-k="${k}">${e} ${n} ${v} mL</button>`).join('');
+    $('jb').querySelectorAll('button').forEach(b => b.onclick = () => { if (feito) return; ml += MED[+b.dataset.k][2]; draw(); }); }
+  function novo() { alvo = pick([300, 450, 500, 600, 750, 800, 900, 1000].filter(x => x <= cap)); ml = 0; feito = false; $('jq').innerHTML = `Encha a jarra até <b>${alvo} mL</b>${alvo == 1000 ? ' (1 litro)' : ''}.`; msg('jm', ''); draw(); }
+  $('jok').onclick = () => { if (feito) return; feito = true; tt++; if (ml == alvo) ac++; $('jp').textContent = `Acertos: ${ac} de ${tt}`; msg('jm', ml == alvo ? `Certo! ${ml} mL. Lembre: 1 L = 1 000 mL.` : `Ficou com ${ml} mL; o pedido era ${alvo} mL.`, ml == alvo ? 'ok' : 'bad'); };
+  $('jz').onclick = () => { if (feito) return; ml = 0; draw(); }; $('jn').onclick = novo; novo();
+};
