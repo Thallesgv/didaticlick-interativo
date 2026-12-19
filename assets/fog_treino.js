@@ -4,6 +4,56 @@ const FOG_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
   const LIV = {
+    fog4: {
+      T: ['A história dos foguetes de estágios', 'Por que dois estágios?', 'O encaixe que se solta', 'Massa e equilíbrio', 'O momento da separação', 'Testes e Diário de Falhas', 'A versão 2', 'O dia do lançamento'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(1, 11), s = R(1, 59); return { q: `Escreva <b>${m} min ${s} s</b> em segundos.`, a: 60 * m + s, exp: `${m} × 60 + ${s} = ${60 * m + s} s.` }; }
+          if (t == 1) { const s = R(130, 700); return { q: `<b>${s} s</b> são quantos minutos inteiros? (responda os minutos)`, a: Math.floor(s / 60), exp: `${s} = ${Math.floor(s / 60)} × 60 + ${s % 60}: ${Math.floor(s / 60)} min ${s % 60} s.` }; }
+          const tot = R(20, 90) * 10, c = Math.round(tot * R(70, 92) / 100 / 10) * 10; return { q: `Um foguete tem <b>${tot} kg</b>, dos quais <b>${c} kg</b> são combustível. Que porcentagem é combustível? (arredonde para inteiro)`, a: Math.round(100 * c / tot), tol: 1, exp: `${c} ÷ ${tot} ≈ ${F(c / tot, 3)} ≈ ${Math.round(100 * c / tot)}%.` };
+        },
+        2: () => {
+          const t = R(0, 2), LN = [[2, 0.69], [3, 1.10], [4, 1.39], [5, 1.61], [10, 2.30]];
+          if (t == 0) { const [r, l] = P(LN), v = P([2, 2.5, 3, 3.5]); return { q: `Velocidade do gás <b>${F(v, 1)} km/s</b>, razão de massas <b>${r}</b> (ln ${r} = ${F(l)}). Qual o ganho de velocidade, em km/s?`, a: +(v * l).toFixed(3), tol: 0.02, exp: `${F(v, 1)} × ${F(l)} = ${F(v * l, 3)} km/s.` }; }
+          if (t == 1) { const v = R(2, 6) * 2, c = v * R(2, 9); return { q: `Massa cheia <b>${c} kg</b>, massa vazia <b>${v} kg</b>. Qual a razão de massas?`, a: c / v, exp: `${c} ÷ ${v} = ${c / v}.` }; }
+          const a = R(30, 50), b = a + R(15, 35); return { q: `Um foguete foi a <b>${a} m</b> inteiro e a <b>${b} m</b> em dois estágios. Quantos por cento melhorou? (inteiro)`, a: Math.round(100 * (b - a) / a), tol: 1, exp: `${b} − ${a} = ${b - a}; ${b - a} ÷ ${a} ≈ ${F((b - a) / a, 3)} ≈ ${Math.round(100 * (b - a) / a)}%.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const g = P([1, 1.5, 2, 2.5, 3]); return { q: `Quantos litros de gás soltam <b>${F(g, 1)} g</b> de bicarbonato? (1 g solta 0,29 L)`, a: +(g * 0.29).toFixed(3), tol: 0.01, exp: `${F(g, 1)} × 0,29 = ${F(g * 0.29, 3)} L.` }; }
+          if (t == 1) { const v = P([0.2, 0.3, 0.4, 0.6]), k = P([2, 3, 4]); return { q: `Um gás ocupa <b>${F(v * k, 1)} L</b> e é espremido em <b>${F(v, 1)} L</b>, na mesma temperatura. A pressão fica quantas vezes maior?`, a: k, exp: `${F(v * k, 1)} ÷ ${F(v, 1)} = ${k} vezes (lei de Boyle).` }; }
+          const atm = P([1.5, 2, 2.5, 3]); return { q: `Quantos psi são <b>${F(atm, 1)} atmosferas</b>? (1 atm ≈ 14,7 psi)`, a: +(atm * 14.7).toFixed(2), tol: 0.1, exp: `${F(atm, 1)} × 14,7 = ${F(atm * 14.7, 2)} psi.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m1 = R(2, 4) * 100, x1 = R(8, 14), m2 = R(1, 3) * 100, x2 = R(28, 40); const cg = (m1 * x1 + m2 * x2) / (m1 + m2); return { q: `Duas peças: <b>${m1} g a ${x1} cm</b> e <b>${m2} g a ${x2} cm</b> da ponta. Onde fica o CG, em cm?`, a: +cg.toFixed(2), tol: 0.1, exp: `(${m1} × ${x1} + ${m2} × ${x2}) ÷ ${m1 + m2} = ${m1 * x1 + m2 * x2} ÷ ${m1 + m2} ≈ ${F(cg, 2)} cm.` }; }
+          if (t == 1) { const cg = R(18, 30), d = P([6.5, 8, 10]), cp = cg + d * P([0.8, 1, 1.2, 1.5]); return { q: `CP a <b>${F(cp, 1)} cm</b>, CG a <b>${cg} cm</b>, diâmetro <b>${F(d, 1)} cm</b>. Quanto dá (CP − CG) ÷ diâmetro?`, a: +((cp - cg) / d).toFixed(3), tol: 0.02, exp: `(${F(cp, 1)} − ${cg}) ÷ ${F(d, 1)} = ${F((cp - cg) / d, 2)}.` }; }
+          const B = R(6, 10), b = R(2, 5), h = R(3, 7); return { q: `Uma aleta é um trapézio de bases <b>${B} cm</b> e <b>${b} cm</b> e altura <b>${h} cm</b>. Qual a área, em cm²?`, a: (B + b) * h / 2, exp: `(${B} + ${b}) × ${h} ÷ 2 = ${(B + b) * h / 2} cm².` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = R(10, 30); return { q: `Escreva <b>${v} m/s</b> em km/h.`, a: +(v * 3.6).toFixed(2), tol: 0.1, exp: `${v} × 3,6 = ${F(v * 3.6, 1)} km/h.` }; }
+          if (t == 1) { const a = R(500, 800) / 10, b = R(250, 350) / 10; return { q: `O 2º estágio pousou a <b>${F(a, 1)} m</b> e o 1º a <b>${F(b, 1)} m</b>. Qual a distância entre os dois?`, a: +(a - b).toFixed(2), tol: 0.05, exp: `${F(a, 1)} − ${F(b, 1)} = ${F(a - b, 1)} m.` }; }
+          const d = R(600, 800) / 10, tt = R(330, 420) / 100; return { q: `O voo durou <b>${F(tt, 2)} s</b> e o alcance foi <b>${F(d, 1)} m</b>. Qual a velocidade média na horizontal, em m/s?`, a: +(d / tt).toFixed(2), tol: 0.1, exp: `${F(d, 1)} ÷ ${F(tt, 2)} ≈ ${F(d / tt, 1)} m/s.` };
+        },
+        6: () => {
+          const t = R(0, 1), v = [R(60, 75), R(60, 75), R(60, 75), R(60, 75)];
+          if (t == 0) { const s = v.reduce((a, b) => a + b, 0); return { q: `Alcances: <b>${v.join(', ')} m</b>. Qual a média?`, a: s / 4, tol: 0.01, exp: `${v.join(' + ')} = ${s}; ${s} ÷ 4 = ${F(s / 4)} m.` }; }
+          return { q: `Alcances: <b>${v.join(', ')} m</b>. Qual a amplitude?`, a: Math.max(...v) - Math.min(...v), exp: `${Math.max(...v)} − ${Math.min(...v)} = ${Math.max(...v) - Math.min(...v)} m.` };
+        },
+        7: () => {
+          const t = R(0, 1);
+          if (t == 0) { const a = P([10, 15, 20, 25]), b = P([10, 20]); const tot = ((1 + a / 100) * (1 + b / 100) - 1) * 100; return { q: `Um foguete melhora <b>${a}%</b> e depois mais <b>${b}%</b>. Quantos por cento ao todo?`, a: +tot.toFixed(1), tol: 0.06, exp: `${F(1 + a / 100)} × ${F(1 + b / 100)} = ${F(1 + tot / 100, 3)}: ${F(tot, 1)}%.` }; }
+          const v = R(60, 92); return { q: `O foguete foi a <b>${v} m</b>. Quantos por cento faltam para 100 m, em relação a ${v}? (inteiro)`, a: Math.round(100 * (100 - v) / v), tol: 1, exp: `${100 - v} ÷ ${v} ≈ ${F((100 - v) / v, 3)} ≈ ${Math.round(100 * (100 - v) / v)}%.` };
+        },
+        8: () => {
+          const t = R(0, 1);
+          if (t == 0) { const tr = P([[30, 40, 50], [60, 80, 100], [24, 32, 40], [48, 64, 80], [36, 48, 60], [72, 96, 120]]); const s = R(0, 1); const a = s ? tr[0] : tr[1], b = s ? tr[1] : tr[0]; return { q: `O 2º estágio caiu <b>${a} m</b> para a frente e <b>${b} m</b> para o lado. Qual o alcance?`, a: tr[2], exp: `${a}² + ${b}² = ${a * a} + ${b * b} = ${tr[2] * tr[2]}; raiz: ${tr[2]} m.` }; }
+          const v = R(600, 1100) / 10; return { q: `O alcance deu <b>${F(v, 1)} m</b>. Que número vai para a ficha?`, a: Math.ceil(v - 1e-9), exp: `Arredonda-se para o inteiro seguinte: ${Math.ceil(v - 1e-9)} m.` };
+        },
+      },
+    },
     fog7: {
       T: ['Nível 1: o céu de todo dia', 'Nível 2: a Lua, as estrelas e a luz', 'Nível 3: estações, eclipses e órbitas', 'Nível 4: gravidade e Universo', 'Astronáutica em todos os níveis', 'Simulados'],
       G: {
