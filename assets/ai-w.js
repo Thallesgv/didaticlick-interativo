@@ -627,3 +627,74 @@ W.gen.fracquant = () => { const d = pick([2, 3, 4, 5, 10]), n = rnd(1, d - 1) ||
   return { q: `Quanto é ${FR(n, d)} de <b>${q}</b>?`, o: op.map(String), a: op.indexOf(r), e: `${q} ÷ ${d} = ${q / d} (um ${NOMEDEN(d)}); ${n} × ${q / d} = ${r}.` }; };
 W.gen.fraccomp = () => { let a, b, c, d; do { a = rnd(1, 9); b = rnd(2, 10); c = rnd(1, 9); d = rnd(2, 10); } while (a / b == c / d || a > 2 * b || c > 2 * d);
   const o = [FR(a, b), FR(c, d)]; return { q: `Qual fração é <b>maior</b>?`, o, a: a / b > c / d ? 0 : 1, e: `${a}/${b} ${a / b > c / d ? '>' : '<'} ${c}/${d}. Compare as partes pintadas ou procure frações equivalentes com o mesmo denominador.` }; };
+
+// ---------------------------------------------------------------- I10 decimais e porcentagem
+const dec = (x, n) => (n === undefined ? String(Math.round(x * 1000) / 1000) : x.toFixed(n)).replace('.', ',');
+// Quadro de 100: k quadradinhos = k/100 = 0,kk = k%. p:{k}
+W.grade100 = function (el, p) {
+  H(el, '<div id="gc"></div><div class="fig" id="gf"></div><div class="big" id="gt"></div><div class="nota" id="gn"></div>');
+  const K = CT($('gc'), 'Pintados', 0, 100, p.k ?? 35, 1, go);
+  function go() { if (!K) return; const k = K.v; let g = '';
+    for (let i = 0; i < 100; i++) g += `<rect x="${4 + (i % 10) * 30}" y="${4 + Math.floor(i / 10) * 30}" width="30" height="30" fill="${i < k ? OR : '#fff'}" stroke="${NV}" stroke-width="1"/>`;
+    g += `<rect x="4" y="4" width="300" height="300" fill="none" stroke="${NV}" stroke-width="3"/>`;
+    $('gf').innerHTML = SVG(308, 308, g, 300);
+    $('gt').innerHTML = `${FR(k, 100, OR)} = <span class="r">${dec(k / 100, 2)}</span> = <span class="r">${k}%</span>`;
+    $('gn').innerHTML = `O inteiro foi dividido em 100 partes: cada uma é <b>um centésimo</b> (0,01 ou 1%). Pintamos ${k}: ${Math.floor(k / 10)} décimo(s) (colunas de 10) e ${k % 10} centésimo(s).` + (k == 50 ? ' É a <b>metade</b>!' : k == 25 ? ' É <b>um quarto</b>!' : k == 75 ? ' São <b>três quartos</b>!' : k == 100 ? ' É o <b>inteiro</b>!' : k == 10 ? ' É <b>um décimo</b>!' : ''); }
+  setTimeout(go);
+};
+// Reta com zoom: entre dois inteiros, os décimos; entre dois décimos, os centésimos. p:{v}
+W.retadec = function (el, p) {
+  let zoom = 0;
+  H(el, '<div id="dc"></div><div class="w-row"><button class="or" id="dz">Lupa: ver de perto</button><button class="alt" id="dl">Ver de longe</button></div><div class="fig" id="df"></div><div class="big" id="dt"></div><div class="nota" id="dn"></div>');
+  const V = CT($('dc'), 'Número', 0, 5, p.v ?? 1.35, 0.01, () => go(), x => dec(x, 2));
+  $('dz').onclick = () => { zoom = Math.min(1, zoom + 1); go(); }; $('dl').onclick = () => { zoom = Math.max(0, zoom - 1); go(); };
+  function go() { if (!V) return; const v = V.v; const lo = zoom ? Math.floor(v * 10) / 10 : Math.floor(v), hi = lo + (zoom ? 0.1 : 1), st = zoom ? 0.01 : 0.1;
+    const L = 500, x0 = 30, X = x => x0 + (x - lo) / (hi - lo) * L; let g = `<line x1="${x0 - 10}" y1="60" x2="${x0 + L + 10}" y2="60" stroke="${NV}" stroke-width="3"/>`;
+    for (let i = 0; i <= 10; i++) { const x = lo + i * st, big = i == 0 || i == 10 || i == 5; g += `<line x1="${X(x)}" y1="${big ? 46 : 52}" x2="${X(x)}" y2="${big ? 74 : 68}" stroke="${NV}" stroke-width="${big ? 3 : 1.5}"/>`; if (i == 0 || i == 10 || i == 5) g += T(X(x), 98, dec(x, zoom ? 2 : 1), { fs: 16, w: 700 }); }
+    g += `<circle cx="${X(Math.min(hi, Math.max(lo, v)))}" cy="60" r="9" fill="${OR}"/>` + T(X(v), 32, dec(v, 2), { fs: 18, c: OR, w: 700 });
+    $('df').innerHTML = SVG(L + 60, 108, g);
+    $('dt').innerHTML = `<span class="r">${dec(v, 2)}</span>`;
+    const u = Math.floor(v + 1e-9), d = Math.floor(Math.round(v * 100) / 10) % 10, c = Math.round(v * 100) % 10;
+    $('dn').innerHTML = `${dec(v, 2)} = ${u} inteiro(s), ${d} décimo(s) e ${c} centésimo(s). ` + (zoom ? `De perto, entre ${dec(lo, 1)} e ${dec(hi, 1)}, cada risquinho é um <b>centésimo</b>.` : `Entre ${lo} e ${hi}, cada risquinho é um <b>décimo</b>. Use a lupa para ver os centésimos.`); }
+  setTimeout(go);
+};
+// Porcentagem de um valor: 10%, 25%, 50%, 75%, 100%. p:{v}
+W.porcento = function (el, p) {
+  let pc = 50;
+  H(el, '<div id="pc"></div><div class="w-row" id="pb"></div><div class="fig" id="pf"></div><div class="big" id="pt"></div><div class="nota" id="pn"></div>');
+  const V = CT($('pc'), 'Valor (R$)', 10, 1000, p.v || 80, 10, () => go());
+  $('pb').innerHTML = [10, 25, 50, 75, 100].map(x => `<button class="or" data-p="${x}">${x}%</button>`).join('');
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pc = +b.dataset.p; go(); });
+  const nome = { 10: ['a décima parte', 10], 25: ['a quarta parte', 4], 50: ['a metade', 2], 75: ['três quartos', 4], 100: ['o inteiro', 1] };
+  function go() { if (!V) return; const v = V.v, r = v * pc / 100; const L = 460;
+    $('pf').innerHTML = SVG(L + 8, 70, `<rect x="4" y="10" width="${L}" height="40" fill="#fff" stroke="${NV}" stroke-width="2"/><rect x="4" y="10" width="${L * pc / 100}" height="40" fill="${OR}"/>` + [25, 50, 75].map(x => `<line x1="${4 + L * x / 100}" y1="6" x2="${4 + L * x / 100}" y2="54" stroke="${NV}" stroke-dasharray="4 3"/>`).join('') + T(4 + L * pc / 200, 37, `${pc}%`, { fs: 16, c: '#fff', w: 700 }));
+    $('pt').innerHTML = `${pc}% de R$ ${fmt(v)} = <span class="r">R$ ${dec(r, Number.isInteger(r) ? 0 : 2)}</span>`;
+    const [n, d] = nome[pc]; $('pn').innerHTML = `${pc}% é ${n}. ` + (pc == 75 ? `Um quarto: ${fmt(v)} ÷ 4 = ${dec(v / 4)}; três quartos: 3 × ${dec(v / 4)} = <b>${dec(r)}</b>.` : pc == 100 ? `É o valor todo: <b>${fmt(v)}</b>.` : `${fmt(v)} ÷ ${d} = <b>${dec(r)}</b>.`) + ` (${pc}% quer dizer ${pc} em cada 100.)`; }
+  setTimeout(go);
+};
+W.gen.deccomp = () => { const a = rnd(1, 999) / 100; let b; do b = rnd(1, 999) / 100; while (b == a); const t1 = dec(a, rnd(1, 2) == 1 && a * 10 % 1 == 0 ? 1 : 2), t2 = dec(b, b * 10 % 1 == 0 && rnd(0, 1) ? 1 : 2);
+  return { q: 'Qual número é <b>maior</b>?', o: [t1, t2], a: a > b ? 0 : 1, e: `Compare primeiro os inteiros, depois os décimos, depois os centésimos: ${a > b ? t1 : t2} é maior.` }; };
+W.gen.porc = () => { const pc = pick([10, 25, 50, 75, 100]), v = pick([20, 40, 60, 80, 100, 120, 200, 400]), r = v * pc / 100; const op = shuffle([...new Set([r, v / 10, v / 2, v / 4, v - r].filter(x => x > 0 && Number.isInteger(x)))]).slice(0, 4); if (!op.includes(r)) op[0] = r;
+  return { q: `Quanto é <b>${pc}% de R$ ${v}</b>?`, o: op.map(x => 'R$ ' + x), a: op.indexOf(r), e: `${pc}% de ${v} = ${r}.` }; };
+// Contas com decimais: + e − (vírgula embaixo de vírgula), × e ÷ por natural. p:{a,b,op}
+W.decop = function (el, p) {
+  let op = p.op || '+';
+  H(el, `<div class="ask" style="justify-content:center"><input class="n" id="oa" inputmode="decimal" style="width:110px"> <b style="font-size:24px;color:${OR}" id="oop"></b> <input class="n" id="ob" inputmode="decimal" style="width:110px"></div>
+  <div class="w-row">${['+', '−', '×', '÷'].map(o => `<button class="alt" data-o="${o}">${o}</button>`).join('')}</div><div class="fig" id="of"></div><div class="nota" id="on"></div>`);
+  $('oa').value = p.a || '12,25'; $('ob').value = p.b || '3,5';
+  el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { op = b.dataset.o; go(); }); $('oa').onchange = go; $('ob').onchange = go;
+  function go() { $('oop').textContent = op; const a = num($('oa').value), b = num($('ob').value);
+    if (isNaN(a) || isNaN(b) || a < 0 || b < 0) { $('on').innerHTML = 'Escreva dois números (use vírgula).'; return; }
+    if ((op == '×' || op == '÷') && (!Number.isInteger(b) || b < 1)) { $('on').innerHTML = `Para ${op == '×' ? 'multiplicar' : 'dividir'}, o segundo número deve ser natural (1, 2, 3…).`; $('of').innerHTML = ''; return; }
+    if (op == '−' && b > a) { $('on').innerHTML = 'Na subtração, o primeiro número deve ser maior.'; $('of').innerHTML = ''; return; }
+    const cas = x => (String(x).split('.')[1] || '').length, nd = Math.max(cas(a), cas(b), op == '÷' ? 2 : 0);
+    if (op == '+' || op == '−') { const r = op == '+' ? a + b : a - b, d = Math.max(cas(a), cas(b)), A = dec(a, d), B = dec(b, d), R = dec(Math.round(r * 10 ** d) / 10 ** d, d), n = Math.max(A.length, B.length, R.length) + 1;
+      const rows = [{ d: dig(A, n) }, { d: dig(B, n), sinal: op, linha: 1 }, { d: dig(R, n), cor: OR }];
+      $('of').innerHTML = ARMADA(rows, n, { hl: [n - d - 1] });
+      $('on').innerHTML = `Vírgula embaixo de vírgula (coluna clara). ${cas(a) != cas(b) ? 'Completamos com zeros à direita, que não mudam o número. ' : ''}Depois, fazemos a conta como se não houvesse vírgula. Resultado: <b>${R}</b>. Estimativa: ${Math.round(a)} ${op} ${Math.round(b)} = ${op == '+' ? Math.round(a) + Math.round(b) : Math.round(a) - Math.round(b)}.`; }
+    else { const k = 10 ** cas(a), ai = Math.round(a * k); if (op == '×') { const r = a * b; $('of').innerHTML = `<div class="big">${dec(a)} × ${b} = <span class="r">${dec(Math.round(r * 1000) / 1000)}</span></div>`;
+        $('on').innerHTML = cas(a) ? `Sem a vírgula: ${ai} × ${b} = ${ai * b}. Como ${dec(a)} tem ${cas(a)} casa(s) depois da vírgula, o resultado também tem: <b>${dec(ai * b / k, cas(a))}</b>.` : `${a} × ${b} = ${a * b}.`; }
+      else { const r = a / b; const exato = Math.abs(r * 100 - Math.round(r * 100)) < 1e-9; $('of').innerHTML = `<div class="big">${dec(a)} ÷ ${b} = <span class="r">${exato ? dec(Math.round(r * 100) / 100) : '≈ ' + dec(r, 2)}</span></div>`;
+        $('on').innerHTML = `Pensamos em centésimos: ${dec(a)} = ${Math.round(a * 100)} centésimos. ${Math.round(a * 100)} ÷ ${b} = ${exato ? Math.round(r * 100) : '≈ ' + Math.round(r * 100)} centésimos = <b>${exato ? dec(Math.round(r * 100) / 100) : dec(r, 2)}</b>.` + (exato ? '' : ' (A divisão não termina nos centésimos: o valor é aproximado.)'); } } }
+  go();
+};
