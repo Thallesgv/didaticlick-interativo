@@ -366,3 +366,134 @@ W.partilha = function (el, p) {
 };
 W.gen.divide = () => { const k = rnd(2, 9), q = rnd(2, 10), r = Math.random() < .5 ? 0 : rnd(1, k - 1), n = k * q + r; const op = shuffle([...new Set([`${q} e sobra ${r}`, `${q + 1} e sobra ${r ? k - r : 1}`, `${q} e sobra ${r + 1 < k ? r + 1 : 0}`, `${Math.max(1, q - 1)} e sobra ${r + k}`])]);
   return { q: `<b>${n} ÷ ${k}</b> =`, o: op, a: op.indexOf(`${q} e sobra ${r}`), e: `${k} × ${q} = ${k * q}${r ? ` e sobram ${r}` : ' e não sobra nada'}. O resto (${r}) é menor que ${k}.` }; };
+
+// ---------------------------------------------------------------- I07 contas armadas × e ÷
+// × 10, × 100, × 1 000 no quadro de ordens. p:{n}
+W.vezes10 = function (el, p) {
+  let k = 0; const nomes = ['CM', 'DM', 'UM', 'C', 'D', 'U'];
+  H(el, `<div id="vc"></div><div class="w-row"><button class="or" data-k="1">× 10</button><button class="or" data-k="2">× 100</button><button class="or" data-k="3">× 1 000</button><button class="alt" data-k="0">Só o número</button></div><div id="vf" style="overflow-x:auto"></div><div class="big" id="vt"></div><div class="nota" id="vn"></div>`);
+  const N = CT($('vc'), 'Número', 1, 999, p.n || 35, 1, () => { k = 0; go(); });
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { k = +b.dataset.k; go(); });
+  const lin = (v, c) => String(v).padStart(6, ' ').split('').map((d, i) => `<td style="font-size:26px;font-weight:700;color:${c};padding:4px 10px;border:1px solid #D7DEEA">${d == ' ' ? '' : d}</td>`).join('');
+  function go() { if (!N) return; const n = N.v, r = n * 10 ** k;
+    $('vf').innerHTML = `<table style="margin:8px auto;border-collapse:collapse;text-align:center"><tr>${nomes.map(x => `<td style="background:${NV};color:#fff;padding:4px 10px;font-weight:600">${x}</td>`).join('')}</tr><tr>${lin(n, NV)}</tr>${k ? `<tr>${lin(r, OR)}</tr>` : ''}</table>`;
+    $('vt').innerHTML = k ? `${fmt(n)} × ${fmt(10 ** k)} = <span class="r">${fmt(r)}</span>` : fmt(n);
+    $('vn').innerHTML = k ? `Cada algarismo andou <b>${k} ${k == 1 ? 'casa' : 'casas'}</b> para a esquerda e passou a valer ${fmt(10 ** k)} vezes mais. As casas vazias à direita ficam com <b>${'0'.repeat(k)}</b>.` : 'Toque em × 10, × 100 ou × 1 000 e veja os algarismos andarem no quadro.'; }
+  setTimeout(go);
+};
+W.gen.vezes10 = () => { const n = rnd(2, 99) * (Math.random() < .3 ? 10 : 1), k = rnd(1, 3), r = n * 10 ** k; const op = shuffle([...new Set([r, r * 10, r / 10, n * k * 10])].filter(x => x >= 1));
+  return { q: `<b>${fmt(n)} × ${fmt(10 ** k)}</b> =`, o: op.map(fmt), a: op.indexOf(r), e: `Multiplicar por ${fmt(10 ** k)} faz cada algarismo andar ${k} ${k == 1 ? 'casa' : 'casas'} para a esquerda: ${fmt(r)}.` }; };
+
+// Multiplicação armada passo a passo (b com 1 ou 2 algarismos). p:{a,b}
+W.multarm = function (el, p) {
+  let a = p.a || 347, b = p.b || 6, passo = 0;
+  H(el, `<div class="ask" style="justify-content:center"><input class="n" id="ma" inputmode="numeric" style="width:110px"> <b style="font-size:24px;color:${OR}">×</b> <input class="n" id="mb" inputmode="numeric" style="width:80px"></div>
+  <div class="w-row"><button class="alt" id="mnv">Outra conta</button></div>
+  <div class="fig" id="mf"></div><div class="w-row"><button class="alt" id="mant">◀ Voltar</button><button class="or" id="mpx">Próximo passo ▶</button></div><div class="nota" id="mn"></div>`);
+  const nomes = ['unidades', 'dezenas', 'centenas', 'unidades de milhar', 'dezenas de milhar'];
+  function plano() {
+    const cols = String(a * b).length + 1, sa = String(a), A = sa.split('').map(Number), P = [], D = n => dig(n, cols);
+    const um = (mult, desl, cor) => { // multiplica a por um algarismo, deslocado
+      const res = Array(cols).fill(''), top = Array(cols).fill(''); let vai = 0;
+      for (let k = 0; k < desl; k++) res[cols - 1 - k] = '0';
+      if (desl) P.push({ part: res.slice(), top: top.slice(), hl: [cols - 1], txt: `Agora multiplicamos pelas <b>dezenas</b> (${mult} dezenas = ${mult * 10}). Escrevemos <b>0</b> nas unidades, porque o resultado é de dezenas.`, cor });
+      for (let i = A.length - 1; i >= 0; i--) { const pr = A[i] * mult + vai, c = cols - 1 - desl - (A.length - 1 - i), ord = A.length - 1 - i + desl;
+        const fim = i == 0; res[c] = fim ? String(pr % 10) : String(pr % 10);
+        let txt = `${nomes[ord]}: ${mult} × ${A[i]}${vai ? ' + ' + vai + ' (que veio)' : ''} = ${pr}.`;
+        if (fim && pr >= 10) { res[c - 1] = String(Math.floor(pr / 10)); txt += ` É o último: escrevemos <b>${pr}</b>.`; vai = 0; }
+        else if (pr >= 10) { vai = Math.floor(pr / 10); top[c - 1] = String(vai); txt += ` Fica <b>${pr % 10}</b> e <b>vão ${vai}</b> para as ${nomes[ord + 1]}.`; }
+        else { vai = 0; txt += ` Escrevemos <b>${pr}</b>.`; }
+        P.push({ part: res.slice(), top: top.slice(), hl: [c], txt, cor }); }
+      return res; };
+    const sb = String(b);
+    if (sb.length == 1) { const r = um(b, 0, OR); P.forEach(s => { s.rows = [{ d: s.part, cor: OR }]; });
+      P.push({ rows: [{ d: D(a * b), cor: OR }], top: [], hl: [], txt: `Resultado: ${fmt(a)} × ${b} = <b>${fmt(a * b)}</b>. Estimativa: ${fmt(Math.round(a / 10 ** (sa.length - 1)) * 10 ** (sa.length - 1))} × ${b} = ${fmt(Math.round(a / 10 ** (sa.length - 1)) * 10 ** (sa.length - 1) * b)}, perto!` }); }
+    else { const u = +sb[1], d = +sb[0]; const n0 = P.length; const p1 = um(u, 0, BL); P.slice(n0).forEach(s => s.rows = [{ d: s.part, cor: BL }]);
+      P.push({ rows: [{ d: D(a * u), cor: BL }], top: [], hl: [], txt: `Pronto: ${fmt(a)} × ${u} = <b>${fmt(a * u)}</b>. Esse é o primeiro produto.` });
+      const n1 = P.length; um(d, 1, PU); P.slice(n1).forEach(s => s.rows = [{ d: D(a * u), cor: BL }, { d: s.part, cor: PU, sinal: '+', linha: 1 }]);
+      P.push({ rows: [{ d: D(a * u), cor: BL }, { d: D(a * d * 10), cor: PU, sinal: '+', linha: 1 }], top: [], hl: [], txt: `Pronto: ${fmt(a)} × ${d * 10} = <b>${fmt(a * d * 10)}</b>. Agora somamos os dois produtos.` });
+      P.push({ rows: [{ d: D(a * u), cor: BL }, { d: D(a * d * 10), cor: PU, sinal: '+', linha: 1 }, { d: D(a * b), cor: OR }], top: [], hl: [], txt: `${fmt(a * u)} + ${fmt(a * d * 10)} = <b>${fmt(a * b)}</b>. Então ${fmt(a)} × ${b} = <b>${fmt(a * b)}</b>.` }); }
+    return { cols, P };
+  }
+  function go() {
+    $('ma').value = a; $('mb').value = b; const pl = plano(), s = passo ? pl.P[passo - 1] : { rows: [], top: [], hl: [], txt: 'Arme a conta: o número de cima e, embaixo, quem multiplica, alinhado pelas unidades. Toque em <b>Próximo passo</b>.' };
+    const rows = [{ d: dig(a, pl.cols) }, { d: dig(b, pl.cols), sinal: '×', linha: 1 }, ...s.rows];
+    $('mf').innerHTML = ARMADA(rows, pl.cols, { top: s.top, hl: s.hl, topc: GR }); $('mn').innerHTML = s.txt;
+    $('mpx').disabled = passo >= pl.P.length; $('mant').disabled = passo == 0; }
+  const ler = () => { const x = num($('ma').value), y = num($('mb').value); if (x >= 1 && x <= 9999 && y >= 1 && y <= 99 && Number.isInteger(x) && Number.isInteger(y)) { a = x; b = y; } passo = 0; go(); };
+  $('ma').onchange = ler; $('mb').onchange = ler;
+  $('mpx').onclick = () => { passo++; go(); }; $('mant').onclick = () => { passo--; go(); };
+  $('mnv').onclick = () => { const dois = rnd(0, 1); a = dois ? rnd(12, 99) : rnd(23, 999); b = dois ? rnd(11, 39) : rnd(2, 9); passo = 0; go(); };
+  go();
+};
+
+// Divisão pela chave, passo a passo. p:{a,b}
+function chaveP(a, b) { const s = String(a); let cur = 0, ini = false, q = ''; const st = [];
+  for (let j = 0; j < s.length; j++) { cur = cur * 10 + +s[j]; if (!ini && cur < b && j < s.length - 1) continue; ini = true; const qd = Math.floor(cur / b); q += qd; st.push({ j, cur, p: qd * b, r: cur - qd * b, qd }); cur -= qd * b; }
+  return { st, q: +q, r: cur }; }
+function CHAVE(a, b, upto) {
+  const s = String(a), n = s.length, cw = 34, x0 = 40, X = c => x0 + c * cw + cw / 2, { st, q } = chaveP(a, b), xd = x0 + n * cw + 16, Wd = Math.max(String(b).length, String(q).length) * 26 + 34, Wt = xd + Wd + 6;
+  let g = ''; let y = 40;
+  s.split('').forEach((ch, c) => g += T(X(c), y, ch, { fs: 30, w: 700 }));
+  g += `<line x1="${xd}" y1="${y - 34}" x2="${xd}" y2="${y + 12}" stroke="${NV}" stroke-width="3"/><line x1="${xd}" y1="${y + 12}" x2="${Wt - 4}" y2="${y + 12}" stroke="${NV}" stroke-width="3"/>` + T(xd + 14, y, b, { fs: 30, w: 700, c: BL, a: 'start' });
+  g += T(xd + 14, y + 46, st.slice(0, upto).map(x => x.qd).join(''), { fs: 30, w: 700, c: OR, a: 'start' });
+  st.slice(0, upto).forEach((x, k) => { y += 36; const ps = String(x.p);
+    g += T(X(x.j - ps.length) + 8, y, '−', { fs: 26, c: RD, w: 700 }); ps.split('').forEach((ch, i) => g += T(X(x.j - ps.length + 1 + i), y, ch, { fs: 28, c: RD }));
+    g += `<line x1="${X(x.j - ps.length + 1) - cw / 2}" y1="${y + 8}" x2="${X(x.j) + cw / 2}" y2="${y + 8}" stroke="${NV}" stroke-width="2"/>`; y += 36;
+    const rs = x.j < n - 1 ? (x.r ? String(x.r) : '') + s[x.j + 1] : String(x.r), ult = x.j < n - 1 ? x.j + 1 : x.j;
+    rs.split('').forEach((ch, i) => g += T(X(ult - rs.length + 1 + i), y, ch, { fs: 28, w: 700, c: i == rs.length - 1 && x.j < n - 1 ? GR : NV })); });
+  return SVG(Wt, Math.max(y + 16, 110), g, 420);
+}
+W.chave = function (el, p) {
+  let a = p.a || 847, b = p.b || 7, passo = 0;
+  H(el, `<div class="ask" style="justify-content:center"><input class="n" id="ca" inputmode="numeric" style="width:110px"> <b style="font-size:24px;color:${OR}">÷</b> <input class="n" id="cb" inputmode="numeric" style="width:80px"></div>
+  <div class="w-row"><button class="alt" id="cnv">Outra conta</button></div>
+  <div class="fig" id="cf"></div><div class="w-row"><button class="alt" id="cant">◀ Voltar</button><button class="or" id="cpx">Próximo passo ▶</button></div><div class="nota" id="cn"></div>`);
+  function go() {
+    $('ca').value = a; $('cb').value = b; const { st, q, r } = chaveP(a, b), s = String(a); let txt;
+    if (!passo) { const ini = st[0].j; txt = `Arme a conta: ${fmt(a)} dentro, ${b} na chave. ` + (ini ? `O ${s[0]} é menor que ${b}: não dá. Pegamos <b>${s.slice(0, ini + 1)}</b>.` : `Começamos pelo <b>${s[0]}</b>.`) + ' Toque em <b>Próximo passo</b>.'; }
+    else if (passo <= st.length) { const x = st[passo - 1]; txt = `Quantas vezes o ${b} cabe em <b>${x.cur}</b>? <b>${x.qd}</b> ${x.qd == 1 ? 'vez' : 'vezes'} (${b} × ${x.qd} = ${x.p}). Escrevemos ${x.qd} no quociente e tiramos: ${x.cur} − ${x.p} = ${x.r}.` + (x.j < s.length - 1 ? ` <b>Baixamos</b> o ${s[x.j + 1]} (em verde).` : x.r ? ` Não há mais algarismos: sobram <b>${x.r}</b>.` : ' Não sobra nada.'); }
+    else txt = `${fmt(a)} ÷ ${b} = <b>${fmt(q)}</b>${r ? ` e resto <b>${r}</b>` : ''}. Prova real: ${b} × ${fmt(q)}${r ? ' + ' + r : ''} = ${fmt(b * q + r)} ✓`;
+    $('cf').innerHTML = CHAVE(a, b, Math.min(passo, st.length)); $('cn').innerHTML = txt;
+    $('cpx').disabled = passo > st.length; $('cant').disabled = passo == 0; }
+  const ler = () => { const x = num($('ca').value), y = num($('cb').value); if (x >= 1 && x <= 99999 && y >= 2 && y <= 99 && Number.isInteger(x) && Number.isInteger(y) && x >= y) { a = x; b = y; } passo = 0; go(); };
+  $('ca').onchange = ler; $('cb').onchange = ler;
+  $('cpx').onclick = () => { passo++; go(); }; $('cant').onclick = () => { passo--; go(); };
+  $('cnv').onclick = () => { b = rnd(2, 9); a = rnd(b * 11, 999); passo = 0; go(); };
+  go();
+};
+
+// Divisão por estimativas: tirar grupos de b do total. p:{a,b}
+W.estimadiv = function (el, p) {
+  let a = p.a || 638, b = p.b || 3, R, log;
+  H(el, `<div class="ask" style="justify-content:center"><input class="n" id="ea" inputmode="numeric" style="width:110px"> <b style="font-size:24px;color:${OR}">÷</b> <input class="n" id="eb" inputmode="numeric" style="width:80px"></div>
+  <div class="big" id="er"></div><div class="w-row" id="ebt"></div><div id="et" style="overflow-x:auto"></div><div class="nota" id="en"></div><div class="w-row"><button class="alt" id="enw">Recomeçar</button></div>`);
+  const M = [1, 2, 5, 10, 20, 50, 100, 200];
+  function ini() { $('ea').value = a; $('eb').value = b; R = a; log = []; draw('Escolha quantos grupos de ' + b + ' tirar de uma vez. Comece com muitos!'); }
+  function draw(t) {
+    $('er').innerHTML = `Ainda falta repartir: <span class="r">${fmt(R)}</span>`;
+    $('ebt').innerHTML = M.map(m => `<button class="${m >= 10 ? 'or' : 'alt'}" data-m="${m}">Tirar ${m} ${m == 1 ? 'grupo' : 'grupos'}</button>`).join('');
+    el.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { const m = +x.dataset.m; if (m * b > R) { draw(`${m} × ${b} = ${fmt(m * b)} é mais do que ${fmt(R)}. Tente menos grupos.`); return; } R -= m * b; log.push(m);
+      const tot = log.reduce((s, v) => s + v, 0); draw(R < b ? `Acabou! Somando os grupos: ${log.join(' + ')} = <b>${tot}</b>. Então ${fmt(a)} ÷ ${b} = <b>${tot}</b>${R ? ` e resto <b>${R}</b>` : ''}.` : `Tiramos ${m} × ${b} = ${fmt(m * b)}. Continue!`); });
+    let s = a; $('et').innerHTML = log.length ? `<table style="margin:8px auto;border-collapse:collapse;font-size:18px;text-align:center"><tr><td style="background:${NV};color:#fff;padding:4px 10px">tinha</td><td style="background:${NV};color:#fff;padding:4px 10px">tirei</td><td style="background:${NV};color:#fff;padding:4px 10px">grupos</td><td style="background:${NV};color:#fff;padding:4px 10px">sobrou</td></tr>${log.map(m => { const r = `<tr><td style="border:1px solid #D7DEEA;padding:4px 10px">${fmt(s)}</td><td style="border:1px solid #D7DEEA;padding:4px 10px;color:${RD}">− ${fmt(m * b)}</td><td style="border:1px solid #D7DEEA;padding:4px 10px;color:${OR};font-weight:700">${m}</td><td style="border:1px solid #D7DEEA;padding:4px 10px">${fmt(s - m * b)}</td></tr>`; s -= m * b; return r; }).join('')}</table>` : '';
+    $('en').innerHTML = t; }
+  const ler = () => { const x = num($('ea').value), y = num($('eb').value); if (x >= 1 && x <= 9999 && y >= 2 && y <= 99 && Number.isInteger(x) && Number.isInteger(y)) { a = x; b = y; } ini(); };
+  $('ea').onchange = ler; $('eb').onchange = ler; $('enw').onclick = ini; ini();
+};
+W.gen.estdiv = () => { const b = rnd(2, 9), q = rnd(11, 99) * (Math.random() < .5 ? 10 : 1), a = b * q + rnd(0, b - 1), e = 10 ** (String(q).length - 1) * Math.round(q / 10 ** (String(q).length - 1));
+  const op = shuffle([...new Set([e, e * 10, Math.max(1, e / 10)])]); return { q: `Qual é a melhor estimativa para <b>${fmt(a)} ÷ ${b}</b>?`, o: op.map(x => 'perto de ' + fmt(x)), a: op.indexOf(e), e: `${b} × ${fmt(e)} = ${fmt(b * e)}, perto de ${fmt(a)}. O exato é ${fmt(Math.floor(a / b))}${a % b ? ' e resto ' + (a % b) : ''}.` }; };
+// Retângulo decomposto pelas ordens (propriedade distributiva). p:{a,b}
+W.areamul = function (el, p) {
+  H(el, '<div id="xc"></div><div class="fig" id="xf"></div><div class="big" id="xt"></div><div class="nota" id="xn"></div>');
+  const A = CT($('xc'), '1º número', 11, 99, p.a || 23, 1, go), B = CT($('xc'), '2º número', 2, 99, p.b || 6, 1, go);
+  const partes = n => String(n).split('').map((d, k, s) => +d * 10 ** (s.length - 1 - k)).filter(Boolean);
+  function go() { if (!A || !B) return; const pa = partes(A.v), pb = partes(B.v), lw = pa.map(v => Math.max(70, Math.min(260, v * 9))), lh = pb.map(v => Math.max(56, Math.min(170, v * 9)));
+    const cs = ['#EEF3FF', '#FFF1E4', '#E8F6EC', '#FBE8F0']; let g = '', x = 60; const prods = [];
+    pa.forEach((va, i) => { g += T(x + lw[i] / 2, 24, va, { c: BL, fs: 18, w: 700 }); let y = 36;
+      pb.forEach((vb, k) => { g += `<rect x="${x}" y="${y}" width="${lw[i]}" height="${lh[k]}" fill="${cs[(i + k) % 4]}" stroke="${NV}" stroke-width="2"/>` + T(x + lw[i] / 2, y + lh[k] / 2 + 7, fmt(va * vb), { fs: 20, w: 700 });
+        if (!i) g += T(50, y + lh[k] / 2 + 6, vb, { c: OR, fs: 18, w: 700, a: 'end' }); y += lh[k]; prods.push(`${va} × ${vb} = ${fmt(va * vb)}`); }); x += lw[i]; });
+    $('xf').innerHTML = SVG(x + 10, 36 + lh.reduce((s, v) => s + v, 0) + 8, g);
+    $('xt').innerHTML = `${A.v} × ${B.v} = <span class="r">${fmt(A.v * B.v)}</span>`;
+    $('xn').innerHTML = `Separamos ${A.v} em ${pa.join(' + ')}${pb.length > 1 ? ` e ${B.v} em ${pb.join(' + ')}` : ''}. Cada pedaço do retângulo é uma conta fácil:<br>${prods.join('<br>')}<br>Somando os pedaços: <b>${fmt(A.v * B.v)}</b>.`; }
+  setTimeout(go);
+};
