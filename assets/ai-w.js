@@ -560,3 +560,70 @@ W.gen.seqfalta = () => { const d = pick([2, 3, 4, 5, 10, -2, -5, -10]), a = d > 
 W.gen.escondido = () => { const t = pick(['+', '−', '×', '÷']); let a, b, c; if (t == '+') { a = rnd(5, 60); b = rnd(5, 60); c = a + b; } else if (t == '−') { c = rnd(20, 99); b = rnd(3, c - 3); a = c - b; c = a; a = b + a; } else if (t == '×') { a = rnd(2, 10); b = rnd(2, 10); c = a * b; } else { b = rnd(2, 10); c = rnd(2, 10); a = b * c; }
   let q, r; if (t == '+') { q = `? + ${b} = ${c}`; r = a; } else if (t == '−') { q = `${a} − ? = ${c}`; r = a - c; } else if (t == '×') { q = `${a} × ? = ${c}`; r = b; } else { q = `? ÷ ${b} = ${c}`; r = a; }
   const op = shuffle([...new Set([r, r + 1, Math.max(0, r - 2), r + 10])]); return { q: `Qual é o número escondido? <b>${q}</b>`, o: op.map(String), a: op.indexOf(r), e: `${q.replace('?', r)} ✓ (desfaça a conta com a operação inversa).` }; };
+
+// ---------------------------------------------------------------- I09 frações
+const FR = (a, b, c) => `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:700;margin:0 3px;color:${c || 'inherit'}"><span style="border-bottom:2px solid currentColor;padding:0 3px">${a}</span><span style="padding:0 3px">${b}</span></span>`;
+const NOMEDEN = d => ({ 2: 'meio', 3: 'terço', 4: 'quarto', 5: 'quinto', 6: 'sexto', 7: 'sétimo', 8: 'oitavo', 9: 'nono', 10: 'décimo', 100: 'centésimo' })[d] || d + ' avos';
+const nomeFr = (a, b) => { const n = NOMEDEN(b); if (b > 10 && b != 100) return `${a} ${n}`; const U = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'];
+  return (a < 13 ? U[a] : a) + ' ' + (a == 1 ? n : n.replace(/o$/, 'os').replace('meio', 'meios')); };
+function PIZZA(n, k, cor) { const r = 70, m = Math.max(1, Math.ceil(k / n)); let g = '';
+  for (let p = 0; p < m; p++) { const cx = r + 6 + p * (2 * r + 16), cy = r + 6;
+    for (let i = 0; i < n; i++) { const on = p * n + i < k, a0 = -Math.PI / 2 + 2 * Math.PI * i / n, a1 = -Math.PI / 2 + 2 * Math.PI * (i + 1) / n;
+      g += n == 1 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? cor || OR : '#fff'}" stroke="${NV}" stroke-width="2.5"/>` : `<path d="M${cx} ${cy} L${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)}Z" fill="${on ? cor || OR : '#fff'}" stroke="${NV}" stroke-width="2.5"/>`; } }
+  return SVG(m * (2 * r + 16), 2 * r + 12, g); }
+function BARRA(n, k, cor, L) { L = L || 400; const m = Math.max(1, Math.ceil(k / n)); let g = '', y = 4;
+  for (let p = 0; p < m; p++) { for (let i = 0; i < n; i++) g += `<rect x="${4 + i * L / n}" y="${y}" width="${L / n}" height="44" fill="${p * n + i < k ? cor || OR : '#fff'}" stroke="${NV}" stroke-width="2"/>`; y += 52; }
+  return SVG(L + 8, y, g); }
+// Fração de um inteiro: partes e partes pintadas. p:{n,k,forma}
+W.fracao = function (el, p) {
+  let forma = p.forma || 'pizza';
+  H(el, '<div id="fc"></div><div class="w-row"><button class="alt" id="ff">Pizza / barra</button></div><div class="fig" id="fg"></div><div class="big" id="ft"></div><div class="nota" id="fn"></div>');
+  const N = CT($('fc'), 'Partes iguais', 1, 12, p.n || 4, 1, go), K = CT($('fc'), 'Pintadas', 0, 24, p.k || 3, 1, go);
+  $('ff').onclick = () => { forma = forma == 'pizza' ? 'barra' : 'pizza'; go(); };
+  function go() { if (!N || !K) return; const n = N.v, k = K.v;
+    $('fg').innerHTML = forma == 'pizza' ? PIZZA(n, k) : BARRA(n, k);
+    $('ft').innerHTML = FR(k, n, OR) + ` <span style="font-size:20px">${nomeFr(k, n)}</span>`;
+    $('fn').innerHTML = `O inteiro foi dividido em <b>${n}</b> partes iguais (o <b>denominador</b>) e pintamos <b>${k}</b> (o <b>numerador</b>).` + (k > n ? ` Como ${k} é maior que ${n}, a fração é <b>maior que um inteiro</b>: ${Math.floor(k / n)} inteiro(s) e ${k % n} ${NOMEDEN(n)}(s).` : k == n ? ' Pintamos tudo: é <b>um inteiro</b>.' : ''); }
+  setTimeout(go);
+};
+// Fração na reta numérica. p:{d,n}
+W.retafrac = function (el, p) {
+  H(el, '<div id="rc"></div><div class="fig" id="rf"></div><div class="nota" id="rn"></div>');
+  const D = CT($('rc'), 'Dividir cada inteiro em', 1, 10, p.d || 4, 1, go), N = CT($('rc'), 'Andar quantas partes', 0, 30, p.n || 3, 1, go);
+  function go() { if (!D || !N) return; const d = D.v, n = Math.min(N.v, 3 * d); const L = 500, x0 = 24, X = v => x0 + v / (3 * d) * L; let g = `<line x1="${x0 - 8}" y1="60" x2="${x0 + L + 10}" y2="60" stroke="${NV}" stroke-width="3"/>`;
+    for (let i = 0; i <= 3 * d; i++) { const it = i % d == 0; g += `<line x1="${X(i)}" y1="${it ? 46 : 52}" x2="${X(i)}" y2="${it ? 74 : 68}" stroke="${NV}" stroke-width="${it ? 3 : 1.5}"/>`; if (it) g += T(X(i), 98, i / d, { fs: 18, w: 700 }); }
+    if (n) g += `<line x1="${X(0)}" y1="60" x2="${X(n)}" y2="60" stroke="${OR}" stroke-width="7"/>`;
+    g += `<circle cx="${X(n)}" cy="60" r="9" fill="${OR}"/>` + T(X(n), 30, `${n}/${d}`, { fs: 18, c: OR, w: 700 });
+    $('rf').innerHTML = SVG(L + 50, 110, g);
+    $('rn').innerHTML = `Cada inteiro foi dividido em ${d} partes: cada pedaço é ${FR(1, d)}. Andamos ${n} pedaços: chegamos em ${FR(n, d, OR)}.` + (n > d ? ` Passou do 1: é maior que um inteiro.` : n == d ? ' Chegamos exatamente no 1.' : ' Ainda não chegamos no 1.'); }
+  setTimeout(go);
+};
+// Frações equivalentes: multiplicar numerador e denominador. p:{n,d}
+W.equiv = function (el, p) {
+  H(el, '<div id="ec"></div><div class="fig" id="ef"></div><div class="big" id="et"></div><div class="nota" id="en"></div>');
+  const N = CT($('ec'), 'Numerador', 1, 9, p.n || 1, 1, go), D = CT($('ec'), 'Denominador', 2, 10, p.d || 2, 1, go), K = CT($('ec'), 'Dividir cada parte em', 1, 5, 2, 1, go);
+  function go() { if (!N || !D || !K) return; let n = Math.min(N.v, D.v), d = D.v, k = K.v; const L = 420; let g = '';
+    for (let i = 0; i < d; i++) g += `<rect x="${4 + i * L / d}" y="4" width="${L / d}" height="44" fill="${i < n ? OR : '#fff'}" stroke="${NV}" stroke-width="2.5"/>`;
+    for (let i = 0; i < d * k; i++) g += `<rect x="${4 + i * L / (d * k)}" y="64" width="${L / (d * k)}" height="44" fill="${i < n * k ? BL : '#fff'}" stroke="${NV}" stroke-width="1.5"/>`;
+    $('ef').innerHTML = SVG(L + 8, 112, g);
+    $('et').innerHTML = `${FR(n, d, OR)} = ${FR(n * k, d * k, BL)}`;
+    $('en').innerHTML = `Dividindo cada parte em ${k}, ficamos com ${d * k} partes, e ${n * k} pintadas. A parte pintada é <b>a mesma</b>: as frações são <b>equivalentes</b>. Multiplicamos em cima e embaixo por ${k}.`; }
+  setTimeout(go);
+};
+// Comparar duas frações com barras. p:{a:[n,d], b:[n,d]}
+W.comparafrac = function (el, p) {
+  H(el, '<div id="cc"></div><div class="fig" id="cf"></div><div class="big" id="ct"></div><div class="nota" id="cn"></div>');
+  const a = p.a || [2, 3], b = p.b || [3, 4];
+  const NA = CT($('cc'), 'Laranja: em cima', 0, 12, a[0], 1, go), DA = CT($('cc'), 'Laranja: embaixo', 1, 12, a[1], 1, go), NB = CT($('cc'), 'Azul: em cima', 0, 12, b[0], 1, go), DB = CT($('cc'), 'Azul: embaixo', 1, 12, b[1], 1, go);
+  function go() { if (!NA || !DA || !NB || !DB) return; const L = 420; const bar = (n, d, y, c) => { let g = ''; for (let i = 0; i < Math.max(d, n); i++) g += `<rect x="${4 + i * L / d}" y="${y}" width="${L / d}" height="40" fill="${i < n ? c : '#fff'}" stroke="${NV}" stroke-width="2"/>`; return g; };
+    const va = NA.v / DA.v, vb = NB.v / DB.v, mx = Math.max(1, va, vb); const W2 = L * mx + 10;
+    $('cf').innerHTML = SVG(W2, 96, bar(NA.v, DA.v, 4, OR) + bar(NB.v, DB.v, 52, BL), 560);
+    const s = Math.abs(va - vb) < 1e-9 ? '=' : va > vb ? '>' : '<';
+    $('ct').innerHTML = `${FR(NA.v, DA.v, OR)} <span style="font-size:30px">${s}</span> ${FR(NB.v, DB.v, BL)}`;
+    $('cn').innerHTML = s == '=' ? 'As barras pintadas têm o mesmo tamanho: frações <b>equivalentes</b>.' : `A barra ${va > vb ? 'laranja' : 'azul'} pintada é maior.` + (DA.v == DB.v ? ' Mesmo denominador: ganha quem tem o numerador maior.' : NA.v == NB.v ? ' Mesmo numerador: ganha quem tem o denominador menor (partes maiores).' : ''); }
+  setTimeout(go);
+};
+W.gen.fracquant = () => { const d = pick([2, 3, 4, 5, 10]), n = rnd(1, d - 1) || 1, q = d * rnd(2, 10), r = q / d * n; const op = shuffle([...new Set([r, q / d, r + q / d, q - r])]);
+  return { q: `Quanto é ${FR(n, d)} de <b>${q}</b>?`, o: op.map(String), a: op.indexOf(r), e: `${q} ÷ ${d} = ${q / d} (um ${NOMEDEN(d)}); ${n} × ${q / d} = ${r}.` }; };
+W.gen.fraccomp = () => { let a, b, c, d; do { a = rnd(1, 9); b = rnd(2, 10); c = rnd(1, 9); d = rnd(2, 10); } while (a / b == c / d || a > 2 * b || c > 2 * d);
+  const o = [FR(a, b), FR(c, d)]; return { q: `Qual fração é <b>maior</b>?`, o, a: a / b > c / d ? 0 : 1, e: `${a}/${b} ${a / b > c / d ? '>' : '<'} ${c}/${d}. Compare as partes pintadas ou procure frações equivalentes com o mesmo denominador.` }; };
