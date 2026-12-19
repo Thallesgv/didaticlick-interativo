@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O canhão de Newton · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Contagem Regressiva</div><h1>O canhão de Newton</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Mude a velocidade do tiro e a altura da montanha (fora de escala, para caber). A bala sai na horizontal. Veja se ela cai, dá a volta ou escapa da Terra. Sem ar.</p>
+<div class="duas"><label class="l">Velocidade do tiro: <b id="lv"></b><input type="range" id="v" min="1" max="12" step="0.1" value="6"></label>
+<label class="l">Altura da montanha: <b id="lh"></b><input type="range" id="h" min="100" max="2000" step="50" value="400"></label></div>
+<div class="tg"><button id="bL">Atirar de novo</button></div>
+<canvas id="cv" width="800" height="420"></canvas>
+<div class="read"><div>resultado<b id="rR"></b></div><div>para dar a volta<b id="rO"></b></div><div>para escapar<b id="rE"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com a montanha de 400 km, qual a menor velocidade que dá a volta?</li><li>Suba a montanha. A velocidade para dar a volta aumenta ou diminui?</li><li>Multiplique a velocidade de volta por 1,41. Confira se a bala escapa.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const ESP='#0E1A3D',SOLC='#FDB813',TER='#3D7BD9',LUAC='#D9DEE5',SOMB='#3A4560';
+function bola(c,x,y,r,cor){c.fillStyle=cor;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function estrelas(c,W,H,n,seed){let s=seed||7;const R=()=>{s=(s*9301+49297)%233280;return s/233280};c.fillStyle='#fff';for(let k=0;k<n;k++){c.globalAlpha=0.3+0.7*R();c.fillRect(R()*W,R()*H,1.6,1.6)}c.globalAlpha=1}
+function tg(id,f){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');f(b.dataset.v)})}
+
+const cv=$('cv'),c=cv.getContext('2d');const GM=398600,RT=6371;let tr=null,t0=performance.now();
+function simula(v,h){const r0=RT+h,En=v*v/2-GM/r0;let res;if(En>=0)res='escapa';else{const a=-GM/(2*En),rp=Math.min(r0,2*a-r0);res=rp<RT?'cai':'volta'}
+ let x=0,y=r0,vx=v,vy=0,dt=2,t=0,ang=0,lastA=0;const pts=[[x,y]];
+ while(t<300000){const r=Math.hypot(x,y),a=-GM/(r*r*r);vx+=a*x*dt;vy+=a*y*dt;x+=vx*dt;y+=vy*dt;t+=dt;const A=Math.atan2(x,y);let dA=A-lastA;if(dA<-Math.PI)dA+=2*Math.PI;if(dA>Math.PI)dA-=2*Math.PI;ang+=dA;lastA=A;
+  if(t%20==0)pts.push([x,y]);if(Math.hypot(x,y)<RT||(res=='escapa'&&Math.hypot(x,y)>RT*6)||ang>2*Math.PI)break}
+ pts.push([x,y]);return {pts,res,t,ang}}
+function calc(){const v=+$('v').value,h=+$('h').value;tr=simula(v,h);t0=performance.now()}
+function draw(){const v=+$('v').value,h=+$('h').value,r=RT+h,vo=Math.sqrt(GM/r),ve=Math.sqrt(2*GM/r);$('lv').textContent=fmt(v,1)+' km/s';$('lh').textContent=h+' km';
+ c.clearRect(0,0,800,420);c.fillStyle=ESP;c.fillRect(0,0,800,420);estrelas(c,800,420,70,2);const sc=150/RT,cx=330,cy=230;
+ bola(c,cx,cy,RT*sc,TER);c.fillStyle='#6E5B4B';c.beginPath();c.moveTo(cx-14,cy-RT*sc+2);c.lineTo(cx,cy-r*sc);c.lineTo(cx+14,cy-RT*sc+2);c.fill();
+ const s=Math.min(1,(performance.now()-t0)/3500),n=Math.max(1,Math.floor(s*(tr.pts.length-1)));c.strokeStyle=tr.res=='cai'?SOLC:tr.res=='volta'?'#4CC38A':VM;c.lineWidth=2;c.beginPath();
+ tr.pts.slice(0,n+1).forEach((q,i)=>{const X=cx+q[0]*sc,Y=cy-q[1]*sc;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke();const q=tr.pts[n];bola(c,cx+q[0]*sc,cy-q[1]*sc,5,'#fff');
+ const R={cai:'cai',volta:'dá a volta',escapa:'escapa'}[tr.res];$('rR').textContent=R;$('rO').textContent=fmt(vo,2)+' km/s';$('rE').textContent=fmt(ve,2)+' km/s';
+ let m='A '+h+' km de altura, a velocidade de órbita é √(GM ÷ r) = √('+fmt(GM,0)+' ÷ '+fmt(r,0)+') ≈ <b>'+fmt(vo,2)+' km/s</b>, e a de escape, 1,41 vez isso: <b>'+fmt(ve,2)+' km/s</b>. ';
+ if(tr.res=='cai'){const d=tr.ang*RT;m+='Com '+fmt(v,1)+' km/s, a bala cai a uns <b>'+fmt(d,0)+' km</b> da montanha, medindo pelo chão.'}
+ else if(tr.res=='volta')m+='Com '+fmt(v,1)+' km/s, a bala <b>dá a volta</b> na Terra'+(Math.abs(v-vo)<0.1?' numa órbita quase redonda.':v>vo?' numa órbita alongada (elipse).':'.');
+ else m+='Com '+fmt(v,1)+' km/s, a bala <b>escapa</b> da Terra e não volta mais.';$('msg').innerHTML=m}
+function loop(){draw();requestAnimationFrame(loop)}$('bL').onclick=calc;['v','h'].forEach(i=>$(i).oninput=calc);calc();loop();
+
+</script>
+</body></html>

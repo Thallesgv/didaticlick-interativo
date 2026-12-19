@@ -4,6 +4,47 @@ const FOG_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
   const LIV = {
+    fog7: {
+      T: ['Nível 1: o céu de todo dia', 'Nível 2: a Lua, as estrelas e a luz', 'Nível 3: estações, eclipses e órbitas', 'Nível 4: gravidade e Universo', 'Astronáutica em todos os níveis', 'Simulados'],
+      G: {
+        1: () => {
+          const t = R(0, 3);
+          if (t == 0) { const d = R(2, 5); return { q: `Quantas horas têm <b>${d} dias</b>?`, a: 24 * d, exp: `Cada dia tem 24 horas: ${d} × 24 = ${24 * d} horas.` }; }
+          if (t == 1) { const s = R(2, 6); return { q: `Quantos dias têm <b>${s} semanas</b>?`, a: 7 * s, exp: `Cada semana tem 7 dias: ${s} × 7 = ${7 * s} dias.` }; }
+          if (t == 2) { const n = R(5, 7), p = R(17, 19); return { q: `O Sol nasceu às <b>${n} horas</b> e se pôs às <b>${p} horas</b>. Quantas horas de dia claro?`, a: p - n, exp: `${p} − ${n} = ${p - n} horas.` }; }
+          const k = R(1, 8), N = ['Mercúrio', 'Vênus', 'Terra', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Netuno']; return { q: `Contando a partir do Sol, em que posição fica <b>${N[k - 1]}</b>?`, a: k, exp: `A ordem é Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno: ${N[k - 1]} é o ${k}º.` };
+        },
+        2: () => {
+          const t = R(0, 3);
+          if (t == 0) { const n = R(2, 9); return { q: `A luz anda 300.000 km por segundo. Quantos km ela anda em <b>${n} segundos</b>?`, a: 300000 * n, exp: `300.000 × ${n} = ${(300000 * n).toLocaleString('pt-BR')} km.` }; }
+          if (t == 1) { const s = R(130, 590); return { q: `<b>${s} segundos</b> são quantos minutos inteiros (e o resto em segundos)? Responda os minutos.`, a: Math.floor(s / 60), exp: `${s} = ${Math.floor(s / 60)} × 60 + ${s % 60}: ${Math.floor(s / 60)} min e ${s % 60} s.` }; }
+          if (t == 2) { const d = R(1, 25), m = P([[30, 'abril'], [31, 'maio'], [31, 'março']]); const x = d + 29 - m[0]; return x > 0 ? { q: `Teve Lua cheia em <b>${d} de ${m[1]}</b> (mês de ${m[0]} dias). A próxima vem 29 dias e meio depois. Perto de que dia do mês seguinte?`, a: x, tol: 1, exp: `${d} + 29 = ${d + 29}; ${d + 29} − ${m[0]} = ${x}. Perto do dia ${x} (ou ${x + 1}).` } : { q: `Teve Lua cheia em <b>${d} de ${m[1]}</b>. A próxima vem 29 dias depois. Em que dia?`, a: d + 29, exp: `${d} + 29 = ${d + 29}.` }; }
+          const k = P([3, 6, 9, 12, 15]); const d = k * 100000; return { q: `Quantos segundos a luz leva para andar <b>${d.toLocaleString('pt-BR')} km</b>? (300.000 km por segundo)`, a: k / 3, tol: 0.05, exp: `${d.toLocaleString('pt-BR')} ÷ 300.000 = ${F(k / 3)} segundo(s).` };
+        },
+        3: () => {
+          const t = R(0, 3);
+          if (t == 0) { const k = R(2, 5), a = k * k; return { q: `Um planeta fica a <b>${a} UA</b> do Sol. Pela 3ª lei de Kepler (T × T = a × a × a), quanto dura o ano dele, em anos?`, a: k * k * k, exp: `${a} × ${a} × ${a} = ${a * a * a} e ${k * k * k} × ${k * k * k} = ${a * a * a}: T = ${k * k * k} anos.` }; }
+          if (t == 1) { const k = R(2, 5), T = k * k * k; return { q: `O ano de um planeta dura <b>${T} anos</b>. A que distância do Sol ele fica, em UA?`, a: k * k, exp: `T × T = ${T * T}; que número vezes ele mesmo três vezes dá ${T * T}? ${k * k} × ${k * k} × ${k * k} = ${T * T}: a = ${k * k} UA.` }; }
+          if (t == 2) { const m = R(4, 9) * 10; return { q: `Na Lua, a gravidade é 1,6 m/s². Qual o peso, em newtons, de um astronauta de <b>${m} kg</b> lá?`, a: 1.6 * m, tol: 0.1, exp: `Peso = massa × gravidade = ${m} × 1,6 = ${F(1.6 * m, 1)} N.` }; }
+          const d = R(1, 14); return { q: `Teve Lua nova no dia <b>${d}</b>. Perto de que dia vem a Lua cheia, no mesmo mês?`, a: d + 15, tol: 1, exp: `Metade de 29,5 ≈ 15 dias: ${d} + 15 = ${d + 15}.` };
+        },
+        4: () => {
+          const t = R(0, 3);
+          if (t == 0) { const d = R(2, 30) * 10; return { q: `Com v = 70 × d, a que velocidade (km/s) se afasta uma galáxia a <b>${d} megaparsecs</b>?`, a: 70 * d, exp: `70 × ${d} = ${(70 * d).toLocaleString('pt-BR')} km/s.` }; }
+          if (t == 1) { const d = R(2, 40) * 10, v = 70 * d; return { q: `Uma galáxia se afasta a <b>${v.toLocaleString('pt-BR')} km/s</b>. Com v = 70 × d, a quantos megaparsecs ela está?`, a: d, exp: `d = ${v.toLocaleString('pt-BR')} ÷ 70 = ${d} megaparsecs.` }; }
+          if (t == 2) { const L = P([400, 500, 600]), z = P([1, 2, 3]), D = L * z / 100; return { q: `Uma linha de <b>${L} nm</b> aparece em <b>${F(L + D, 1)} nm</b>. Com que velocidade (km/s) a fonte se afasta?`, a: 3000 * z, exp: `${F(D, 1)} ÷ ${L} = 0,0${z}; 0,0${z} × 300.000 = ${(3000 * z).toLocaleString('pt-BR')} km/s.` }; }
+          const k = R(2, 6); return { q: `A distância entre dois corpos fica <b>${k} vezes maior</b>. Quantas vezes menor fica a força da gravidade?`, a: k * k, exp: `A força cai com o quadrado da distância: ${k} × ${k} = ${k * k} vezes menor.` };
+        },
+        5: () => {
+          const t = R(0, 3);
+          if (t == 0) { const T = P([80, 90, 96, 120, 144, 160, 180, 240, 288, 360, 480, 720]); return { q: `Um satélite leva <b>${T} minutos</b> por volta. Quantas voltas ele dá num dia (1.440 minutos)?`, a: 1440 / T, exp: `1.440 ÷ ${T} = ${1440 / T} voltas.` }; }
+          if (t == 1) { const m = R(2, 10); return { q: `A Estação Espacial anda 7,7 km por segundo. Quantos km ela anda em <b>${m} minutos</b>?`, a: 7.7 * 60 * m, tol: 1, exp: `${m} min = ${60 * m} s; ${60 * m} × 7,7 = ${F(7.7 * 60 * m, 0)} km.` }; }
+          if (t == 2) { const E = [[1957, 'o Sputnik 1'], [1961, 'o voo de Gagarin'], [1969, 'a Apollo 11'], [1990, 'o Hubble'], [1993, 'o SCD-1'], [2006, 'a Missão Centenário'], [2021, 'o Amazonia-1']]; const i = R(0, 5), j = R(i + 1, 6); return { q: `Quantos anos de <b>${E[i][1]} (${E[i][0]})</b> até <b>${E[j][1]} (${E[j][0]})</b>?`, a: E[j][0] - E[i][0], exp: `${E[j][0]} − ${E[i][0]} = ${E[j][0] - E[i][0]} anos.` }; }
+          const h = P([12, 24, 48]); return { q: `A volta da Terra no equador mede 40.000 km. Quantos km o chão anda em <b>${h} horas</b>?`, a: 40000 * h / 24, exp: `Em 24 h, 40.000 km. ${h} h = ${h / 24} de 24 h: ${(40000 * h / 24).toLocaleString('pt-BR')} km.` };
+        },
+        6: () => { const m = R(1, 5); return LIV.fog7.G[m](); },
+      },
+    },
     fog2: {
       T: ['Os primeiros foguetes', 'Enrolar o tubo de papel', 'Aletas e coifa', 'Medir em metros e centímetros', 'A média de três lançamentos', 'O dia do lançamento'],
       G: {
