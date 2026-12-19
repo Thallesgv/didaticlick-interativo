@@ -947,3 +947,76 @@ W.gen.fva = () => { const s = pick(Object.keys(FVA)), k = rnd(0, 2), r = FVA[s][
 W.gen.planif = () => { const s = pick(['cubo', 'cubo_b', 'bloco', 'piramide4', 'piramide3', 'prisma3', 'cilindro', 'cone']); const real = s == 'cubo_b' ? 'cubo' : s;
   const o = shuffle([real, ...shuffle(['cubo', 'bloco', 'piramide4', 'piramide3', 'prisma3', 'cilindro', 'cone'].filter(x => x != real)).slice(0, 3)]);
   return { q: 'Esta planificação monta qual sólido?', fig: NETSVG(s, { w: 240 }), o: o.map(x => NOMESOL[x]), a: o.indexOf(real), e: { cubo: '6 quadrados: cubo.', bloco: '6 retângulos, iguais de 2 em 2: bloco retangular.', piramide4: 'Um quadrado e 4 triângulos: pirâmide de base quadrada.', piramide3: '4 triângulos: pirâmide de base triangular.', prisma3: '2 triângulos e 3 retângulos: prisma de base triangular.', cilindro: '2 círculos e um retângulo que enrola: cilindro.', cone: 'Um círculo e um pedaço de círculo que enrola: cone.' }[real] }; };
+
+// ---------------------------------------------------------------- I14 figuras planas
+const FORMAS = { quadrado: [[-1, -1], [1, -1], [1, 1], [-1, 1]], retangulo: [[-1.5, -.85], [1.5, -.85], [1.5, .85], [-1.5, .85]], triangulo: [[-1.2, -.9], [1.2, -.9], [0, 1.15]],
+  triangulo_ret: [[-1.1, -.9], [1.1, -.9], [-1.1, 1.1]], triangulo_esc: [[-1.4, -.8], [1.2, -.8], [-.4, 1]], trapezio: [[-1.5, -.85], [1.5, -.85], [.75, .85], [-.75, .85]],
+  paralelogramo: [[-1.5, -.8], [.9, -.8], [1.5, .8], [-.9, .8]], losango: [[0, -1.2], [.8, 0], [0, 1.2], [-.8, 0]] };
+[['pentagono', 5], ['hexagono', 6], ['octogono', 8]].forEach(([n, k]) => FORMAS[n] = [...Array(k)].map((_, i) => { const a = Math.PI / 2 + 2 * Math.PI * i / k + (k == 8 ? Math.PI / k : 0); return [1.15 * Math.cos(a), 1.15 * Math.sin(a)]; }));
+const NOMEFORMA = { quadrado: 'quadrado', retangulo: 'retângulo', triangulo: 'triângulo', triangulo_ret: 'triângulo', triangulo_esc: 'triângulo', trapezio: 'trapézio', paralelogramo: 'paralelogramo', losango: 'losango', pentagono: 'pentágono', hexagono: 'hexágono', octogono: 'octógono', circulo: 'círculo' };
+const LADOS = { quadrado: 4, retangulo: 4, triangulo: 3, triangulo_ret: 3, triangulo_esc: 3, trapezio: 4, paralelogramo: 4, losango: 4, pentagono: 5, hexagono: 6, octogono: 8 };
+function FORMA(tipo, o) {
+  o = o || {}; const S = 50 * (o.s || 1), cor = o.cor || BL, w = o.w || 160;
+  if (tipo == 'circulo') return `<svg viewBox="-62 -62 124 124" width="${w * .8}"><circle r="${S * 1.1}" fill="${MIX(cor, .55)}" stroke="${NV}" stroke-width="2.5"/></svg>`;
+  const a = (o.rot || 0) * Math.PI / 180, sx = o.sx || 1;
+  const P = FORMAS[tipo].map(([x, y]) => [x * sx, y]).map(([x, y]) => [S * (x * Math.cos(a) - y * Math.sin(a)), -S * (x * Math.sin(a) + y * Math.cos(a))]);
+  let g = `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="${MIX(cor, .55)}" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (o.vert) g += P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${OR}"/>`).join('');
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs) - 8, y0 = Math.min(...ys) - 8, Wd = Math.max(...xs) - x0 + 8, Hd = Math.max(...ys) - y0 + 8;
+  return `<svg viewBox="${x0} ${y0} ${Wd} ${Hd}" width="${Math.min(w, Wd * w / 170)}" style="max-width:100%">${g}</svg>`;
+}
+const _TF = ['quadrado', 'retangulo', 'triangulo', 'trapezio', 'paralelogramo', 'losango', 'pentagono', 'hexagono', 'circulo'];
+W.gen.forma = p => { const L = (p && p.lista) || _TF; let tipo = pick(L); if (tipo == 'triangulo') tipo = pick(['triangulo', 'triangulo_ret', 'triangulo_esc']);
+  const nome = NOMEFORMA[tipo], amb = { quadrado: ['retângulo', 'losango', 'paralelogramo', 'trapézio'], retângulo: ['paralelogramo', 'trapézio'], losango: ['paralelogramo', 'trapézio'], paralelogramo: ['trapézio'] }[nome] || [];
+  const o = shuffle([nome, ...shuffle([...new Set(L.map(x => NOMEFORMA[x]))].filter(x => x != nome && !amb.includes(x))).slice(0, 3)]);
+  return { q: 'Qual é o nome desta figura?', fig: FORMA(tipo, { rot: rnd(0, 359), cor: pick([BL, OR, GR, PU, PK, TL]), w: 200 }), o, a: o.indexOf(nome),
+    e: { quadrado: '4 lados iguais e 4 cantos retos: quadrado (mesmo girado!).', retangulo: '4 cantos retos, lados iguais de 2 em 2: retângulo.', triangulo: '3 lados: triângulo.', trapezio: '4 lados, só 2 deles paralelos: trapézio.', paralelogramo: '4 lados, paralelos de 2 em 2, sem canto reto: paralelogramo.', losango: '4 lados iguais, sem canto reto: losango.', pentagono: '5 lados: pentágono.', hexagono: '6 lados: hexágono.', circulo: 'Redondo, sem lados nem vértices: círculo.', octogono: '8 lados: octógono.' }[nome == 'triângulo' ? 'triangulo' : tipo] }; };
+W.gen.lados = () => { const tipo = pick(Object.keys(LADOS)), n = LADOS[tipo], k = rnd(0, 1); const o = shuffle([...new Set([n, n + 1, n - 1, n + 2])].filter(x => x > 2).slice(0, 4));
+  return { q: `Quantos <b>${k ? 'vértices' : 'lados'}</b> tem esta figura?`, fig: FORMA(tipo, { rot: rnd(0, 359), vert: !!k, cor: pick([BL, OR, GR, PU]), w: 200 }), o: o.map(String), a: o.indexOf(n), e: `${NOMEFORMA[tipo][0].toUpperCase() + NOMEFORMA[tipo].slice(1)}: ${n} lados e ${n} vértices. Num polígono, há tantos vértices quanto lados.` }; };
+const CARIMBO = { cubo: ['quadrado'], bloco: ['retangulo', 'quadrado'], cilindro: ['circulo'], cone: ['circulo'], prisma3: ['triangulo', 'retangulo'], piramide4: ['quadrado', 'triangulo'], piramide3: ['triangulo'], prisma6: ['hexagono', 'retangulo'] };
+W.gen.carimbo = () => { const s = pick(Object.keys(CARIMBO)), certo = pick(CARIMBO[s]); const outros = shuffle(['quadrado', 'retangulo', 'triangulo', 'circulo', 'hexagono', 'pentagono'].filter(x => !CARIMBO[s].includes(x))).slice(0, 3);
+  const o = shuffle([certo, ...outros]);
+  return { q: `Passando tinta numa face ${s.startsWith('piramide') ? 'desta' : 'deste'} <b>${NOMESOL[s]}</b> e carimbando no papel, que figura pode aparecer?`, fig: SOLSVG(s, { w: 200 }), o: o.map(x => NOMEFORMA[x]), a: o.indexOf(certo), e: `As faces planas ${s.startsWith('piramide') ? 'da' : 'do'} ${NOMESOL[s]} carimbam: ${CARIMBO[s].map(x => NOMEFORMA[x]).join(' e ')}.` }; };
+// malha quadriculada com polígonos [[pts, cor]]; pts em quadradinhos, origem embaixo à esquerda
+function MALHAQ(cols, rows, polys, cel) { cel = cel || 26; let g = '';
+  for (let c = 0; c <= cols; c++) g += `<line x1="${c * cel}" y1="0" x2="${c * cel}" y2="${rows * cel}" stroke="#C9D3E8"/>`;
+  for (let r = 0; r <= rows; r++) g += `<line x1="0" y1="${r * cel}" x2="${cols * cel}" y2="${r * cel}" stroke="#C9D3E8"/>`;
+  polys.forEach(([pts, cor]) => g += `<polygon points="${pts.map(([x, y]) => (x * cel) + ',' + ((rows - y) * cel)).join(' ')}" fill="${MIX(cor, .5)}" fill-opacity=".85" stroke="${cor}" stroke-width="2.5" stroke-linejoin="round"/>`);
+  return `<svg viewBox="-3 -3 ${cols * cel + 6} ${rows * cel + 6}" width="${cols * cel + 6}" style="max-width:100%">${g}</svg>`; }
+const CONGR = [[[0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [0, 2]], [[0, 0], [2, 0], [2, 2], [1, 3], [0, 2]], [[0, 0], [3, 0], [1, 2]], [[0, 0], [2, 0], [3, 2], [1, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [0, 2]], [[0, 0], [3, 0], [3, 2], [0, 1]]];
+const _norm = P => { const mx = Math.min(...P.map(p => p[0])), my = Math.min(...P.map(p => p[1])); return P.map(([x, y]) => [x - mx, y - my]); };
+const _rot90 = P => _norm(P.map(([x, y]) => [-y, x])), _flip = P => _norm(P.map(([x, y]) => [-x, y]));
+W.gen.congr = () => { const base = pick(CONGR); let igual = base; for (let i = rnd(1, 3); i > 0; i--) igual = _rot90(igual); if (Math.random() < .3) igual = _flip(igual);
+  const maior = _norm(base.map(([x, y]) => [x * 2, y * 2])), esticada = _norm(base.map(([x, y]) => [x + (x > 0 ? 1 : 0), y]));
+  const outra = _rot90(pick(CONGR.filter(c => c != base)));
+  const ops = shuffle([[igual, 1], [esticada, 0], [outra, 0], [maior, 0]]);
+  const box = P => MALHAQ(Math.max(...P.map(p => p[0])) + 1, Math.max(...P.map(p => p[1])) + 1, [[P.map(([x, y]) => [x + .5, y + .5]), OR]], 16);
+  return { q: 'Qual figura laranja é <b>congruente</b> (igual em forma e tamanho) à azul? Ela pode estar girada.', fig: MALHAQ(base.reduce((a, p) => Math.max(a, p[0]), 0) + 1, base.reduce((a, p) => Math.max(a, p[1]), 0) + 1, [[base.map(([x, y]) => [x + .5, y + .5]), BL]], 22),
+    o: ops.map(([P]) => box(P)), a: ops.findIndex(v => v[1]), e: 'A congruente tem os mesmos lados, do mesmo tamanho: dá para recortar e colocar uma em cima da outra.' }; };
+// Desenhar polígonos tocando nos pontos da malha. p: {n}
+W.desenha = function (el, p) {
+  const n = p.n || 8, cel = 34; let P = [], fechado = false;
+  H(el, `<div class="fig" id="dz"></div><div class="row"><button class="alt" id="dv">↶ Voltar</button><button class="alt" id="dl">Limpar</button></div><div id="dm" class="info" style="margin-top:8px"></div>`);
+  const ang = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]]; return u[0] * v[0] + u[1] * v[1]; };
+  const par = (a, b, c, d) => (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]) == 0;
+  const L2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+  function nome() { const k = P.length; if (k < 3) return ''; const nm = { 3: 'triângulo', 4: 'quadrilátero', 5: 'pentágono', 6: 'hexágono', 7: 'heptágono', 8: 'octógono' }[k] || `polígono de ${k} lados`;
+    if (k != 4) { if (k == 3) { const r = [0, 1, 2].some(i => ang(P[(i + 2) % 3], P[i], P[(i + 1) % 3]) == 0); return r ? 'triângulo (com um canto reto: triângulo retângulo)' : 'triângulo'; } return nm; }
+    const ret = [0, 1, 2, 3].every(i => ang(P[(i + 3) % 4], P[i], P[(i + 1) % 4]) == 0), iguais = [0, 1, 2].every(i => L2(P[i], P[i + 1]) == L2(P[3], P[0]));
+    const p1 = par(P[0], P[1], P[3], P[2]), p2 = par(P[1], P[2], P[0], P[3]);
+    if (ret && iguais) return 'quadrado'; if (ret) return 'retângulo'; if (iguais) return 'losango'; if (p1 && p2) return 'paralelogramo'; if (p1 || p2) return 'trapézio'; return 'quadrilátero'; }
+  function draw() { let g = '';
+    for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) g += `<circle cx="${c * cel}" cy="${r * cel}" r="12" fill="transparent" data-c="${c}" data-r="${r}" style="cursor:pointer"/><circle cx="${c * cel}" cy="${r * cel}" r="3.5" fill="#9AA8C7" pointer-events="none"/>`;
+    if (P.length) g += (fechado ? `<polygon points="${P.map(q => q[0] * cel + ',' + q[1] * cel).join(' ')}" fill="${MIX(BL, .55)}" stroke="${BL}" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>` : `<polyline points="${P.map(q => q[0] * cel + ',' + q[1] * cel).join(' ')}" fill="none" stroke="${BL}" stroke-width="3" pointer-events="none"/>`) + P.map((q, i) => `<circle cx="${q[0] * cel}" cy="${q[1] * cel}" r="${i == 0 && !fechado ? 8 : 6}" fill="${OR}" pointer-events="none"/>`).join('');
+    $('dz').innerHTML = `<svg viewBox="-14 -14 ${n * cel + 28} ${n * cel + 28}" width="340" style="max-width:100%;touch-action:manipulation">${g}</svg>`;
+    $('dz').querySelectorAll('circle[data-c]').forEach(e => e.onclick = () => { if (fechado) return; const q = [+e.dataset.c, +e.dataset.r];
+      if (P.length >= 3 && q[0] == P[0][0] && q[1] == P[0][1]) { fechado = true; } else if (!P.some(z => z[0] == q[0] && z[1] == q[1])) P.push(q); draw(); });
+    $('dm').innerHTML = fechado ? `Você desenhou um <b>${nome()}</b>: ${P.length} lados e ${P.length} vértices.` : (P.length < 3 ? 'Toque nos pontos para fazer os vértices. Para fechar, toque de novo no primeiro ponto (o maior).' : `Já são ${P.length} vértices. Toque no primeiro ponto para fechar.`); }
+  $('dv').onclick = () => { if (fechado) fechado = false; else P.pop(); draw(); }; $('dl').onclick = () => { P = []; fechado = false; draw(); };
+  draw();
+};
+// dados para o desafio de congruência: {b: pontos da azul, ops: [pontos], a: índice da congruente}
+function congrDados() { const base = pick(CONGR); let igual = base; for (let i = rnd(1, 3); i > 0; i--) igual = _rot90(igual); if (Math.random() < .3) igual = _flip(igual);
+  const ops = shuffle([[igual, 1], [_norm(base.map(([x, y]) => [x + (x > 0 ? 1 : 0), y])), 0], [_rot90(pick(CONGR.filter(c => c != base))), 0], [_norm(base.map(([x, y]) => [x * 2, y * 2])), 0]]);
+  return { b: base, ops: ops.map(v => v[0]), a: ops.findIndex(v => v[1]) }; }
+function congrFig(P, cor, cel) { return MALHAQ(Math.max(...P.map(p => p[0])) + 1, Math.max(...P.map(p => p[1])) + 1, [[P.map(([x, y]) => [x + .5, y + .5]), cor]], cel); }
