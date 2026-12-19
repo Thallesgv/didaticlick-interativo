@@ -1020,3 +1020,84 @@ function congrDados() { const base = pick(CONGR); let igual = base; for (let i =
   const ops = shuffle([[igual, 1], [_norm(base.map(([x, y]) => [x + (x > 0 ? 1 : 0), y])), 0], [_rot90(pick(CONGR.filter(c => c != base))), 0], [_norm(base.map(([x, y]) => [x * 2, y * 2])), 0]]);
   return { b: base, ops: ops.map(v => v[0]), a: ops.findIndex(v => v[1]) }; }
 function congrFig(P, cor, cel) { return MALHAQ(Math.max(...P.map(p => p[0])) + 1, Math.max(...P.map(p => p[1])) + 1, [[P.map(([x, y]) => [x + .5, y + .5]), cor]], cel); }
+
+// ---------------------------------------------------------------- I15 ângulos, simetria, ampliação
+function ANG(g, o) { o = o || {}; const R = 110, a0 = (o.rot || 0) * Math.PI / 180, a1 = a0 + g * Math.PI / 180, cor = o.cor || BL;
+  const P0 = [R * Math.cos(a0), -R * Math.sin(a0)], P1 = [R * Math.cos(a1), -R * Math.sin(a1)];
+  let s = '';
+  if (Math.abs(g - 90) < .5) { const u = [Math.cos(a0), -Math.sin(a0)], v = [Math.cos(a1), -Math.sin(a1)], k = 20; s += `<polygon points="0,0 ${u[0] * k},${u[1] * k} ${u[0] * k + v[0] * k},${u[1] * k + v[1] * k} ${v[0] * k},${v[1] * k}" fill="${MIX(OR, .5)}" stroke="${OR}" stroke-width="2.5"/>`; }
+  else if (g >= 359.5) s += `<circle r="34" fill="${MIX(cor, .5)}" stroke="${cor}" stroke-width="2.5"/>`;
+  else if (g > .5) { const r = 34; s += `<path d="M0 0 L${r * Math.cos(a0)} ${-r * Math.sin(a0)} A${r} ${r} 0 ${g > 180 ? 1 : 0} 0 ${r * Math.cos(a1)} ${-r * Math.sin(a1)} Z" fill="${MIX(cor, .5)}" stroke="${cor}" stroke-width="2.5"/>`; }
+  s += `<line x2="${P0[0]}" y2="${P0[1]}" stroke="${NV}" stroke-width="4" stroke-linecap="round"/><line x2="${P1[0]}" y2="${P1[1]}" stroke="${o.cor2 || NV}" stroke-width="4" stroke-linecap="round"/>`;
+  if (o.esq) s += `<polygon points="0,0 ${R * .62},0 0,${-R * .62}" transform="rotate(${-(o.rot || 0)})" fill="${OR}" fill-opacity=".22" stroke="${OR}" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s += `<circle r="5" fill="${NV}"/>`;
+  return `<svg viewBox="-125 -125 250 250" width="${o.w || 260}" style="max-width:100%">${s}</svg>`; }
+const TIPOANG = g => g < 89.5 ? 'menor que o ângulo reto' : (g < 90.5 ? 'ângulo reto' : (g < 179.5 ? 'maior que o reto, menor que meia volta' : (g < 180.5 ? 'meia volta (ângulo raso)' : (g < 359.5 ? 'mais que meia volta' : 'volta inteira'))));
+W.angulo = function (el, p) {
+  let g = p.g || 60, esq = false;
+  H(el, `<div class="fig" id="af"></div><div class="ctl" style="justify-content:center"><b>Abrir</b><input type="range" id="ar" min="0" max="360" value="${g}" style="width:60%"></div>
+  <div class="row"><button class="alt" data-g="90">¼ de volta</button><button class="alt" data-g="180">½ volta</button><button class="alt" data-g="270">¾ de volta</button><button class="alt" data-g="360">1 volta</button></div>
+  <div class="row"><button class="or" id="ae">📐 Esquadro</button></div><div id="am" class="info" style="margin-top:8px"></div>`);
+  function draw() { $('af').innerHTML = ANG(g, { esq, cor2: OR }); $('am').innerHTML = `Abertura: <b>${TIPOANG(g)}</b>.` + (esq ? ' O canto laranja tracejado é o do esquadro: compare!' : ''); $('ae').textContent = esq ? 'Tirar esquadro' : '📐 Esquadro'; }
+  $('ar').oninput = () => { g = +$('ar').value; if (Math.abs(g - 90) < 4) g = 90; if (Math.abs(g - 180) < 4) g = 180; draw(); };
+  el.querySelectorAll('button[data-g]').forEach(b => b.onclick = () => { g = +b.dataset.g; $('ar').value = g; draw(); });
+  $('ae').onclick = () => { esq = !esq; draw(); }; draw();
+};
+const SETAS = ['⬆️', '➡️', '⬇️', '⬅️'], DIRS = ['para cima', 'para a direita', 'para baixo', 'para a esquerda'];
+W.gen.giro = () => { const d = rnd(0, 3), q = rnd(1, 3), h = rnd(0, 1), f = (d + (h ? q : 4 - q)) % 4; const qs = ['', 'um quarto de volta', 'meia volta', 'três quartos de volta'][q];
+  return { q: `A seta aponta <b>${DIRS[d]}</b>. Ela gira <b>${qs}</b> no sentido ${h ? 'dos ponteiros do relógio' : 'contrário ao dos ponteiros do relógio'}. Para onde aponta agora?`, fig: `<div style="font-size:64px;text-align:center">${SETAS[d]} <span style="font-size:40px">${h ? '↻' : '↺'}</span></div>`,
+    o: SETAS.map(s => `<span style="font-size:30px">${s}</span>`), a: f, e: `Cada quarto de volta muda a seta para a direção vizinha. ${qs[0].toUpperCase() + qs.slice(1)}: ${SETAS[f]}.` }; };
+W.gen.angtipo = () => { const k = rnd(0, 2), g = [rnd(15, 70), 90, rnd(110, 165)][k];
+  return { q: 'Este ângulo é:', fig: ANG(g, { rot: rnd(0, 359), w: 220 }), o: ['menor que o reto', 'reto', 'maior que o reto'], a: k, e: ['Mais fechado que o canto do esquadro.', 'Igual ao canto do esquadro: ângulo reto.', 'Mais aberto que o canto do esquadro.'][k] }; };
+// malha com quadradinhos pintados: cells {"c,r": cor}
+function GRADE(cols, rows, cells, eixo, cel, clic) { cel = cel || 30; let g = '';
+  for (const k in cells) { const [c, r] = k.split(',').map(Number); g += `<rect x="${c * cel}" y="${r * cel}" width="${cel}" height="${cel}" fill="${cells[k]}"/>`; }
+  for (let c = 0; c <= cols; c++) g += `<line x1="${c * cel}" y1="0" x2="${c * cel}" y2="${rows * cel}" stroke="#B8C3DD"/>`;
+  for (let r = 0; r <= rows; r++) g += `<line x1="0" y1="${r * cel}" x2="${cols * cel}" y2="${r * cel}" stroke="#B8C3DD"/>`;
+  if (clic) for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) g += `<rect x="${c * cel}" y="${r * cel}" width="${cel}" height="${cel}" fill="transparent" data-k="${c},${r}" style="cursor:pointer"/>`;
+  if (eixo) g += eixo[0] == 'v' ? `<line x1="${eixo[1] * cel}" y1="-8" x2="${eixo[1] * cel}" y2="${rows * cel + 8}" stroke="${RD}" stroke-width="3" stroke-dasharray="8 5" pointer-events="none"/>` : `<line x1="-8" y1="${eixo[1] * cel}" x2="${cols * cel + 8}" y2="${eixo[1] * cel}" stroke="${RD}" stroke-width="3" stroke-dasharray="8 5" pointer-events="none"/>`;
+  return `<svg viewBox="-10 -10 ${cols * cel + 20} ${rows * cel + 20}" width="${cols * cel + 20}" style="max-width:100%;touch-action:manipulation">${g}</svg>`; }
+function simMetade(cols, rows, n) { const half = cols / 2, cs = {}, cor = pick([BL, OR, GR, PU, PK]); let tries = 0;
+  const lista = [[half - 1, rnd(0, rows - 1)]]; while (lista.length < n && tries++ < 200) { const [c, r] = pick(lista), d = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), q = [c + d[0], r + d[1]]; if (q[0] >= 0 && q[0] < half && q[1] >= 0 && q[1] < rows && !lista.some(z => z[0] == q[0] && z[1] == q[1])) lista.push(q); }
+  lista.forEach(([c, r]) => cs[c + ',' + r] = cor); return cs; }
+const refl = (cs, cols) => { const o = {}; for (const k in cs) { const [c, r] = k.split(',').map(Number); o[(cols - 1 - c) + ',' + r] = cs[k]; } return o; };
+// Completar a figura simétrica: toque nos quadradinhos do lado direito. p: {cols, rows, n}
+W.espelho = function (el, p) {
+  const cols = p.cols || 8, rows = p.rows || 6; let L, sel;
+  H(el, '<div class="placar" id="ep">Acertos: 0 de 0</div><div class="fig" id="ef"></div><div class="row"><button class="or" id="eok">OK</button><button class="alt" id="en">Outra figura</button></div><div id="em"></div>');
+  let ac = 0, tt = 0, feito = false;
+  function draw(mostra) { const cs = Object.assign({}, L); for (const k in sel) cs[k] = sel[k]; if (mostra) { const R = refl(L, cols); for (const k in R) if (!sel[k]) cs[k] = MIX(R[k], .65); }
+    $('ef').innerHTML = GRADE(cols, rows, cs, ['v', cols / 2], 34, true);
+    $('ef').querySelectorAll('rect[data-k]').forEach(e => e.onclick = () => { if (feito) return; const k = e.dataset.k, c = +k.split(',')[0]; if (c < cols / 2) return; if (sel[k]) delete sel[k]; else sel[k] = OR; draw(); }); }
+  function novo() { L = simMetade(cols, rows, p.n || rnd(4, 7)); sel = {}; feito = false; msg('em', 'Pinte do outro lado da linha vermelha, como num espelho. Depois toque em OK.', 'info'); draw(); }
+  $('eok').onclick = () => { if (feito) return; const R = refl(L, cols), ok = Object.keys(R).length == Object.keys(sel).length && Object.keys(R).every(k => sel[k]); feito = true; tt++; if (ok) ac++; $('ep').textContent = `Acertos: ${ac} de ${tt}`;
+    if (!ok) draw(true); msg('em', ok ? 'Certo! A figura ficou simétrica: dobrando na linha vermelha, um lado cai em cima do outro.' : 'Ainda não. Os quadradinhos clarinhos mostram onde ficaria o reflexo.', ok ? 'ok' : 'bad'); };
+  $('en').onclick = novo; novo();
+};
+W.gen.simetria = () => { const cols = 8, rows = 5, L = simMetade(cols, rows, rnd(4, 6)), sim = Math.random() < .5; let R = refl(L, cols);
+  if (!sim) { const ks = Object.keys(R), k = pick(ks), [c, r] = k.split(',').map(Number); const cor = R[k]; delete R[k]; const alt = [[c + 1, r], [c, r + 1], [c, r - 1]].find(([x, y]) => x < cols && y >= 0 && y < rows && !R[x + ',' + y]); if (alt) R[alt[0] + ',' + alt[1]] = cor; else R[k] = cor; }
+  const ok = JSON.stringify(Object.keys(R).sort()) == JSON.stringify(Object.keys(refl(L, cols)).sort());
+  return { q: 'A linha vermelha é um <b>eixo de simetria</b> da figura?', fig: GRADE(cols, rows, Object.assign({}, L, R), ['v', 4], 26), o: ['sim', 'não'], a: ok ? 0 : 1, e: ok ? 'Sim: dobrando na linha, cada quadradinho cai em cima do seu par.' : 'Não: um quadradinho não tem par do outro lado na mesma distância da linha.' }; };
+function simDados() { const cols = 8, rows = 5, L = simMetade(cols, rows, rnd(4, 6)); const R = refl(L, cols);
+  const desl = {}; for (const k in L) { const [c, r] = k.split(',').map(Number); desl[(c + cols / 2) + ',' + r] = L[k]; }
+  const torto = Object.assign({}, R), ks = Object.keys(torto), k = pick(ks), [c, r] = k.split(',').map(Number), cor = torto[k]; delete torto[k];
+  const alt = [[c + 1, r], [c, r + 1], [c, r - 1], [c - 1, r]].find(([x, y]) => x >= cols / 2 && x < cols && y >= 0 && y < rows && !torto[x + ',' + y]); torto[alt ? alt.join(',') : k] = cor;
+  const ops = shuffle([[R, 1], [desl, 0], [torto, 0]].filter((v, i) => i == 0 || JSON.stringify(Object.keys(v[0]).sort()) != JSON.stringify(Object.keys(R).sort())));
+  return { L, ops: ops.map(v => v[0]), a: ops.findIndex(v => v[1]) }; }
+// Ampliar e reduzir na malha. p: {}
+const AMPF = [[[0, 0], [2, 0], [2, 1], [1, 2], [0, 1]], [[0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [0, 2]], [[0, 0], [2, 0], [1, 2]], [[0, 0], [3, 0], [2, 2], [0, 2]]];
+W.amplia = function (el, p) {
+  let f = 0, k = 2;
+  H(el, `<div class="row" id="ak"></div><div class="fig" id="ag"></div><div class="row"><button class="alt" id="af">Outra figura</button></div><div id="am" class="info" style="margin-top:8px"></div>`);
+  function draw() { const P = AMPF[f], Q = P.map(([x, y]) => [x * k, y * k]), w0 = Math.max(...P.map(q => q[0])), h0 = Math.max(...P.map(q => q[1]));
+    const cols = w0 + 2 + Math.max(...Q.map(q => q[0])) + 2, rows = Math.max(h0, ...Q.map(q => q[1])) + 2;
+    $('ag').innerHTML = MALHAQ(Math.ceil(cols), Math.ceil(rows), [[P.map(([x, y]) => [x + 1, y + 1]), BL], [Q.map(([x, y]) => [x + w0 + 3, y + 1]), OR]], Math.min(26, 330 / cols));
+    $('ak').innerHTML = [[.5, '½ (reduzir)'], [1, '× 1'], [2, '× 2'], [3, '× 3']].map(([v, t]) => `<button class="${v == k ? 'or' : 'alt'}" data-k="${v}">${t}</button>`).join('');
+    $('ak').querySelectorAll('button').forEach(b => b.onclick = () => { k = +b.dataset.k; draw(); });
+    $('am').innerHTML = k == 1 ? 'Com × 1 a figura fica igual: é uma cópia congruente.' : `A laranja é a azul ${k > 1 ? 'ampliada' : 'reduzida'}: cada lado fica <b>${k == .5 ? 'pela metade' : k + ' vezes maior'}</b>. A forma e os <b>ângulos não mudam</b>: os cantos retos continuam retos.`; }
+  $('af').onclick = () => { f = (f + 1) % AMPF.length; draw(); }; draw();
+};
+W.gen.amplia = () => { const a = rnd(1, 5), b = rnd(1, 4), k = pick([2, 3, 4]), red = Math.random() < .3 && a % 2 == 0 && b % 2 == 0;
+  if (red) { const o = shuffle([`${a / 2} por ${b / 2}`, `${a * 2} por ${b * 2}`, `${a - 2 > 0 ? a - 2 : a + 1} por ${b}`, `${a / 2} por ${b}`]); return { q: `Um retângulo de <b>${a} por ${b}</b> quadradinhos foi <b>reduzido pela metade</b>. Como ficou?`, o, a: o.indexOf(`${a / 2} por ${b / 2}`), e: `Cada lado fica pela metade: ${a} ÷ 2 = ${a / 2} e ${b} ÷ 2 = ${b / 2}.` }; }
+  const c = `${a * k} por ${b * k}`, o = shuffle([...new Set([c, `${a * k} por ${b}`, `${a + k} por ${b + k}`, `${a * k} por ${b * k + 1}`])]);
+  return { q: `Um retângulo de <b>${a} por ${b}</b> quadradinhos foi ampliado <b>${k} vezes</b>. Como ficou?`, o, a: o.indexOf(c), e: `Os dois lados ficam ${k} vezes maiores: ${a} × ${k} = ${a * k} e ${b} × ${k} = ${b * k}. Somar ${k} em cada lado deformaria a figura.` }; };
