@@ -1101,3 +1101,64 @@ W.gen.amplia = () => { const a = rnd(1, 5), b = rnd(1, 4), k = pick([2, 3, 4]), 
   if (red) { const o = shuffle([`${a / 2} por ${b / 2}`, `${a * 2} por ${b * 2}`, `${a - 2 > 0 ? a - 2 : a + 1} por ${b}`, `${a / 2} por ${b}`]); return { q: `Um retângulo de <b>${a} por ${b}</b> quadradinhos foi <b>reduzido pela metade</b>. Como ficou?`, o, a: o.indexOf(`${a / 2} por ${b / 2}`), e: `Cada lado fica pela metade: ${a} ÷ 2 = ${a / 2} e ${b} ÷ 2 = ${b / 2}.` }; }
   const c = `${a * k} por ${b * k}`, o = shuffle([...new Set([c, `${a * k} por ${b}`, `${a + k} por ${b + k}`, `${a * k} por ${b * k + 1}`])]);
   return { q: `Um retângulo de <b>${a} por ${b}</b> quadradinhos foi ampliado <b>${k} vezes</b>. Como ficou?`, o, a: o.indexOf(c), e: `Os dois lados ficam ${k} vezes maiores: ${a} × ${k} = ${a * k} e ${b} × ${k} = ${b * k}. Somar ${k} em cada lado deformaria a figura.` }; };
+
+// ---------------------------------------------------------------- I16 tempo e temperatura
+const p2 = n => String(n).padStart(2, '0');
+function RELOGIO(h, m, o) { o = o || {}; const R = 100; let g = `<circle r="${R}" fill="#fff" stroke="${BL}" stroke-width="7"/>`;
+  for (let k = 0; k < 60; k++) { const a = k * Math.PI / 30, r1 = R - (k % 5 ? 8 : 15); g += `<line x1="${r1 * Math.sin(a)}" y1="${-r1 * Math.cos(a)}" x2="${(R - 4) * Math.sin(a)}" y2="${-(R - 4) * Math.cos(a)}" stroke="${NV}" stroke-width="${k % 5 ? 1.2 : 3}"/>`; }
+  for (let k = 1; k <= 12; k++) { const a = k * Math.PI / 6; g += T(72 * Math.sin(a), -72 * Math.cos(a) + 8, k, { fs: 22, w: 700 }); }
+  const ah = ((h % 12) * 30 + m * .5) * Math.PI / 180, am = m * 6 * Math.PI / 180;
+  g += `<line x2="${48 * Math.sin(ah)}" y2="${-48 * Math.cos(ah)}" stroke="${NV}" stroke-width="10" stroke-linecap="round"/><line x2="${78 * Math.sin(am)}" y2="${-78 * Math.cos(am)}" stroke="${OR}" stroke-width="6" stroke-linecap="round"/><circle r="7" fill="${NV}"/>`;
+  return `<svg viewBox="-108 -108 216 216" width="${o.w || 240}" style="max-width:100%">${g}</svg>`; }
+const DIG = (h, m, s) => `<span style="display:inline-block;background:#0B1A40;color:#7CF29C;font:700 34px/1.2 monospace;padding:6px 16px;border-radius:10px;border:6px solid ${NV}">${p2(h)}:${p2(m)}${s !== undefined ? ':' + p2(s) : ''}</span>`;
+function horaPalavras(h, m) { const H12 = h % 12 || 12, prox = (h + 1) % 12 || 12, nome = n => n == 1 ? 'uma' : (n == 2 ? 'duas' : extenso(n));
+  if (m == 0) return `${nome(H12)} ${H12 == 1 ? 'hora' : 'horas'}`; if (m == 15) return `${nome(H12)} e quinze`; if (m == 30) return `${nome(H12)} e meia`;
+  if (m == 45) return `quinze para ${prox == 1 ? 'a uma' : 'as ' + nome(prox)}`; return `${nome(H12)} e ${extenso(m)}`; }
+const PERIODO = h => h < 6 ? 'madrugada' : (h < 12 ? 'manhã' : (h < 18 ? 'tarde' : 'noite'));
+// Relógio interativo: mexa nos ponteiros com os botões. p: {h, m}
+W.relogio = function (el, p) {
+  let h = p.h === undefined ? 8 : p.h, m = p.m || 0;
+  H(el, `<div class="fig" id="rf"></div><div style="text-align:center;margin:6px 0" id="rd"></div>
+  <div class="row"><button class="alt" id="hm">− 1 hora</button><button class="alt" id="hp">+ 1 hora</button></div>
+  <div class="row"><button class="alt" id="m5">− 5 min</button><button class="alt" id="p5">+ 5 min</button><button class="alt" id="p1">+ 1 min</button></div><div id="rm" class="info" style="margin-top:8px"></div>`);
+  function draw() { $('rf').innerHTML = RELOGIO(h, m); $('rd').innerHTML = DIG(h, m);
+    $('rm').innerHTML = `São <b>${horaPalavras(h, m)}</b> da ${PERIODO(h)}. O ponteiro <b style="color:${OR}">laranja</b> (grande) mostra os minutos; o <b>azul-escuro</b> (pequeno), as horas. Uma volta do grande = <b>60 minutos</b> = 1 hora.`; }
+  const add = d => { let t = (h * 60 + m + d) % 1440; if (t < 0) t += 1440; h = Math.floor(t / 60); m = t % 60; draw(); };
+  $('hm').onclick = () => add(-60); $('hp').onclick = () => add(60); $('m5').onclick = () => add(-5); $('p5').onclick = () => add(5); $('p1').onclick = () => add(1); draw();
+};
+W.gen.horas = () => { const h = rnd(1, 12), m = pick([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]), tarde = Math.random() < .5, H24 = tarde ? (h % 12) + 12 : h % 12;
+  const c = `${p2(H24)}:${p2(m)}`, errs = [`${p2(H24)}:${p2((m + 30) % 60)}`, `${p2(((m / 5 || 12) % 12) + (tarde ? 12 : 0))}:${p2((h % 12) * 5)}`, `${p2((H24 + 1) % 24)}:${p2(m)}`];
+  const o = shuffle([...new Set([c, ...errs])]).slice(0, 4); if (!o.includes(c)) o[0] = c;
+  return { q: `Que horas o relógio marca? É de <b>${tarde ? 'tarde' : 'manhã'}</b>.`, fig: RELOGIO(H24, m, { w: 220 }), o: shuffle(o), get a() { return this.o.indexOf(c); }, e: `O ponteiro pequeno está ${m >= 30 ? 'passando do' : 'no'} ${h}; o grande no ${m / 5 || 12}: ${m} minutos. ${tarde ? 'De tarde, ' + h + ' horas são ' + H24 + ' h.' : ''}` }; };
+W.gen.duracao = () => { const h0 = rnd(7, 18), m0 = pick([0, 10, 15, 20, 30, 40, 45, 50]), d = pick([15, 20, 30, 40, 45, 50, 60, 75, 90, 105, 120, 135]); const t1 = h0 * 60 + m0 + d, h1 = Math.floor(t1 / 60), m1 = t1 % 60;
+  const f = x => x >= 60 ? `${Math.floor(x / 60)} h${x % 60 ? ' ' + x % 60 + ' min' : ''}` : `${x} min`; const o = shuffle([...new Set([d, d + 10, d - 10 > 0 ? d - 10 : d + 20, d + 60])]).map(f);
+  return { q: `Começou às <b>${p2(h0)}:${p2(m0)}</b> e terminou às <b>${p2(h1)}:${p2(m1)}</b>. Quanto tempo durou?`, fig: DIG(h0, m0) + ' <span style="font-size:28px">➜</span> ' + DIG(h1, m1), o, a: o.indexOf(f(d)), e: `Conte de ${p2(h0)}:${p2(m0)} até ${p2(h1)}:${p2(m1)}: ${f(d)}. Dica: vá primeiro até a hora cheia.` }; };
+const EVENTOS = [['😴', 'acordar', 6], ['🥣', 'tomar café da manhã', 7], ['🏫', 'entrar na escola', 7], ['🍎', 'recreio', 9], ['🍽️', 'almoçar', 13], ['📚', 'fazer o dever de casa', 15], ['⚽', 'jogar bola na praça', 16], ['🛁', 'tomar banho', 18], ['🍲', 'jantar', 19], ['🌙', 'dormir', 21], ['🥖', 'o padeiro começa a fazer o pão', 4]];
+W.gen.periodo = () => { const [e, n, h] = pick(EVENTOS), hh = h + rnd(0, 1) * (h == 3 ? 0 : 0), o = ['madrugada', 'manhã', 'tarde', 'noite'];
+  return { q: `<span style="font-size:48px">${e}</span><br>Às <b>${hh} horas</b>: ${n}. Em que período do dia?`, o, a: o.indexOf(PERIODO(hh)), e: `${hh} h é ${PERIODO(hh) == 'manhã' ? 'de manhã' : (PERIODO(hh) == 'tarde' ? 'de tarde' : (PERIODO(hh) == 'noite' ? 'de noite' : 'de madrugada'))}: manhã vai das 6 h ao meio-dia, tarde até as 18 h, noite até a meia-noite.` }; };
+const SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'], MESN = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function CAL(y, mo, marca) { marca = marca || {}; const S = 44, pri = new Date(y, mo - 1, 1).getDay(), n = new Date(y, mo, 0).getDate(); let g = T(3.5 * S, 20, `${MESN[mo - 1][0].toUpperCase() + MESN[mo - 1].slice(1)} de ${y}`, { fs: 20, w: 700 });
+  ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].forEach((d, i) => g += `<rect x="${i * S}" y="32" width="${S}" height="24" fill="${i ? NV : RD}"/>` + T(i * S + S / 2, 49, d, { fs: 14, c: '#fff' }));
+  for (let d = 1; d <= n; d++) { const k = pri + d - 1, c = k % 7, r = Math.floor(k / 7), x = c * S, yy = 56 + r * 34; g += `<rect x="${x}" y="${yy}" width="${S}" height="34" fill="${marca[d] ? MIX(marca[d], .45) : '#fff'}" stroke="#C9D3E8"/>` + T(x + S / 2, yy + 23, d, { fs: 16, c: c ? NV : RD, w: marca[d] ? 800 : 500 }); }
+  const Hh = 56 + (Math.floor((pri + n - 1) / 7) + 1) * 34 + 2; return `<svg viewBox="-2 0 ${7 * S + 4} ${Hh}" width="${7 * S + 4}" style="max-width:100%">${g}</svg>`; }
+W.gen.calend = () => { const y = 2027, mo = rnd(1, 12), n = new Date(y, mo, 0).getDate(), d = rnd(1, n), k = rnd(0, 1);
+  if (k) { const d2 = Math.min(n, d + rnd(3, 12)); const r = d2 - d; const o = shuffle([...new Set([r, r + 1, r - 1, r + 7])].filter(x => x > 0)).slice(0, 4);
+    return { q: `Quantos dias faltam do dia <b>${d}</b> até o dia <b>${d2}</b> de ${MESN[mo - 1]}?`, fig: CAL(y, mo, { [d]: BL, [d2]: OR }), o: o.map(String), a: o.indexOf(r), e: `${d2} − ${d} = ${r} dias.` }; }
+  const wd = new Date(y, mo - 1, d).getDay(), o = shuffle([wd, ...shuffle([0, 1, 2, 3, 4, 5, 6].filter(x => x != wd)).slice(0, 3)]);
+  return { q: `Em que dia da semana cai o dia <b>${d} de ${MESN[mo - 1]}</b>?`, fig: CAL(y, mo, { [d]: OR }), o: o.map(x => SEMANA[x]), a: o.indexOf(wd), e: `Olhe a coluna do dia ${d}: ${SEMANA[wd]}.` }; };
+function TERMO(v, o) { o = o || {}; const lo = -10, hi = 50, Y = t => 300 - (t - lo) / (hi - lo) * 270; let g = `<rect x="36" y="20" width="32" height="290" rx="16" fill="#fff" stroke="${NV}" stroke-width="3"/><circle cx="52" cy="318" r="26" fill="${RD}" stroke="${NV}" stroke-width="3"/><rect x="44" y="${Y(v)}" width="16" height="${318 - Y(v)}" fill="${RD}"/>`;
+  for (let t = lo; t <= hi; t += 2) g += `<line x1="68" y1="${Y(t)}" x2="${t % 10 ? 76 : 84}" y2="${Y(t)}" stroke="${NV}" stroke-width="${t % 10 ? 1 : 2}"/>` + (t % 10 ? '' : T(90, Y(t) + 6, t, { fs: 17, a: 'start' }));
+  (o.marcas || []).forEach(([t, txt]) => g += `<line x1="122" y1="${Y(t)}" x2="132" y2="${Y(t)}" stroke="${OR}" stroke-width="2"/>` + T(136, Y(t) + 5, txt, { fs: 13, a: 'start', c: OR }));
+  return `<svg viewBox="0 0 ${o.marcas ? 330 : 130} 350" width="${o.w || (o.marcas ? 330 : 130)}" style="max-width:100%">${T(52, 14, '°C', { fs: 16 })}${g}</svg>`; }
+W.termometro = function (el, p) { let v = p.v || 25;
+  H(el, `<div class="fig" id="tf"></div><div class="ctl" style="justify-content:center"><b>Esfriar</b><input type="range" id="tr" min="-10" max="50" value="${v}" style="width:55%"><b>Esquentar</b></div><div id="tm" class="info" style="margin-top:8px"></div>`);
+  const M = [[0, 'água vira gelo'], [20, 'dia agradável'], [37, 'corpo humano (36 a 37)']];
+  function draw() { $('tf').innerHTML = TERMO(v, { marcas: M }); $('tm').innerHTML = `O termômetro marca <b>${v} °C</b> (${v < 0 ? 'abaixo de zero: ' + extenso(-v) + ' graus negativos' : extenso(v) + ' ' + (v == 1 ? 'grau' : 'graus') + ' Celsius'}). ${v <= 0 ? 'A água congela!' : (v < 15 ? 'Frio: hora do casaco.' : (v < 26 ? 'Temperatura agradável.' : (v < 33 ? 'Calor!' : 'Muito calor: beba água.')))}`; }
+  $('tr').oninput = () => { v = +$('tr').value; draw(); }; draw(); };
+const CIDADES = [['Manaus', 33, 24], ['Belém', 32, 23], ['Rio de Janeiro', 30, 21], ['São Paulo', 25, 15], ['Curitiba', 21, 11], ['Porto Alegre', 24, 13], ['Natal', 30, 23], ['Brasília', 27, 15], ['São Joaquim (SC), no inverno', 12, -2], ['Gramado, no inverno', 14, 3]];
+W.gen.temp = () => { const k = rnd(0, 1);
+  if (k) { const [c, mx, mn] = pick(CIDADES), r = mx - mn, o = shuffle([...new Set([r, mx + mn, r + 2, r - 2 > 0 ? r - 2 : r + 4])]).slice(0, 4);
+    return { q: `Em ${c}, a máxima foi <b>${mx} °C</b> e a mínima, <b>${mn} °C</b>. Quantos graus de diferença?`, o: o.map(x => x + ' °C'), a: o.indexOf(r), e: mn < 0 ? `De ${mn} até 0 são ${-mn} graus; de 0 até ${mx}, mais ${mx}: ${r} graus.` : `${mx} − ${mn} = ${r} graus.` }; }
+  const [a, b] = shuffle(CIDADES).slice(0, 2); const qual = rnd(0, 1); const o = [a[0], b[0]]; const r = qual ? (a[1] > b[1] ? 0 : 1) : (a[2] < b[2] ? 0 : 1);
+  if (a[1] == b[1] || a[2] == b[2]) return W.gen.temp();
+  return { q: qual ? `Máximas do dia: ${a[0]} <b>${a[1]} °C</b>, ${b[0]} <b>${b[1]} °C</b>. Onde fez mais calor?` : `Mínimas do dia: ${a[0]} <b>${a[2]} °C</b>, ${b[0]} <b>${b[2]} °C</b>. Onde fez mais frio?`, o, a: r, e: qual ? 'Mais calor: o número maior.' : 'Mais frio: o número menor (abaixo de zero é ainda mais frio).' }; };
