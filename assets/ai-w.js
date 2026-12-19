@@ -1213,3 +1213,65 @@ W.encher = function (el, p) {
   $('jok').onclick = () => { if (feito) return; feito = true; tt++; if (ml == alvo) ac++; $('jp').textContent = `Acertos: ${ac} de ${tt}`; msg('jm', ml == alvo ? `Certo! ${ml} mL. Lembre: 1 L = 1 000 mL.` : `Ficou com ${ml} mL; o pedido era ${alvo} mL.`, ml == alvo ? 'ok' : 'bad'); };
   $('jz').onclick = () => { if (feito) return; ml = 0; draw(); }; $('jn').onclick = novo; novo();
 };
+// ---------------------------------------------------------------- I18 perímetro, área e volume
+// Figura de quadradinhos. cells: Set de "c,r" (r de cima). o: {cor, cel, meias:[[c,r,'tl'|'tr'|'bl'|'br']], lados, clic, letra}
+const MEIAJ = { tl: [[0, 0], [1, 0], [0, 1]], tr: [[0, 0], [1, 0], [1, 1]], bl: [[0, 0], [0, 1], [1, 1]], br: [[1, 0], [1, 1], [0, 1]] };
+function CELS(cells, cols, rows, o) { o = o || {}; const S = o.cel || 26, cor = o.cor || BL; let g = '';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const on = cells.has(c + ',' + r);
+    g += `<rect x="${c * S}" y="${r * S}" width="${S}" height="${S}" fill="${on ? MIX(cor, .45) : '#fff'}" stroke="${on ? cor : '#C9D3E8'}" stroke-width="${on ? 1 : .8}"${o.clic ? ` data-k="${c},${r}" style="cursor:pointer"` : ''}/>`; }
+  (o.meias || []).forEach(([c, r, q]) => g += `<polygon points="${MEIAJ[q].map(([x, y]) => (c + x) * S + ',' + (r + y) * S).join(' ')}" fill="${MIX(cor, .45)}" stroke="${cor}" stroke-width="1.6"/>`);
+  cells.forEach(k => { const [c, r] = k.split(',').map(Number);
+    [[0, -1, 0, 0, 1, 0], [0, 1, 0, 1, 1, 1], [-1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 1, 1]].forEach(([dc, dr, x1, y1, x2, y2]) => { if (!cells.has((c + dc) + ',' + (r + dr))) {
+      g += `<line x1="${(c + x1) * S}" y1="${(r + y1) * S}" x2="${(c + x2) * S}" y2="${(r + y2) * S}" stroke="${NV}" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`;
+      if (o.lados) g += `<circle cx="${(c + (x1 + x2) / 2) * S}" cy="${(r + (y1 + y2) / 2) * S}" r="3" fill="${OR}" pointer-events="none"/>`; } }); });
+  return `<svg viewBox="-3 -3 ${cols * S + 6} ${rows * S + (o.letra ? 26 : 6)}" width="${cols * S + 6}" style="max-width:100%">${g}${o.letra ? T(cols * S / 2, rows * S + 19, o.letra, { fs: 17, w: 700 }) : ''}</svg>`; }
+function perimC(cells) { let p = 0; cells.forEach(k => { const [c, r] = k.split(',').map(Number); [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([a, b]) => { if (!cells.has((c + a) + ',' + (r + b))) p++; }); }); return p; }
+function retC(a, b, c0, r0) { c0 = c0 || 0; r0 = r0 || 0; const s = new Set(); for (let r = 0; r < b; r++) for (let c = 0; c < a; c++) s.add((c0 + c) + ',' + (r0 + r)); return s; }
+// figura conexa aleatória com n quadradinhos numa malha cols × rows
+function poliRnd(n, cols, rows) { const s = new Set([Math.floor(cols / 2) + ',' + Math.floor(rows / 2)]);
+  while (s.size < n) { const [c, r] = pick([...s]).split(',').map(Number), [a, b] = pick([[0, 1], [0, -1], [1, 0], [-1, 0]]); const c2 = c + a, r2 = r + b; if (c2 >= 0 && r2 >= 0 && c2 < cols && r2 < rows) s.add(c2 + ',' + r2); } return s; }
+W.gen.area = () => { const n = rnd(5, 14), s = poliRnd(n, 7, 5), o = shuffle([...new Set([n, n + 1, n - 1, n + 2])]).slice(0, 4);
+  return { q: 'Quantos quadradinhos tem a área da figura?', fig: CELS(s, 7, 5, { cor: pick([BL, OR, GR, PK]) }), o: o.map(String), a: o.indexOf(n), e: `Contando um por um: ${n} quadradinhos.` }; };
+W.gen.areacmp = () => { const pares = [[2, 6, 3, 4], [3, 4, 4, 3], [2, 8, 4, 4], [1, 6, 2, 3], [3, 3, 2, 5], [2, 5, 3, 3], [4, 2, 3, 3], [5, 2, 3, 4], [6, 1, 2, 4]];
+  let [a, b, c, d] = pick(pares); if (Math.random() < .5) [a, b, c, d] = [c, d, a, b]; const A = a * b, B = c * d, r = A > B ? 0 : A < B ? 1 : 2;
+  return { q: 'Qual figura tem a <b>maior área</b>?', fig: `<div style="display:flex;gap:14px;justify-content:center;align-items:flex-end">${CELS(retC(a, b), a, b, { cel: 22, letra: 'A' })}${CELS(retC(c, d), c, d, { cel: 22, cor: OR, letra: 'B' })}</div>`, o: ['A', 'B', 'as duas são iguais'], a: r,
+    e: `A tem ${a} × ${b} = ${A} quadradinhos e B tem ${c} × ${d} = ${B}.` + (r == 2 ? ' Formatos diferentes, mesma área!' : '') }; };
+W.gen.perim = () => { if (Math.random() < .5) { const n = rnd(4, 9), s = poliRnd(n, 6, 5), p = perimC(s), o = shuffle([...new Set([p, p + 2, p - 2, n])]).slice(0, 4); if (!o.includes(p)) o[0] = p;
+    return { q: 'Cada lado do quadradinho mede <b>1 cm</b>. Qual o <b>perímetro</b> da figura?', fig: CELS(s, 6, 5, { cor: GR, lados: true }), o: o.map(x => x + ' cm'), a: o.indexOf(p), e: `Contando os lados do contorno (as bolinhas): ${p} cm.` }; }
+  const a = rnd(3, 15), b = rnd(2, a), p = 2 * (a + b), o = shuffle([...new Set([p, a * b, a + b, p + 2])]).slice(0, 4); if (!o.includes(p)) o[0] = p;
+  const k = 150 / Math.max(a, b * 1.6), W = a * k, Hh = b * k;
+  const fig = `<svg viewBox="-40 0 ${W + 80} ${Hh + 34}" width="${Math.min(300, W + 80)}" style="max-width:100%"><rect x="0" y="6" width="${W}" height="${Hh}" fill="${MIX(GR, .55)}" stroke="${GR}" stroke-width="3"/>${T(W / 2, Hh + 28, a + ' m', { fs: 16, w: 700 })}${T(-6, 6 + Hh / 2 + 5, b + ' m', { fs: 16, w: 700, a: 'end' })}</svg>`;
+  return { q: `Uma horta retangular mede ${a} m por ${b} m. Quantos metros de cerca para dar a volta?`, fig, o: o.map(x => x + ' m'), a: o.indexOf(p), e: `${a} + ${b} + ${a} + ${b} = ${p} m.` }; };
+// Pintar quadradinhos e ver área e perímetro. p: {modo: 'area' | 'ambos'}
+W.pinta = function (el, p) { const C = 8, R = 6; let s = new Set(), alvo, ac = 0, tt = 0, feito;
+  H(el, '<div class="placar" id="np">Acertos: 0 de 0</div><div class="dq" id="nq"></div><div class="fig" id="nf"></div><div style="text-align:center;font-weight:700;font-size:18px;margin:6px 0" id="nv"></div><div class="row"><button class="or" id="nok">OK</button><button class="alt" id="nz">Apagar</button><button class="alt" id="nn">Outro pedido</button></div><div id="nm"></div>');
+  function draw() { $('nf').innerHTML = CELS(s, C, R, { clic: true, cor: OR, cel: 34 }); $('nv').innerHTML = `Área: ${s.size} quadradinhos` + (p.modo == 'ambos' ? ` &nbsp;·&nbsp; Perímetro: ${perimC(s)} lados` : '');
+    $('nf').querySelectorAll('rect[data-k]').forEach(r => r.onclick = () => { if (feito) return; const k = r.dataset.k; s.has(k) ? s.delete(k) : s.add(k); draw(); }); }
+  function novo() { feito = false; s = new Set(); if (p.modo == 'ambos') { const a = rnd(1, 6), b = rnd(1, 4); alvo = [a * b, 2 * (a + b)]; $('nq').innerHTML = `Pinte uma figura com <b>área ${alvo[0]}</b> e <b>perímetro ${alvo[1]}</b>.`; }
+    else { alvo = [rnd(4, 15)]; $('nq').innerHTML = `Pinte uma figura com <b>área ${alvo[0]} quadradinhos</b>. Pode ser qualquer formato!`; } msg('nm', ''); draw(); }
+  $('nok').onclick = () => { if (feito) return; feito = true; tt++; const ok = s.size == alvo[0] && (p.modo != 'ambos' || perimC(s) == alvo[1]); if (ok) ac++; $('np').textContent = `Acertos: ${ac} de ${tt}`;
+    msg('nm', ok ? 'Certo! Outras figuras também dariam certo: tente “Outro pedido”.' : `A sua figura tem área ${s.size}` + (p.modo == 'ambos' ? ` e perímetro ${perimC(s)}` : '') + '. Confira o pedido.', ok ? 'ok' : 'bad'); };
+  $('nz').onclick = () => { if (feito) return; s = new Set(); draw(); }; $('nn').onclick = novo; novo(); };
+// Cubinhos em perspectiva. L: [[x,y,z]]
+function ISO(L, o) { o = o || {}; const S = o.S || 24, cor = o.cor || OR, a = S * Math.cos(Math.PI / 6), b = S / 2; const P = (x, y, z) => [(x - y) * a, (x + y) * b - z * S];
+  const M = [...L].sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]) || p[2] - q[2]); let g = '', xs = [], ys = [];
+  M.forEach(([x, y, z]) => [[[[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], .75], [[[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]], .35], [[[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], 0]].forEach(([pts, f]) => {
+    const Q = pts.map(p => P(...p)); Q.forEach(([u, v]) => { xs.push(u); ys.push(v); }); g += `<polygon points="${Q.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${f ? MIX(cor, f) : cor}" stroke="${NV}" stroke-width="1.4" stroke-linejoin="round"/>`; }));
+  const x0 = Math.min(...xs) - 3, y0 = Math.min(...ys) - 3, w = Math.max(...xs) + 3 - x0, h = Math.max(...ys) + 3 - y0;
+  return `<svg viewBox="${x0} ${y0} ${w} ${h}" width="${Math.min(o.w || 260, w * 1.3)}" style="max-width:100%">${g}</svg>`; }
+function blocoL(a, b, c) { const L = []; for (let x = 0; x < a; x++) for (let y = 0; y < b; y++) for (let z = 0; z < c; z++) L.push([x, y, z]); return L; }
+W.gen.volume = () => { let L, n, e;
+  if (Math.random() < .5) { const a = rnd(2, 4), b = rnd(1, 3), c = rnd(1, 3); L = blocoL(a, b, c); n = a * b * c; e = `${a} × ${b} = ${a * b} cubinhos em cada camada; ${c} camada${c > 1 ? 's' : ''}: ${n} cubinhos.`; }
+  else { const k = rnd(3, 4); L = []; for (let x = 0; x < k; x++) for (let z = 0; z <= x; z++) L.push([x, 0, z]); n = L.length; e = `Escada: ${[...Array(k)].map((_, i) => i + 1).join(' + ')} = ${n} cubinhos.`; }
+  const o = shuffle([...new Set([n, n + 1, n - 1, n + 2])]).slice(0, 4);
+  return { q: 'Quantos cubinhos tem a pilha? (Cubinhos escondidos também contam!)', fig: ISO(L, { cor: pick([OR, BL, GR, PK]) }), o: o.map(String), a: o.indexOf(n), e }; };
+// Montar um bloco de cubinhos. Task: volume pedido.
+W.bloco = function (el, p) { let d = [2, 2, 1], alvo, ac = 0, tt = 0, feito; const NM = ['Comprimento', 'Largura', 'Altura'];
+  H(el, '<div class="placar" id="kp">Acertos: 0 de 0</div><div class="dq" id="kq"></div><div class="fig" id="kf" style="min-height:200px"></div><div id="kc"></div><div style="text-align:center;font-weight:700;font-size:18px;margin:6px 0" id="kv"></div><div class="row"><button class="or" id="kok">OK</button><button class="alt" id="kn">Outro pedido</button></div><div id="km"></div>');
+  function draw() { $('kf').innerHTML = ISO(blocoL(...d), { w: 300 }); $('kv').textContent = `Volume: ${d[0]} × ${d[1]} × ${d[2]} = ${d[0] * d[1] * d[2]} cubinhos`;
+    $('kc').innerHTML = NM.map((nm, i) => `<div class="row" style="justify-content:center;align-items:center;gap:8px;margin:4px 0"><b style="min-width:150px;text-align:right;white-space:nowrap">${nm}: ${d[i]}</b><button class="alt" data-i="${i}" data-s="-1">−</button><button class="alt" data-i="${i}" data-s="1">+</button></div>`).join('');
+    $('kc').querySelectorAll('button').forEach(b => b.onclick = () => { if (feito) return; const i = +b.dataset.i; d[i] = Math.max(1, Math.min(5, d[i] + +b.dataset.s)); draw(); }); }
+  function novo() { feito = false; alvo = pick([6, 8, 12, 16, 18, 20, 24, 27, 30, 36]); $('kq').innerHTML = `Monte um bloco com <b>${alvo} cubinhos</b>.`; msg('km', ''); draw(); }
+  $('kok').onclick = () => { if (feito) return; feito = true; tt++; const v = d[0] * d[1] * d[2], ok = v == alvo; if (ok) ac++; $('kp').textContent = `Acertos: ${ac} de ${tt}`;
+    msg('km', ok ? `Certo! ${d.join(' × ')} = ${v}. Será que existe outro bloco com ${alvo}?` : `O seu bloco tem ${v} cubinhos; o pedido era ${alvo}.`, ok ? 'ok' : 'bad'); };
+  $('kn').onclick = novo; novo(); };
