@@ -1275,3 +1275,54 @@ W.bloco = function (el, p) { let d = [2, 2, 1], alvo, ac = 0, tt = 0, feito; con
   $('kok').onclick = () => { if (feito) return; feito = true; tt++; const v = d[0] * d[1] * d[2], ok = v == alvo; if (ok) ac++; $('kp').textContent = `Acertos: ${ac} de ${tt}`;
     msg('km', ok ? `Certo! ${d.join(' × ')} = ${v}. Será que existe outro bloco com ${alvo}?` : `O seu bloco tem ${v} cubinhos; o pedido era ${alvo}.`, ok ? 'ok' : 'bad'); };
   $('kn').onclick = novo; novo(); };
+// ---------------------------------------------------------------- I19 chance
+const PIPJ = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] };
+function DADO(n, w) { return `<svg viewBox="0 0 100 100" width="${w || 60}"><rect x="3" y="3" width="94" height="94" rx="16" fill="#fff" stroke="${NV}" stroke-width="5"/>${PIPJ[n].map(([c, r]) => `<circle cx="${25 + c * 25}" cy="${25 + r * 25}" r="9" fill="${NV}"/>`).join('')}</svg>`; }
+function MOEDA(f, w) { return `<svg viewBox="0 0 100 100" width="${w || 60}"><circle cx="50" cy="50" r="46" fill="#F5C84B" stroke="#B8860B" stroke-width="5"/><circle cx="50" cy="50" r="36" fill="none" stroke="#B8860B" stroke-width="2"/>${f == 'cara' ? '<circle cx="50" cy="42" r="13" fill="#B8860B"/><path d="M28 76 Q50 50 72 76Z" fill="#B8860B"/>' : T(50, 63, '1', { fs: 36, c: '#8A6508', w: 800 })}</svg>`; }
+function ROLETA(cores, o) { o = o || {}; const n = cores.length; let g = '';
+  cores.forEach((c, k) => { const a0 = -Math.PI / 2 + 2 * Math.PI * k / n, a1 = a0 + 2 * Math.PI / n; g += `<path d="M60 60 L${60 + 50 * Math.cos(a0)} ${60 + 50 * Math.sin(a0)} A50 50 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${60 + 50 * Math.cos(a1)} ${60 + 50 * Math.sin(a1)}Z" fill="${c}" stroke="#fff" stroke-width="2.5"/>`; });
+  const a = o.ang === undefined ? -1.1 : o.ang;
+  g += `<circle cx="60" cy="60" r="50" fill="none" stroke="${NV}" stroke-width="3"/><g style="transform-origin:60px 60px;transition:transform 1.2s cubic-bezier(.2,.8,.3,1)" id="${o.id || ''}"><path d="M60 60 L${60 + 36 * Math.cos(a)} ${60 + 36 * Math.sin(a)}" stroke="${NV}" stroke-width="5" stroke-linecap="round"/></g><circle cx="60" cy="60" r="6" fill="${NV}"/>`;
+  return `<svg viewBox="5 5 110 110" width="${o.w || 170}" style="max-width:100%">${g}</svg>`; }
+function SACOLA(bolas, w) { const L = []; bolas.forEach(([c, n]) => { for (let i = 0; i < n; i++) L.push(c); }); let s = L.length * 7 + 3; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+  let g = `<path d="M20 40 Q10 120 30 150 Q70 170 110 150 Q130 120 120 40Z" fill="#EEF3FF" stroke="${NV}" stroke-width="3"/><path d="M20 40 Q70 28 120 40" fill="none" stroke="${NV}" stroke-width="3"/><path d="M45 34 Q70 10 95 34" fill="none" stroke="${NV}" stroke-width="3"/>`;
+  L.forEach((c, k) => { const r = Math.floor(k / 5), cc = k % 5; g += `<circle cx="${32 + cc * 19 + (r % 2) * 4}" cy="${142 - r * 18}" r="8.5" fill="${c}" stroke="${NV}" stroke-width="1.2"/>`; });
+  return `<svg viewBox="5 5 130 165" width="${w || 150}" style="max-width:100%">${g}</svg>`; }
+const NOMECOR = { [RD]: 'vermelha', [BL]: 'azul', [GR]: 'verde', [YE]: 'amarela', [PU]: 'roxa' };
+const CORN = (c, n) => n + ' ' + (n > 1 ? (c == BL ? 'azuis' : NOMECOR[c] + 's') : NOMECOR[c]);
+const ACASO = [['☀️', 'O Sol vai nascer amanhã.', 0], ['🐘', 'Um elefante vai voar pela janela da sala.', 2], ['🌧️', 'Vai chover no próximo sábado.', 1], ['🎂', 'Depois de hoje vem amanhã.', 0], ['🎲', 'Vai sair 6 quando eu jogar o dado.', 1], ['🎲', 'Vai sair 7 num dado comum.', 2], ['🐶', 'O cachorro do vizinho vai latir hoje.', 1], ['🧊', 'O gelo vai derreter no sol quente.', 0], ['🐟', 'Um peixe vai subir na árvore.', 2], ['🪙', 'Vai dar cara quando eu jogar a moeda.', 1], ['📅', 'Depois de segunda-feira vem terça-feira.', 0], ['🦖', 'Um dinossauro vai entrar na escola amanhã.', 2]];
+const CLASSE = ['com certeza', 'talvez', 'impossível'];
+W.gen.acaso = () => { const k = rnd(0, ACASO.length - 1), [e, txt, c] = ACASO[k];
+  return { q: `${txt} Isso vai acontecer…`, fig: `<div style="font-size:64px;text-align:center">${e}</div>`, o: CLASSE, a: c, e: ['Sempre acontece.', 'Pode acontecer ou não: depende da sorte.', 'Não tem como acontecer.'][c] }; };
+W.gen.provavel = () => { const tot = 10, v = pick([0, 1, 2, 8, 9, 10]), A = tot - v; const r = v == 0 ? 3 : v == tot ? 0 : v <= 2 ? 2 : 1;
+  return { q: `No saquinho há ${v} bolinha${v == 1 ? '' : 's'} vermelha${v == 1 ? '' : 's'} e ${A} azu${A == 1 ? 'l' : 'is'}. Tirar uma <b>vermelha</b>, sem olhar, é:`, fig: SACOLA([[RD, v], [BL, A]], 130), o: ['certo', 'muito provável', 'pouco provável', 'impossível'], a: r,
+    e: v == 0 ? 'Não há vermelhas: impossível.' : v == tot ? 'Todas são vermelhas: certo.' : v <= 2 ? `Só ${v} de ${tot}: pouco provável.` : `${v} de ${tot}: muito provável.` }; };
+const OBJS = [['🪙 uma moeda', 2, 'cara ou coroa'], ['🎲 um dado', 6, '1, 2, 3, 4, 5 ou 6'], ['🎡 uma roleta de 4 cores', 4, 'as 4 cores'], ['👜 um saquinho com bolas de 3 cores', 3, 'as 3 cores']];
+W.gen.resultados = () => { const k = rnd(0, OBJS.length - 1), [nm, n, l] = OBJS[k], o = shuffle([...new Set([n, n + 1, n - 1, n * 2])]).slice(0, 4);
+  return { q: `Quantos resultados diferentes podem sair com ${nm}?`, o: o.map(String), a: o.indexOf(n), e: `Os resultados são ${l}: ${n}.` }; };
+W.gen.chance = () => { const cs = shuffle([RD, BL, GR, YE]).slice(0, 3), ns = shuffle([1, 2, 3, 4, 5, 6]).slice(0, 3), mx = Math.max(...ns), menos = Math.random() < .35, alvo = menos ? Math.min(...ns) : mx, k = ns.indexOf(alvo);
+  return { q: `Tirando uma bolinha sem olhar, que cor tem <b>${menos ? 'menos' : 'mais'} chance</b> de sair?`, fig: SACOLA(cs.map((c, i) => [c, ns[i]]), 140), o: cs.map(c => NOMECOR[c]), a: k, e: `Há ${cs.map((c, i) => CORN(c, ns[i])).join(', ')}. A cor com ${menos ? 'menos' : 'mais'} bolinhas tem ${menos ? 'menos' : 'mais'} chance.` }; };
+const EVDADO = [['um número par', [2, 4, 6]], ['o número 6', [6]], ['um número maior que 4', [5, 6]], ['um número menor que 3', [1, 2]], ['um número ímpar', [1, 3, 5]], ['um número menor que 7', [1, 2, 3, 4, 5, 6]], ['o número 8', []], ['um número maior que 2', [3, 4, 5, 6]]];
+W.gen.prob = () => { const [d, L] = pick(EVDADO), n = L.length, o = shuffle([...new Set([n, Math.max(0, n - 1), n + 1, 6 - n].map(x => Math.min(6, x)))]).slice(0, 4).map(x => `${x} em 6`), a = o.indexOf(`${n} em 6`);
+  if (a < 0) o[0] = `${n} em 6`;
+  return { q: `Jogando um dado, qual a chance de sair <b>${d}</b>?`, fig: `<div style="display:flex;gap:6px;justify-content:center">${[1, 2, 3, 4, 5, 6].map(k => `<div style="${L.includes(k) ? `outline:3px solid ${OR};border-radius:10px` : 'opacity:.55'}">${DADO(k, 42)}</div>`).join('')}</div>`, o, a: o.indexOf(`${n} em 6`), e: n ? `Servem ${L.join(', ')}: ${n} em 6.` : 'Nenhuma face serve: 0 em 6, impossível.' }; };
+// Experimento: jogar e anotar. p: {tipo: 'moeda'|'dado'|'sacola'|'roleta', bolas, cores}
+W.experimento = function (el, p) { const tp = p.tipo || 'moeda'; let cont = {}, tot = 0;
+  const RES = tp == 'moeda' ? ['cara', 'coroa'] : tp == 'dado' ? ['1', '2', '3', '4', '5', '6'] : tp == 'sacola' ? (p.bolas || [[RD, 6], [BL, 3], [GR, 1]]).map(([c]) => NOMECOR[c]) : [...new Set((p.cores || [RD, RD, RD, BL])).values()].map(c => NOMECOR[c]);
+  const PESO = tp == 'sacola' ? (p.bolas || [[RD, 6], [BL, 3], [GR, 1]]).map(([, n]) => n) : tp == 'roleta' ? RES.map(nm => (p.cores || [RD, RD, RD, BL]).filter(c => NOMECOR[c] == nm).length) : RES.map(() => 1);
+  const CORB = tp == 'sacola' ? (p.bolas || [[RD, 6], [BL, 3], [GR, 1]]).map(([c]) => c) : tp == 'roleta' ? RES.map(nm => Object.keys(NOMECOR).find(c => NOMECOR[c] == nm)) : RES.map(() => OR);
+  H(el, '<div class="fig" id="ef"></div><div class="dq" id="eq" style="text-align:center"></div><div class="row"><button class="or" id="e1">Jogar 1 vez</button><button class="alt" id="e10">Jogar 10 vezes</button><button class="alt" id="ez">Zerar</button></div><div id="eg"></div>');
+  const sorteia = () => { const s = PESO.reduce((a, b) => a + b, 0); let r = Math.random() * s; for (let i = 0; i < PESO.length; i++) { r -= PESO[i]; if (r < 0) return i; } return PESO.length - 1; };
+  function fig(i) { if (tp == 'moeda') return MOEDA(i === undefined ? 'cara' : RES[i], 110); if (tp == 'dado') return DADO(i === undefined ? 1 : i + 1, 110);
+    if (tp == 'sacola') return SACOLA(p.bolas || [[RD, 6], [BL, 3], [GR, 1]], 150) + (i === undefined ? '' : `<svg viewBox="0 0 40 40" width="46"><circle cx="20" cy="20" r="16" fill="${CORB[i]}" stroke="${NV}" stroke-width="2"/></svg>`);
+    return ROLETA(p.cores || [RD, RD, RD, BL], { id: 'esp', w: 190 }); }
+  function graf() { const mx = Math.max(1, ...RES.map(r => cont[r] || 0));
+    $('eg').innerHTML = `<div style="margin-top:10px">${RES.map((r, i) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><b style="width:80px;text-align:right">${r}</b><div style="height:22px;border-radius:6px;background:${CORB[i]};width:${(cont[r] || 0) / mx * 200}px"></div><span>${cont[r] || 0}</span></div>`).join('')}</div><div style="text-align:center;margin-top:6px">Total de jogadas: <b>${tot}</b></div>`; }
+  function jogar(n) { let i; for (let k = 0; k < n; k++) { i = sorteia(); cont[RES[i]] = (cont[RES[i]] || 0) + 1; tot++; }
+    if (tp == 'roleta') { const cs = p.cores || [RD, RD, RD, BL], idx = cs.map((c, j) => j).filter(j => NOMECOR[cs[j]] == RES[i]), j = pick(idx), ang = (-Math.PI / 2 + 2 * Math.PI * (j + .5) / cs.length) - (-1.1); const g = $('esp'); g.style.transform = `rotate(${(360 * (2 + Math.floor(tot / 3)) + ang * 180 / Math.PI)}deg)`; }
+    else $('ef').innerHTML = fig(i);
+    $('eq').innerHTML = `Saiu: <b>${RES[i]}</b>`; graf(); }
+  $('ef').innerHTML = fig(); $('eq').textContent = 'Toque em Jogar e veja o que sai.'; graf();
+  $('e1').onclick = () => jogar(1); $('e10').onclick = () => jogar(10); $('ez').onclick = () => { cont = {}; tot = 0; graf(); };
+};
