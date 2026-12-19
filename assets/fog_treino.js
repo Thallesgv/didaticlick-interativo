@@ -4,6 +4,49 @@ const FOG_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
   const LIV = {
+    fog1: {
+      T: ['A história dos foguetes', 'Montar o foguete de canudo', 'Medir com passos e fita', 'Qual foi mais longe?', 'Melhorar o foguete', 'O dia do lançamento'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = P([[1961, 'Gagarin foi ao espaço'], [2006, 'Marcos Pontes foi ao espaço'], [1969, 'pessoas pisaram na Lua']]), b = R(2010, 2026); return { q: `Em <b>${a[0]}</b>, ${a[1]}. Quantos anos se passaram até <b>${b}</b>?`, a: b - a[0], exp: `${b} − ${a[0]} = ${b - a[0]} anos.` }; }
+          if (t == 1) { const s = R(1, 5); return { q: `Uma semana tem 7 dias. Quantos dias têm <b>${s} semanas</b>?`, a: 7 * s, exp: `${Array(s).fill(7).join(' + ')} = ${7 * s} dias.` }; }
+          const x = R(1900, 2020), y = R(1900, 2020); if (x == y) return { q: `Qual ano vem primeiro: <b>${x}</b> ou <b>${x + 5}</b>?`, a: 0, opts: [String(x), String(x + 5)], exp: `${x} é menor: veio antes.` };
+          return { q: `Qual ano vem primeiro: <b>${x}</b> ou <b>${y}</b>?`, a: x < y ? 0 : 1, opts: [String(x), String(y)], exp: `O menor ano vem antes: ${Math.min(x, y)}.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(10, 25), b = R(5, a - 1); return { q: `Um canudo tem <b>${a} cm</b> e outro tem <b>${b} cm</b>. Quantos centímetros o primeiro tem a mais?`, a: a - b, exp: `${a} − ${b} = ${a - b} cm.` }; }
+          if (t == 1) { const n = R(2, 9); return { q: `Cada foguete precisa de <b>1 canudo</b> e <b>1 bolinha de massinha</b>. A turma vai fazer <b>${n}</b> foguetes. Quantos canudos e bolinhas ao todo?`, a: 2 * n, exp: `${n} canudos + ${n} bolinhas = ${2 * n} peças.` }; }
+          const f = P([['Sem massinha na ponta, o foguete vira cambalhota.', 0], ['A ponta do foguete fica aberta dos dois lados.', 1], ['Pode apontar o foguete para um colega.', 1], ['A massinha deixa a frente do foguete mais pesada.', 0]]);
+          return { q: `Verdadeiro ou falso: "${f[0]}"`, a: f[1], opts: ['verdadeiro', 'falso'], exp: f[1] ? 'Falso.' : 'Verdadeiro.' };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(1, 9); return { q: `Quantos centímetros têm <b>${m} metros</b>?`, a: 100 * m, exp: `1 m = 100 cm, então ${m} m = ${100 * m} cm.` }; }
+          if (t == 1) { const m = R(1, 10); return { q: `Um passo de criança tem <b>50 cm</b>. Quantos passos dão <b>${m} metros</b>?`, a: 2 * m, exp: `2 passos = 1 m; ${m} m = ${2 * m} passos.` }; }
+          const a = R(8, 20), b = R(a + 1, 30); return { q: `A mesma distância deu <b>${a} passos</b> do Beto e <b>${b} passos</b> da Lia. Quem tem o passo maior?`, a: 0, opts: ['Beto', 'Lia'], exp: `Quem precisou de menos passos (${a}) tem o passo maior: o Beto.` };
+        },
+        4: () => {
+          const t = R(0, 2), v = [R(10, 30), R(10, 30), R(10, 30)];
+          if (t == 0) return { q: `Três foguetes foram a <b>${v[0]} m</b>, <b>${v[1]} m</b> e <b>${v[2]} m</b>. Qual foi o maior alcance? (em m)`, a: Math.max(...v), exp: `O maior número: ${Math.max(...v)} m.` };
+          if (t == 1) { const a = Math.max(...v), b = Math.min(...v); return { q: `O maior foi a <b>${a} m</b> e o menor a <b>${b} m</b>. Quantos metros de diferença?`, a: a - b, exp: `${a} − ${b} = ${a - b} m.` }; }
+          return { q: `Quantos destes passaram de 20 m: <b>${v.join(' m, ')} m</b>?`, a: v.filter(x => x > 20).length, exp: `Os maiores que 20: ${v.filter(x => x > 20).join(', ') || 'nenhum'}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(12, 25), d = R(1, 8); return { q: `Antes da mudança o foguete foi a <b>${a} m</b>. Depois, a <b>${a + d} m</b>. Quantos metros a mais?`, a: d, exp: `${a + d} − ${a} = ${d} m.` }; }
+          if (t == 1) return { q: 'Qual ângulo manda o foguete mais longe?', a: 1, opts: ['15°', '45°', '80°'], exp: 'O 45°, o meio-termo entre deitado e em pé.' };
+          const f = P([['Para saber o que ajudou, mudamos uma coisa de cada vez.', 0], ['No Diário de Falhas, a gente esconde os erros.', 1], ['Mudar tudo de uma vez mostra o que ajudou.', 1]]);
+          return { q: `Verdadeiro ou falso: "${f[0]}"`, a: f[1], opts: ['verdadeiro', 'falso'], exp: f[1] ? 'Falso.' : 'Verdadeiro.' };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const a = R(5, 29), ex = R(0, 3) == 0; return ex ? { q: `O meio do canudo ficou <b>bem em cima do ${a}</b>, sem passar. Que número vai para a ficha? (em m)`, a: a, exp: `Não passou: anota-se ${a} m.` } : { q: `O meio do canudo ficou <b>entre ${a} e ${a + 1}</b> metros. Que número vai para a ficha? (em m)`, a: a + 1, exp: `Passou do ${a}: anota-se ${a + 1} m.` }; }
+          const n = R(2, 3), l = R(2, 4); return { q: `A equipe tem <b>${n} crianças</b> e cada uma lança <b>${l} vezes</b>. Quantos lançamentos ao todo?`, a: n * l, exp: `${Array(n).fill(l).join(' + ')} = ${n * l}.` };
+        },
+      },
+    },
     fog3: {
       T: ['Goddard e o primeiro foguete', 'Desmontar para entender', 'O protótipo rápido', 'A versão 1 e a base', 'Água × alcance', 'O ângulo de 45 graus', 'A versão 2', 'O dia do lançamento'],
       G: {
