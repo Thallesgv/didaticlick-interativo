@@ -4,6 +4,45 @@ const FOG_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
   const LIV = {
+    fog2: {
+      T: ['Os primeiros foguetes', 'Enrolar o tubo de papel', 'Aletas e coifa', 'Medir em metros e centímetros', 'A média de três lançamentos', 'O dia do lançamento'],
+      G: {
+        1: () => {
+          const t = R(0, 2), E = [[1957, 'o Sputnik'], [1961, 'Gagarin'], [1969, 'a Apollo 11'], [2006, 'Marcos Pontes']];
+          if (t == 0) { const i = R(0, 2), j = R(i + 1, 3); return { q: `Quantos anos de <b>${E[i][1]} (${E[i][0]})</b> até <b>${E[j][1]} (${E[j][0]})</b>?`, a: E[j][0] - E[i][0], exp: `${E[j][0]} − ${E[i][0]} = ${E[j][0] - E[i][0]} anos.` }; }
+          if (t == 1) { const m = R(61, 119); return { q: `<b>${m} minutos</b> são 1 hora e quantos minutos?`, a: m % 60, exp: `${m} = ${Math.floor(m / 60)} h e ${m % 60} min (1 h = 60 min).` }; }
+          const e = P([5, 10, 20]), a = R(195, 202) * 10, b = a + e * R(2, 6); return { q: `Numa linha com escala, cada tracinho vale <b>${e} anos</b>. Quantos tracinhos de <b>${a}</b> até <b>${b}</b>?`, a: (b - a) / e, exp: `${b} − ${a} = ${b - a} anos; ${b - a} ÷ ${e} = ${(b - a) / e} tracinhos.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = P([6, 7, 8]), n = R(2, 5); return { q: `A volta do cano mede <b>${v} cm</b>. Quantas voltas dá uma folha de <b>${v * n} cm</b>?`, a: n, exp: `${v * n} ÷ ${v} = ${n} voltas.` }; }
+          if (t == 1) { const c = R(2, 30); return { q: `Quantos milímetros têm <b>${c} cm</b>?`, a: 10 * c, exp: `1 cm = 10 mm; ${c} × 10 = ${10 * c} mm.` }; }
+          const e = R(4, 9), f = R(2, 4), p = P([50, 100]); return { q: `<b>${e} equipes</b> fazem <b>${f} tubos</b> cada. Um pacote tem <b>${p} folhas</b>. Quantas folhas sobram?`, a: p - e * f, exp: `${e} × ${f} = ${e * f} folhas; ${p} − ${e * f} = ${p - e * f}.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = P([3, 4, 5, 6]); return { q: `Quantos graus entre <b>${n} aletas</b> iguais?`, a: 360 / n, exp: `360 ÷ ${n} = ${360 / n}°.` }; }
+          if (t == 1) { const a = R(3, 8), b = R(2, 6); return { q: `Uma aleta retangular tem <b>${a} cm</b> por <b>${b} cm</b>. Qual o perímetro? (em cm)`, a: 2 * (a + b), exp: `${a} + ${b} + ${a} + ${b} = ${2 * (a + b)} cm.` }; }
+          const g = P([[90, 1], [120, 2], [60, 0], [72, 0], [180, 3]]); return { q: `Um ângulo de <b>${g[0]}°</b> é:`, a: g[1], opts: ['agudo', 'reto', 'obtuso', 'raso'], exp: ['menor que 90°: agudo.', 'igual a 90°: reto.', 'entre 90° e 180°: obtuso.', 'igual a 180°: raso.'][g[1]] };
+        },
+        4: () => {
+          const t = R(0, 2), m = R(20, 45), c = R(0, 99);
+          if (t == 0) return { q: `Escreva em metros, com vírgula: <b>${m} m e ${c} cm</b>.`, a: +(m + c / 100).toFixed(2), tol: 0.001, exp: `${m},${String(c).padStart(2, '0')} m.` };
+          if (t == 1) { const v = m + c / 100; return { q: `A trena mostrou <b>${F(v)} m</b>. Que número vai para a ficha da OBAFOG?`, a: c ? m + 1 : m, exp: c ? `Passou do ${m}: inteiro seguinte, ${m + 1} m.` : `Não passou do ${m}: ${m} m.` }; }
+          return { q: `Quantos centímetros têm <b>${F(m + c / 100)} m</b>?`, a: 100 * m + c, exp: `${m} m = ${100 * m} cm; + ${c} = ${100 * m + c} cm.` };
+        },
+        5: () => {
+          const t = R(0, 1), b = R(25, 40), v = [b + R(-2, 2), b + R(-2, 2), b + R(-2, 2)];
+          if (t == 0) { const s = v[0] + v[1] + v[2]; return { q: `Três lançamentos: <b>${v.join(' m, ')} m</b>. Qual a média? (em m)`, a: +(s / 3).toFixed(2), tol: 0.06, exp: `${v.join(' + ')} = ${s}; ${s} ÷ 3 = ${F(s / 3)} m.` }; }
+          const meta = R(28, 40), a1 = meta + R(-3, 3), a2 = meta + R(-3, 3); return { q: `Uma equipe quer média <b>${meta} m</b> em três lançamentos. Já fez <b>${a1} m</b> e <b>${a2} m</b>. Quanto precisa no terceiro? (em m)`, a: 3 * meta - a1 - a2, exp: `${meta} × 3 = ${3 * meta}; ${3 * meta} − ${a1} − ${a2} = ${3 * meta - a1 - a2} m.` };
+        },
+        6: () => {
+          const t = R(0, 1);
+          if (t == 0) { const v = [R(250, 450) / 10, R(250, 450) / 10, R(250, 450) / 10], mx = Math.max(...v); return { q: `Três lançamentos: <b>${v.map(x => F(x, 1)).join(' m, ')} m</b>. Que número do maior vai para a ficha?`, a: Math.ceil(mx), exp: `O maior é ${F(mx, 1)} m; inteiro seguinte: ${Math.ceil(mx)} m.` }; }
+          const tu = R(2, 5), eq = R(4, 8), l = R(2, 3); return { q: `<b>${tu} turmas</b> com <b>${eq} equipes</b> cada; cada equipe lança <b>${l} vezes</b>. Quantos lançamentos?`, a: tu * eq * l, exp: `${tu} × ${eq} = ${tu * eq} equipes; × ${l} = ${tu * eq * l}.` };
+        },
+      },
+    },
     fog1: {
       T: ['A história dos foguetes', 'Montar o foguete de canudo', 'Medir com passos e fita', 'Qual foi mais longe?', 'Melhorar o foguete', 'O dia do lançamento'],
       G: {
