@@ -497,3 +497,66 @@ W.areamul = function (el, p) {
     $('xn').innerHTML = `Separamos ${A.v} em ${pa.join(' + ')}${pb.length > 1 ? ` e ${B.v} em ${pb.join(' + ')}` : ''}. Cada pedaço do retângulo é uma conta fácil:<br>${prods.join('<br>')}<br>Somando os pedaços: <b>${fmt(A.v * B.v)}</b>.`; }
   setTimeout(go);
 };
+
+// ---------------------------------------------------------------- I08 sequências, padrões e igualdades
+// Monte um padrão que se repete e descubra quem está numa posição. p:{unid:[emoji...]}
+W.padrao = function (el, p) {
+  const EM = ['🔴', '🔵', '🟡', '🟢', '⭐', '🔺', '🟪', '❤️']; let u = (p.unid || ['🔴', '🔵', '🔵']).slice();
+  H(el, `<div class="nota" style="margin-top:0">Toque nas figuras para montar o pedaço que se repete (até 4).</div><div class="w-row" id="pe"></div><div class="w-row"><button class="alt" id="pl">Limpar</button></div><div class="big" id="pu"></div><div id="ps" style="font-size:26px;text-align:center;line-height:1.5;word-break:break-all"></div><div id="pc"></div><div class="nota" id="pn"></div>`);
+  $('pe').innerHTML = EM.map(e => `<button class="alt" data-e="${e}" style="font-size:24px">${e}</button>`).join('');
+  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (u.length < 4) u.push(b.dataset.e); go(); });
+  $('pl').onclick = () => { u = []; go(); };
+  const P = CT($('pc'), 'Posição', 1, 100, p.pos || 20, 1, () => go());
+  function go() { if (!P) return; $('pu').innerHTML = 'Pedaço que se repete: ' + (u.join(' ') || '—');
+    if (!u.length) { $('ps').innerHTML = ''; $('pn').innerHTML = 'Escolha pelo menos uma figura.'; return; }
+    $('ps').innerHTML = [...Array(16)].map((_, i) => u[i % u.length]).join(' ') + ' …';
+    const n = P.v, k = u.length, r = n % k; $('pn').innerHTML = `O pedaço tem <b>${k}</b> ${k == 1 ? 'figura' : 'figuras'}. Na posição <b>${n}</b>: ${n} ÷ ${k} = ${Math.floor(n / k)} e resto <b>${r}</b>. ` + (r ? `Resto ${r}: é a ${r}ª figura do pedaço, <span style="font-size:22px">${u[r - 1]}</span>.` : `Resto 0: é a última figura do pedaço, <span style="font-size:22px">${u[k - 1]}</span>.`); }
+  setTimeout(go);
+};
+// Sequência por uma regra (+ ou − um número). p:{ini, passo}
+W.seq = function (el, p) {
+  H(el, '<div id="sc"></div><div class="fig" id="sf"></div><div class="big" id="st"></div><div class="nota" id="sn"></div>');
+  const I = CT($('sc'), 'Começa em', 0, 200, p.ini ?? 3, 1, go), S = CT($('sc'), 'Regra', -20, 20, p.passo || 3, 1, go, v => (v >= 0 ? '+ ' : '− ') + Math.abs(v));
+  function go() { if (!I || !S) return; const a = I.v, d = S.v || 1, v = [...Array(8)].map((_, i) => a + i * d), ok = v.every(x => x >= 0);
+    const vv = ok ? v : v.filter(x => x >= 0);
+    $('sf').innerHTML = SVG(vv.length * 66 + 10, 80, vv.map((x, i) => `<rect x="${8 + i * 66}" y="34" width="52" height="36" rx="8" fill="#EEF3FF" stroke="${NV}" stroke-width="2"/>` + T(34 + i * 66, 59, fmt(x), { fs: 18, w: 700 }) + (i < vv.length - 1 ? `<path d="M${40 + i * 66} 32 Q${67 + i * 66} 6 ${94 + i * 66} 32" fill="none" stroke="${OR}" stroke-width="2"/>` + T(67 + i * 66, 16, (d > 0 ? '+' : '−') + Math.abs(d), { fs: 13, c: OR, w: 700 }) : '')).join(''));
+    $('st').innerHTML = d > 0 ? 'Sequência <span class="r">crescente</span>' : 'Sequência <span class="r">decrescente</span>';
+    $('sn').innerHTML = `Regra: começa em ${a} e, a cada passo, ${d > 0 ? 'soma' : 'tira'} ${Math.abs(d)}.` + (ok ? ` O 10º número seria ${fmt(a + 9 * d)}.` : ' A sequência parou porque chegaria abaixo de zero.') + (a % Math.abs(d) == 0 && d > 0 ? ` São <b>múltiplos de ${d}</b>!` : ''); }
+  setTimeout(go);
+};
+// Quadro de números colorido pelo resto da divisão por k. p:{k, ate}
+W.restos = function (el, p) {
+  let ver = -1;
+  H(el, '<div id="rc"></div><div class="w-row" id="rb"></div><div class="fig" id="rf"></div><div class="nota" id="rn"></div>');
+  const K = CT($('rc'), 'Dividir por', 2, 10, p.k || 3, 1, () => { ver = -1; go(); });
+  function go() { if (!K) return; const k = K.v, ate = p.ate || 60, cs = [OR, BL, GR, PK, PU, TL, YE, RD, '#64748B', '#0F766E'];
+    $('rb').innerHTML = [...Array(k)].map((_, r) => `<button class="${ver == r ? 'or' : 'alt'}" data-r="${r}" style="border-color:${cs[r]}">resto ${r}</button>`).join('') + `<button class="alt" data-r="-1">todos</button>`;
+    el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { ver = +b.dataset.r; go(); });
+    let g = ''; for (let v = 1; v <= ate; v++) { const i = v - 1, x = (i % 10) * 44 + 4, y = Math.floor(i / 10) * 40 + 4, r = v % k, on = ver < 0 || ver == r;
+      g += `<rect x="${x}" y="${y}" width="40" height="36" rx="6" fill="${on ? cs[r] : '#F1F5F9'}"/>` + T(x + 20, y + 24, v, { fs: 15, w: 700, c: on ? '#fff' : '#94A3B8' }); }
+    $('rf').innerHTML = SVG(446, Math.ceil(ate / 10) * 40 + 8, g);
+    $('rn').innerHTML = ver < 0 ? `Cada cor é um resto da divisão por ${k}. Os de <b>resto 0</b> são os <b>múltiplos de ${k}</b>: ${k}, ${2 * k}, ${3 * k}… Toque num resto para ver só ele.` : `Resto ${ver}: ${[...Array(6)].map((_, i) => ver + (ver ? i : i + 1) * k).join(', ')}… De ${k} em ${k}: depois de um número com resto ${ver}, o próximo vem ${k} à frente.`; }
+  setTimeout(go);
+};
+// Balança: mexer nos dois pratos igualmente mantém o equilíbrio. p:{a,b} (b = soma igual escrita de outro jeito)
+W.balanca = function (el, p) {
+  let E = p.e || [8, 5], D = p.d || [10, 3], opE = [], opD = [];
+  H(el, '<div class="fig" id="bf"></div><div class="w-row" id="bb"></div><div class="w-row"><button class="alt" id="bx">Recomeçar</button></div><div class="nota" id="bn"></div>');
+  const val = (base, ops) => ops.reduce((v, [o, n]) => o == '+' ? v + n : o == '−' ? v - n : o == '×' ? v * n : v / n, base[0] + base[1]);
+  const txt = (base, ops) => ops.reduce((s, [o, n]) => (o == '×' || o == '÷' ? `(${s})` : s) + ` ${o} ${n}`, `${base[0]} + ${base[1]}`);
+  function go(msgx) { const ve = val(E, opE), vd = val(D, opD), inc = Math.max(-1, Math.min(1, (ve - vd) / 5)), dd = inc * 18;
+    let g = `<path d="M210 230 L240 230 L225 60Z" fill="${NV}"/><line x1="65" y1="${60 + dd}" x2="385" y2="${60 - dd}" stroke="${NV}" stroke-width="6"/>`;
+    [[65, 60 + dd, txt(E, opE), ve], [385, 60 - dd, txt(D, opD), vd]].forEach(([x, y, t, v]) => { g += `<line x1="${x}" y1="${y}" x2="${x - 55}" y2="${y + 70}" stroke="#94A3B8" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x + 55}" y2="${y + 70}" stroke="#94A3B8" stroke-width="2"/><path d="M${x - 64} ${y + 70} Q${x} ${y + 100} ${x + 64} ${y + 70}Z" fill="${OR}"/>` + T(x, y + 120, t, { fs: t.length > 16 ? 13 : 17, w: 700 }) + T(x, y + 142, '= ' + fmt(v), { fs: 15, c: OR, w: 700 }); });
+    $('bf').innerHTML = SVG(450, 250, g);
+    $('bn').innerHTML = (msgx ? msgx + ' ' : '') + (Math.abs(ve - vd) < 1e-9 ? '<span class="w-ok">Equilibrada:</span> os dois lados valem o mesmo. É uma <b>igualdade</b>.' : '<span class="w-bad">Desequilibrou!</span> Os lados agora são diferentes.'); }
+  const ops = [['+', 2, 'Somar 2 nos dois'], ['−', 3, 'Tirar 3 dos dois'], ['×', 2, 'Dobrar os dois'], ['÷', 2, 'Metade dos dois']];
+  $('bb').innerHTML = ops.map(([o, n, t], i) => `<button class="or" data-i="${i}">${t}</button>`).join('') + '<button class="alt" data-s="1">Somar 2 só na esquerda</button>';
+  el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const [o, n] = ops[+b.dataset.i]; opE.push([o, n]); opD.push([o, n]); go(`Fizemos “${o} ${n}” nos <b>dois</b> pratos.`); });
+  el.querySelector('[data-s]').onclick = () => { opE.push(['+', 2]); go('Somamos 2 <b>só</b> no prato da esquerda.'); };
+  $('bx').onclick = () => { opE = []; opD = []; go(); }; go();
+};
+W.gen.seqfalta = () => { const d = pick([2, 3, 4, 5, 10, -2, -5, -10]), a = d > 0 ? rnd(0, 30) : rnd(60, 120), v = [...Array(6)].map((_, i) => a + i * d), f = rnd(1, 4), r = v[f];
+  const op = shuffle([...new Set([r, r + 1, r - 1, r + d])]); return { q: `Qual número falta? <b>${v.map((x, i) => i == f ? '__' : x).join(', ')}</b>`, o: op.map(String), a: op.indexOf(r), e: `A regra é ${d > 0 ? 'somar' : 'tirar'} ${Math.abs(d)}: ${v[f - 1]} ${d > 0 ? '+' : '−'} ${Math.abs(d)} = ${r}.` }; };
+W.gen.escondido = () => { const t = pick(['+', '−', '×', '÷']); let a, b, c; if (t == '+') { a = rnd(5, 60); b = rnd(5, 60); c = a + b; } else if (t == '−') { c = rnd(20, 99); b = rnd(3, c - 3); a = c - b; c = a; a = b + a; } else if (t == '×') { a = rnd(2, 10); b = rnd(2, 10); c = a * b; } else { b = rnd(2, 10); c = rnd(2, 10); a = b * c; }
+  let q, r; if (t == '+') { q = `? + ${b} = ${c}`; r = a; } else if (t == '−') { q = `${a} − ? = ${c}`; r = a - c; } else if (t == '×') { q = `${a} × ? = ${c}`; r = b; } else { q = `? ÷ ${b} = ${c}`; r = a; }
+  const op = shuffle([...new Set([r, r + 1, Math.max(0, r - 2), r + 10])]); return { q: `Qual é o número escondido? <b>${q}</b>`, o: op.map(String), a: op.indexOf(r), e: `${q.replace('?', r)} ✓ (desfaça a conta com a operação inversa).` }; };
