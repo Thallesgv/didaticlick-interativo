@@ -787,3 +787,163 @@ W.gen.retas = () => { const t = rnd(0, 2), a = rnd(0, 170) * Math.PI / 180; cons
   else { const b = a + (rnd(25, 65) * Math.PI / 180) * pick([1, -1]); g = L(150, 90, a, BL) + L(150, 90, b, OR); }
   const o = ['paralelas', 'perpendiculares', 'concorrentes (se cruzam, sem canto reto)'];
   return { q: 'As duas linhas são:', fig: SVG(300, 180, g, 300), o, a: t, e: ['Paralelas: nunca se encontram, mantêm a mesma distância.', 'Perpendiculares: se cruzam formando um canto reto (o quadradinho).', 'Se cruzam, mas sem formar canto reto.'][t] }; };
+
+// ---------------------------------------------------------------- I13 sólidos geométricos
+function MIX(c, f) { let r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16);
+  [r, g, b] = [r, g, b].map(v => f >= 0 ? Math.round(v + (255 - v) * f) : Math.round(v * (1 + f))); return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''); }
+function _prisma(n, r, h, a0) { a0 = a0 === undefined ? Math.PI / 2 : a0; const P = [...Array(n)].map((_, k) => [r * Math.cos(a0 + 2 * Math.PI * k / n), r * Math.sin(a0 + 2 * Math.PI * k / n)]);
+  const V = P.map(([x, y]) => [x, y, -h / 2]).concat(P.map(([x, y]) => [x, y, h / 2]));
+  const F = [[...Array(n).keys()], [...Array(n).keys()].map(k => k + n)].concat([...Array(n).keys()].map(k => [k, (k + 1) % n, n + (k + 1) % n, n + k])); return [V, F]; }
+function _piram(n, r, h, a0) { a0 = a0 === undefined ? Math.PI / 2 : a0; const V = [...Array(n)].map((_, k) => [r * Math.cos(a0 + 2 * Math.PI * k / n), r * Math.sin(a0 + 2 * Math.PI * k / n), -h / 2]).concat([[0, 0, h / 2]]);
+  return [V, [[...Array(n).keys()]].concat([...Array(n).keys()].map(k => [k, (k + 1) % n, n]))]; }
+const POLI = { cubo: () => _prisma(4, Math.SQRT2, 2, Math.PI / 4), bloco: () => { const [V, F] = _prisma(4, 1, 1.4, Math.PI / 4); return [V.map(([x, y, z]) => [x * 2.1, y * 1.3, z]), F]; },
+  prisma3: () => _prisma(3, 1.1, 2.2), prisma5: () => _prisma(5, 1.15, 1.8), prisma6: () => _prisma(6, 1.1, 2.0),
+  piramide3: () => _piram(3, 1.3, 1.9), piramide4: () => _piram(4, 1.45, 1.9, Math.PI / 4), piramide5: () => _piram(5, 1.3, 1.9), piramide6: () => _piram(6, 1.3, 1.9) };
+const FVA = { cubo: [6, 8, 12], bloco: [6, 8, 12], prisma3: [5, 6, 9], prisma5: [7, 10, 15], prisma6: [8, 12, 18], piramide3: [4, 4, 6], piramide4: [5, 5, 8], piramide5: [6, 6, 10], piramide6: [7, 7, 12] };
+const NOMESOL = { cubo: 'cubo', bloco: 'bloco retangular', prisma3: 'prisma de base triangular', prisma5: 'prisma de base pentagonal', prisma6: 'prisma de base hexagonal',
+  piramide3: 'pirâmide de base triangular', piramide4: 'pirâmide de base quadrada', piramide5: 'pirâmide de base pentagonal', piramide6: 'pirâmide de base hexagonal', cilindro: 'cilindro', cone: 'cone', esfera: 'esfera' };
+const AZS = { prisma3: 45, piramide3: 45, prisma5: -10, piramide5: -10, prisma6: -20, piramide6: -20, piramide4: -25 };
+const PAL6 = [BL, OR, GR, PK, PU, TL, YE, RD];
+// desenho em perspectiva; o: {az, el, marca: 'v'|'a'|'f', cor, w}
+function SOLSVG(s, o) {
+  o = o || {}; const cor = o.cor || BL, w = o.w || 300;
+  if (s == 'cilindro' || s == 'cone' || s == 'esfera') return REDONDO(s, cor, w);
+  const [V, F] = POLI[s](); const az = (o.az === undefined ? (AZS[s] === undefined ? -32 : AZS[s]) : o.az) * Math.PI / 180, el = (o.el === undefined ? 24 : o.el) * Math.PI / 180;
+  const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+  const P = V.map(([x, y, z]) => { const x1 = x * ca - y * sa, y1 = x * sa + y * ca; return [x1, y1 * ce - z * se, y1 * se + z * ce]; });
+  const m = [0, 1, 2].map(k => P.reduce((a, p) => a + p[k], 0) / P.length);
+  const nrm = f => { let n = [0, 0, 0]; f.forEach((i, j) => { const a = P[i], b = P[f[(j + 1) % f.length]]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); });
+    const c = [0, 1, 2].map(k => f.reduce((a, i) => a + P[i][k], 0) / f.length); if ((c[0] - m[0]) * n[0] + (c[1] - m[1]) * n[1] + (c[2] - m[2]) * n[2] < 0) n = n.map(v => -v); const L = Math.hypot(...n) || 1; return n.map(v => v / L); };
+  const S = 40, X = p => 100 + (p[0] - m[0]) * S, Y = p => 80 - (p[2] - m[2]) * S;
+  const front = F.map(f => nrm(f)[1] < 0); const ar = {};
+  F.forEach((f, fi) => f.forEach((i, j) => { const e = [i, f[(j + 1) % f.length]].sort((a, b) => a - b).join(','); (ar[e] = ar[e] || []).push(fi); }));
+  let g = '';
+  for (const e in ar) if (!ar[e].some(k => front[k])) { const [a, b] = e.split(',').map(i => P[+i]); g += `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="${o.marca == 'a' ? OR : '#8A97B8'}" stroke-width="${o.marca == 'a' ? 3 : 1.5}" stroke-dasharray="5 4"/>`; }
+  F.forEach((f, fi) => { if (o.marca == 'f' && !front[fi]) { g += `<polygon points="${f.map(i => X(P[i]) + ',' + Y(P[i])).join(' ')}" fill="${MIX(PAL6[fi % 8], .5)}" fill-opacity=".35" stroke="none"/>`; } });
+  F.forEach((f, fi) => { if (!front[fi]) return; const n = nrm(f), luz = -.35 * n[1] + .55 * n[2] - .3 * n[0];
+    const fill = o.marca == 'f' ? MIX(PAL6[fi % 8], .45) : MIX(cor, luz > 0 ? .55 + .35 * luz : .5 + .4 * luz);
+    g += `<polygon points="${f.map(i => X(P[i]) + ',' + Y(P[i])).join(' ')}" fill="${fill}" fill-opacity="${o.marca == 'f' ? .8 : .92}" stroke="${NV}" stroke-width="2" stroke-linejoin="round"/>`; });
+  if (o.marca == 'a') for (const e in ar) if (ar[e].some(k => front[k])) { const [a, b] = e.split(',').map(i => P[+i]); g += `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="${OR}" stroke-width="4" stroke-linecap="round"/>`; }
+  if (o.marca == 'v') P.forEach((p, i) => { const vis = F.some((f, fi) => front[fi] && f.includes(i)); g += `<circle cx="${X(p)}" cy="${Y(p)}" r="6" fill="${vis ? OR : '#fff'}" stroke="${OR}" stroke-width="2.5"/>`; });
+  const xs = P.map(X), ys = P.map(Y), x0 = Math.min(...xs) - 10, y0 = Math.min(...ys) - 10, W_ = Math.max(...xs) - x0 + 10, H_ = Math.max(...ys) - y0 + 10;
+  return `<svg viewBox="${x0} ${y0} ${W_} ${H_}" width="${w}" style="max-width:100%">${g}</svg>`;
+}
+function REDONDO(s, cor, w) {
+  const c1 = MIX(cor, .55), c2 = MIX(cor, .25), c3 = MIX(cor, .75), id = uid('gr');
+  const d = `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".45" stop-color="${c3}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="${id}r" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c3}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>`;
+  let g, vb;
+  if (s == 'cilindro') { g = `<path d="M50 30 V130 A50 14 0 0 0 150 130 V30" fill="url(#${id})" stroke="${NV}" stroke-width="2"/><path d="M50 130 A50 14 0 0 1 150 130" fill="none" stroke="#8A97B8" stroke-width="1.5" stroke-dasharray="5 4"/><ellipse cx="100" cy="30" rx="50" ry="14" fill="${c1}" stroke="${NV}" stroke-width="2"/>`; vb = '40 8 120 146'; }
+  else if (s == 'cone') { g = `<path d="M100 18 L50 130 A50 14 0 0 0 150 130 Z" fill="url(#${id})" stroke="${NV}" stroke-width="2" stroke-linejoin="round"/><path d="M50 130 A50 14 0 0 1 150 130" fill="none" stroke="#8A97B8" stroke-width="1.5" stroke-dasharray="5 4"/>`; vb = '40 10 120 144'; }
+  else { g = `<circle cx="100" cy="80" r="56" fill="url(#${id}r)" stroke="${NV}" stroke-width="2"/><path d="M44 80 A56 15 0 0 0 156 80" fill="none" stroke="${NV}" stroke-width="1.2" opacity=".5"/><path d="M44 80 A56 15 0 0 1 156 80" fill="none" stroke="#8A97B8" stroke-width="1.2" stroke-dasharray="5 4"/>`; vb = '38 18 124 124'; }
+  return `<svg viewBox="${vb}" width="${Math.min(w, 220)}" style="max-width:100%">${d}${g}</svg>`;
+}
+// planificações (mesmas coordenadas de figs2.NETS) e como dobrar: [pai, ponto A, ponto B da dobra, ângulo]
+const NETF = {
+  cubo: { f: [[[0, 0], [1, 0], [1, 1], [0, 1]], [[0, -1], [1, -1], [1, 0], [0, 0]], [[0, 1], [1, 1], [1, 2], [0, 2]], [[0, 2], [1, 2], [1, 3], [0, 3]], [[-1, 0], [0, 0], [0, 1], [-1, 1]], [[1, 0], [2, 0], [2, 1], [1, 1]]],
+    t: [null, [0, [0, 0], [1, 0], 90], [0, [0, 1], [1, 1], 90], [2, [0, 2], [1, 2], 90], [0, [0, 0], [0, 1], 90], [0, [1, 0], [1, 1], 90]] },
+  bloco: { f: [[[0, 0], [2, 0], [2, 1.4], [0, 1.4]], [[0, -1], [2, -1], [2, 0], [0, 0]], [[0, 1.4], [2, 1.4], [2, 2.4], [0, 2.4]], [[0, 2.4], [2, 2.4], [2, 3.8], [0, 3.8]], [[-1, 0], [0, 0], [0, 1.4], [-1, 1.4]], [[2, 0], [3, 0], [3, 1.4], [2, 1.4]]],
+    t: [null, [0, [0, 0], [2, 0], 90], [0, [0, 1.4], [2, 1.4], 90], [2, [0, 2.4], [2, 2.4], 90], [0, [0, 0], [0, 1.4], 90], [0, [2, 0], [2, 1.4], 90]] },
+  piramide4: { f: [[[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 0], [1, 0], [.5, -.866]], [[1, 0], [1, 1], [1.866, .5]], [[1, 1], [0, 1], [.5, 1.866]], [[0, 1], [0, 0], [-.866, .5]]],
+    t: [null, [0, [0, 0], [1, 0], 125.26], [0, [1, 0], [1, 1], 125.26], [0, [1, 1], [0, 1], 125.26], [0, [0, 1], [0, 0], 125.26]] },
+  piramide3: { f: [[[0, 0], [1, 0], [.5, .866]], [[0, 0], [1, 0], [.5, -.866]], [[1, 0], [.5, .866], [1.5, .866]], [[.5, .866], [0, 0], [-.5, .866]]],
+    t: [null, [0, [0, 0], [1, 0], 109.47], [0, [1, 0], [.5, .866], 109.47], [0, [.5, .866], [0, 0], 109.47]] },
+  prisma3: { f: [[[0, 0], [1, 0], [1, 1.6], [0, 1.6]], [[1, 0], [2, 0], [2, 1.6], [1, 1.6]], [[2, 0], [3, 0], [3, 1.6], [2, 1.6]], [[0, 1.6], [1, 1.6], [.5, 2.466]], [[0, 0], [1, 0], [.5, -.866]]],
+    t: [null, [0, [1, 0], [1, 1.6], 120], [1, [2, 0], [2, 1.6], 120], [0, [0, 1.6], [1, 1.6], 90], [0, [0, 0], [1, 0], 90]] },
+  cubo_b: { f: [[[0, 0], [1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [2, 1], [1, 1]], [[2, 0], [3, 0], [3, 1], [2, 1]], [[3, 0], [4, 0], [4, 1], [3, 1]], [[1, 1], [2, 1], [2, 2], [1, 2]], [[2, -1], [3, -1], [3, 0], [2, 0]]],
+    t: [[1, [1, 0], [1, 1], 90], null, [1, [2, 0], [2, 1], 90], [2, [3, 0], [3, 1], 90], [1, [1, 1], [2, 1], 90], [2, [2, 0], [3, 0], 90]] },
+  cubo_x1: { f: [[[0, 0], [1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [2, 1], [1, 1]], [[2, 0], [3, 0], [3, 1], [2, 1]], [[3, 0], [4, 0], [4, 1], [3, 1]], [[4, 0], [5, 0], [5, 1], [4, 1]], [[1, 1], [2, 1], [2, 2], [1, 2]]],
+    t: [null, [0, [1, 0], [1, 1], 90], [1, [2, 0], [2, 1], 90], [2, [3, 0], [3, 1], 90], [3, [4, 0], [4, 1], 90], [1, [1, 1], [2, 1], 90]] },
+  cubo_x2: { f: [[[0, 0], [1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [2, 1], [1, 1]], [[0, 1], [1, 1], [1, 2], [0, 2]], [[1, 1], [2, 1], [2, 2], [1, 2]], [[2, 0], [3, 0], [3, 1], [2, 1]], [[3, 0], [4, 0], [4, 1], [3, 1]]],
+    t: [[1, [1, 0], [1, 1], 90], null, [0, [0, 1], [1, 1], 90], [1, [1, 1], [2, 1], 90], [1, [2, 0], [2, 1], 90], [4, [3, 0], [3, 1], 90]] },
+};
+// rotação de p (3D) em torno do eixo que passa por A e B (no plano da folha), ângulo em graus, para o lado de "cima"
+function _rotH(p, A, B, ang, cen) {
+  let ax = [B[0] - A[0], B[1] - A[1], 0]; const L = Math.hypot(ax[0], ax[1]); ax = [ax[0] / L, ax[1] / L, 0];
+  if (ax[0] * (cen[1] - A[1]) - ax[1] * (cen[0] - A[0]) < 0) ax = ax.map(v => -v);
+  const th = ang * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), v = [p[0] - A[0], p[1] - A[1], p[2]];
+  const d = ax[0] * v[0] + ax[1] * v[1], cr = [ax[1] * v[2], -ax[0] * v[2], ax[0] * v[1] - ax[1] * v[0]];
+  return [A[0] + v[0] * c + cr[0] * s + ax[0] * d * (1 - c), A[1] + v[1] * c + cr[1] * s + ax[1] * d * (1 - c), v[2] * c + cr[2] * s];
+}
+function DOBRA(s, k) { // pontos 3D de cada face com a dobra k (0 a 1)
+  const N = NETF[s]; const pos = (fi, p) => { const t = N.t[fi]; if (!t) return p; const f = N.f[fi], cen = [f.reduce((a, q) => a + q[0], 0) / f.length, f.reduce((a, q) => a + q[1], 0) / f.length]; return pos(t[0], _rotH(p, t[1], t[2], t[3] * k, cen)); };
+  return N.f.map((f, fi) => f.map(q => pos(fi, [q[0], q[1], 0])));
+}
+function NETSVG(s, o) {
+  o = o || {}; const w = o.w || 260;
+  if (s == 'cilindro') return `<svg viewBox="-6 -27 144 158" width="${w * .6}" style="max-width:100%"><rect x="0" y="22" width="132" height="60" fill="${MIX(BL, .6)}" stroke="${NV}" stroke-width="2"/><circle cx="66" cy="0" r="21" fill="${MIX(BL, .35)}" stroke="${NV}" stroke-width="2"/><circle cx="66" cy="104" r="21" fill="${MIX(BL, .35)}" stroke="${NV}" stroke-width="2"/></svg>`;
+  if (s == 'cone') { const R = 80, a = 2 * Math.PI * .35, x = R * Math.sin(a / 2), y = R * Math.cos(a / 2); return `<svg viewBox="${-x - 4} -6 ${2 * x + 8} ${R + 68}" width="${w * .6}" style="max-width:100%"><path d="M0 0 L${-x} ${y} A${R} ${R} 0 0 0 ${x} ${y} Z" fill="${MIX(BL, .6)}" stroke="${NV}" stroke-width="2"/><circle cx="0" cy="${R + 28}" r="28" fill="${MIX(BL, .35)}" stroke="${NV}" stroke-width="2"/></svg>`; }
+  const F = NETF[s].f, xs = F.flat().map(p => p[0]), ys = F.flat().map(p => p[1]), mx = Math.min(...xs), My = Math.max(...ys), S = 40;
+  const g = F.map((f, k) => `<polygon points="${f.map(([x, y]) => ((x - mx) * S) + ',' + ((My - y) * S)).join(' ')}" fill="${o.cores ? MIX(PAL6[k], .5) : MIX(BL, k ? .65 : .4)}" stroke="${NV}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+  const Wd = (Math.max(...xs) - mx) * S, Hd = (My - Math.min(...ys)) * S;
+  return `<svg viewBox="-4 -4 ${Wd + 8} ${Hd + 8}" width="${Math.min(w, Wd * 1.3)}" style="max-width:100%">${g}</svg>`;
+}
+// Girar o sólido e contar faces, vértices e arestas. p: {s, lista?: [..]}
+W.solido = function (el, p) {
+  let s = p.s || 'cubo', az = AZS[s] === undefined ? -32 : AZS[s], elv = 24, marca = '';
+  const lista = p.lista || [s];
+  H(el, `${lista.length > 1 ? '<div class="chips" id="sl" style="justify-content:center"></div>' : ''}<div class="fig" id="sf" style="touch-action:none;cursor:grab"></div>
+  <div class="row"><button class="alt" id="sa">⟲ Girar</button><button class="alt" id="sb">⟳ Girar</button><button class="alt" id="su">⤒ De cima</button><button class="alt" id="sd">⤓ De lado</button></div>
+  <div class="row" id="sm"></div><div id="sx" class="info" style="margin-top:8px"></div>`);
+  const pol = () => !!POLI[s];
+  function draw() {
+    $('sf').innerHTML = SOLSVG(s, { az, el: elv, marca, w: 300 });
+    if (lista.length > 1) { $('sl').innerHTML = lista.map(x => `<button data-s="${x}" class="${x == s ? 'on' : ''}">${NOMESOL[x]}</button>`).join(''); $('sl').querySelectorAll('button').forEach(b => b.onclick = () => { s = b.dataset.s; az = AZS[s] === undefined ? -32 : AZS[s]; marca = ''; draw(); }); }
+    $('sm').innerHTML = pol() ? [['f', 'Faces'], ['v', 'Vértices'], ['a', 'Arestas']].map(([k, t]) => `<button class="${marca == k ? 'or' : 'alt'}" data-k="${k}">${t}</button>`).join('') : '';
+    $('sm').querySelectorAll('button').forEach(b => b.onclick = () => { marca = marca == b.dataset.k ? '' : b.dataset.k; draw(); });
+    const n = FVA[s]; let t = `<b>${NOMESOL[s][0].toUpperCase() + NOMESOL[s].slice(1)}</b>. `;
+    if (!pol()) t += s == 'esfera' ? 'Só tem superfície arredondada: rola para todos os lados.' : (s == 'cilindro' ? 'Duas bases planas (círculos) e uma superfície arredondada: rola deitado.' : 'Uma base plana (círculo), uma ponta e uma superfície arredondada: rola em roda.');
+    else if (marca == 'f') t += `Tem <b>${n[0]} faces</b> (as de trás aparecem clarinhas).`;
+    else if (marca == 'v') t += `Tem <b>${n[1]} vértices</b> (as bolinhas brancas ficam atrás).`;
+    else if (marca == 'a') t += `Tem <b>${n[2]} arestas</b> (as tracejadas ficam atrás).`;
+    else t += 'Toque em Faces, Vértices ou Arestas para contar.';
+    $('sx').innerHTML = t;
+  }
+  $('sa').onclick = () => { az -= 20; draw(); }; $('sb').onclick = () => { az += 20; draw(); };
+  $('su').onclick = () => { elv = Math.min(80, elv + 20); draw(); }; $('sd').onclick = () => { elv = Math.max(4, elv - 20); draw(); };
+  let drag = null; const f = $('sf');
+  f.onpointerdown = e => { drag = [e.clientX, e.clientY, az, elv]; f.setPointerCapture(e.pointerId); };
+  f.onpointermove = e => { if (!drag) return; az = drag[2] + (e.clientX - drag[0]) * .6; elv = Math.max(-10, Math.min(85, drag[3] + (e.clientY - drag[1]) * .4)); draw(); };
+  f.onpointerup = () => drag = null;
+  draw();
+};
+// Dobrar a planificação até virar o sólido. p: {s, lista?}
+W.dobrar = function (el, p) {
+  let s = p.s || 'cubo', k = 0, az = -30, elv = 35, anim = null;
+  const lista = p.lista || [s];
+  H(el, `${lista.length > 1 ? '<div class="chips" id="dl" style="justify-content:center"></div>' : ''}<div class="fig" id="df" style="touch-action:none;cursor:grab"></div>
+  <div class="ctl" style="justify-content:center"><b>Aberta</b><input type="range" id="dk" min="0" max="100" value="0" style="width:55%"><b>Fechada</b></div>
+  <div class="row"><button class="or" id="dp">▶ Dobrar</button><button class="alt" id="da">⟲ Girar</button><button class="alt" id="db">⟳ Girar</button></div><div id="dx" class="info" style="margin-top:8px"></div>`);
+  function draw() {
+    const Fs = DOBRA(s, k), all = Fs.flat(), m = [0, 1, 2].map(i => all.reduce((a, q) => a + q[i], 0) / all.length);
+    const a = az * Math.PI / 180, e = elv * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e);
+    const R = q => { const x = q[0] - m[0], y = q[1] - m[1], z = q[2] - m[2], x1 = x * ca - y * sa, y1 = x * sa + y * ca; return [x1, y1 * ce - z * se, y1 * se + z * ce]; };
+    const F0 = NETF[s].f.flat(), ext = Math.max(Math.max(...F0.map(q => q[0])) - Math.min(...F0.map(q => q[0])), Math.max(...F0.map(q => q[1])) - Math.min(...F0.map(q => q[1])));
+    const S = 270 / ext * (1 + .5 * k), faces = Fs.map((f, i) => ({ i, P: f.map(R) })).map(o => ({ ...o, d: o.P.reduce((a, q) => a + q[1], 0) / o.P.length })).sort((a, b) => b.d - a.d);
+    const g = faces.map(o => `<polygon points="${o.P.map(q => (q[0] * S) + ',' + (-q[2] * S)).join(' ')}" fill="${MIX(PAL6[o.i], .45)}" fill-opacity=".88" stroke="${NV}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+    $('df').innerHTML = `<svg viewBox="-170 -150 340 300" width="340" style="max-width:100%">${g}</svg>`;
+    if (lista.length > 1) { $('dl').innerHTML = lista.map(x => `<button data-s="${x}" class="${x == s ? 'on' : ''}">${x.startsWith('cubo_') ? 'outra de 6 quadrados' : NOMESOL[x]}</button>`).join(''); $('dl').querySelectorAll('button').forEach(b => b.onclick = () => { s = b.dataset.s; k = 0; $('dk').value = 0; stop(); draw(); }); }
+    const fecha = !['cubo_x1', 'cubo_x2'].includes(s);
+    $('dx').innerHTML = k < .02 ? 'Esta é a <b>planificação</b>: o sólido aberto e esticado na mesa. Arraste a barra ou toque em Dobrar.' : (k > .98 ? (fecha ? `Fechou! Virou: <b>${NOMESOL[s == 'cubo_b' ? 'cubo' : s]}</b>. Cada cor é uma face.` : 'Não fechou: duas faces ficaram uma em cima da outra e sobrou um buraco. Nem toda figura de 6 quadrados vira cubo!') : 'Dobrando nas linhas...');
+  }
+  function stop() { if (anim) { clearInterval(anim); anim = null; $('dp').textContent = '▶ Dobrar'; } }
+  $('dk').oninput = () => { k = $('dk').value / 100; stop(); draw(); };
+  $('dp').onclick = () => { if (anim) { stop(); return; } const dir = k > .98 ? -1 : 1; $('dp').textContent = '⏸ Parar'; anim = setInterval(() => { k = Math.max(0, Math.min(1, k + dir * .025)); $('dk').value = Math.round(k * 100); draw(); if (k <= 0 || k >= 1) { stop(); $('dp').textContent = k >= 1 ? '◀ Abrir' : '▶ Dobrar'; } }, 40); };
+  $('da').onclick = () => { az -= 25; draw(); }; $('db').onclick = () => { az += 25; draw(); };
+  let drag = null; const f = $('df');
+  f.onpointerdown = e => { drag = [e.clientX, e.clientY, az, elv]; f.setPointerCapture(e.pointerId); };
+  f.onpointermove = e => { if (!drag) return; az = drag[2] + (e.clientX - drag[0]) * .6; elv = Math.max(5, Math.min(89, drag[3] + (e.clientY - drag[1]) * .4)); draw(); };
+  f.onpointerup = () => drag = null;
+  draw();
+};
+const OBJSOL = [['🎲', 'dado', 'cubo'], ['🧊', 'cubo de gelo', 'cubo'], ['📦', 'caixa de sapato', 'bloco'], ['🧱', 'tijolo', 'bloco'], ['📱', 'celular', 'bloco'], ['🥫', 'lata de milho', 'cilindro'], ['🔋', 'pilha', 'cilindro'], ['🪵', 'tora de madeira', 'cilindro'],
+  ['🍦', 'casquinha de sorvete', 'cone'], ['🥳', 'chapéu de festa', 'cone'], ['⚽', 'bola', 'esfera'], ['🍊', 'laranja', 'esfera'], ['🌍', 'globo', 'esfera'], ['⛺', 'barraca', 'prisma3'], ['🔺', 'pirâmide do Egito', 'piramide4'], ['🧻', 'rolo de papel-toalha', 'cilindro']];
+W.gen.objsol = () => { const [e, n, s] = pick(OBJSOL); const nomes = ['cubo', 'bloco', 'cilindro', 'cone', 'esfera', 'piramide4', 'prisma3'];
+  const o = shuffle([s, ...shuffle(nomes.filter(x => x != s)).slice(0, 3)]);
+  return { q: `<span style="font-size:52px">${e}</span><br>Com que sólido se parece ${['a', 'o'][/^(dado|cubo|tijolo|celular|globo|chapéu)/.test(n) ? 1 : 0]} <b>${n}</b>?`, o: o.map(x => NOMESOL[x]), a: o.indexOf(s), e: `${n[0].toUpperCase() + n.slice(1)} lembra ${['esfera', 'pirâmide'].some(w => NOMESOL[s].startsWith(w)) ? 'uma' : 'um'} ${NOMESOL[s]}.` }; };
+W.gen.rola = () => { const [e, n, s] = pick(OBJSOL); const r = s == 'esfera' ? 0 : (s == 'cilindro' || s == 'cone' ? 1 : 2);
+  return { q: `<span style="font-size:52px">${e}</span><br>${n[0].toUpperCase() + n.slice(1)}:`, o: ['rola para todo lado', 'rola de um jeito só', 'não rola'], a: r, e: ['Lembra uma esfera: toda arredondada, rola para todo lado.', 'Tem parte arredondada e parte plana: deitado rola, em pé fica parado.', 'Só tem faces planas: escorrega, mas não rola.'][r] }; };
+W.gen.fva = () => { const s = pick(Object.keys(FVA)), k = rnd(0, 2), r = FVA[s][k]; const o = shuffle([...new Set([r, r + 1, r - 1, r + 2, r - 2].filter(x => x > 2))].slice(0, 4));
+  return { q: `Quantas <b>${['faces', 'vértices', 'arestas'][k]}</b> tem ${s.startsWith('piramide') ? 'esta' : 'este'} ${NOMESOL[s]}?`, fig: SOLSVG(s, { w: 220, marca: ['f', 'v', 'a'][k] }), o: o.map(String), a: o.indexOf(r), e: `${NOMESOL[s][0].toUpperCase() + NOMESOL[s].slice(1)}: ${FVA[s][0]} faces, ${FVA[s][1]} vértices e ${FVA[s][2]} arestas.` }; };
+W.gen.planif = () => { const s = pick(['cubo', 'cubo_b', 'bloco', 'piramide4', 'piramide3', 'prisma3', 'cilindro', 'cone']); const real = s == 'cubo_b' ? 'cubo' : s;
+  const o = shuffle([real, ...shuffle(['cubo', 'bloco', 'piramide4', 'piramide3', 'prisma3', 'cilindro', 'cone'].filter(x => x != real)).slice(0, 3)]);
+  return { q: 'Esta planificação monta qual sólido?', fig: NETSVG(s, { w: 240 }), o: o.map(x => NOMESOL[x]), a: o.indexOf(real), e: { cubo: '6 quadrados: cubo.', bloco: '6 retângulos, iguais de 2 em 2: bloco retangular.', piramide4: 'Um quadrado e 4 triângulos: pirâmide de base quadrada.', piramide3: '4 triângulos: pirâmide de base triangular.', prisma3: '2 triângulos e 3 retângulos: prisma de base triangular.', cilindro: '2 círculos e um retângulo que enrola: cilindro.', cone: 'Um círculo e um pedaço de círculo que enrola: cone.' }[real] }; };
