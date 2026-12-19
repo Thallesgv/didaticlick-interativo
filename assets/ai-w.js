@@ -1326,3 +1326,53 @@ W.experimento = function (el, p) { const tp = p.tipo || 'moeda'; let cont = {}, 
   $('ef').innerHTML = fig(); $('eq').textContent = 'Toque em Jogar e veja o que sai.'; graf();
   $('e1').onclick = () => jogar(1); $('e10').onclick = () => jogar(10); $('ez').onclick = () => { cont = {}; tot = 0; graf(); };
 };
+// ---------------------------------------------------------------- I20 tabelas e gráficos
+function _passo(mx) { for (const p of [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000]) if (mx / p <= 6) return p; return 1000; }
+// Colunas simples ou agrupadas. o: {cor, vals2, cor2, leg, emo}
+function COLS(vals, nomes, o) { o = o || {}; const n = vals.length, v2 = o.vals2, mx = o.max || Math.max(1, ...vals, ...(v2 || [])), p = _passo(mx), top = Math.ceil(mx / p) * p, cor = o.cor || BL, cor2 = o.cor2 || OR;
+  const W = Math.max(300, n * (v2 ? 80 : 78)), Hh = 170, x0 = 34, y0 = 22, gw = (W - x0 - 6) / n, Y = v => y0 + Hh - v / top * Hh; let g = '';
+  for (let k = 0; k <= top; k += p) g += `<line x1="${x0}" y1="${Y(k)}" x2="${W}" y2="${Y(k)}" stroke="#E3E8F2"/>` + T(x0 - 5, Y(k) + 4, k, { fs: 11, c: '#6B7280', a: 'end', w: 500 });
+  vals.forEach((v, i) => { const bw = gw * (v2 ? .34 : .56), cx = x0 + gw * i + gw / 2;
+    [[v, cor]].concat(v2 ? [[v2[i], cor2]] : []).forEach(([vv, cc], j) => { const bx = v2 ? (j == 0 ? cx - bw - 1 : cx + 1) : cx - bw / 2;
+      if (vv) g += `<path d="M${bx} ${Y(0)} V${Y(vv) + 4} Q${bx} ${Y(vv)} ${bx + 4} ${Y(vv)} H${bx + bw - 4} Q${bx + bw} ${Y(vv)} ${bx + bw} ${Y(vv) + 4} V${Y(0)}Z" fill="${cc}"><title>${nomes[i]}: ${vv}</title></path>`;
+      if (o.valores !== false) g += T(bx + bw / 2, Y(vv) - 5, vv, { fs: 13, w: 700 }); });
+    g += T(cx, Y(0) + 18, (o.emo ? o.emo[i] + ' ' : '') + nomes[i], { fs: 12, w: 600 }); });
+  g += `<line x1="${x0}" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="${NV}" stroke-width="1.5"/>`; let Ht = y0 + Hh + 28;
+  if (o.leg) { o.leg.forEach((l, j) => g += `<rect x="${x0 + 8 + j * 130}" y="${Ht}" width="14" height="14" rx="3" fill="${[cor, cor2][j]}"/>` + T(x0 + 28 + j * 130, Ht + 12, l, { fs: 13, a: 'start', w: 600 })); Ht += 22; }
+  return `<svg viewBox="-4 0 ${W + 8} ${Ht}" width="${W + 8}" style="max-width:100%">${g}</svg>`; }
+function LINHA(vals, nomes, o) { o = o || {}; const n = vals.length, mx = Math.max(...vals), mn = Math.min(0, ...vals), p = _passo(mx - mn), top = Math.ceil(mx / p) * p, bot = Math.floor(mn / p) * p;
+  const W = Math.max(300, n * 50), Hh = 160, x0 = 34, y0 = 24, gw = (W - x0 - 34) / (n - 1), Y = v => y0 + Hh - (v - bot) / (top - bot) * Hh, X = i => x0 + 8 + gw * i; let g = '';
+  for (let k = bot; k <= top; k += p) g += `<line x1="${x0}" y1="${Y(k)}" x2="${W}" y2="${Y(k)}" stroke="#E3E8F2"/>` + T(x0 - 5, Y(k) + 4, k, { fs: 11, c: '#6B7280', a: 'end', w: 500 });
+  g += `<polyline points="${vals.map((v, i) => X(i) + ',' + Y(v)).join(' ')}" fill="none" stroke="${o.cor || BL}" stroke-width="3" stroke-linejoin="round"/>`;
+  vals.forEach((v, i) => g += `<circle cx="${X(i)}" cy="${Y(v)}" r="5.5" fill="${o.cor || BL}" stroke="#fff" stroke-width="2"/>` + T(X(i), Y(v) - 10, fmt(v) + (o.u || ''), { fs: 12, w: 700 }) + T(X(i), y0 + Hh + 18, nomes[i], { fs: 12, w: 600 }));
+  g += `<line x1="${x0}" y1="${y0 + Hh}" x2="${W}" y2="${y0 + Hh}" stroke="${NV}" stroke-width="1.5"/>`;
+  return `<svg viewBox="-4 0 ${W + 8} ${y0 + Hh + 28}" width="${W + 8}" style="max-width:100%">${g}</svg>`; }
+const TEMAS = [['Fruta preferida', ['maçã', 'banana', 'uva', 'manga'], ['🍎', '🍌', '🍇', '🥭']], ['Animal de estimação', ['cachorro', 'gato', 'peixe', 'pássaro'], ['🐶', '🐱', '🐟', '🐦']], ['Esporte preferido', ['futebol', 'vôlei', 'natação', 'dança'], ['⚽', '🏐', '🏊', '💃']], ['Como vem para a escola', ['a pé', 'ônibus', 'carro', 'bicicleta'], ['🚶', '🚌', '🚗', '🚲']], ['Cor preferida', ['azul', 'verde', 'rosa', 'amarelo'], ['🔵', '🟢', '🩷', '🟡']]];
+function dadosGraf() { const [tit, nomes, emo] = pick(TEMAS); let v; do { v = nomes.map(() => rnd(2, 12)); } while (new Set(v).size < v.length); return { tit, nomes, emo, v }; }
+W.gen.lergraf = () => { const { tit, nomes, emo, v } = dadosGraf(), k = rnd(0, 3), fig = `<div style="width:100%"><div style="font-weight:700;text-align:center">${tit}</div>${COLS(v, nomes, { emo })}</div>`;
+  const imax = v.indexOf(Math.max(...v)), imin = v.indexOf(Math.min(...v));
+  if (k < 2) { const i = k ? imin : imax; return { q: `Qual teve a <b>${k ? 'menor' : 'maior'} frequência</b> (${k ? 'menos' : 'mais'} votos)?`, fig, o: nomes, a: i, e: `${nomes[i]}, com ${v[i]} votos.` }; }
+  if (k == 2) { const s = v.reduce((a, b) => a + b, 0), o = shuffle([...new Set([s, s + 1, s - 2, Math.max(...v) * 4])]).slice(0, 4); return { q: 'Quantas pessoas votaram ao todo?', fig, o: o.map(String), a: o.indexOf(s), e: `${v.join(' + ')} = ${s}.` }; }
+  const d = v[imax] - v[imin], o = shuffle([...new Set([d, d + 1, d - 1, v[imax]])]).filter(x => x > 0).slice(0, 4); if (!o.includes(d)) o[0] = d;
+  return { q: `Quantos votos <b>${nomes[imax]}</b> teve a mais que <b>${nomes[imin]}</b>?`, fig, o: o.map(String), a: o.indexOf(d), e: `${v[imax]} − ${v[imin]} = ${d}.` }; };
+W.gen.dupla = () => { const [tit, nomes] = pick(TEMAS.slice(1)), A = nomes.slice(0, 3).map(() => rnd(1, 9)), B = nomes.slice(0, 3).map(() => rnd(1, 9)), i = rnd(0, 2), k = rnd(0, 1);
+  const fig = `<table class="tbl" style="margin:auto;font-size:16px;border-collapse:collapse">${'<tr><td></td>' + nomes.slice(0, 3).map(n => `<td style="background:${NV};color:#fff;padding:4px 8px">${n}</td>`).join('') + '</tr>'}<tr><td style="font-weight:700;padding:4px 8px">meninos</td>${A.map(x => `<td style="text-align:center;border:1px solid #C9D3E8">${x}</td>`).join('')}</tr><tr><td style="font-weight:700;padding:4px 8px">meninas</td>${B.map(x => `<td style="text-align:center;border:1px solid #C9D3E8">${x}</td>`).join('')}</tr></table>`;
+  const r = k ? A[i] + B[i] : B[i], o = shuffle([...new Set([r, r + 1, Math.max(1, r - 1), A[i]])]).slice(0, 4); if (!o.includes(r)) o[0] = r;
+  return { q: `${tit}. ${k ? `Quantas crianças escolheram <b>${nomes[i]}</b>?` : `Quantas <b>meninas</b> escolheram <b>${nomes[i]}</b>?`}`, fig, o: o.map(String), a: o.indexOf(r), e: k ? `${A[i]} meninos + ${B[i]} meninas = ${r}.` : `Linha das meninas, coluna ${nomes[i]}: ${r}.` }; };
+W.gen.linha = () => { const tipo = rnd(0, 1); let v, nm, u, tit;
+  if (tipo) { nm = ['sem 1', 'sem 2', 'sem 3', 'sem 4', 'sem 5']; let h = rnd(1, 3); v = nm.map(() => (h += rnd(1, 4))); u = ' cm'; tit = 'Altura do feijãozinho'; }
+  else { nm = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun']; v = nm.map(() => rnd(18, 34)); u = '°'; tit = 'Temperatura máxima (°C)'; }
+  const i = rnd(0, v.length - 2), j = rnd(i + 1, v.length - 1), d = v[j] - v[i], fig = `<div style="width:100%"><div style="font-weight:700;text-align:center">${tit}</div>${LINHA(v, nm, { u })}</div>`;
+  if (tipo) { const o = shuffle([...new Set([d, d + 1, Math.max(1, d - 1), v[j]])]).slice(0, 4); if (!o.includes(d)) o[0] = d; return { q: `Quantos cm a planta cresceu de ${nm[i]} até ${nm[j]}?`, fig, o: o.map(x => x + ' cm'), a: o.indexOf(d), e: `${v[j]} − ${v[i]} = ${d} cm.` }; }
+  const r = d > 0 ? 0 : d < 0 ? 1 : 2; return { q: `De ${nm[i]} para ${nm[j]}, a temperatura máxima…`, fig, o: ['subiu', 'desceu', 'ficou igual'], a: r, e: `Foi de ${v[i]}° para ${v[j]}°.` }; };
+// Montar o gráfico de colunas a partir da tabela. Conta acerto quando todas as colunas batem.
+W.montagraf = function (el, p) { let D, h, ac = 0, tt = 0, feito;
+  H(el, '<div class="placar" id="gp">Acertos: 0 de 0</div><div class="dq" id="gq"></div><div id="gt"></div><div class="fig" id="gf"></div><div id="gc"></div><div class="row"><button class="or" id="gok">OK</button><button class="alt" id="gn">Outra pesquisa</button></div><div id="gm"></div>');
+  function draw() { $('gf').innerHTML = COLS(h.map(x => x), D.nomes, { emo: D.emo, cor: OR, max: 14 });
+    $('gc').innerHTML = D.nomes.map((nm, i) => `<div class="row" style="justify-content:center;align-items:center;gap:8px;margin:3px 0"><b style="min-width:130px;text-align:right">${D.emo[i]} ${nm}</b><button class="alt" data-i="${i}" data-s="-1">−</button><button class="alt" data-i="${i}" data-s="1">+</button></div>`).join('');
+    $('gc').querySelectorAll('button').forEach(b => b.onclick = () => { if (feito) return; const i = +b.dataset.i; h[i] = Math.max(0, Math.min(14, h[i] + +b.dataset.s)); draw(); }); }
+  function novo() { D = dadosGraf(); h = D.v.map(() => 0); feito = false; $('gq').innerHTML = `Pesquisa: <b>${D.tit}</b>. Levante cada coluna até o número da tabela.`;
+    $('gt').innerHTML = `<table style="margin:6px auto;border-collapse:collapse;font-size:16px"><tr>${D.nomes.map((n, i) => `<td style="background:${NV};color:#fff;padding:4px 8px">${D.emo[i]} ${n}</td>`).join('')}</tr><tr>${D.v.map(x => `<td style="text-align:center;border:1px solid #C9D3E8;font-weight:700">${x}</td>`).join('')}</tr></table>`; msg('gm', ''); draw(); }
+  $('gok').onclick = () => { if (feito) return; feito = true; tt++; const ok = h.every((x, i) => x == D.v[i]); if (ok) ac++; $('gp').textContent = `Acertos: ${ac} de ${tt}`;
+    msg('gm', ok ? 'Certo! O gráfico mostra a tabela.' : 'Confira: ' + D.nomes.filter((_, i) => h[i] != D.v[i]).join(', ') + ' não bate com a tabela.', ok ? 'ok' : 'bad'); };
+  $('gn').onclick = novo; novo(); };
