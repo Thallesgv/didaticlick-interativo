@@ -639,7 +639,7 @@ W.grade100 = function (el, p) {
     g += `<rect x="4" y="4" width="300" height="300" fill="none" stroke="${NV}" stroke-width="3"/>`;
     $('gf').innerHTML = SVG(308, 308, g, 300);
     $('gt').innerHTML = `${FR(k, 100, OR)} = <span class="r">${dec(k / 100, 2)}</span> = <span class="r">${k}%</span>`;
-    $('gn').innerHTML = `O inteiro foi dividido em 100 partes: cada uma é <b>um centésimo</b> (0,01 ou 1%). Pintamos ${k}: ${Math.floor(k / 10)} décimo(s) (colunas de 10) e ${k % 10} centésimo(s).` + (k == 50 ? ' É a <b>metade</b>!' : k == 25 ? ' É <b>um quarto</b>!' : k == 75 ? ' São <b>três quartos</b>!' : k == 100 ? ' É o <b>inteiro</b>!' : k == 10 ? ' É <b>um décimo</b>!' : ''); }
+    $('gn').innerHTML = `O inteiro foi dividido em 100 partes: cada uma é <b>um centésimo</b> (0,01 ou 1%). Pintamos ${k}: ${Math.floor(k / 10)} décimo(s) (fileiras de 10) e ${k % 10} centésimo(s).` + (k == 50 ? ' É a <b>metade</b>!' : k == 25 ? ' É <b>um quarto</b>!' : k == 75 ? ' São <b>três quartos</b>!' : k == 100 ? ' É o <b>inteiro</b>!' : k == 10 ? ' É <b>um décimo</b>!' : ''); }
   setTimeout(go);
 };
 // Reta com zoom: entre dois inteiros, os décimos; entre dois décimos, os centésimos. p:{v}
@@ -698,3 +698,41 @@ W.decop = function (el, p) {
         $('on').innerHTML = `Pensamos em centésimos: ${dec(a)} = ${Math.round(a * 100)} centésimos. ${Math.round(a * 100)} ÷ ${b} = ${exato ? Math.round(r * 100) : '≈ ' + Math.round(r * 100)} centésimos = <b>${exato ? dec(Math.round(r * 100) / 100) : dec(r, 2)}</b>.` + (exato ? '' : ' (A divisão não termina nos centésimos: o valor é aproximado.)'); } } }
   go();
 };
+
+// ---------------------------------------------------------------- I11 dinheiro e proporcionalidade
+const CEDV = { 200: ['#8A7F73', 'lobo-guará'], 100: ['#3F9E9A', 'garoupa'], 50: ['#B9833F', 'onça'], 20: ['#E6A23C', 'mico-leão'], 10: ['#D2553F', 'arara'], 5: ['#9B6BB8', 'garça'], 2: ['#4A7BC8', 'tartaruga'] };
+const MOEV = [100, 50, 25, 10, 5];
+const reais = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+const DIN = c => c >= 200 ? `<span style="display:inline-block;background:${CEDV[c / 100][0]};color:#fff;border-radius:6px;padding:6px 10px;font-weight:700;font-size:16px;min-width:70px;text-align:center">R$ ${c / 100}<br><small style="font-weight:500">${CEDV[c / 100][1]}</small></span>`
+  : `<span style="display:inline-flex;align-items:center;justify-content:center;width:${c == 100 ? 50 : 40 + c / 10}px;height:${c == 100 ? 50 : 40 + c / 10}px;border-radius:50%;background:${c >= 50 ? '#B8BEC7' : c >= 10 ? '#D9B23A' : '#C97B4A'};${c == 100 ? 'box-shadow:inset 0 0 0 9px #B8BEC7;background:#D9B23A;' : ''}font-weight:700;font-size:13px;color:${NV}">${c == 100 ? 'R$ 1' : c + '¢'}</span>`;
+// Carteira: toque nas cédulas e moedas para formar um valor; OK confere. p:{alvo (centavos)}
+W.carteira = function (el, p) {
+  let alvo = p.alvo || 3750, tem = [];
+  H(el, `<div class="big" id="ka"></div><div class="w-row" id="kb"></div><div class="nota" style="margin-top:0" id="kc"></div><div class="row" style="margin-top:8px"><button class="or" id="kok">OK</button><button class="alt" id="kz">Esvaziar</button><button class="alt" id="knv">Outro valor</button></div><div id="km"></div>`);
+  $('kb').innerHTML = [...Object.keys(CEDV).map(Number).sort((a, b) => b - a).map(v => v * 100), ...MOEV].map(c => `<button class="alt" data-c="${c}" style="padding:4px;border:none;background:none">${DIN(c)}</button>`).join('');
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { tem.push(+b.dataset.c); draw(); });
+  function draw() { const s = tem.reduce((a, b) => a + b, 0); $('ka').innerHTML = `Forme <span class="r">${reais(alvo)}</span>`;
+    $('kc').innerHTML = (tem.length ? tem.map(DIN).join(' ') : 'Toque nas cédulas e moedas.') + `<div style="margin-top:6px;font-weight:700">Na mão: ${reais(s)}</div>`; }
+  $('kok').onclick = () => { const s = tem.reduce((a, b) => a + b, 0); msg('km', s == alvo ? `Certo! ${tem.length} peças formam ${reais(alvo)}.` : s > alvo ? `Passou: ${reais(s)} é mais que ${reais(alvo)}. Tire alguma coisa.` : `Ainda falta ${reais(alvo - s)}.`, s == alvo ? 'ok' : 'bad'); };
+  $('kz').onclick = () => { tem = []; msg('km', ''); draw(); };
+  $('knv').onclick = () => { alvo = rnd(2, 300) * 5 * (Math.random() < .5 ? 10 : 1); if (alvo > 40000) alvo = 4000; tem = []; msg('km', ''); draw(); };
+  draw();
+};
+// Troco "contando para cima": do preço até o valor pago. p:{preco, pago} em centavos
+W.troco = function (el, p) {
+  H(el, `<div class="ask" style="justify-content:center">Preço R$ <input class="n" id="tp" inputmode="decimal" style="width:100px"> Pago R$ <input class="n" id="tg" inputmode="decimal" style="width:100px"></div><div id="tf" style="margin:10px 0"></div><div class="big" id="tt"></div><div class="nota" id="tn"></div>`);
+  $('tp').value = dec(p.preco / 100, 2); $('tg').value = dec(p.pago / 100, 2); $('tp').onchange = go; $('tg').onchange = go;
+  function go() { const pr = Math.round(num($('tp').value) * 100), pg = Math.round(num($('tg').value) * 100);
+    if (isNaN(pr) || isNaN(pg) || pr <= 0 || pg < pr) { $('tn').innerHTML = 'O valor pago precisa ser maior ou igual ao preço.'; $('tf').innerHTML = ''; $('tt').innerHTML = ''; return; }
+    let cur = pr; const passos = []; const peças = [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 25, 10, 5];
+    while (cur < pg) { // completa até o próximo "redondo" ou até o pago
+      let c = peças.find(v => cur + v <= pg && (cur + v) % v == 0) || peças.find(v => cur + v <= pg) || pg - cur; passos.push([c, cur + c]); cur += c; }
+    $('tf').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center">${reais(pr)} ${passos.map(([c, v]) => `<span style="color:${OR};font-weight:700">+</span> ${[20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 25, 10, 5].includes(c) ? DIN(c) : reais(c)} <span style="font-size:13px;color:#64748B">→ ${reais(v)}</span>`).join(' ')}</div>`;
+    $('tt').innerHTML = `Troco: <span class="r">${reais(pg - pr)}</span>`;
+    $('tn').innerHTML = `Contamos <b>para cima</b>, do preço até o valor pago, como faz quem está no caixa. Somando o que foi dado: ${passos.map(x => reais(x[0])).join(' + ')} = <b>${reais(pg - pr)}</b>. Conferindo: ${reais(pg)} − ${reais(pr)} = ${reais(pg - pr)}.`; }
+  go();
+};
+W.gen.troco = () => { const pr = rnd(3, 199) * 25 + (Math.random() < .5 ? 0 : 0), pg = [500, 1000, 2000, 5000, 10000, 20000].find(v => v > pr) || 20000; const r = pg - pr;
+  const op = shuffle([...new Set([r, r + 100, Math.abs(r - 50) || 25, r + 1000])]); return { q: `Comprei algo de <b>${reais(pr)}</b> e paguei com <b>${reais(pg)}</b>. Qual é o troco?`, o: op.map(reais), a: op.indexOf(r), e: `${reais(pg)} − ${reais(pr)} = ${reais(r)}.` }; };
+W.gen.trocamoedas = () => { const c = pick([[100, 50, 2], [100, 25, 4], [100, 10, 10], [50, 25, 2], [50, 10, 5], [200, 100, 2], [500, 100, 5], [1000, 500, 2], [1000, 200, 5], [2000, 1000, 2], [5000, 1000, 5], [10000, 5000, 2], [10000, 2000, 5], [20000, 10000, 2]]);
+  const op = shuffle([...new Set([c[2], c[2] + 1, c[2] * 2, Math.max(1, c[2] - 1)])]); return { q: `Quantas peças de <b>${reais(c[1])}</b> valem o mesmo que <b>${reais(c[0])}</b>?`, o: op.map(String), a: op.indexOf(c[2]), e: `${c[2]} × ${reais(c[1])} = ${reais(c[0])}.` }; };
