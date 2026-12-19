@@ -737,3 +737,53 @@ W.gen.troco = () => { const pr = rnd(3, 199) * 25 + (Math.random() < .5 ? 0 : 0)
   const op = shuffle([...new Set([r, r + 100, Math.abs(r - 50) || 25, r + 1000])]); return { q: `Comprei algo de <b>${reais(pr)}</b> e paguei com <b>${reais(pg)}</b>. Qual é o troco?`, o: op.map(reais), a: op.indexOf(r), e: `${reais(pg)} − ${reais(pr)} = ${reais(r)}.` }; };
 W.gen.trocamoedas = () => { const c = pick([[100, 50, 2], [100, 25, 4], [100, 10, 10], [50, 25, 2], [50, 10, 5], [200, 100, 2], [500, 100, 5], [1000, 500, 2], [1000, 200, 5], [2000, 1000, 2], [5000, 1000, 5], [10000, 5000, 2], [10000, 2000, 5], [20000, 10000, 2]]);
   const op = shuffle([...new Set([c[2], c[2] + 1, c[2] * 2, Math.max(1, c[2] - 1)])]); return { q: `Quantas peças de <b>${reais(c[1])}</b> valem o mesmo que <b>${reais(c[0])}</b>?`, o: op.map(String), a: op.indexOf(c[2]), e: `${c[2]} × ${reais(c[1])} = ${reais(c[0])}.` }; };
+
+// ---------------------------------------------------------------- I12 localização
+// Robô na malha: andar para a frente e girar; leve o robô até a estrela e toque em OK. p:{n, ini:[x,y,dir], alvo:[x,y]}
+W.robo = function (el, p) {
+  const n = p.n || 6, D = [[0, -1], [1, 0], [0, 1], [-1, 0]], NOMED = ['para cima', 'para a direita', 'para baixo', 'para a esquerda'], SETA = ['⬆️', '➡️', '⬇️', '⬅️'];
+  let x, y, d, alvo, cmds, trilha;
+  H(el, `<div class="fig" id="rf"></div><div class="w-row"><button class="or" data-c="F" style="font-size:20px">Andar 1 ⬆</button><button class="alt" data-c="E">Girar ↺ esquerda</button><button class="alt" data-c="D">Girar ↻ direita</button></div><div class="nota" id="rn"></div><div class="row" style="margin-top:8px"><button class="or" id="rok">OK</button><button class="alt" id="rz">Recomeçar</button><button class="alt" id="rnv">Outra estrela</button></div><div id="rm"></div>`);
+  function ini(novo) { [x, y, d] = p.ini || [0, n - 1, 0]; if (novo || !alvo) { do alvo = novo || !p.alvo ? [rnd(0, n - 1), rnd(0, n - 1)] : p.alvo; while (alvo[0] == x && alvo[1] == y); } cmds = []; trilha = [[x, y]]; msg('rm', ''); draw(); }
+  function draw() { const s = 52; let g = '';
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) g += `<rect x="${4 + i * s}" y="${4 + j * s}" width="${s}" height="${s}" fill="#fff" stroke="#C9D3E6"/>`;
+    g += `<polyline points="${trilha.map(([a, b]) => `${4 + a * s + s / 2},${4 + b * s + s / 2}`).join(' ')}" fill="none" stroke="${OR}" stroke-width="4" stroke-linejoin="round"/>`;
+    g += `<text x="${4 + alvo[0] * s + s / 2}" y="${4 + alvo[1] * s + s / 2 + 12}" font-size="32" text-anchor="middle">⭐</text>`;
+    g += `<g transform="translate(${4 + x * s + s / 2} ${4 + y * s + s / 2}) rotate(${d * 90})"><circle r="19" fill="${BL}"/><path d="M0 -17 L9 2 L-9 2Z" fill="#fff"/></g>`;
+    $('rf').innerHTML = SVG(n * s + 8, n * s + 8, g, 380);
+    $('rn').innerHTML = `O robô está virado <b>${NOMED[d]}</b>. Comandos: ${cmds.length ? cmds.join(', ') : '—'}`; }
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = b.dataset.c;
+    if (c == 'F') { const nx = x + D[d][0], ny = y + D[d][1]; if (nx < 0 || ny < 0 || nx >= n || ny >= n) { msg('rm', 'Opa! Ali é a borda. Gire o robô.', 'info'); return; } x = nx; y = ny; trilha.push([x, y]); cmds.push('andar'); }
+    else { d = (d + (c == 'D' ? 1 : 3)) % 4; cmds.push(c == 'D' ? 'girar à direita' : 'girar à esquerda'); } msg('rm', ''); draw(); });
+  $('rok').onclick = () => msg('rm', x == alvo[0] && y == alvo[1] ? `Chegou! Foram ${cmds.filter(c => c == 'andar').length} passos e ${cmds.filter(c => c != 'andar').length} giros.` : 'O robô ainda não está na estrela.', x == alvo[0] && y == alvo[1] ? 'ok' : 'bad');
+  $('rz').onclick = () => ini(); $('rnv').onclick = () => ini(true); ini();
+};
+// Achar a célula (A1, B3…) ou o ponto (x, y): toque e OK. p:{modo:'celula'|'xy', n}
+W.achar = function (el, p) {
+  const n = p.n || 6, modo = p.modo || 'xy', L = 'ABCDEFGHIJ'; let alvo, sel = null, ac = 0, tt = 0;
+  H(el, `<div class="placar" id="ap">Acertos: 0 de 0</div><div class="big" id="aq"></div><div class="fig" id="af"></div><div class="row" style="margin-top:8px"><button class="or" id="aok">OK</button><button class="alt" id="anv">Outro</button></div><div id="am"></div>`);
+  const nome = ([a, b]) => modo == 'xy' ? `(${a}, ${b})` : L[a] + (b + 1);
+  function novo() { alvo = modo == 'xy' ? [rnd(0, n), rnd(0, n)] : [rnd(0, n - 1), rnd(0, n - 1)]; sel = null; $('aq').innerHTML = modo == 'xy' ? `Toque no ponto <span class="r">${nome(alvo)}</span>` : `Toque na célula <span class="r">${nome(alvo)}</span>`; $('aok').disabled = false; msg('am', ''); draw(); }
+  function draw() { const s = 50; let g = '';
+    if (modo == 'xy') { const x0 = 34, y0 = 12 + n * s, X = a => x0 + a * s, Y = b => y0 - b * s;
+      for (let i = 0; i <= n; i++) g += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(n)}" stroke="#C9D3E6"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(n)}" y2="${Y(i)}" stroke="#C9D3E6"/>` + T(X(i), Y(0) + 22, i, { fs: 15 }) + (i ? T(X(0) - 14, Y(i) + 5, i, { fs: 15 }) : '');
+      g += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(n) + 12}" y2="${Y(0)}" stroke="${NV}" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(n) - 12}" stroke="${NV}" stroke-width="3"/>`;
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const on = sel && sel[0] == i && sel[1] == j; g += `<circle cx="${X(i)}" cy="${Y(j)}" r="${on ? 11 : 15}" fill="${on ? OR : 'transparent'}" data-p="${i},${j}" style="cursor:pointer"/>`; }
+      $('af').innerHTML = SVG(X(n) + 26, Y(0) + 32, g, 400); }
+    else { const x0 = 30, y0 = 30;
+      for (let i = 0; i < n; i++) g += T(x0 + i * s + s / 2, 20, L[i], { fs: 16, c: BL }) + T(16, y0 + i * s + s / 2 + 6, i + 1, { fs: 16, c: OR });
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const on = sel && sel[0] == i && sel[1] == j; g += `<rect x="${x0 + i * s}" y="${y0 + j * s}" width="${s}" height="${s}" fill="${on ? '#FFF1E4' : '#fff'}" stroke="#9AA8C7" data-p="${i},${j}" style="cursor:pointer"/>`; }
+      $('af').innerHTML = SVG(x0 + n * s + 6, y0 + n * s + 6, g, 400); }
+    el.querySelectorAll('[data-p]').forEach(c => c.onclick = () => { if ($('aok').disabled) return; sel = c.dataset.p.split(',').map(Number); draw(); }); }
+  $('aok').onclick = () => { if (!sel) { msg('am', 'Toque num ' + (modo == 'xy' ? 'ponto' : 'quadradinho') + ' e depois em OK.', 'info'); return; } $('aok').disabled = true; tt++; const ok = sel[0] == alvo[0] && sel[1] == alvo[1]; if (ok) ac++; $('ap').textContent = `Acertos: ${ac} de ${tt}`;
+    msg('am', ok ? 'Certo!' : `Você tocou em ${nome(sel)}. ` + (modo == 'xy' ? `Em ${nome(alvo)}: ande ${alvo[0]} para a direita e ${alvo[1]} para cima.` : `A letra diz a coluna e o número diz a linha.`), ok ? 'ok' : 'bad'); };
+  $('anv').onclick = novo; novo();
+};
+W.gen.lado = () => { const B = shuffle(['🐶', '🐱', '🐰', '🐸', '🐵', '🐼', '🦊']).slice(0, 5), i = rnd(1, 3), dir = rnd(0, 1); const r = dir ? B[i + 1] : B[i - 1];
+  return { q: `Na fileira <span style="font-size:26px">${B.join(' ')}</span>, quem está logo à <b>${dir ? 'direita' : 'esquerda'}</b> do <span style="font-size:26px">${B[i]}</span>? (Olhando a fileira como ela está na tela.)`, o: B.filter((_, k) => k != i).map(x => `<span style="font-size:24px">${x}</span>`), a: B.filter((_, k) => k != i).indexOf(r), e: `Olhando a tela, à ${dir ? 'direita' : 'esquerda'} do ${B[i]} está o ${r}.` }; };
+W.gen.retas = () => { const t = rnd(0, 2), a = rnd(0, 170) * Math.PI / 180; const L = (cx, cy, ang, c) => `<line x1="${cx - 110 * Math.cos(ang)}" y1="${cy - 110 * Math.sin(ang)}" x2="${cx + 110 * Math.cos(ang)}" y2="${cy + 110 * Math.sin(ang)}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
+  let g; if (t == 0) { const dx = 40 * Math.sin(a), dy = -40 * Math.cos(a); g = L(150 - dx, 90 - dy, a, BL) + L(150 + dx, 90 + dy, a, OR); }
+  else if (t == 1) g = L(150, 90, a, BL) + L(150, 90, a + Math.PI / 2, OR) + `<rect x="150" y="90" width="16" height="16" fill="none" stroke="${NV}" stroke-width="2" transform="rotate(${a * 180 / Math.PI} 150 90)"/>`;
+  else { const b = a + (rnd(25, 65) * Math.PI / 180) * pick([1, -1]); g = L(150, 90, a, BL) + L(150, 90, b, OR); }
+  const o = ['paralelas', 'perpendiculares', 'concorrentes (se cruzam, sem canto reto)'];
+  return { q: 'As duas linhas são:', fig: SVG(300, 180, g, 300), o, a: t, e: ['Paralelas: nunca se encontram, mantêm a mesma distância.', 'Perpendiculares: se cruzam formando um canto reto (o quadradinho).', 'Se cruzam, mas sem formar canto reto.'][t] }; };
