@@ -4,6 +4,49 @@ const MNO_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('pt-BR', { maximumFractionDigits: d });
   const LIV = {
+    st2: {
+      T: ['O edital da ponte', 'Por que o triângulo', 'Tração e compressão', 'Treliças e pontes reais', 'Desenho e lista de corte', 'Construir com gabarito', 'O teste de carga', 'Refazer e apresentar'],
+      G: {
+        1: () => {
+          if (R(0, 1)) { const m = R(15, 30) * 10, e = R(25, 55), c = +(e * m / 1000).toFixed(1); return { q: `Uma ponte de <b>${m} g</b> aguentou <b>${F(c, 1)} kg</b>. Qual é a eficiência? (uma casa)`, a: +(c / (m / 1000)).toFixed(1), tol: 0.1, exp: `${m} g = ${F(m / 1000, 3)} kg; ${F(c, 1)} ÷ ${F(m / 1000, 3)} ≈ ${F(c / (m / 1000), 1)}.` }; }
+          const r = R(6, 15), p = +(r * (1 + P([-0.3, -0.15, -0.05, 0.05, 0.2, 0.4, 0.6]))).toFixed(1), d = Math.abs(p - r) / r, f = d <= 0.1 ? 1.5 : d <= 0.25 ? 1.2 : d <= 0.5 ? 1 : 0.5;
+          return { q: `A previsão foi <b>${F(p, 1)} kg</b> e a ponte aguentou <b>${r} kg</b>. Qual é o fator de previsão do edital da turma?`, opts: ['1,5', '1,2', '1', '0,5'], a: [1.5, 1.2, 1, 0.5].indexOf(f), exp: `Diferença: ${F(Math.abs(p - r), 1)} ÷ ${r} ≈ ${F(d * 100, 0)}% → fator ${F(f, 1)}.` };
+        },
+        2: () => {
+          const tr = P([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]);
+          if (R(0, 1)) return { q: `Um retângulo de palitos mede <b>${tr[0]} cm</b> por <b>${tr[1]} cm</b>. Quanto mede a diagonal?`, a: tr[2], exp: `${tr[0]} × ${tr[0]} + ${tr[1]} × ${tr[1]} = ${tr[0] ** 2} + ${tr[1] ** 2} = ${tr[2] ** 2}; √${tr[2] ** 2} = ${tr[2]} cm.` };
+          return { q: `A diagonal de um painel mede <b>${tr[2]} cm</b> e a largura, <b>${tr[1]} cm</b>. Qual é a altura?`, a: tr[0], exp: `${tr[2] ** 2} − ${tr[1] ** 2} = ${tr[0] ** 2}; √${tr[0] ** 2} = ${tr[0]} cm.` };
+        },
+        3: () => {
+          const tr = P([[20, 15, 25], [12, 9, 15], [16, 12, 20], [30, 40, 50], [24, 10, 26]]), P0 = R(2, 12) * 2, r = (P0 / 2) / tr[1];
+          if (R(0, 1)) return { q: `Ponte de um triângulo: meia base <b>${tr[0]} cm</b>, altura <b>${tr[1]} cm</b>, lados <b>${tr[2]} cm</b>, carga de <b>${P0} kg</b> no topo. Qual é a compressão em cada lado inclinado, em kg? (duas casas)`, a: +(tr[2] * r).toFixed(2), tol: 0.02, exp: `Cada apoio: ${P0 / 2} kg. Razão: ${P0 / 2} ÷ ${tr[1]} = ${F(r, 3)} kg/cm. Compressão: ${tr[2]} × ${F(r, 3)} ≈ ${F(tr[2] * r)} kg.` };
+          return { q: `Ponte de um triângulo: meia base <b>${tr[0]} cm</b>, altura <b>${tr[1]} cm</b>, carga de <b>${P0} kg</b> no topo. Qual é a tração na base, em kg? (duas casas)`, a: +(tr[0] * r).toFixed(2), tol: 0.02, exp: `Razão: ${P0 / 2} ÷ ${tr[1]} = ${F(r, 3)} kg/cm. Tração: ${tr[0]} × ${F(r, 3)} ≈ ${F(tr[0] * r)} kg.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const n = R(3, 9); return { q: `Uma treliça Warren tem <b>${n}</b> triângulos apoiados na base. Quantas diagonais ela tem?`, a: 2 * n, exp: `${n} × 2 = ${2 * n}.` }; }
+          if (t == 1) return { q: 'Na treliça <b>Pratt</b> com a carga no meio, as diagonais ficam em:', opts: ['tração', 'compressão'], a: 0, exp: 'Diagonais puxadas; as verticais, mais curtas, ficam comprimidas.' };
+          return { q: 'Na treliça <b>Howe</b> com a carga no meio, as diagonais ficam em:', opts: ['tração', 'compressão'], a: 1, exp: 'Diagonais empurradas; as verticais ficam puxadas.' };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const tot = R(50, 110) * 10, u = 10; const n = Math.ceil(tot / u * 1.1); return { q: `A lista de corte deu <b>${tot} cm</b> de palito, com <b>10 cm</b> úteis por palito. Quantos palitos comprar, com 10% a mais (arredonde para cima)?`, a: n, exp: `${tot} ÷ 10 = ${tot / 10}; × 1,1 = ${F(tot / 10 * 1.1, 1)} → ${n}.` }; }
+          if (t == 1) { const n = R(60, 130), m = P([1.6, 1.8, 2, 2.2]), k = P([10, 15, 20, 25]); return { q: `São <b>${n}</b> palitos de <b>${F(m, 1)} g</b>, e a cola acrescenta <b>${k}%</b>. Qual é a massa estimada, em g? (uma casa)`, a: +(n * m * (1 + k / 100)).toFixed(1), tol: 0.2, exp: `${n} × ${F(m, 1)} = ${F(n * m, 1)} g; × ${F(1 + k / 100, 2)} ≈ ${F(n * m * (1 + k / 100), 1)} g.` }; }
+          const p = R(3, 8), lp = R(8, 15); return { q: `Uma ponte tem <b>${p}</b> painéis de <b>${lp} cm</b>. Qual é o comprimento do banzo de baixo?`, a: p * lp, exp: `${p} × ${lp} = ${p * lp} cm.` };
+        },
+        6: () => {
+          if (R(0, 1)) { const a = R(18, 26) * 10, b = Math.round(a * (1 + R(5, 40) / 100)); return { q: `A massa prevista era <b>${a} g</b> e a ponte pesou <b>${b} g</b>. Quanto passou, em %? (uma casa)`, a: +((b - a) / a * 100).toFixed(1), tol: 0.1, exp: `${b} − ${a} = ${b - a}; ${b - a} ÷ ${a} ≈ ${F((b - a) / a, 3)} → ${F((b - a) / a * 100, 1)}%.` }; }
+          const L = R(4, 8) * 10; return { q: `Um banzo de <b>${L} cm</b> é feito com palitos de 10 cm, em 2 camadas. Quantos palitos ele usa?`, a: L / 10 * 2, exp: `${L} ÷ 10 = ${L / 10} por camada; × 2 = ${L / 5}.` };
+        },
+        7: () => {
+          if (R(0, 1)) { const c = R(8, 16), k = P([0.5, 0.6, 0.75, 0.8, 1]); return { q: `A barra mais comprimida aguenta <b>${c} kg</b> e recebe <b>${F(k)} kg</b> para cada kg no balde. Qual é a carga máxima no balde? (uma casa)`, a: +(c / k).toFixed(1), tol: 0.1, exp: `${c} ÷ ${F(k)} ≈ ${F(c / k, 1)} kg.` }; }
+          const e = R(25, 50), f = P([1.5, 1.2, 1, 0.5]); return { q: `Eficiência <b>${e}</b> e fator de previsão <b>${F(f, 1)}</b>. Qual é a nota?`, a: e * f, tol: 0.01, exp: `${e} × ${F(f, 1)} = ${F(e * f, 1)}.` };
+        },
+        8: () => {
+          const a = R(20, 40), b = a + R(4, 25); return { q: `A eficiência foi de <b>${a}</b> para <b>${b}</b>. Qual foi a melhora em %? (uma casa)`, a: +((b - a) / a * 100).toFixed(1), tol: 0.1, exp: `${b} − ${a} = ${b - a}; ${b - a} ÷ ${a} ≈ ${F((b - a) / a, 3)} → ${F((b - a) / a * 100, 1)}%.` };
+        },
+      },
+    },
     st1: {
       T: ['O desafio do recesso', 'Como a planta bebe água', 'O sensor vira função', 'A estufa em escala', 'Programar a bomba', 'Sete dias de dados', 'Refazer: a versão 2', 'Feira Maker'],
       G: {
