@@ -103,6 +103,49 @@ function faixasDe(C, g, n, o) {
   return angs.map(a => [a - (o.abre || 18), a + (o.abre || 18)]);
 }
 
+// ------------------------------------------------------------------ o compasso desenhado (ponta seca em c, grafite em q; coordenadas de tela)
+function compasso(s, c, q, opac) {
+  const [cx, cy] = c, [px, py] = q, d = Math.hypot(px - cx, py - cy);
+  let L = Math.max(d * .62, 78); if (d / 2 > L * .97) L = d / 2 / .97;
+  const h = Math.sqrt(Math.max(L * L - d * d / 4, 0));
+  let nx = 0, ny = -1;
+  if (d > 1e-6) { nx = -(py - cy) / d; ny = (px - cx) / d; if (ny > 0 || (Math.abs(ny) < 1e-9 && nx > 0)) { nx = -nx; ny = -ny; } }
+  const hx = (cx + px) / 2 + nx * h, hy = (cy + py) / 2 + ny * h;
+  const g = el('g', { opacity: opac == null ? 1 : opac, 'pointer-events': 'none' }, s);
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  // sombra leve
+  el('line', { x1: hx + 3, y1: hy + 4, x2: cx + 3, y2: cy + 4, stroke: 'rgba(0,0,0,.12)', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+  el('line', { x1: hx + 3, y1: hy + 4, x2: px + 3, y2: py + 4, stroke: 'rgba(0,0,0,.12)', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+  // perna da ponta seca: haste metálica e agulha
+  const a1 = lerp([hx, hy], [cx, cy], .86);
+  el('line', { x1: hx, y1: hy, x2: a1[0], y2: a1[1], stroke: '#7C8796', 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
+  el('line', { x1: hx, y1: hy, x2: a1[0], y2: a1[1], stroke: '#C9D1DC', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, g);
+  el('line', { x1: a1[0], y1: a1[1], x2: cx, y2: cy, stroke: '#374151', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, g);
+  // perna do lápis: haste, porta-grafite amarelo e ponta de grafite
+  const b1 = lerp([hx, hy], [px, py], .62), b2 = lerp([hx, hy], [px, py], .9);
+  el('line', { x1: hx, y1: hy, x2: b1[0], y2: b1[1], stroke: '#7C8796', 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
+  el('line', { x1: hx, y1: hy, x2: b1[0], y2: b1[1], stroke: '#C9D1DC', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, g);
+  el('line', { x1: b1[0], y1: b1[1], x2: b2[0], y2: b2[1], stroke: '#F5B82E', 'stroke-width': 9, 'stroke-linecap': 'butt' }, g);
+  el('line', { x1: b2[0], y1: b2[1], x2: px, y2: py, stroke: '#E9C9A0', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+  const b3 = lerp(b2, [px, py], .55);
+  el('line', { x1: b3[0], y1: b3[1], x2: px, y2: py, stroke: '#1F2937', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, g);
+  // articulação e cabo
+  el('line', { x1: hx, y1: hy, x2: hx + nx * 26, y2: hy + ny * 26, stroke: '#4B5563', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+  el('circle', { cx: hx + nx * 28, cy: hy + ny * 28, r: 5, fill: '#F7821F' }, g);
+  el('circle', { cx: hx, cy: hy, r: 9, fill: '#374151' }, g);
+  el('circle', { cx: hx, cy: hy, r: 3.2, fill: '#C9D1DC' }, g);
+  el('circle', { cx: px, cy: py, r: 2.5, fill: '#1F2937' }, g);
+}
+// corta as faixas de um arco na fração t (0 a 1) do comprimento total; devolve as faixas e o ângulo onde o grafite está
+function parcial(fx, t) {
+  const tot = fx.reduce((s, [a, b]) => s + (b - a), 0); let falta = tot * t; const out = []; let ang = fx[0][0];
+  for (const [a, b] of fx) { if (falta <= 0) break; const e = Math.min(b, a + falta); out.push([a, e]); ang = e; falta -= (e - a); }
+  return { fx: out, ang };
+}
+const VEL = 1100;   // ms para cada arco do compasso
+let anim = null;    // {passo, t0}
+function anima() { anim = { passo, t0: performance.now() }; const f = () => { if (!anim || modo !== 'assistir') return; desenhaAssistir(); if (anim && performance.now() - anim.t0 < anim.dur) requestAnimationFrame(f); else { anim = null; desenhaAssistir(); } }; requestAnimationFrame(f); }
+
 // ------------------------------------------------------------------ página
 const C = (window.DGC || {})[q.get('c')];
 if (!C) { document.querySelector('main').innerHTML = '<div class="card"><p>Construção não encontrada.</p></div>'; return; }
@@ -130,15 +173,32 @@ function desenhaAssistir() {
   const cor = { dado: NAVY, velho: CINZA, novo: LAR, res: VERDE }, larg = { dado: 2.5, velho: 1.4, novo: 3, res: 3.5 };
   for (const [papel, a] of it) if (a[0] === 'Pol' && papel !== 'velho') el('polygon', { points: g[a[1]][1].map(p => SX(p) + ',' + SY(p)).join(' '), fill: papel === 'res' ? VERDEC : PESS }, camada);
   const ord = { velho: 0, dado: 1, res: 2, novo: 3 };
+  // círculos do passo atual: o compasso traça um de cada vez
+  const novos = it.filter(([papel, a]) => (papel === 'novo' || (papel === 'res' && C.passos[passo][1].some(op => args(op)[1] === a[1]))) && g[a[1]] && g[a[1]][0] === 'C');
+  let T = 1;
+  if (anim && anim.passo === passo && novos.length) { anim.dur = VEL * novos.length; T = Math.min((performance.now() - anim.t0) / anim.dur, 1); }
+  let pose = null;
   for (const [papel, a, o] of it.slice().sort((x, y) => ord[x[0]] - ord[y[0]])) {
     const ob = g[a[1]]; if (!ob) continue;
     if (ob[0] === 'L') linha(camada, ob, cor[papel], larg[papel]);
-    else if (ob[0] === 'C') circ(camada, ob, cor[papel], larg[papel], papel === 'res' || papel === 'dado' || o.solido ? '' : '7 5', faixasDe(C, g, a[1], o));
+    else if (ob[0] === 'C') {
+      let fx = faixasDe(C, g, a[1], o);
+      const i = novos.findIndex(x => x[1] === a);
+      if (i >= 0) {
+        const ti = Math.max(0, Math.min(T * novos.length - i, 1));
+        const base = fx || [[0, 360]], pr = parcial(base, ti);
+        if (ti <= 0) continue;
+        fx = ti < 1 ? pr.fx : fx;
+        if (ti < 1 || i === novos.length - 1) { const t = pr.ang * Math.PI / 180; pose = [ob[1], [ob[1][0] + ob[2] * Math.cos(t), ob[1][1] + ob[2] * Math.sin(t)]]; }
+      }
+      circ(camada, ob, cor[papel], larg[papel], papel === 'res' || papel === 'dado' || o.solido ? '' : '7 5', fx);
+    }
   }
   for (const [papel, a] of it) if (a[0] === 'P' || a[0] === 'I') {
     const p = g[a[1]][1], nm = rotulo(a[1]);
     ponto(camada, p, { dado: NAVY, velho: '#8A94A6', novo: LAR, res: VERDE }[papel], nm && !nm.startsWith('_') ? nm : '', papel === 'dado' ? 8 : 5);
   }
+  if (pose && $('vercomp').checked) compasso(camada, [SX(pose[0]), SY(pose[0])], [SX(pose[1]), SY(pose[1])], T < 1 ? 1 : .9);
   // alças dos pontos dados
   for (const n in dados0) { const p = g[n][1]; const h = el('circle', { cx: SX(p), cy: SY(p), r: 18, fill: 'transparent', style: 'cursor:grab' }, camada); h.dataset.n = n; }
   $('passos').innerHTML = C.passos.map(([t], k) => `<div class="${k < passo ? 'feito' : k === passo ? 'agora' : ''}"><b>${k + 1}.</b> ${t}</div>`).join('');
@@ -221,8 +281,9 @@ function clique(x, y) {
   if (livre && ferramenta !== 'compasso') livres.push(p);
   if (cliques.length === precisa[ferramenta]) {
     const c = cliques;
-    if (ferramenta === 'compasso') objs.push({ g: ['C', c[0], dist(c[0], c[1])] });
-    else if (ferramenta === 'transportar') objs.push({ g: ['C', c[2], dist(c[0], c[1])] });
+    const a0 = (cc, pp) => Math.atan2(pp[1] - cc[1], pp[0] - cc[0]) * 180 / Math.PI;
+    if (ferramenta === 'compasso') objs.push({ g: ['C', c[0], dist(c[0], c[1])], t0: performance.now(), a0: a0(c[0], c[1]) });
+    else if (ferramenta === 'transportar') objs.push({ g: ['C', c[2], dist(c[0], c[1])], t0: performance.now(), a0: 0 });
     else if (ferramenta === 'regua') { if (dist(c[0], c[1]) > 1e-6) objs.push({ g: ['L', c[0], c[1], 'R'] }); }
     else if (ferramenta === 'segmento') { if (dist(c[0], c[1]) > 1e-6) objs.push({ g: ['L', c[0], c[1], 'S'] }); }
     else if (ferramenta === 'medir') $('regua').innerHTML = `Distância medida: <b>${nf(dist(c[0], c[1]))} cm</b>`;
@@ -262,7 +323,16 @@ function desenhaConstruir(mostraAlvo) {
   const g = avalia(C, pos);
   if (mostraAlvo) for (const n of C.alvo) { const o = g[n]; if (o[0] === 'L') linha(camada, o, VERDE, 6); else if (o[0] === 'C') circ(camada, o, VERDE, 6, '', faixasDe(C, g, n, {})); }
   for (const d of dadosObjs()) d.g[0] === 'L' ? linha(camada, d.g, NAVY, 2.5) : circ(camada, d.g, NAVY, 2.5);
-  for (const u of objs) u.g[0] === 'L' ? linha(camada, u.g, AZUL, 2) : circ(camada, u.g, LAR, 2, '7 5');
+  let poseC = null;
+  objs.forEach((u, i) => {
+    if (u.g[0] === 'L') { linha(camada, u.g, AZUL, 2); return; }
+    if (u.t0 && i === objs.length - 1) {
+      const t = Math.min((performance.now() - u.t0) / VEL, 1), pr = parcial([[u.a0, u.a0 + 360]], t), a = pr.ang * Math.PI / 180;
+      circ(camada, u.g, LAR, 2, '7 5', t < 1 ? pr.fx : null);
+      poseC = [u.g[1], [u.g[1][0] + u.g[2] * Math.cos(a), u.g[1][1] + u.g[2] * Math.sin(a)]];
+      if (t < 1) requestAnimationFrame(() => desenhaConstruir(mostraAlvo));
+    } else circ(camada, u.g, LAR, 2, '7 5');
+  });
   // prévia do traço
   if (mouse && cliques.length) {
     const m = M(...mouse), c = cliques;
@@ -272,6 +342,15 @@ function desenhaConstruir(mostraAlvo) {
   }
   for (const k of conhecidos()) ponto(camada, k.p, k.dado ? NAVY : '#8A94A6', k.nome || '', k.dado ? 7 : 4.5);
   for (const p of cliques) ponto(camada, p, LAR, '', 7);
+  if ($('vercomp').checked && (ferramenta === 'compasso' || ferramenta === 'transportar')) {
+    const c = cliques, m = mouse;
+    if (ferramenta === 'compasso' && c.length === 1 && m) compasso(camada, [SX(c[0]), SY(c[0])], m);
+    else if (ferramenta === 'transportar' && c.length === 1 && m) compasso(camada, [SX(c[0]), SY(c[0])], m);
+    else if (ferramenta === 'transportar' && c.length === 2) {
+      const r = dist(c[0], c[1]) * V.esc;
+      if (m) compasso(camada, m, [m[0] + r, m[1]]); else compasso(camada, [SX(c[0]), SY(c[0])], [SX(c[1]), SY(c[1])]);
+    } else if (poseC && !c.length) compasso(camada, [SX(poseC[0]), SY(poseC[0])], [SX(poseC[1]), SY(poseC[1])], .9);
+  }
   $('instr').textContent = feito ? 'Pronto! Use "Recomeçar" para tentar com menos traços.' : instr[ferramenta][cliques.length];
   $('cont').textContent = `Traços: ${objs.length} · meta: ${C.lances}`;
 }
@@ -285,8 +364,10 @@ function trocaModo(m) {
 }
 $('tab-assistir').onclick = () => trocaModo('assistir');
 $('tab-construir').onclick = () => trocaModo('construir');
-$('prox').onclick = () => { if (passo < C.passos.length - 1) passo++; desenhaAssistir(); };
-$('ant').onclick = () => { if (passo > 0) passo--; desenhaAssistir(); };
+$('prox').onclick = () => { if (passo < C.passos.length - 1) { passo++; anima(); } desenhaAssistir(); };
+$('ant').onclick = () => { if (passo > 0) passo--; anim = null; desenhaAssistir(); };
+$('repete').onclick = () => { anima(); };
+$('vercomp').onchange = () => { modo === 'assistir' ? desenhaAssistir() : desenhaConstruir(); };
 $('zero').onclick = () => { passo = 0; desenhaAssistir(); };
 $('tudo').onclick = () => { passo = C.passos.length - 1; desenhaAssistir(); };
 $('orig').onclick = () => { pos = JSON.parse(JSON.stringify(dados0)); desenhaAssistir(); };
