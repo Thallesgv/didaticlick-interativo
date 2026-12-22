@@ -405,5 +405,69 @@ const CIV_LIV = (() => {
         },
       },
     },
+    civ7: {
+      T: ['Os números romanos', 'O ábaco e as pedrinhas', 'A uncia', 'Denário, sestércio e asse', 'A centésima', 'A Lei Falcídia', 'Milhas e o medidor de caminho', 'A groma e as centúrias', 'O arco de meia-volta', 'O aqueduto', 'Vitrúvio e as proporções do corpo', 'O calendário juliano'],
+      G: {
+        1: () => {
+          const rom = n => { let s = ''; for (const [v, l] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { s += l; n -= v; } return s; };
+          const n = R(4, 3999); return { q: `Que número está escrito em <b>${rom(n)}</b>?`, a: n, exp: `Separando as ordens: ${rom(n)} = ${n}.` };
+        },
+        2: () => {
+          const a = R(100, 4999), b = R(100, 4999);
+          if (R(0, 1)) return { q: `No ábaco, some <b>${a}</b> e <b>${b}</b>.`, a: a + b, exp: `Casa por casa, das unidades aos milhares, com o "vai um": ${a} + ${b} = ${a + b}.` };
+          const d = R(0, 9); return { q: `No ábaco romano, quantas contas são empurradas para o meio para mostrar o algarismo <b>${d}</b> numa casa? (a conta de cima vale 5)`, a: (d >= 5 ? 1 : 0) + d % 5, exp: d >= 5 ? `${d} = 5 + ${d - 5}: a conta de cima e ${d - 5} de baixo, ${1 + d - 5} contas.` : `${d} = ${d} contas de baixo.` };
+        },
+        3: () => {
+          const N = ['', 'uncia', 'sextans', 'quadrans', 'triens', 'quincunx', 'semis', 'septunx', 'bes', 'dodrans', 'dextans', 'deunx'];
+          const a = R(1, 6), b = R(1, 11 - a);
+          if (R(0, 1)) return { q: `Quantas unciae (1/12) há em <b>${N[a]}</b> + <b>${N[b]}</b>?`, a: a + b, exp: `${N[a]} = ${a}/12 e ${N[b]} = ${b}/12; ${a} + ${b} = ${a + b} unciae (${N[a + b]}).` };
+          return { q: `Quantos gramas pesa <b>${N[a + b]}</b> (${a + b}/12) de uma libra de 329 g? (uma casa)`, a: 329 * (a + b) / 12, tol: 0.06, exp: `329 ÷ 12 ≈ 27,42 g por uncia; 329 × ${a + b} ÷ 12 ≈ ${F(329 * (a + b) / 12, 1)} g.` };
+        },
+        4: () => {
+          const v = R(17, 400);
+          if (R(0, 1)) return { q: `Quantos asses valem <b>${Math.floor(v / 16)} denários e ${Math.floor(v % 16 / 4)} sestércios</b>? (1 denário = 4 sestércios; 1 sestércio = 4 asses)`, a: 16 * Math.floor(v / 16) + 4 * Math.floor(v % 16 / 4), exp: `${Math.floor(v / 16)} × 16 + ${Math.floor(v % 16 / 4)} × 4 = ${16 * Math.floor(v / 16) + 4 * Math.floor(v % 16 / 4)} asses.` };
+          return { q: `Troque <b>${v} asses</b> pelo menor número de moedas. Quantos denários entram?`, a: Math.floor(v / 16), exp: `1 denário = 16 asses; ${v} ÷ 16 = ${Math.floor(v / 16)}, sobram ${v % 16} asses.` };
+        },
+        5: () => {
+          const c = 100 * R(1, 50), m = R(2, 36);
+          if (R(0, 1)) return { q: `Um empréstimo de <b>${c} denários</b> paga 1% ao mês (a centésima), juros simples. Quanto se deve, ao todo, depois de <b>${m} meses</b>?`, a: c + c * m / 100, exp: `Juros por mês: ${c} ÷ 100 = ${c / 100}; em ${m} meses: ${c * m / 100}. Total: ${c + c * m / 100}.` };
+          const k = R(2, 12); return { q: `Com 1% ao mês, juros sobre juros, quanto vira uma dívida de 100 depois de <b>${k} meses</b>? (duas casas)`, a: 100 * 1.01 ** k, tol: 0.006, exp: `100 × 1,01<sup>${k}</sup> ≈ ${F(100 * 1.01 ** k, 2)}.` };
+        },
+        6: () => {
+          const h = 400 * R(2, 25), l = h * P([0.8, 0.9, 1, 1.2, 1.5]);
+          if (R(0, 1)) return { q: `A herança é de <b>${h} sestércios</b>. Pela Lei Falcídia, qual o máximo que os legados podem levar, ao todo?`, a: 3 * h / 4, exp: `3/4 de ${h} = ${h} ÷ 4 × 3 = ${3 * h / 4}.` };
+          return { q: `A herança é de <b>${h}</b> e os legados somam <b>${l}</b>. Com a Lei Falcídia, quanto fica para o herdeiro?`, a: h - Math.min(l, 3 * h / 4), exp: l > 3 * h / 4 ? `Os legados passam de 3/4 (${3 * h / 4}): são cortados, e o herdeiro fica com 1/4 = ${h / 4}.` : `Os legados cabem em 3/4 (${3 * h / 4}): o herdeiro fica com ${h} − ${l} = ${h - l}.` };
+        },
+        7: () => {
+          const m = R(2, 40);
+          if (R(0, 1)) return { q: `Uma milha romana tem 1.000 passos de 5 pés. Quantos pés há em <b>${m} milhas</b>?`, a: 5000 * m, exp: `1 milha = 1.000 × 5 = 5.000 pés; ${m} × 5.000 = ${5000 * m}.` };
+          return { q: `No hodômetro de Vitrúvio, a roda anda 12,5 pés por volta. Quantas voltas ela dá em <b>${m} milhas</b>?`, a: 400 * m, exp: `1 milha: 5.000 ÷ 12,5 = 400 voltas; ${m} × 400 = ${400 * m}.` };
+        },
+        8: () => {
+          const a = P([5, 10, 20]), n = R(1, 6);
+          if (R(0, 1)) return { q: `Uma centúria de 20 × 20 actus tem 200 iugera. Quantos iugera têm <b>${n * n}</b> centúrias?`, a: 200 * n * n, exp: `${n * n} × 200 = ${200 * n * n} iugera.` };
+          return { q: `Quantas parcelas quadradas de <b>${a} × ${a} actus</b> cabem numa centúria de 20 × 20 actus?`, a: (20 / a) ** 2, exp: `Em cada lado cabem 20 ÷ ${a} = ${20 / a}; ${20 / a} × ${20 / a} = ${(20 / a) ** 2}.` };
+        },
+        9: () => {
+          const n = P([5, 7, 9, 11, 15, 25]), v = 2 * R(2, 12);
+          if (R(0, 1)) return { q: `Um arco de meia-volta tem <b>${n}</b> aduelas iguais. Quantos graus ocupa cada uma?`, a: 180 / n, tol: 0.01, exp: `Meia-volta = 180°; 180 ÷ ${n} = ${F(180 / n, 2)}°.` };
+          return { q: `Um arco de meia-volta tem vão de <b>${v} m</b>. Qual a altura do arco, do apoio ao alto da curva de dentro?`, a: v / 2, exp: `No arco de meia-volta, a altura é o raio: ${v} ÷ 2 = ${v / 2} m.` };
+        },
+        10: () => {
+          const q = R(5, 40), k = R(10, 80);
+          if (R(0, 1)) return { q: `Um canal de <b>${k} km</b> desce <b>${q} m</b>. Quantos centímetros ele desce por quilômetro? (uma casa)`, a: q * 100 / k, tol: 0.06, exp: `${q} m = ${q * 100} cm; ${q * 100} ÷ ${k} ≈ ${F(q * 100 / k, 1)} cm por km.` };
+          return { q: `Um canal desce 34 cm por km. Quantos metros ele desce em <b>${k} km</b>? (duas casas)`, a: 0.34 * k, tol: 0.006, exp: `${k} × 34 = ${34 * k} cm = ${F(0.34 * k, 2)} m.` };
+        },
+        11: () => {
+          const h = 6 * R(20, 33), fr = P([[6, 'o pé (1/6)'], [4, 'o antebraço (1/4)'], [8, 'a cabeça (1/8)'], [10, 'o rosto (1/10)']]);
+          return { q: `Pela regra de Vitrúvio, quanto mede ${fr[1]} de uma pessoa de <b>${h} cm</b>? (uma casa)`, a: h / fr[0], tol: 0.06, exp: `${h} ÷ ${fr[0]} = ${F(h / fr[0], 1)} cm.` };
+        },
+        12: () => {
+          const a = 4 * R(300, 600);
+          if (R(0, 1)) { const greg = a % 100 != 0 || a % 400 == 0; return { q: `O ano <b>${a}</b> é bissexto no calendário gregoriano? Responda 1 para sim e 0 para não.`, a: greg ? 1 : 0, exp: a % 100 ? `${a} é múltiplo de 4 e não termina em 00: bissexto.` : (greg ? `${a} termina em 00, mas é múltiplo de 400: bissexto.` : `${a} termina em 00 e não é múltiplo de 400: comum.`) }; }
+          const n = P([4, 8, 40, 100, 400]); return { q: `No calendário juliano, quantos dias têm <b>${n} anos</b> seguidos?`, a: 365 * n + n / 4, exp: `${n} × 365 = ${365 * n}, mais ${n / 4} dias de anos bissextos: ${365 * n + n / 4}.` };
+        },
+      },
+    },
   };
 })();
