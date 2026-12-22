@@ -207,7 +207,7 @@ const FOG_LIV = (() => {
           const t = R(0, 2);
           if (t == 0) { const m = R(1, 9); return { q: `Quantos centímetros têm <b>${m} metros</b>?`, a: 100 * m, exp: `1 m = 100 cm, então ${m} m = ${100 * m} cm.` }; }
           if (t == 1) { const m = R(1, 10); return { q: `Um passo de criança tem <b>50 cm</b>. Quantos passos dão <b>${m} metros</b>?`, a: 2 * m, exp: `2 passos = 1 m; ${m} m = ${2 * m} passos.` }; }
-          const a = R(8, 20), b = R(a + 1, 30); return { q: `A mesma distância deu <b>${a} passos</b> do Beto e <b>${b} passos</b> da Lia. Quem tem o passo maior?`, a: 0, opts: ['Beto', 'Lia'], exp: `Quem precisou de menos passos (${a}) tem o passo maior: o Beto.` };
+          const a = R(8, 20), b = R(a + 1, 30); return { q: `A mesma distância deu <b>${a} passos</b> de uma criança e <b>${b} passos</b> de outra. Quem tem o passo maior?`, a: 0, opts: [`a dos ${a} passos`, `a dos ${b} passos`], exp: `Quem precisou de menos passos (${a}) tem o passo maior.` };
         },
         4: () => {
           const t = R(0, 2), v = [R(10, 30), R(10, 30), R(10, 30)];
