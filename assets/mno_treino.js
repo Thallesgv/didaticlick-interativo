@@ -4,6 +4,55 @@ const MNO_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('pt-BR', { maximumFractionDigits: d });
   const LIV = {
+    st3: {
+      T: ['O bairro de 2.000 moradores', 'Ler o lugar no mapa', 'Quanto o bairro consome', 'Sol, sombra e placas', 'A chuva em litros', 'A maquete em escala', 'Luzes e balanço de energia', 'A audiência pública'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(2, 8) * 50, b = R(2, 6) * 50; return { q: `Um terreno tem <b>${a} m</b> por <b>${b} m</b>. Quantos hectares ele tem? (até duas casas)`, a: +(a * b / 10000).toFixed(2), tol: 0.01, exp: `Área: ${a} × ${b} = ${F(a * b, 0)} m²; ${F(a * b, 0)} ÷ 10.000 = ${F(a * b / 10000)} ha.` }; }
+          if (t == 1) { const p = R(8, 40) * 100, ha = R(4, 20); return { q: `<b>${F(p, 0)}</b> moradores vivem em <b>${ha} ha</b>. Qual é a densidade, em moradores por hectare? (uma casa)`, a: +(p / ha).toFixed(1), tol: 0.1, exp: `${F(p, 0)} ÷ ${ha} ≈ ${F(p / ha, 1)} moradores por ha.` }; }
+          const p = R(8, 40) * 100, m = Math.ceil(p / 2.79); return { q: `Quantas moradias precisam <b>${F(p, 0)}</b> moradores, com 2,79 moradores por moradia? (arredonde para cima)`, a: m, exp: `${F(p, 0)} ÷ 2,79 ≈ ${F(p / 2.79, 1)} → ${F(m, 0)} moradias.` };
+        },
+        2: () => {
+          const e = P([1000, 2000, 2500, 5000, 10000, 20000]), t = R(0, 1);
+          if (t == 0) { const d = R(2, 18) / 2; return { q: `Num mapa <b>1 : ${F(e, 0)}</b>, dois pontos estão a <b>${F(d, 1)} cm</b>. Qual é a distância real, em metros?`, a: d * e / 100, exp: `1 cm vale ${F(e, 0)} cm = ${F(e / 100, 0)} m; ${F(d, 1)} × ${F(e / 100, 0)} = ${F(d * e / 100, 0)} m.` }; }
+          const m = R(2, 20) * 50; return { q: `Quantos centímetros ocupam <b>${m} m</b> num mapa <b>1 : ${F(e, 0)}</b>? (até duas casas)`, a: +(m * 100 / e).toFixed(2), tol: 0.01, exp: `${m} m = ${F(m * 100, 0)} cm; ${F(m * 100, 0)} ÷ ${F(e, 0)} = ${F(m * 100 / e)} cm.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const w = R(30, 75) * 100, min = R(2, 12) * 5, v = w / 1000 * min / 60 * 30; return { q: `Um chuveiro de <b>${F(w, 0)} W</b> fica ligado <b>${min} min</b> por dia. Quantos kWh ele gasta em 30 dias? (até duas casas)`, a: +v.toFixed(2), tol: 0.02, exp: `${F(w / 1000, 1)} kW × ${min}/60 h × 30 = ${F(v)} kWh.` }; }
+          if (t == 1) { const v = [R(10, 20) * 10, R(10, 20) * 10, R(10, 20) * 10, R(10, 20) * 10, R(10, 20) * 10], s = v.reduce((a, b) => a + b, 0); return { q: `Consumos de cinco casas: <b>${v.join(', ')} kWh</b>. Qual é a média?`, a: s / 5, exp: `Soma: ${s}; ${s} ÷ 5 = ${F(s / 5, 1)} kWh.` }; }
+          const n = R(3, 20) * 50, m = R(10, 25) * 10; return { q: `Um bairro tem <b>${n}</b> moradias e a média é <b>${m} kWh</b> por mês. Quanto o bairro consome por mês, em kWh?`, a: n * m, exp: `${n} × ${m} = ${F(n * m, 0)} kWh.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const s = P([1.2, 1.5, 1.73, 2, 2.5]), H = R(3, 20); return { q: `Uma vareta de 1 m faz sombra de <b>${F(s)} m</b>. Na mesma hora, qual é a sombra de um prédio de <b>${H} m</b>? (até duas casas)`, a: +(H * s).toFixed(2), tol: 0.02, exp: `Triângulos semelhantes: ${H} × ${F(s)} = ${F(H * s)} m.` }; }
+          if (t == 1) { const w = R(30, 70) * 10, h = P([4, 4.5, 5, 5.5, 6]), l = P([10, 15, 20, 25]), v = w / 1000 * h * (1 - l / 100) * 30; return { q: `Uma placa de <b>${w} W</b>, com <b>${F(h, 1)} h</b> de sol pleno e <b>${l}%</b> de perdas, gera quantos kWh em 30 dias? (até duas casas)`, a: +v.toFixed(2), tol: 0.02, exp: `${F(w / 1000)} × ${F(h, 1)} × ${F(1 - l / 100)} × 30 ≈ ${F(v)} kWh.` }; }
+          const c = R(10, 30) * 10, g = P([48, 52.8, 60, 66, 72]), n = Math.ceil(c / g); return { q: `Uma casa gasta <b>${c} kWh</b> por mês. Cada placa gera <b>${F(g, 1)} kWh</b> por mês. Quantas placas, no mínimo?`, a: n, exp: `${c} ÷ ${F(g, 1)} ≈ ${F(c / g)} → ${n} placas.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(4, 20) * 10, mm = R(2, 16) * 5; return { q: `Choveu <b>${mm} mm</b> num telhado de <b>${a} m²</b>. Quantos litros caíram?`, a: a * mm, exp: `1 mm em 1 m² = 1 L; ${a} × ${mm} = ${F(a * mm, 0)} L.` }; }
+          if (t == 1) { const mm = R(2, 16) * 5, v = R(10, 60); return { q: `Um temporal de <b>${mm} mm</b> cai num bairro de 100.000 m² com <b>${v}%</b> de área verde. No modelo do livro, quantos m³ escorrem?`, a: 100 * mm * (100 - v) / 100, exp: `Cai: 100.000 × ${mm} = ${F(100 * mm, 0)} m³. Escorre ${100 - v}%: ${F(100 * mm * (100 - v) / 100, 0)} m³.` }; }
+          const a = R(2, 8) * 10, b = R(2, 6) * 10, p = R(3, 15) / 10; return { q: `Qual é o volume, em m³, de uma praça rebaixada de <b>${a} m × ${b} m × ${F(p, 1)} m</b>?`, a: +(a * b * p).toFixed(1), tol: 0.1, exp: `${a} × ${b} × ${F(p, 1)} = ${F(a * b * p, 1)} m³.` };
+        },
+        6: () => {
+          const e = P([100, 200, 250, 500, 1000]), t = R(0, 1);
+          if (t == 0) { const m = R(2, 80) * 5; return { q: `Na escala <b>1 : ${e}</b>, quanto mede na maquete, em cm, algo de <b>${m} m</b>? (até duas casas)`, a: +(m * 100 / e).toFixed(2), tol: 0.01, exp: `${m} m = ${F(m * 100, 0)} cm; ${F(m * 100, 0)} ÷ ${e} = ${F(m * 100 / e)} cm.` }; }
+          const cmv = R(2, 40) / 2; return { q: `Na maquete <b>1 : ${e}</b>, um prédio mede <b>${F(cmv, 1)} cm</b>. Qual é a altura real, em metros? (até duas casas)`, a: +(cmv * e / 100).toFixed(2), tol: 0.01, exp: `${F(cmv, 1)} × ${e} = ${F(cmv * e, 0)} cm = ${F(cmv * e / 100)} m.` };
+        },
+        7: () => {
+          const t = R(0, 2);
+          if (t == 0) { const g = R(60, 130) * 1000, c = R(80, 130) * 1000; return { q: `O bairro gera <b>${F(g, 0)} kWh</b> e consome <b>${F(c, 0)} kWh</b> por mês. Que porcentagem o sol cobre? (inteiro)`, a: Math.round(100 * g / c), tol: 1, exp: `${F(g, 0)} ÷ ${F(c, 0)} ≈ ${F(g / c, 3)} → ${Math.round(100 * g / c)}%.` }; }
+          if (t == 1) { const c = R(80, 130) * 1000, e = R(1, 4) * 5; return { q: `O consumo é de <b>${F(c, 0)} kWh</b>. Com <b>${e}%</b> de economia, qual é o novo consumo?`, a: c * (100 - e) / 100, exp: `${F((100 - e) / 100)} × ${F(c, 0)} = ${F(c * (100 - e) / 100, 0)} kWh.` }; }
+          const se = R(0, 1); return { q: `Três LEDs ligados em <b>${se ? 'série' : 'paralelo'}</b>; um queima. O que acontece com os outros?`, opts: ['todos apagam', 'os outros continuam acesos'], a: se ? 0 : 1, exp: se ? 'Em série há um caminho só: cortado, todos apagam.' : 'Em paralelo cada LED tem o seu caminho: os outros continuam.' };
+        },
+        8: () => {
+          const a = R(4, 20) * 50, d = R(5, 50) * 10, b = R(0, 1) ? a + d : a - d > 0 ? a - d : a + d, m = Math.abs(b - a) / a * 100;
+          return { q: `Um número do projeto foi de <b>${a}</b> para <b>${b}</b>. Quantos % mudou? (uma casa)`, a: +m.toFixed(1), tol: 0.1, exp: `${Math.abs(b - a)} ÷ ${a} ≈ ${F(m / 100, 3)} → ${F(m, 1)}%.` };
+        },
+      },
+    },
     st2: {
       T: ['O edital da ponte', 'Por que o triângulo', 'Tração e compressão', 'Treliças e pontes reais', 'Desenho e lista de corte', 'Construir com gabarito', 'O teste de carga', 'Refazer e apresentar'],
       G: {
