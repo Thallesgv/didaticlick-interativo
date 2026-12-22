@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quatro cantos na roda · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática das Civilizações</div><h1>Quatro cantos na roda</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Os quatro cantos ficam sobre o círculo. Arraste cada canto (ou use os controles). O simulador mede os lados, calcula o meio perímetro e a área pela regra de Brahmagupta e compara com a área medida na tela. Junte dois cantos para ver o triângulo de Heron.</p>
+<div class="duas"><label class="l">Canto A: <b id="l0"></b><input type="range" id="t0" min="0" max="359" step="1" value="200"></label>
+<label class="l">Canto B: <b id="l1"></b><input type="range" id="t1" min="0" max="359" step="1" value="280"></label></div>
+<div class="duas"><label class="l">Canto C: <b id="l2"></b><input type="range" id="t2" min="0" max="359" step="1" value="10"></label>
+<label class="l">Canto D: <b id="l3"></b><input type="range" id="t3" min="0" max="359" step="1" value="110"></label></div>
+<canvas id="cv" width="800" height="340"></canvas>
+<div class="read"><div>lados a, b, c, d<b id="rL"></b></div><div>s<b id="rS"></b></div><div>regra de Brahmagupta<b id="rB"></b></div><div>área medida<b id="rM"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>A regra acerta em qualquer posição dos cantos? Por quê?</li><li>Coloque os cantos para formar um retângulo. A regra rápida (médias de lados opostos) acerta?</li><li>Junte dois cantos. Que fórmula sobra?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const TERRA='#C98B54',CLARO='#FDEBD9',CORDA='#8A5A2B',VERDE='#1F9E8A';
+function pt(c,x,y,r,cor){c.fillStyle=cor;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function seg(c,x1,y1,x2,y2,cor,w,dash){c.strokeStyle=cor;c.lineWidth=w||2;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
+function caixa(c,x,y,w,h,cor,r){c.fillStyle=cor;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
+function tgl(ids,f){ids.forEach(i=>$(i).onclick=()=>{ids.forEach(j=>$(j).classList.toggle('on',j==i));f(i)})}
+
+const cv=$('cv'),c=cv.getContext('2d');const cx=200,cy=170,R=140,U=10/R;let drag=-1;
+function P(i){const t=+$('t'+i).value*Math.PI/180;return{x:cx+R*Math.cos(t),y:cy-R*Math.sin(t)}}
+function draw(){[0,1,2,3].forEach(i=>$('l'+i).textContent=$('t'+i).value+'°');c.clearRect(0,0,800,340);
+ const ord=[0,1,2,3].sort((i,j)=>(+$('t'+i).value)-(+$('t'+j).value)),Q=ord.map(P);
+ c.strokeStyle=CZ;c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.fillStyle='rgba(247,141,51,.25)';c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();
+ c.strokeStyle=LJ;c.lineWidth=3;c.stroke();const nomes=['a','b','c','d'],L=[];
+ for(let i=0;i<4;i++){const p=Q[i],q=Q[(i+1)%4],l=Math.hypot(q.x-p.x,q.y-p.y)*U;L.push(l);const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=mx-cx,dy=my-cy,dn=Math.hypot(dx,dy)||1;
+  if(l>0.05)txt(c,nomes[i]+' = '+fmt(l,2),mx+dx/dn*26,my+dy/dn*26+4,VM,12)}
+ Q.forEach((p,i)=>pt(c,p.x,p.y,8,AZ));
+ const s=L.reduce((a,b)=>a+b,0)/2,pr=L.reduce((a,l)=>a*Math.max(0,s-l),1),Ab=Math.sqrt(pr);let Am=0;for(let i=0;i<4;i++){const p=Q[i],q=Q[(i+1)%4];Am+=p.x*q.y-q.x*p.y}Am=Math.abs(Am)/2*U*U;
+ const rap=(L[0]+L[2])/2*(L[1]+L[3])/2,tri=L.some(l=>l<0.05);
+ const X=420;['s = (a + b + c + d) ÷ 2 = '+fmt(s,3),'s − a = '+fmt(s-L[0],3)+'   s − b = '+fmt(s-L[1],3),'s − c = '+fmt(s-L[2],3)+'   s − d = '+fmt(s-L[3],3),'Área = √(produto) = '+fmt(Ab,3),'Área medida na tela: '+fmt(Am,3),'Regra rápida: '+fmt(rap,3)].forEach((t,i)=>txt(c,t,X,50+i*34,i==3?LJ:(i==4?VD:(i==5?CZ:AZ)),14,'left',i==3?700:600));
+ txt(c,'raio do círculo = 10',cx,cy+R+24,CZ,12);
+ $('rL').textContent=L.map(l=>fmt(l,2)).join(', ');$('rS').textContent=fmt(s,3);$('rB').textContent=fmt(Ab,3);$('rM').textContent=fmt(Am,3);
+ $('msg').innerHTML=(tri?'Dois cantos juntos: um lado é zero e o quadrilátero virou <b>triângulo</b>. A regra virou a fórmula de Heron. ':'')+'Pela regra de Brahmagupta, a área é <b>'+fmt(Ab,3)+'</b>; medida na tela, '+fmt(Am,3)+'. A regra rápida dá '+fmt(rap,3)+'.'}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*340/r.height}}
+cv.addEventListener('pointerdown',e=>{const m=pos(e);for(let i=0;i<4;i++){const p=P(i);if(Math.hypot(p.x-m.x,p.y-m.y)<22){drag=i;cv.setPointerCapture(e.pointerId);break}}});
+cv.addEventListener('pointermove',e=>{if(drag<0)return;const m=pos(e);let t=Math.round(Math.atan2(cy-m.y,m.x-cx)*180/Math.PI);if(t<0)t+=360;$('t'+drag).value=t%360;draw()});
+cv.addEventListener('pointerup',()=>drag=-1);cv.style.touchAction='none';
+[0,1,2,3].forEach(i=>$('t'+i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

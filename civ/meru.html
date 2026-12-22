@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A escada do monte Meru · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática das Civilizações</div><h1>A escada do monte Meru</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Cada número da escada é a soma dos dois de cima. Escolha quantas linhas a escada tem e clique num número da última linha: aparecem os versos que ele conta. Embaixo, os ritmos de Virahanka (leve = 1 tempo, pesada = 2 tempos).</p>
+<div class="duas"><label class="l">Linhas da escada: <b id="ln"></b><input type="range" id="n" min="1" max="10" step="1" value="4"></label>
+<label class="l">Tempos do verso (Virahanka): <b id="lt"></b><input type="range" id="t" min="1" max="12" step="1" value="5"></label></div>
+<canvas id="cv" width="800" height="330"></canvas>
+<div class="read"><div>número escolhido<b id="rK"></b></div><div>soma da linha<b id="rS"></b></div><div>ritmos de Virahanka<b id="rV"></b></div></div>
+<div class="msg info" id="msg"></div>
+<canvas id="cv2" width="800" height="200"></canvas>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Por que a soma de cada linha é o dobro da anterior?</li><li>Na linha 6, onde fica o maior número? Por quê?</li><li>Quantos ritmos de 12 tempos há? Qual a regra?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const TERRA='#C98B54',CLARO='#FDEBD9',CORDA='#8A5A2B',VERDE='#1F9E8A';
+function pt(c,x,y,r,cor){c.fillStyle=cor;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function seg(c,x1,y1,x2,y2,cor,w,dash){c.strokeStyle=cor;c.lineWidth=w||2;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
+function caixa(c,x,y,w,h,cor,r){c.fillStyle=cor;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
+function tgl(ids,f){ids.forEach(i=>$(i).onclick=()=>{ids.forEach(j=>$(j).classList.toggle('on',j==i));f(i)})}
+
+const cv=$('cv'),c=cv.getContext('2d'),c2=$('cv2').getContext('2d');let K=2;
+const comb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+function vir(t){if(t==0)return[''];if(t<0)return[];return vir(t-1).map(s=>s+'L').concat(vir(t-2).map(s=>s+'G'))}
+function draw(){const n=+$('n').value,t=+$('t').value;if(K>n)K=n;$('ln').textContent=n;$('lt').textContent=t;c.clearRect(0,0,800,330);
+ const rh=Math.min(56,300/(n+1)),bw=Math.min(64,760/(n+1));
+ for(let r=0;r<=n;r++)for(let k=0;k<=r;k++){const x=400+(k-r/2)*bw,y=10+r*rh,last=r==n,on=last&&k==K;caixa(c,x-bw/2+3,y,bw-6,rh-8,on?LJ:(last?'#FFE3C7':'#F1F4F9'),8);
+  txt(c,''+comb(r,k),x,y+rh/2+1,on?'#fff':AZ,Math.min(15,bw/3.2),'center',700)}
+ const tot=2**n,v=comb(n,K),L=[];for(let m=0;m<tot;m++){let s='',l=0;for(let i=0;i<n;i++){const b=(m>>i)&1;s+=b?'L':'G';l+=b}if(l==K)L.push(s)}
+ $('rK').textContent=v;$('rS').textContent=tot;const V=vir(t);$('rV').textContent=V.length;
+ $('msg').innerHTML='Linha '+n+', número <b>'+v+'</b>: versos de '+n+' sílabas com exatamente '+K+' leve'+(K==1?'':'s')+': '+L.slice(0,30).join(', ')+(L.length>30?' ... (mais '+(L.length-30)+')':'')+'. Soma da linha: '+tot+' = 2 elevado a '+n+', todos os ritmos de '+n+' sílabas.';
+ c2.clearRect(0,0,800,200);const seq=[1,2];for(let i=2;i<12;i++)seq.push(seq[i-1]+seq[i-2]);
+ for(let i=0;i<12;i++){const x=40+i*62,on=i+1==t;caixa(c2,x,10,54,40,on?LJ:'#F1F4F9',8);txt(c2,''+seq[i],x+27,36,on?'#fff':AZ,15,'center',700);txt(c2,(i+1)+' t',x+27,64,CZ,11)}
+ const mostra=V.slice(0,24);mostra.forEach((s,i)=>txt(c2,s,40+(i%8)*92,100+Math.floor(i/8)*26,AZ,12,'left'));if(V.length>24)txt(c2,'... e mais '+(V.length-24),40,184,CZ,12,'left')}
+$('cv').addEventListener('click',e=>{const r=$('cv').getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,n=+$('n').value,bw=Math.min(64,760/(n+1));const k=Math.round((x-400)/bw+n/2);if(k>=0&&k<=n){K=k;draw()}});
+['n','t'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

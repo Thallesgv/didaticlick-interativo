@@ -134,5 +134,73 @@ const CIV_LIV = (() => {
         },
       },
     },
+    civ3: {
+      T: ['As cordas dos altares', 'O dobro da área', 'Do quadrado ao círculo', 'Pingala e as sílabas', 'A escada de Pingala', 'Os algarismos brâmanes', 'A posição e o zero', 'Os mercadores de Bakhshali', 'Aryabhata: π e senos', 'Somas de quadrados e cubos', 'O zero e os negativos', 'A equação do 2º grau', 'O quadrilátero inscrito'],
+      G: {
+        1: () => {
+          const t = P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]), k = R(1, 4), [a, b, c] = t.map(x => x * k);
+          return R(0, 1) ? { q: `Um triângulo com canto reto tem lados <b>${a}</b> e <b>${b}</b> junto do canto. Quanto mede o lado maior?`, a: c, exp: `${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c} = ${c}².` }
+            : { q: `Quantas partes tem a corda que faz o triângulo <b>${a}, ${b}, ${c}</b>?`, a: a + b + c, exp: `${a} + ${b} + ${c} = ${a + b + c}.` };
+        },
+        2: () => {
+          const s = R(2, 12);
+          return R(0, 1) ? { q: `Um altar quadrado tem lado <b>${s} m</b>. Qual a área do quadrado feito sobre a diagonal, em m²?`, a: 2 * s * s, exp: `Área do altar: ${s * s} m². Sobre a diagonal, o dobro: ${2 * s * s} m².` }
+            : { q: `Um quadrado tem lado <b>${s}</b>. Quanto mede a diagonal? (use √2 ≈ 1,414; duas casas)`, a: s * 1.414, tol: 0.02, exp: `${s} × 1,414 = ${F(s * 1.414, 3)}.` };
+        },
+        3: () => {
+          const a = 2 * R(1, 10), h = a / 2, d = a * Math.SQRT2 / 2, r = h + (d - h) / 3;
+          return R(0, 1) ? { q: `Pela regra da corda, qual o raio do círculo para um quadrado de lado <b>${a}</b>? (duas casas)`, a: r, tol: 0.02, exp: `Meio lado ${h}; meia diagonal ${F(d, 3)}; sobra ${F(d - h, 3)}; raio = ${h} + ${F((d - h) / 3, 3)} = ${F(r, 3)}.` }
+            : (() => { const D = 15 * R(1, 6); return { q: `Pela regra de 13/15, qual o lado do quadrado com a área do círculo de diâmetro <b>${D}</b>?`, a: 13 * D / 15, exp: `13/15 × ${D} = ${13 * D / 15}.` }; })();
+        },
+        4: () => {
+          const n = R(2, 5), m = R(0, 2 ** n - 1); let s = ''; for (let i = 0; i < n; i++) s += ((m >> i) & 1) ? 'L' : 'G';
+          return R(0, 1) ? { q: `Quantos ritmos tem um verso de <b>${n}</b> sílabas?`, a: 2 ** n, exp: `2 multiplicado ${n} vezes: ${2 ** n}.` }
+            : { q: `Na lista de Pingala, em que posição fica o ritmo <b>${s}</b>? (a 1ª sílaba vale 1, a 2ª vale 2, a 3ª vale 4...)`, a: m + 1, exp: `Soma dos valores das sílabas L: ${m}; mais 1: ${m + 1}ª.` };
+        },
+        5: () => {
+          const C = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+          if (R(0, 1)) { const n = R(4, 8), k = R(1, n - 1); return { q: `Quantos versos de <b>${n}</b> sílabas têm exatamente <b>${k}</b> ${k == 1 ? 'leve' : 'leves'}?`, a: C(n, k), exp: `Linha ${n} da escada, posição ${k}: ${C(n, k)}.` }; }
+          const f = [1, 2]; for (let i = 2; i < 12; i++) f.push(f[i - 1] + f[i - 2]); const t = R(3, 10);
+          return { q: `Quantos ritmos (leve = 1 tempo, pesada = 2) cabem em <b>${t}</b> tempos?`, a: f[t - 1], exp: `1, 2, 3, 5, 8, ...: cada número é a soma dos dois anteriores. ${t} tempos: ${f[t - 1]}.` };
+        },
+        6: () => {
+          const n = R(101, 9999), d = String(n).split('').filter(x => x != '0').length;
+          return { q: `Quantos sinais brâmanes são usados para escrever <b>${n.toLocaleString('pt-BR')}</b>? (um sinal por casa que não é zero)`, a: d, exp: `Casas diferentes de zero em ${n}: ${d}.` };
+        },
+        7: () => {
+          const d = [R(1, 9), R(0, 9), R(0, 9), R(0, 9)], i = R(0, 3), n = +d.join(''), v = d[i] * 10 ** (3 - i);
+          return { q: `Em <b>${n.toLocaleString('pt-BR')}</b>, quanto vale o algarismo da casa ${['dos milhares', 'das centenas', 'das dezenas', 'das unidades'][i]}?`, a: v, exp: `${d[i]} × ${(10 ** (3 - i)).toLocaleString('pt-BR')} = ${v}.` };
+        },
+        8: () => {
+          if (R(0, 1)) { const a = R(1, 6), d = R(1, 4), n = R(3, 7), T = n * a + d * n * (n - 1) / 2; return { q: `Um mercador anda ${a} léguas no 1º dia e ${d} a mais a cada dia. Quanto andou em <b>${n}</b> dias?`, a: T, exp: `Some ${Array.from({ length: n }, (_, k) => a + d * k).join(' + ')} = ${T}.` }; }
+          const a = R(3, 12), r = R(1, 2 * a - 1), N = a * a + r, x1 = a + r / (2 * a);
+          return { q: `Pela 1ª correção de Bakhshali, quanto dá a raiz de <b>${N}</b>? (comece com ${a}; três casas)`, a: x1, tol: 0.002, exp: `${a} + ${r} ÷ ${2 * a} = ${F(x1, 4)}.` };
+        },
+        9: () => {
+          const DF = [225, 224, 222, 219, 215, 210, 205, 199, 191, 183, 174, 164, 154, 143, 131, 119, 106, 93, 79, 65, 51, 37, 22, 7];
+          if (R(0, 1)) { const k = R(2, 6), s = DF.slice(0, k).reduce((a, b) => a + b, 0); return { q: `Some as <b>${k}</b> primeiras diferenças da tabela de Aryabhata (225, 224, 222, 219, 215, 210...).`, a: s, exp: `${DF.slice(0, k).join(' + ')} = ${s}.` }; }
+          const D = R(2, 50); return { q: `Com o π de Aryabhata (3,1416), qual o comprimento de um círculo de diâmetro <b>${D}</b>? (duas casas)`, a: D * 3.1416, tol: 0.01, exp: `${D} × 3,1416 = ${F(D * 3.1416, 4)}.` };
+        },
+        10: () => {
+          const n = R(3, 12);
+          return P([0, 1, 2]) == 0 ? { q: `Quanto dá 1 + 2 + ... + <b>${n}</b>?`, a: n * (n + 1) / 2, exp: `${n} × ${n + 1} ÷ 2 = ${n * (n + 1) / 2}.` }
+            : R(0, 1) ? { q: `Quantos tijolos tem uma pilha de <b>${n}</b> camadas quadradas (1, 4, 9, ...)?`, a: n * (n + 1) * (2 * n + 1) / 6, exp: `${n} × ${n + 1} × ${2 * n + 1} ÷ 6 = ${n * (n + 1) * (2 * n + 1) / 6}.` }
+              : { q: `Quanto dá 1 + 8 + 27 + ... até <b>${n}</b>³?`, a: (n * (n + 1) / 2) ** 2, exp: `(1 + ... + ${n})² = ${n * (n + 1) / 2}² = ${(n * (n + 1) / 2) ** 2}.` };
+        },
+        11: () => {
+          if (R(0, 1)) { const a = R(-15, 15), b = R(-15, 15); return { q: `Quanto é <b>(${a}) + (${b})</b>?`, a: a + b, exp: `${a} + (${b}) = ${a + b}.` }; }
+          const a = R(-9, 9), b = R(-9, 9); return { q: `Quanto é <b>(${a}) × (${b})</b>?`, a: a * b, exp: `Sinais: ${(a < 0) == (b < 0) ? 'iguais dão bem' : 'diferentes dão dívida'}. ${a} × ${b} = ${a * b}.` };
+        },
+        12: () => {
+          const x = R(1, 12), b = R(1, 10), a = P([1, 1, 2, 3]), c = a * x * x + b * x;
+          return { q: `Resolva <b>${a == 1 ? "" : a}x² + ${b == 1 ? "" : b}x = ${c}</b> pela regra de Brahmagupta.`, a: x, exp: `√(4 × ${a} × ${c} + ${b}²) = √${4 * a * c + b * b} = ${2 * a * x + b}; (${2 * a * x + b} − ${b}) ÷ ${2 * a} = ${x}.` };
+        },
+        13: () => {
+          if (R(0, 1)) { const a = R(2, 12), b = R(2, 12); return { q: `Pela regra de Brahmagupta, qual a área do retângulo de lados <b>${a}</b> e <b>${b}</b>?`, a: a * b, exp: `s = ${a + b}; (s − ${a})(s − ${b})(s − ${a})(s − ${b}) = ${b * a * b * a}; √ = ${a * b}.` }; }
+          const t = P([[3, 4, 5], [5, 5, 6], [13, 14, 15], [5, 12, 13], [6, 8, 10]]), s = (t[0] + t[1] + t[2]) / 2, A = Math.sqrt(s * (s - t[0]) * (s - t[1]) * (s - t[2]));
+          return { q: `Pela fórmula de Heron, qual a área do triângulo <b>${t.join(', ')}</b>?`, a: A, exp: `s = ${s}; ${s} × ${s - t[0]} × ${s - t[1]} × ${s - t[2]} = ${A * A}; √ = ${A}.` };
+        },
+      },
+    },
   };
 })();
