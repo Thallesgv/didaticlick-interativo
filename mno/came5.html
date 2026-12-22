@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O came · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Mão na Obra</div><h1>O came</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha a forma do came, o raio e (no came redondo) a distância do furo ao centro. Gire e veja o seguidor e o passarinho subirem e descerem.</p>
+<div class="duas">
+<label class="l">Forma do came<select id="fm"><option value="fora">redondo, furo fora do centro</option><option value="ovo">ovo</option><option value="caracol">caracol</option><option value="dois">dois picos</option></select></label>
+<label class="l">Raio do came: <b id="lr"></b><input type="range" id="r" min="1.5" max="4" step="0.5" value="3"></label>
+<label class="l">Furo a quantos cm do centro: <b id="le"></b><input type="range" id="e" min="0" max="2" step="0.25" value="1"></label>
+<label class="l">Giro: <b id="la"></b><input type="range" id="a" min="0" max="360" step="15" value="0"></label>
+</div>
+<button id="gira">Girar sozinho</button>
+<canvas id="cv" width="800" height="440"></canvas>
+<div class="read"><div>altura agora<b id="rH"></b></div><div>mais baixo<b id="rB"></b></div><div>mais alto<b id="rA"></b></div><div>o passarinho sobe<b id="rC"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Raio 3 cm, furo a 1 cm: o passarinho sobe 2 cm? Confira a conta embaixo.</li><li>Ponha o furo no centro (0 cm). O que acontece?</li><li>Que forma faz o passarinho subir duas vezes numa volta?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3A9BDC',AGE='#1E6FA8',VM='#E53935',VD='#3FA34D',VDE='#267A33',TER='#6B4423',VID='#CFE8F2',VIDE='#9CC9DB';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+function grade(c,x0,y0,W,H,xa,xb,ya,yb,px,py,ux,uy,fx){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=xa;v<=xb+1e-9;v+=px){const x=x0+W*(v-xa)/(xb-xa);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillStyle=CZ;c.fillText(fx?fx(v):fmt(v,0),x,y0+16)}
+ for(let v=ya;v<=yb+1e-9;v+=py){const y=y0-H*(v-ya)/(yb-ya);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillStyle=CZ;c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left');
+ return (vx,vy)=>[x0+W*(vx-xa)/(xb-xa),y0-H*(vy-ya)/(yb-ya)]}
+function curva(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||2.5;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function tracejada(c,x1,y1,x2,y2,cor){c.save();c.setLineDash([6,4]);c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function sol(c,x,y,r,luz){c.globalAlpha=0.25+0.75*luz;c.fillStyle='#FFC83D';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#FFC83D';c.lineWidth=3;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3);c.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7);c.stroke()}c.globalAlpha=1}
+function nuvem(c,x,y,s,cor){c.fillStyle=cor||'#C9D3E0';[[0,0,1],[0.9,-0.3,0.8],[1.7,0,0.9],[0.8,0.35,0.9]].forEach(a=>{c.beginPath();c.arc(x+a[0]*20*s,y+a[1]*20*s,a[2]*20*s,0,7);c.fill()})}
+// planta: s = tamanho (1 = muda média), murcha 0 a 1
+function planta(c,x,y,s,murcha){const cor=murcha>0.5?'#9BB35A':VD,core=murcha>0.5?'#6E8A3A':VDE;
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*0.42*(1+murcha*0.9),L=34*s*(k%2?0.8:1);c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+  c.fillStyle=k%2?cor:core;c.beginPath();c.ellipse(0,-L/2,9*s,L/2,0,0,7);c.fill();c.restore()}}
+function gota(c,x,y,r,cor){c.fillStyle=cor||AG;c.beginPath();c.moveTo(x,y-r*1.8);c.quadraticCurveTo(x+r,y-r*0.2,x,y+r*0.9);c.quadraticCurveTo(x-r,y-r*0.2,x,y-r*1.8);c.fill()}
+// ---------------- modelo da estufa: 1 passo = 1 minuto
+// o = {dias, clima:[0 sol,1 nublado,2 chuva por dia], lim, sup (null = um limite só), vaz mL/s, seg s por rega, vent 0/1, sombra 0/1, mudas, u0}
+const CLIMA=['sol','nublado','chuva'],LUZ=[1,0.45,0.15];
+function luzH(h,cl){return Math.max(0,Math.sin(Math.PI*(h-6)/12))*LUZ[cl]}
+function tempFora(h,cl){return 16+[10,6,3][cl]*Math.max(0,Math.sin(Math.PI*(h-7)/13))}
+function tempDentro(h,cl,vent,sombra){return tempFora(h,cl)+8*luzH(h,cl)*(1-0.45*sombra)*(1-0.4*vent)}
+function simular(o){const CAP=8;let u=o.u0==null?60:o.u0,on=false,regas=0,agua=0,quente=0,seco=0;const U=[],T=[],F=[],R=[];
+ for(let t=0;t<o.dias*1440;t++){const d=Math.floor(t/1440),h=(t%1440)/60,cl=o.clima[d%o.clima.length];
+  const Ti=tempDentro(h,cl,o.vent,o.sombra),et=(0.03+0.17*luzH(h,cl))*(1+0.04*(Ti-20))*(o.vent?1.1:1);u-=et*o.mudas/CAP;
+  let reg=false;
+  if(o.sup==null){if(t%1==0&&u<o.lim){const ml=o.vaz*o.seg;u+=ml/CAP;agua+=ml;regas++;reg=true}}
+  else{if(!on&&u<o.lim){on=true;regas++}if(on){const ml=o.vaz*60;u+=ml/CAP;agua+=ml;reg=true;if(u>o.sup)on=false}}
+  u=Math.max(0,Math.min(100,u));if(Ti>25)quente++;if(u<20)seco++;
+  if(t%10==0){U.push(u);T.push(Ti);F.push(tempFora(h,cl));R.push(reg?1:0)}else if(reg)R[R.length-1]=1}
+ return {U,T,F,R,regas,agua,horasQuente:quente/60,horasSeco:seco/60}}
+
+const PAP='#C8955A',PAPE='#9A6B37',PAPC='#E7C9A0',VAR='#7A5230',AVE='#E85D3F';
+// perfil do came: raio da borda (em cm) no ângulo a (rad), medido a partir do CENTRO do came
+function perfil(forma,r,a){if(forma=='ovo')return r*(0.75+0.35*Math.pow(Math.max(0,Math.cos(a-Math.PI/2)),2));
+ if(forma=='caracol'){let t=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return r*(0.55+0.5*t/(2*Math.PI))}
+ if(forma=='dois')return r*(0.7+0.35*Math.pow(Math.abs(Math.sin(a)),3));return r}
+// pontos da borda (em cm), em relação ao EIXO, com o came girado de th (rad). e = distância do furo ao centro (só no came redondo)
+function borda(forma,r,e,th){const P=[];for(let k=0;k<180;k++){const a=2*Math.PI*k/180,rr=perfil(forma,r,a);let x=rr*Math.cos(a),y=rr*Math.sin(a)+(forma=='fora'||forma=='centro'?0:0);
+ if(forma=='fora'){y+=-e}const c=Math.cos(th),s=Math.sin(th);P.push([x*c-y*s,x*s+y*c])}return P}
+// altura do seguidor (plaquinha reta em cima) = ponto mais alto da borda
+function altura(forma,r,e,th){return Math.max(...borda(forma,r,e,th).map(p=>p[1]))}
+function eixo(c,x,y){c.fillStyle=AZ;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.fillStyle='#FBB57A';c.beginPath();c.arc(x,y,3,0,7);c.fill()}
+function passaro(c,x,y,s){c.fillStyle=AVE;c.beginPath();c.ellipse(x-4*s,y-14*s,16*s,10*s,0,0,7);c.fill();c.beginPath();c.arc(x+12*s,y-26*s,8*s,0,7);c.fill();
+ c.fillStyle='#F2C200';c.beginPath();c.moveTo(x+19*s,y-28*s);c.lineTo(x+28*s,y-25*s);c.lineTo(x+19*s,y-22*s);c.fill();c.fillStyle='#222';c.beginPath();c.arc(x+14*s,y-28*s,1.6*s,0,7);c.fill()}
+function desenhaCame(c,cx,cy,K,forma,r,e,th){const B=borda(forma,r,e,th);c.fillStyle=PAPC;c.strokeStyle=PAPE;c.lineWidth=2;c.beginPath();
+ B.forEach((p,i)=>i?c.lineTo(cx+p[0]*K,cy-p[1]*K):c.moveTo(cx+p[0]*K,cy-p[1]*K));c.closePath();c.fill();c.stroke();
+ const m=B[0];c.strokeStyle=LJ;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+m[0]*K,cy-m[1]*K);c.stroke();eixo(c,cx,cy)}
+
+const cv=$('cv'),c=cv.getContext('2d');let anim=null;
+function draw(){const fm=$('fm').value,r=+$('r').value,e=Math.min(+$('e').value,r-0.5),a=+$('a').value,th=-a*Math.PI/180;
+ $('lr').textContent=fmt(r,1)+' cm';$('le').textContent=fm=='fora'?fmt(e,2)+' cm':'(só no came redondo)';$('la').textContent=a+'°';
+ const K=28,cx=230,cy=300;c.clearRect(0,0,800,440);
+ c.fillStyle='#F3DDBE';c.fillRect(60,190,340,245);c.strokeStyle=PAPE;c.lineWidth=3;c.strokeRect(60,190,340,245);
+ c.strokeStyle='#666';c.lineWidth=4;c.beginPath();c.moveTo(40,cy);c.lineTo(400,cy);c.stroke();
+ desenhaCame(c,cx,cy,K,fm,r,e,th);const h=altura(fm,r,e,th),y=cy-h*K;
+ c.fillStyle=PAP;c.fillRect(cx-26,y-6,52,6);c.strokeStyle=VAR;c.lineWidth=4;c.beginPath();c.moveTo(cx,y-6);c.lineTo(cx,y-96);c.stroke();passaro(c,cx,y-90,1.1);
+ let mn=1e9,mx=-1e9;for(let k=0;k<72;k++){const hh=altura(fm,r,e,-2*Math.PI*k/72);mn=Math.min(mn,hh);mx=Math.max(mx,hh)}
+ c.strokeStyle=LJ;c.lineWidth=2;c.beginPath();c.moveTo(420,cy);c.lineTo(420,y);c.stroke();tracejada(c,cx+30,y,425,y,LJ);txt(c,fmt(h,1)+' cm',430,(cy+y)/2+5,LJ,15,'left','bold');
+ // mini gráfico
+ const G=grade(c,520,380,250,240,0,360,0,Math.ceil(r+e+0.5),90,1,'graus','altura (cm)',v=>v+'°');const pts=[];for(let k=0;k<=72;k++)pts.push(G(k*5,altura(fm,r,e,-k*5*Math.PI/180)));curva(c,pts,LJ,2.5);
+ const p=G(a,h);c.fillStyle=AZ;c.beginPath();c.arc(p[0],p[1],6,0,7);c.fill();
+ $('rH').textContent=fmt(h,1)+' cm';$('rB').textContent=fmt(mn,1)+' cm';$('rA').textContent=fmt(mx,1)+' cm';$('rC').textContent=fmt(mx-mn,1)+' cm';
+ $('msg').innerHTML=fm=='fora'?(e==0?'Furo no centro: a borda fica sempre a '+fmt(r,1)+' cm do eixo, e o passarinho <b>não sobe</b>.':
+  'Mais baixo: '+fmt(r,1)+' − '+fmt(e,2)+' = '+fmt(r-e,2)+' cm. Mais alto: '+fmt(r,1)+' + '+fmt(e,2)+' = '+fmt(r+e,2)+' cm. O passarinho sobe '+fmt(r+e,2)+' − '+fmt(r-e,2)+' = <b>'+fmt(2*e,2)+' cm</b>, o dobro do furo.'):
+  'Neste came, o passarinho vai de '+fmt(mn,1)+' cm a '+fmt(mx,1)+' cm: sobe <b>'+fmt(mx-mn,1)+' cm</b>. Veja no gráfico como é a subida.'}
+$('gira').onclick=()=>{if(anim){clearInterval(anim);anim=null;$('gira').textContent='Girar sozinho';return}$('gira').textContent='Parar';anim=setInterval(()=>{const nv=+$('a').value+15;$('a').value=nv>360?0:nv;draw()},120)};
+['fm','r','e','a'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
