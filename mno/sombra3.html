@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sol e sombra · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Mão na Obra</div><h1>Sol e sombra</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Um prédio, o Sol e uma casa com placa solar ao sul. Mude a altura do prédio, a altura do Sol no céu e a distância até a casa. A placa fica no sol ou na sombra?</p>
+<div class="duas">
+<label class="l">Altura do prédio: <b id="lH"></b><input type="range" id="H" min="3" max="30" step="1" value="12"></label>
+<label class="l">Altura do Sol: <b id="la"></b><input type="range" id="a" min="10" max="90" step="1" value="30"></label>
+<label class="l">Distância até a casa: <b id="ld"></b><input type="range" id="d" min="2" max="60" step="1" value="15"></label>
+</div>
+<canvas id="cv" width="800" height="330"></canvas>
+<div class="read"><div>sombra de 1 m de vareta<b id="rV"></b></div><div>sombra do prédio<b id="rS"></b></div><div>a placa<b id="rP"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com o Sol a 30°, qual é a menor distância para a placa de uma casa ficar no sol, atrás de um prédio de 12 m?</li><li>Com o Sol a 45°, a sombra da vareta tem que tamanho?</li><li>Dobre a altura do prédio. O que acontece com a sombra?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3A9BDC',AGE='#1E6FA8',VM='#E53935',VD='#3FA34D',VDE='#267A33',TER='#6B4423',VID='#CFE8F2',VIDE='#9CC9DB';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+function grade(c,x0,y0,W,H,xa,xb,ya,yb,px,py,ux,uy,fx){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=xa;v<=xb+1e-9;v+=px){const x=x0+W*(v-xa)/(xb-xa);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillStyle=CZ;c.fillText(fx?fx(v):fmt(v,0),x,y0+16)}
+ for(let v=ya;v<=yb+1e-9;v+=py){const y=y0-H*(v-ya)/(yb-ya);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillStyle=CZ;c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left');
+ return (vx,vy)=>[x0+W*(vx-xa)/(xb-xa),y0-H*(vy-ya)/(yb-ya)]}
+function curva(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||2.5;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function tracejada(c,x1,y1,x2,y2,cor){c.save();c.setLineDash([6,4]);c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function sol(c,x,y,r,luz){c.globalAlpha=0.25+0.75*luz;c.fillStyle='#FFC83D';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#FFC83D';c.lineWidth=3;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3);c.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7);c.stroke()}c.globalAlpha=1}
+function nuvem(c,x,y,s,cor){c.fillStyle=cor||'#C9D3E0';[[0,0,1],[0.9,-0.3,0.8],[1.7,0,0.9],[0.8,0.35,0.9]].forEach(a=>{c.beginPath();c.arc(x+a[0]*20*s,y+a[1]*20*s,a[2]*20*s,0,7);c.fill()})}
+// planta: s = tamanho (1 = muda média), murcha 0 a 1
+function planta(c,x,y,s,murcha){const cor=murcha>0.5?'#9BB35A':VD,core=murcha>0.5?'#6E8A3A':VDE;
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*0.42*(1+murcha*0.9),L=34*s*(k%2?0.8:1);c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+  c.fillStyle=k%2?cor:core;c.beginPath();c.ellipse(0,-L/2,9*s,L/2,0,0,7);c.fill();c.restore()}}
+function gota(c,x,y,r,cor){c.fillStyle=cor||AG;c.beginPath();c.moveTo(x,y-r*1.8);c.quadraticCurveTo(x+r,y-r*0.2,x,y+r*0.9);c.quadraticCurveTo(x-r,y-r*0.2,x,y-r*1.8);c.fill()}
+// ---------------- modelo da estufa: 1 passo = 1 minuto
+// o = {dias, clima:[0 sol,1 nublado,2 chuva por dia], lim, sup (null = um limite só), vaz mL/s, seg s por rega, vent 0/1, sombra 0/1, mudas, u0}
+const CLIMA=['sol','nublado','chuva'],LUZ=[1,0.45,0.15];
+function luzH(h,cl){return Math.max(0,Math.sin(Math.PI*(h-6)/12))*LUZ[cl]}
+function tempFora(h,cl){return 16+[10,6,3][cl]*Math.max(0,Math.sin(Math.PI*(h-7)/13))}
+function tempDentro(h,cl,vent,sombra){return tempFora(h,cl)+8*luzH(h,cl)*(1-0.45*sombra)*(1-0.4*vent)}
+function simular(o){const CAP=8;let u=o.u0==null?60:o.u0,on=false,regas=0,agua=0,quente=0,seco=0;const U=[],T=[],F=[],R=[];
+ for(let t=0;t<o.dias*1440;t++){const d=Math.floor(t/1440),h=(t%1440)/60,cl=o.clima[d%o.clima.length];
+  const Ti=tempDentro(h,cl,o.vent,o.sombra),et=(0.03+0.17*luzH(h,cl))*(1+0.04*(Ti-20))*(o.vent?1.1:1);u-=et*o.mudas/CAP;
+  let reg=false;
+  if(o.sup==null){if(t%1==0&&u<o.lim){const ml=o.vaz*o.seg;u+=ml/CAP;agua+=ml;regas++;reg=true}}
+  else{if(!on&&u<o.lim){on=true;regas++}if(on){const ml=o.vaz*60;u+=ml/CAP;agua+=ml;reg=true;if(u>o.sup)on=false}}
+  u=Math.max(0,Math.min(100,u));if(Ti>25)quente++;if(u<20)seco++;
+  if(t%10==0){U.push(u);T.push(Ti);F.push(tempFora(h,cl));R.push(reg?1:0)}else if(reg)R[R.length-1]=1}
+ return {U,T,F,R,regas,agua,horasQuente:quente/60,horasSeco:seco/60}}
+
+const GR='#9BD17A',ASF='#8A919E',RIO='#7CC3EE',TEL='#B5452C',PNL='#24407A';
+function fmtM(v,d){return fmt(v,d||0)}
+// desenha o bairro visto de cima num retângulo (x,y,W,H) que representa 400 m × 250 m; verde = fração; janelas acesas = fração
+function bairro(c,x,y,W,H,o){o=o||{};const kx=W/400,ky=H/250;c.fillStyle='#E8F1DC';c.fillRect(x,y,W,H);
+ c.fillStyle=RIO;c.beginPath();c.moveTo(x+330*kx,y);c.bezierCurveTo(x+360*kx,y+90*ky,x+380*kx,y+160*ky,x+360*kx,y+H);c.lineTo(x+380*kx,y+H);c.bezierCurveTo(x+400*kx,y+160*ky,x+380*kx,y+90*ky,x+350*kx,y);c.fill();
+ c.fillStyle='#3FA34D';for(let i=0;i<10;i++){c.beginPath();c.arc(x+(312+(i%2)*12)*kx,y+(12+i*24)*ky,6*kx,0,7);c.fill()}
+ c.fillStyle=ASF;c.fillRect(x,y+115*ky,300*kx,10*ky);c.fillRect(x+145*kx,y,10*kx,H);
+ const q=[];for(let i=0;i<5;i++)for(let j=0;j<4;j++)q.push([x+(8+i*28)*kx+(i>=5?0:0),y+(10+j*26)*ky]);
+ let n=0;for(let j=0;j<4;j++)for(let i=0;i<5;i++){const qx=x+(5+i*28)*kx,qy=y+(8+j*26)*ky;c.fillStyle=TEL;c.fillRect(qx,qy,24*kx,9*ky);c.fillStyle=PNL;c.fillRect(qx,qy,24*kx,3*ky);
+  if(o.acesas!=null){c.fillStyle=(n/20)<o.acesas?'#FFD23F':'#555';for(let t=0;t<4;t++)c.fillRect(qx+(3+t*5.5)*kx,qy+5*ky,2.5*kx,2.5*ky)}n++}
+ for(let i=0;i<8;i++){const px=x+(165+(i%4)*32)*kx,py=y+(200+Math.floor(i/4)*24)*ky;c.fillStyle='#6B7280';c.fillRect(px,py,22*kx,16*ky);c.fillStyle=GR;c.fillRect(px,py,11*kx,16*ky);c.fillStyle=PNL;c.fillRect(px+11*kx,py,11*kx,16*ky)}
+ c.fillStyle='#F78D33';c.fillRect(x+165*kx,y+10*ky,40*kx,28*ky);txt(c,'escola',x+185*kx,y+28*ky,'#fff',10,'center','bold');
+ c.fillStyle=GR;c.fillRect(x+215*kx,y+10*ky,80*kx,95*ky);c.fillRect(x+165*kx,y+135*ky,130*kx,55*ky);c.fillRect(x+5*kx,y+135*ky,130*kx,105*ky*(o.verdeExtra||0.5));
+ if(o.praca){c.fillStyle=o.alaga?'#3A9BDC':'#BFE3F7';c.fillRect(x+175*kx,y+145*ky,50*kx,30*ky)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.strokeRect(x,y,W,H)}
+
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){const H=+$('H').value,a=+$('a').value,d=+$('d').value;$('lH').textContent=H+' m';$('la').textContent=a+'°';$('ld').textContent=d+' m';
+ const f=1/Math.tan(a*Math.PI/180),S=H*f,k=Math.min(10,640/Math.max(d+12,S+10)),x0=90,y0=280;c.clearRect(0,0,800,330);
+ c.fillStyle='#E9F4FF';c.fillRect(0,0,800,y0);c.fillStyle=GR;c.fillRect(0,y0,800,50);
+ // sombra
+ c.fillStyle='rgba(40,40,60,0.35)';c.fillRect(x0+6*k,y0,S*k,8);
+ // prédio
+ c.fillStyle='#6B7280';c.fillRect(x0,y0-H*k,6*k,H*k);c.fillStyle='#FFE08A';for(let j=0;j<Math.floor(H/3);j++)c.fillRect(x0+1.5*k,y0-(j*3+2)*k,3*k,1*k);
+ // raio
+ const tx=x0+6*k,ty=y0-H*k;tracejada(c,tx-60*f*0+(-60),ty-60*Math.tan(a*Math.PI/180),tx+S*k,y0,'#E0A800');
+ sol(c,Math.max(30,tx-70),Math.max(30,ty-70*Math.tan(a*Math.PI/180)),18,1);
+ // casa
+ const hx=x0+6*k+d*k,cw=8*k;c.fillStyle='#F5F7FA';c.fillRect(hx,y0-3*k,cw,3*k);c.fillStyle=TEL;c.beginPath();c.moveTo(hx-1*k,y0-3*k);c.lineTo(hx+cw/2,y0-5.5*k);c.lineTo(hx+cw+1*k,y0-3*k);c.fill();
+ const pl=[hx,y0-3.4*k,hx+cw/2-2,y0-5.4*k];c.strokeStyle=PNL;c.lineWidth=5;c.beginPath();c.moveTo(pl[0],pl[1]);c.lineTo(pl[2],pl[3]);c.stroke();
+ // altura da sombra no ponto da placa: o raio passa na altura H - (dist/f)
+ const hRaio=H-(d+0.5)/f,somb=hRaio>4.5;txt(c,'NORTE',20,y0+30,AZ,12,'left','bold');txt(c,'SUL',780,y0+30,AZ,12,'right','bold');
+ txt(c,H+' m',x0-6,y0-H*k/2,AZ,13,'right','bold');txt(c,'sombra: '+fmt(S,1)+' m',x0+6*k+S*k/2,y0+26,'#333',13,'center','bold');
+ if(somb){c.fillStyle='rgba(40,40,60,0.35)';c.fillRect(hx-1*k,y0-6*k,cw+2*k,6*k)}
+ $('rV').textContent=fmt(f,2)+' m';$('rS').textContent=fmt(S,1)+' m';$('rP').textContent=somb?'na sombra':'no sol';
+ $('msg').innerHTML='Com o Sol a '+a+'°, uma vareta de 1 m faz sombra de <b>'+fmt(f,2)+' m</b>. O prédio é '+H+' vezes mais alto: '+H+' × '+fmt(f,2)+' ≈ <b>'+fmt(S,1)+' m</b> de sombra. '+
+  (somb?'A casa está a '+d+' m: a placa fica <b>na sombra</b>. Afaste a casa ou ponha o prédio em outro lugar.':'A casa está a '+d+' m: a placa fica <b>no sol</b>.')}
+['H','a','d'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
