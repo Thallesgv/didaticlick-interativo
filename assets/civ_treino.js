@@ -72,5 +72,67 @@ const CIV_LIV = (() => {
         },
       },
     },
+    civ2: {
+      T: ['Contar até 60 nas mãos', 'A base 60', 'Horas, minutos e graus', 'O siclo, a mina e o talento', 'A tábua de inversos', 'Os juros', 'A raiz de 2', 'Achar a raiz pela média', 'A Plimpton 322', 'O quadrado e o lado', 'O círculo', 'Os canais', 'Os astrônomos'],
+      G: {
+        1: () => {
+          const n = R(13, 59), d = Math.floor(n / 12), f = n % 12;
+          return R(0, 1) ? { q: `Contando nas falanges, quantos dedos da outra mão estão levantados quando se chega a <b>${n}</b>?`, a: d, exp: `${n} = ${d} × 12 + ${f}. São ${d} dedos levantados.` }
+            : { q: `Contando nas falanges, quantas falanges o polegar já marcou na volta atual quando se chega a <b>${n}</b>?`, a: f, exp: `${n} = ${d} × 12 + ${f}. Faltam as ${f} falanges da volta atual.` };
+        },
+        2: () => {
+          if (R(0, 1)) { const a = R(1, 59), b = R(0, 59), c = R(0, 59); return { q: `Quanto vale <b>${a},${b},${c}</b> em base 60?`, a: a * 3600 + b * 60 + c, exp: `${a} × 3.600 + ${b} × 60 + ${c} = ${a * 3600 + b * 60 + c}.` }; }
+          const n = R(61, 3599), a = Math.floor(n / 60), b = n % 60; return { q: `Escreva <b>${n}</b> em base 60 como "a,b". Quanto vale <b>a</b>?`, a: a, exp: `${n} ÷ 60 = ${a}, resto ${b}: ${a},${b}.` };
+        },
+        3: () => {
+          if (R(0, 1)) { const h = R(1, 9), m = R(1, 59); return { q: `Quantos minutos tem <b>${h} h ${m} min</b>?`, a: h * 60 + m, exp: `${h} × 60 + ${m} = ${h * 60 + m}.` }; }
+          const g = R(1, 89), d = P([0.25, 0.5, 0.75, 0.1, 0.2, 0.4]); return { q: `Quantos minutos de arco há na parte decimal de <b>${F(g + d, 2)}°</b>?`, a: d * 60, tol: 0.01, exp: `${F(d, 2)} × 60 = ${F(d * 60, 1)}'. Então ${F(g + d, 2)}° = ${g}° ${F(d * 60, 1)}'.` };
+        },
+        4: () => {
+          if (R(0, 1)) { const t = R(0, 1), m = R(1, 59), s = R(0, 59); return { q: `Quantos siclos há em ${t} talento, ${m} minas e ${s} siclos?`, a: t * 3600 + m * 60 + s, exp: `${t} × 3.600 + ${m} × 60 + ${s} = ${t * 3600 + m * 60 + s}.` }; }
+          const s = R(10, 600); return { q: `Com 1 siclo ≈ 8,4 g, quantos gramas pesam <b>${s} siclos</b>?`, a: +(s * 8.4).toFixed(1), tol: 0.1, exp: `${s} × 8,4 = ${F(s * 8.4, 1)} g.` };
+        },
+        5: () => {
+          const n = P([2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30]), a = R(2, 60);
+          return R(0, 1) ? { q: `Na tábua, 1/${n} = 0;x em base 60. Quanto vale <b>x</b>?`, a: 60 / n, exp: `60 ÷ ${n} = ${60 / n}: 1/${n} = 0;${60 / n}.` }
+            : { q: `Divida ${a} por ${n} multiplicando pelo inverso. Quanto dá (em decimal)?`, a: a / n, tol: 0.01, exp: `${a} × 1/${n} = ${a} × ${60 / n}/60 = ${F(a / n, 3)}.` };
+        },
+        6: () => {
+          const v = R(1, 10), t = P([10, 20, 25, 50]), n = R(2, 6);
+          return R(0, 1) ? { q: `${v} mina(s) a ${t}% ao ano, juros simples, por ${n} anos. Quanto no fim (em minas)?`, a: v * (1 + t / 100 * n), tol: 0.01, exp: `${v} × (1 + ${t / 100} × ${n}) = ${F(v * (1 + t / 100 * n), 3)}.` }
+            : { q: `${v} mina(s) a ${t}% ao ano, juros compostos, por ${n} anos. Quanto no fim (em minas)?`, a: +(v * (1 + t / 100) ** n).toFixed(3), tol: 0.01, exp: `${v} × ${F(1 + t / 100, 2)}<sup>${n}</sup> = ${F(v * (1 + t / 100) ** n, 3)}.` };
+        },
+        7: () => {
+          const l = R(2, 60); return { q: `Pela tábua (√2 ≈ 1,414213), quanto mede a diagonal de um quadrado de lado <b>${l}</b>? (3 casas)`, a: +(l * 1.414213).toFixed(3), tol: 0.002, exp: `${l} × 1,414213 = ${F(l * 1.414213, 3)}.` };
+        },
+        8: () => {
+          const N = R(2, 50), x = Math.max(1, Math.round(Math.sqrt(N))), y = (x + N / x) / 2;
+          return { q: `Ache √${N} pelo método das médias partindo do lado ${x}. Qual é o lado depois de <b>um passo</b>? (4 casas)`, a: +y.toFixed(4), tol: 0.0002, exp: `(${x} + ${N} ÷ ${x}) ÷ 2 = (${x} + ${F(N / x, 4)}) ÷ 2 = ${F(y, 4)}.` };
+        },
+        9: () => {
+          const k = R(1, 12), t = P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), i = R(0, 2), L = t.map(v => v * k);
+          const q = i == 2 ? `Os catetos medem ${L[0]} e ${L[1]}. Quanto mede a diagonal?` : `A diagonal mede ${L[2]} e um cateto mede ${L[1 - i]}. Quanto mede o outro?`;
+          return { q, a: L[i], exp: i == 2 ? `√(${L[0]}² + ${L[1]}²) = √${L[0] ** 2 + L[1] ** 2} = ${L[2]}.` : `√(${L[2]}² − ${L[1 - i]}²) = √${L[2] ** 2 - L[1 - i] ** 2} = ${L[i]}.` };
+        },
+        10: () => {
+          const x = R(1, 15), b = 2 * R(1, 8), C = x * x + b * x;
+          return { q: `Um quadrado de lado x mais ${b} lados somam ${C}: x² + ${b}x = ${C}. Complete o quadrado. Quanto vale x?`, a: x, exp: `Canto: (${b / 2})² = ${b * b / 4}. ${C} + ${b * b / 4} = ${C + b * b / 4} = ${x + b / 2}². x = ${x + b / 2} − ${b / 2} = ${x}.` };
+        },
+        11: () => {
+          const C = 3 * R(2, 40);
+          return R(0, 1) ? { q: `Pela regra do escriba (π = 3), qual é o diâmetro de um círculo de volta <b>${C}</b>?`, a: C / 3, exp: `${C} ÷ 3 = ${C / 3}.` }
+            : { q: `Pela regra do escriba, qual é a área de um círculo de volta <b>${C}</b> (C² ÷ 12)?`, a: C * C / 12, exp: `${C}² ÷ 12 = ${C * C} ÷ 12 = ${C * C / 12}.` };
+        },
+        12: () => {
+          const c = 10 * R(2, 20), l = R(1, 4), p = R(1, 3), t = P([1, 2, 3]), w = P([5, 10, 20]), V = c * l * p;
+          return R(0, 1) ? { q: `Um canal de ${c} m × ${l} m × ${p} m. Quantos m³ de terra saem?`, a: V, exp: `${c} × ${l} × ${p} = ${V} m³.` }
+            : { q: `Saem ${V} m³; cada trabalhador tira ${t} m³ por dia. Com ${w} trabalhadores, quantos dias?`, a: V / t / w, tol: 0.01, exp: `${V} ÷ ${t} = ${F(V / t, 2)} homens-dia; ÷ ${w} = ${F(V / t / w, 2)} dias.` };
+        },
+        13: () => {
+          if (R(0, 1)) { const a = P([0.1, 0.15, 0.2, 0.25]), b = P([0.05, 0.1, 0.12]), d = 10 * R(2, 9); return { q: `A velocidade cai em linha reta de ${F(a, 2)} para ${F(b, 2)} grau por dia em ${d} dias. Quantos graus Júpiter anda?`, a: (a + b) / 2 * d, tol: 0.01, exp: `(${F(a, 2)} + ${F(b, 2)}) ÷ 2 × ${d} = ${F((a + b) / 2 * d, 2)} graus.` }; }
+          const s = R(1, 5); return { q: `Um saros tem cerca de 6.585 dias. Quantos dias têm <b>${s}</b> saros?`, a: 6585 * s, tol: s, exp: `${s} × 6.585 = ${6585 * s} dias (≈ ${F(6585 * s / 365.25, 1)} anos).` };
+        },
+      },
+    },
   };
 })();
