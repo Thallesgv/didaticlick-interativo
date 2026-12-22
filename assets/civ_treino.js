@@ -202,5 +202,72 @@ const CIV_LIV = (() => {
         },
       },
     },
+    civ4: {
+      T: ['As varetas de contar', 'Vermelho e preto: os negativos', 'O quadrado Lo Shu', 'O livro em tiras de bambu', 'O gougu', 'Áreas de campos e frações', 'Trocas de grãos e proporções', 'Excesso e falta', 'Sistemas na tábua de varetas', 'O bambu quebrado', 'A ilha distante de Liu Hui', 'π e a fração 355/113', 'Os soldados de Sunzi'],
+      G: {
+        1: () => {
+          const nv = d => d == 0 ? 0 : (d >= 6 ? d - 4 : d);
+          if (R(0, 1)) { const n = R(10, 9999), t = String(n).split('').reduce((a, d) => a + nv(+d), 0); return { q: `Quantas varetas são usadas para escrever <b>${n.toLocaleString('pt-BR')}</b> na tábua?`, a: t, exp: `De 1 a 5, uma vareta por unidade; de 6 a 9, uma vareta de 5 mais as que faltam. ${String(n).split('').map(d => d + ': ' + nv(+d)).join('; ')}. Total: ${t}.` }; }
+          const m = R(1, 9), c = R(0, 9), d = R(0, 9), u = R(1, 9), n = m * 1000 + c * 100 + d * 10 + u;
+          return { q: `Na tábua, da esquerda para a direita: milhares = ${m}, centenas = ${c || 'casa vazia'}, dezenas = ${d || 'casa vazia'}, unidades = ${u}. Que número é?`, a: n, exp: `${m} × 1.000 + ${c} × 100 + ${d} × 10 + ${u} = ${n.toLocaleString('pt-BR')}.` };
+        },
+        2: () => {
+          const a = R(-15, 15), b = R(-15, 15), op = R(0, 1), r = op ? a + b : a - b, s = v => v < 0 ? `(${v})` : v;
+          return { q: `Calcule <b>${s(a)} ${op ? '+' : '−'} ${s(b)}</b> (vermelho = positivo, preto = negativo).`, a: r, exp: op ? `Junte as varetas: os pares de vermelha e preta somem. Resultado: ${r}.` : `Tirar ${s(b)} é o mesmo que somar ${s(-b)}: ${s(a)} + ${s(-b)} = ${r}.` };
+        },
+        3: () => {
+          const k = R(0, 12), m = R(1, 5);
+          return R(0, 1) ? { q: `Somando <b>${k}</b> a todas as casas do Lo Shu, quanto passa a dar cada linha?`, a: 15 + 3 * k, exp: `Cada linha tem 3 casas: 15 + 3 × ${k} = ${15 + 3 * k}.` }
+            : { q: `Multiplicando todas as casas do Lo Shu por <b>${m}</b> e depois somando <b>${k}</b>, quanto vale o número do meio?`, a: 5 * m + k, exp: `O meio é 5: 5 × ${m} + ${k} = ${5 * m + k}.` };
+        },
+        4: () => {
+          const b = R(2, 9), d = R(2, 9), a = R(1, b - 1), c = R(1, d - 1), N = a * d + c * b, D = b * d;
+          if (R(0, 1)) return { q: `Calcule <b>${a}/${b} + ${c}/${d}</b> e dê o resultado em decimal (duas casas).`, a: N / D, tol: 0.011, exp: `${a}/${b} = ${a * d}/${D} e ${c}/${d} = ${c * b}/${D}. Soma: ${N}/${D} ≈ ${F(N / D, 3)}.` };
+          const dm = R(2, 30); return { q: `Com π = 3, como no livro de bambu, qual o comprimento de um círculo de diâmetro <b>${dm}</b>?`, a: 3 * dm, exp: `3 × ${dm} = ${3 * dm}.` };
+        },
+        5: () => {
+          const t = P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R(1, 4), [a, b, c] = t.map(x => x * k);
+          if (R(0, 1)) return { q: `Um gougu tem gou <b>${a}</b> e gu <b>${b}</b>. Quanto mede a xian?`, a: c, exp: `${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}; xian = ${c}.` };
+          const m = R(2, 8), h = R(1, m - 1), x = (m * m - h * h) / (2 * h);
+          return { q: `Um lago quadrado tem lado <b>${2 * m}</b> chi; o junco do meio passa <b>${h}</b> chi acima da água e, puxado até a margem, encosta na superfície. Qual a profundidade? (duas casas)`, a: x, tol: 0.011, exp: `x² + ${m}² = (x + ${h})², então ${2 * h}x = ${m * m} − ${h * h} = ${m * m - h * h} e x = ${F(x, 3)}.` };
+        },
+        6: () => {
+          if (R(0, 1)) { const w = R(4, 40), h = R(4, 40); return { q: `Um campo tem <b>${w}</b> por <b>${h}</b> bu. Quantos mu? (1 mu = 240 bu²; duas casas)`, a: w * h / 240, tol: 0.011, exp: `${w} × ${h} = ${w * h} bu²; ${w * h} ÷ 240 = ${F(w * h / 240, 3)} mu.` }; }
+          const g = R(2, 15); let p = R(1, 9), q = R(p + 1, 13); while ((() => { let x = p, y = q; while (y) [x, y] = [y, x % y]; return x; })() != 1) { p = R(1, 9); q = R(p + 1, 13); }
+          return { q: `Tirando o menor do maior até ficarem iguais, ${p * g}/${q * g} fica igual a que número no fim?`, a: g, exp: `O número que sobra é o MDC: ${g}. Então ${p * g}/${q * g} = ${p}/${q}.` };
+        },
+        7: () => {
+          const N = ['painço', 'descascado', 'bem limpo', 'fino'], T = [50, 30, 27, 24], i = R(0, 3); let j = R(0, 3); while (j == i) j = R(0, 3); const q = 10 * R(1, 10), r = q * T[j] / T[i];
+          return { q: `${q} sheng de <b>${N[i]}</b> (taxa ${T[i]}) dão quantos sheng de <b>${N[j]}</b> (taxa ${T[j]})? (duas casas)`, a: r, tol: 0.011, exp: `${q} × ${T[j]} ÷ ${T[i]} = ${q * T[j]} ÷ ${T[i]} = ${F(r, 3)}.` };
+        },
+        8: () => {
+          const n = R(3, 15), a = R(5, 12), b = R(2, a - 1), P0 = n * R(b, a) + R(-2, 2), Pz = Math.min(n * a - 1, Math.max(n * b + 1, P0)), e = n * a - Pz, f = Pz - n * b, pede = R(0, 1);
+          return { q: `Se cada um dá <b>${a}</b>, sobram <b>${e}</b>; se cada um dá <b>${b}</b>, faltam <b>${f}</b>. ${pede ? 'Qual o preço?' : 'Quantas pessoas?'}`, a: pede ? Pz : n, exp: `Pessoas: (${e} + ${f}) ÷ (${a} − ${b}) = ${n}. Preço: ${n} × ${a} − ${e} = ${Pz}.` };
+        },
+        9: () => {
+          const x = R(1, 9), y = R(1, 9), a = R(1, 4), b = R(1, 4), c = R(1, 4), d = R(1, 4); if (a * d == b * c) return { q: `Resolva x + y = ${x + y} e x − y = ${x - y}. Quanto vale x?`, a: x, exp: `Somando as duas: 2x = ${2 * x}, x = ${x}.` };
+          const pede = R(0, 1);
+          return { q: `${a} feixes bons e ${b} médios rendem <b>${a * x + b * y}</b> dou; ${c} bons e ${d} médios rendem <b>${c * x + d * y}</b> dou. Quanto rende um feixe ${pede ? 'bom' : 'médio'}?`, a: pede ? x : y, exp: `Multiplicando e tirando uma coluna da outra: bom = ${x}, médio = ${y}. Confira: ${a} × ${x} + ${b} × ${y} = ${a * x + b * y}.` };
+        },
+        10: () => {
+          const a = R(5, 30), d = R(1, a - 1), x = (a * a - d * d) / (2 * a);
+          return { q: `Um bambu de <b>${a}</b> chi quebra e a ponta toca o chão a <b>${d}</b> chi do pé. A que altura quebrou? (duas casas)`, a: x, tol: 0.011, exp: `x² + ${d}² = (${a} − x)², então ${2 * a}x = ${a * a} − ${d * d} = ${a * a - d * d} e x = ${F(x, 3)}.` };
+        },
+        11: () => {
+          const h = R(2, 6), d = 10 * R(5, 50), r1 = R(3, 20), df = P([1, 2, 4, 5]), r2 = r1 + df, H = h * d / df + h, D = r1 * d / df, pede = R(0, 1);
+          return { q: `Estacas de <b>${h} m</b>, a <b>${d} m</b> uma da outra; recuos de <b>${r1} m</b> e <b>${r2} m</b>. ${pede ? 'Qual a altura do morro?' : 'Qual a distância da estaca da frente ao morro?'} (duas casas)`, a: pede ? H : D, tol: 0.011, exp: `Diferença dos recuos: ${df}. Altura = ${h} × ${d} ÷ ${df} + ${h} = ${F(H, 2)}. Distância = ${r1} × ${d} ÷ ${df} = ${F(D, 2)}.` };
+        },
+        12: () => {
+          const dm = R(2, 50), pp = P([[3, '3'], [22 / 7, '22/7'], [355 / 113, '355/113']]);
+          if (R(0, 1)) { const k = R(1, 6), n = 6 * 2 ** k; return { q: `Liu Hui começa no hexágono e dobra os lados <b>${k}</b> vez(es). Com quantos lados fica o polígono?`, a: n, exp: `6 × 2${k > 1 ? ' × 2'.repeat(k - 1) : ''} = ${n}.` }; }
+          return { q: `Com π = <b>${pp[1]}</b>, qual o comprimento de um círculo de diâmetro <b>${dm}</b>? (duas casas)`, a: pp[0] * dm, tol: 0.011, exp: `${pp[1]} × ${dm} ≈ ${F(pp[0] * dm, 3)}.` };
+        },
+        13: () => {
+          const n = R(1, 104), r = [n % 3, n % 5, n % 7];
+          if (R(0, 1)) return { q: `Qual o menor número que deixa resto <b>${r[0]}</b> na divisão por 3, <b>${r[1]}</b> por 5 e <b>${r[2]}</b> por 7?`, a: n, exp: `Regra de Sunzi: ${r[0]} × 70 + ${r[1]} × 21 + ${r[2]} × 15 = ${70 * r[0] + 21 * r[1] + 15 * r[2]}; tirando 105 quantas vezes der: ${n}.` };
+          const m = P([3, 4, 5, 6, 7, 8, 9, 11]), N2 = R(20, 300); return { q: `${N2} soldados em filas de <b>${m}</b>: quantos sobram?`, a: N2 % m, exp: `${N2} = ${Math.floor(N2 / m)} × ${m} + ${N2 % m}.` };
+        },
+      },
+    },
   };
 })();

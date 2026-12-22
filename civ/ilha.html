@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As duas estacas · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática das Civilizações</div><h1>As duas estacas</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha a ilha (altura e distância), a altura das estacas e a distância entre elas. Depois mova cada observador (o olho no chão) até a linha do olho passar pelo topo da estaca e pelo pico. Com os dois recuos certos, a regra de Liu Hui acha a altura e a distância da ilha.</p>
+<div class="duas"><label class="l">Altura da ilha (bu): <b id="lH"></b><input type="range" id="H" min="100" max="2000" step="5" value="1255"></label>
+<label class="l">Distância da ilha (bu): <b id="lD"></b><input type="range" id="D" min="1000" max="40000" step="50" value="30750"></label>
+<label class="l">Altura das estacas (bu): <b id="lh"></b><input type="range" id="h" min="1" max="20" step="1" value="5"></label>
+<label class="l">Entre as estacas (bu): <b id="ld"></b><input type="range" id="d" min="100" max="3000" step="50" value="1000"></label>
+<label class="l">Recuo na estaca da frente: <b id="lr1"></b><input type="range" id="r1" min="1" max="300" step="1" value="100"></label>
+<label class="l">Recuo na estaca de trás: <b id="lr2"></b><input type="range" id="r2" min="1" max="300" step="1" value="100"></label></div>
+<canvas id="cv" width="800" height="420"></canvas>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Por que o recuo de trás é sempre maior que o da frente?</li><li>Se a diferença dos recuos fosse zero, o que aconteceria com a conta?</li><li>Use estacas mais altas. Os recuos ficam maiores ou menores?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const BAMBU='#C9B26B',TABUA='#E9D9B0',VARA='#7A5A2A',PRETO='#222',CLARO='#FDEBD9',VERDE='#1F9E8A';
+function pt(c,x,y,r,cor){c.fillStyle=cor;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function seg(c,x1,y1,x2,y2,cor,w,dash){c.strokeStyle=cor;c.lineWidth=w||2;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
+function caixa(c,x,y,w,h,cor,r){c.fillStyle=cor;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
+function tgl(ids,f){ids.forEach(i=>$(i).onclick=()=>{ids.forEach(j=>$(j).classList.toggle('on',j==i));f(i)})}
+// Um algarismo em varetas no quadro (cx,cy), casa de tamanho s. vert = forma em pé.
+function alg(c,d,cx,cy,s,vert,cor){c.strokeStyle=cor||VARA;c.lineWidth=Math.max(3,s/12);c.lineCap='round';const u=s*0.13,L=s*0.62;
+ if(d==0)return;const cinco=d>=6,n=cinco?d-6+1:d;const tot=n-(cinco?0:0);
+ if(vert){const k=cinco?d-5:d,x0=cx-(k-1)*u/2;for(let i=0;i<k;i++){const x=x0+i*u;c.beginPath();c.moveTo(x,cy-(cinco?L*0.25:L/2));c.lineTo(x,cy+L/2);c.stroke()}
+  if(cinco){c.beginPath();c.moveTo(cx-L/2,cy-L*0.42);c.lineTo(cx+L/2,cy-L*0.42);c.stroke()}}
+ else{const k=cinco?d-5:d,y0=cy-(k-1)*u/2+(cinco?u*0.8:0);for(let i=0;i<k;i++){const y=y0+i*u;c.beginPath();c.moveTo(cx-L/2,y);c.lineTo(cx+L/2,y);c.stroke()}
+  if(cinco){c.beginPath();c.moveTo(cx,cy-L/2);c.lineTo(cx,y0-u*0.6);c.stroke()}}}
+
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){const H=+$('H').value,D=+$('D').value,h=+$('h').value,d=+$('d').value;let r1=+$('r1').value,r2=+$('r2').value;
+ const R1=h*D/(H-h),R2=h*(D+d)/(H-h);$('r1').max=Math.ceil(R1*2);$('r2').max=Math.ceil(R2*2);['H','D','h','d','r1','r2'].forEach(i=>$('l'+i).textContent=fmt(+$(i).value,0));
+ c.clearRect(0,0,800,420);const g=270,ix=70,E1=440,E2=610,KR=90/Math.max(R2,r2,1);const Yp=220;
+ c.fillStyle='#BFE6F2';c.fillRect(0,g,300,40);c.fillStyle='#8D6E63';c.fillRect(300,g,500,3);
+ c.fillStyle='#A1887F';c.beginPath();c.moveTo(ix-40,g);c.lineTo(ix,g-Yp);c.lineTo(ix+40,g);c.fill();
+ seg(c,ix,g+20,E1-40,g+20,CZ,1,[3,3]);txt(c,'≈ '+fmt(D,0)+' bu (encurtado)',255,g+34,CZ,11);
+ const o1=E1+r1*KR,o2=E2+r2*KR;
+ [[o1,E1,r1,D+r1,VM,'estaca 1'],[o2,E2,r2,D+d+r2,AZB,'estaca 2']].forEach(([o,e,rr,dist,cor,nm])=>{
+  seg(c,o,g,ix,g-Yp,cor,1.5,[6,4]);const ys=Yp*(o-e)/(o-ix),hv=H*rr/dist,hd=Math.min(ys*h/hv,ys*2.5);
+  seg(c,e,g,e,g-hd,VARA,5);pt(c,o,g,6,cor);txt(c,nm,e,g+16,AZ,12)});
+ txt(c,'ilha',ix,g-Yp-8,AZ,13);
+ txt(c,'(desenho fora de escala; o topo da estaca toca a linha quando o recuo está certo)',400,412,CZ,11);
+ const ok1=Math.abs(r1-R1)<=Math.max(1,R1*0.01),ok2=Math.abs(r2-R2)<=Math.max(1,R2*0.01);
+ txt(c,'recuo 1 = '+r1+(ok1?' ✓':''),40,335,ok1?VD:VM,14,'left',700);txt(c,'recuo 2 = '+r2+(ok2?' ✓':''),40,359,ok2?VD:AZB,14,'left',700);
+ if(ok1&&ok2){const df=r2-r1,Hc=h*d/df+h,Dc=r1*d/df;
+  ['Diferença: '+r2+' − '+r1+' = '+df,'Altura = '+h+' × '+d+' ÷ '+df+' + '+h,'       = '+fmt(Hc,1)+' bu','Distância = '+r1+' × '+d+' ÷ '+df,'       = '+fmt(Dc,1)+' bu'].forEach((t,i)=>txt(c,t,i<3?260:530,335+(i<3?i:i-3)*24,i==2||i==4?VD:AZ,14,'left',600));
+  $('msg').innerHTML='Os dois olhos alinham estaca e pico. Pela regra de Liu Hui, a ilha tem <b>'+fmt(Hc,1)+' bu</b> de altura e está a <b>'+fmt(Dc,1)+' bu</b> da estaca da frente'+(Math.abs(Hc-H)>2?' (a diferença do valor escolhido vem dos recuos arredondados).':'.')}
+ else $('msg').innerHTML='Mova '+(!ok1?'o observador vermelho':'o observador azul')+' até a linha tracejada passar pelo topo da estaca e pelo pico da ilha.'+(!ok1?' Recuo certo: perto de '+fmt(R1,1)+'.':' Recuo certo: perto de '+fmt(R2,1)+'.')}
+['H','D','h','d','r1','r2'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
