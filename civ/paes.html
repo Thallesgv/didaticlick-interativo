@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dividir os pães · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática das Civilizações</div><h1>Dividir os pães</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Pães para dividir em partes iguais, do jeito do escriba: primeiro um pedaço grande igual para todos (2/3 quando dá, como no papiro), depois sempre a maior fração unitária que ainda cabe. Veja cada corte e o que sobra.</p>
+<div class="duas"><label class="l">Pães: <b id="lp"></b><input type="range" id="p" min="1" max="12" step="1" value="9"></label>
+<label class="l">Pessoas: <b id="lh"></b><input type="range" id="h" min="2" max="12" step="1" value="10"></label></div>
+<div class="tg"><button id="b23" class="on">começar com 2/3 quando couber: sim</button></div>
+<canvas id="cv" width="800" height="330"></canvas>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com 9 pães e 10 pessoas, confira o problema 6 do papiro: 2/3 + 1/5 + 1/30.</li><li>Desligue o 2/3. A resposta muda? As duas estão certas?</li><li>Com 2 pães e 10 pessoas, quantos cortes são precisos?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const PAP='#F3E3B5',PAPE='#C9A96A',TIN='#3B2A1A',PAO='#E0A458',PAOE='#B5763A',VERDE='#1F9E8A',AMA='#D4A514',PED='#EAD7A4',PEDE='#C9A96A';
+function frac(n,d){const g=(a,b)=>b?g(b,a%b):a;const k=g(Math.abs(n),Math.abs(d));return [n/k,d/k]}
+function fs(n,d){const [a,b]=frac(n,d);return b==1?''+a:a+'/'+b}
+// Sinais de número dos hieróglifos, desenhados com traços simples (s = altura em px)
+function glifo(c,v,x,y,s,cor){c.save();c.translate(x,y);c.strokeStyle=cor||TIN;c.fillStyle=cor||TIN;c.lineWidth=Math.max(1.5,s*.09);c.lineCap='round';const h=s;
+ if(v==1){c.beginPath();c.moveTo(0,0);c.lineTo(0,-h);c.stroke()}
+ else if(v==10){c.beginPath();c.moveTo(-h*.3,0);c.lineTo(-h*.3,-h*.55);c.arc(0,-h*.55,h*.3,Math.PI,0);c.lineTo(h*.3,0);c.stroke()}
+ else if(v==100){c.beginPath();for(let a=0;a<=4*Math.PI;a+=.2){const r=h*.07+h*.035*a;c.lineTo(Math.cos(a)*r,-h*.5+Math.sin(a)*r)}c.stroke();c.beginPath();c.moveTo(0,-h*.5);c.lineTo(h*.05,0);c.stroke()}
+ else if(v==1000){c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*.7);c.stroke();c.beginPath();c.moveTo(-h*.25,-h*.75);c.quadraticCurveTo(0,-h*1.15,h*.25,-h*.75);c.quadraticCurveTo(0,-h*.6,-h*.25,-h*.75);c.fill();c.beginPath();c.moveTo(-h*.3,0);c.lineTo(h*.3,0);c.stroke()}
+ else if(v==10000){c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*.8);c.quadraticCurveTo(h*.05,-h*1.05,h*.25,-h*.85);c.stroke()}
+ else if(v==100000){c.beginPath();c.ellipse(0,-h*.65,h*.16,h*.22,0,0,7);c.fill();c.beginPath();c.moveTo(0,-h*.45);c.quadraticCurveTo(h*.2,-h*.2,-h*.05,0);c.stroke()}
+ else{c.beginPath();c.arc(0,-h*.82,h*.11,0,7);c.fill();c.beginPath();c.moveTo(0,-h*.7);c.lineTo(0,-h*.3);c.lineTo(h*.25,-h*.1);c.lineTo(-h*.05,0);c.moveTo(0,-h*.6);c.lineTo(-h*.3,-h*.85);c.lineTo(-h*.3,-h*1.0);c.moveTo(0,-h*.6);c.lineTo(h*.3,-h*.85);c.lineTo(h*.3,-h*1.0);c.stroke()}
+ c.restore()}
+const VALS=[1000000,100000,10000,1000,100,10,1],NOMES={1:'traço',10:'peia',100:'rolo de corda',1000:'flor de lótus',10000:'dedo',100000:'girino',1000000:'deus Heh'};
+function partes(n){const r=[];VALS.forEach(v=>{const q=Math.floor(n/v);r.push([v,q]);n-=q*v});return r}
+function pao(c,x,y,r){c.fillStyle=PAOE;c.beginPath();c.arc(x+2,y+2,r,0,7);c.fill();c.fillStyle=PAO;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function barra(c,x,y,W,H,seg,tot){let px=x;const cs=[LJ,AZB,VERDE,AMA,VM,'#8E44AD','#16A085'];seg.forEach((s,i)=>{const w=W*s[0]/tot;c.fillStyle=cs[i%cs.length];c.fillRect(px,y,w,H);c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(px,y,w,H);
+ if(w>26)txt(c,s[1],px+w/2,y+H/2+5,'#fff',13,'center',700);px+=w});c.strokeStyle=AZ;c.lineWidth=1.5;c.strokeRect(x,y,W,H)}
+
+const cv=$('cv'),c=cv.getContext('2d');let d23=true;
+function egip(n,d){const r=[];if(d23&&3*n>=2*d&&n<d){r.push([2,3]);n=3*n-2*d;d=3*d;[n,d]=frac(n,d)}let g=0;while(n>0&&g++<8){const k=Math.ceil(d/n);r.push([1,k]);n=n*k-d;d=d*k;if(n)[n,d]=frac(n,d)}return r}
+function draw(){const p=+$('p').value,h=+$('h').value;$('lp').textContent=p;$('lh').textContent=h;c.clearRect(0,0,800,330);
+ const ip=Math.floor(p/h),[rn,rd]=frac(p-ip*h,h);const ps=(ip?[[ip,1]]:[]).concat(rn?egip(rn,rd):[]);
+ const r=Math.min(24,360/(2.4*p));for(let i=0;i<p;i++)pao(c,40+i*(2.3*r)+r,40,r);txt(c,p+' pães para '+h+' pessoas',40+p*2.3*r+20,46,AZ,14,'left');
+ const W=600,tot=p/h;barra(c,100,110,W*tot/Math.max(1,Math.ceil(tot)),40,ps.map(f=>[f[0]/f[1],f[1]==1?f[0]+'':f[0]+'/'+f[1]]),tot);txt(c,'cada um',90,136,AZ,13,'right');
+ c.strokeStyle=CZ;c.setLineDash([4,4]);for(let k=0;k<=Math.ceil(tot);k++){const x=100+W*k/Math.max(1,Math.ceil(tot));c.beginPath();c.moveTo(x,100);c.lineTo(x,160);c.stroke();txt(c,k+' pão',x,176,CZ,11)}c.setLineDash([]);
+ let s=[p,1];const st=[];ps.forEach(f=>{const g=frac(h*f[0],f[1]);s=frac(s[0]*g[1]-g[0]*s[1],s[1]*g[1]);st.push('Dar <b>'+fs(f[0],f[1])+'</b> a cada um gasta '+fs(g[0],g[1])+' pão; sobra <b>'+fs(s[0],s[1])+'</b>.')});
+ txt(c,p+'/'+h+' = '+ps.map(f=>fs(f[0],f[1])).join(' + '),400,240,VM,22,'center',700);
+ $('msg').innerHTML=st.join('<br>')+'<br>Conferindo: '+ps.map(f=>fs(f[0],f[1])).join(' + ')+' = <b>'+fs(p,h)+'</b> de pão para cada um.'}
+$('b23').onclick=()=>{d23=!d23;$('b23').textContent='começar com 2/3 quando couber: '+(d23?'sim':'não');$('b23').classList.toggle('on',d23);draw()};
+['p','h'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
