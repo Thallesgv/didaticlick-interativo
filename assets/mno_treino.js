@@ -57,11 +57,11 @@ const MNO_LIV = (() => {
       },
     },
     st5: {
-      T: ['Desmontar um brinquedo', 'O came', 'O gráfico do movimento', 'Biela e engrenagens', 'Personagem e caixa', 'Montar a versão 1', 'Testar e refazer', 'Feira Maker'],
+      T: ['Desmontar um brinquedo', 'O came', 'O gráfico do movimento', 'Biela e engrenagens', 'Figura e caixa', 'Montar a versão 1', 'Testar e refazer', 'Feira Maker'],
       G: {
         1: () => {
           const t = R(0, 2);
-          if (t == 0) { const v = R(20, 80), s = P([1, 2, 3]); return { q: `Uma criança dá 1 volta a cada <b>${s} s</b>. Quantos segundos levam <b>${v} voltas</b>?`, a: v * s, exp: `${v} × ${s} = ${v * s} s.` }; }
+          if (t == 0) { const v = R(20, 80), s = P([1, 2, 3]); return { q: `Quem gira dá 1 volta a cada <b>${s} s</b>. Quantos segundos levam <b>${v} voltas</b>?`, a: v * s, exp: `${v} × ${s} = ${v * s} s.` }; }
           if (t == 1) { const a = R(1700, 1800), b = R(1950, 2026); return { q: `Quantos anos se passaram de <b>${a}</b> até <b>${b}</b>?`, a: b - a, exp: `${b} − ${a} = ${b - a} anos.` }; }
           const x = R(8, 20), y = R(6, 15); return { q: `A base da caixa mede <b>${x} cm × ${y} cm</b>. Qual é a área da base, em cm²?`, a: x * y, exp: `${x} × ${y} = ${x * y} cm².` };
         },
@@ -156,7 +156,7 @@ const MNO_LIV = (() => {
         8: () => {
           const t = R(0, 2);
           if (t == 0) { const m = R(2, 6); return { q: `Um pitch de <b>${m} minutos</b> tem quantos segundos?`, a: m * 60, exp: `${m} × 60 = ${m * 60} s.` }; }
-          if (t == 1) { const n = R(10, 30), s = R(4, 12) * 10; return { q: `<b>${n}</b> crianças jogam uma rodada cada, de <b>${s} s</b>. Quantos minutos leva tudo? (uma casa)`, a: +(n * s / 60).toFixed(1), tol: 0.1, exp: `${n} × ${s} = ${n * s} s; ${n * s} ÷ 60 ≈ ${F(n * s / 60, 1)} min.` }; }
+          if (t == 1) { const n = R(10, 30), s = R(4, 12) * 10; return { q: `<b>${n}</b> pessoas jogam uma rodada cada, de <b>${s} s</b>. Quantos minutos leva tudo? (uma casa)`, a: +(n * s / 60).toFixed(1), tol: 0.1, exp: `${n} × ${s} = ${n * s} s; ${n * s} ÷ 60 ≈ ${F(n * s / 60, 1)} min.` }; }
           const p = R(1, 5), al = 5 - p; return { q: `Uma equipe teve “Pronto” (3 pontos) em <b>${p}</b> critérios e “Além” (4 pontos) em <b>${al}</b>. Qual é a soma?`, a: 3 * p + 4 * al, exp: `${p} × 3 + ${al} × 4 = ${3 * p} + ${4 * al} = ${3 * p + 4 * al}.` };
         },
       },
