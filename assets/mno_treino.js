@@ -28,7 +28,7 @@ const MNO_LIV = (() => {
         4: () => {
           const t = R(0, 2);
           if (t == 0) { const a = R(10, 30), b = R(8, 20); return { q: `Qual a área do teto de uma maquete de <b>${a} cm × ${b} cm</b>, em cm²?`, a: a * b, exp: `${a} × ${b} = ${a * b} cm².` }; }
-          if (t == 1) { const f = R(40, 60), d = R(3, 18); return { q: `Um copo foi de <b>${f} °C</b> a <b>${f - d} °C</b> em 20 minutos. Quanto perdeu?`, a: d, exp: `${f} − ${f - d} = ${d} °C.` }; }
+          if (t == 1) { const f = R(38, 45), d = R(2, 9); return { q: `Um copo de água morna foi de <b>${f} °C</b> a <b>${f - d} °C</b> em 20 minutos. Quanto perdeu?`, a: d, exp: `${f} − ${f - d} = ${d} °C.` }; }
           const A = R(3, 9) * 100, b = 240; return { q: `Quantas bandejas de isopor de <b>240 cm²</b> são precisas, no mínimo, para cobrir <b>${A} cm²</b>?`, a: Math.ceil(A / b), exp: `${A} ÷ 240 ≈ ${F(A / b)}; arredonda para cima: ${Math.ceil(A / b)}.` };
         },
         5: () => {
