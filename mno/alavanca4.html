@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A alavanca do braço · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Mão na Obra</div><h1>A alavanca do braço</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">O braço gira no pino. A seringa empurra perto do pino e o cubo fica na ponta. Mude as distâncias e quanto a seringa anda.</p>
+<div class="duas">
+<label class="l">Seringa a <b id="la"></b> do pino<input type="range" id="a" min="2" max="12" step="1" value="4"></label>
+<label class="l">Cubo a <b id="lb"></b> do pino<input type="range" id="b" min="8" max="24" step="1" value="16"></label>
+<label class="l">A seringa anda: <b id="ls"></b><input type="range" id="s" min="0" max="2" step="0.25" value="1.5"></label>
+<label class="l">Força da seringa: <b id="lf"></b><input type="range" id="f" min="100" max="1500" step="50" value="900"></label>
+</div>
+<canvas id="cv" width="800" height="320"></canvas>
+<div class="read"><div>a ponta anda<b id="rP"></b></div><div>força na ponta<b id="rF"></b></div><div>ângulo<b id="rA"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com a seringa a 4 cm e o cubo a 16 cm, quanto a ponta anda quando a seringa anda 1,5 cm?</li><li>Leve a seringa para perto do cubo. O que acontece com a força e com o caminho?</li><li>Que distância da seringa faz a ponta andar 6 vezes mais?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3A9BDC',AGE='#1E6FA8',VM='#E53935',VD='#3FA34D',VDE='#267A33',TER='#6B4423',VID='#CFE8F2',VIDE='#9CC9DB';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+function grade(c,x0,y0,W,H,xa,xb,ya,yb,px,py,ux,uy,fx){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=xa;v<=xb+1e-9;v+=px){const x=x0+W*(v-xa)/(xb-xa);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillStyle=CZ;c.fillText(fx?fx(v):fmt(v,0),x,y0+16)}
+ for(let v=ya;v<=yb+1e-9;v+=py){const y=y0-H*(v-ya)/(yb-ya);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillStyle=CZ;c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left');
+ return (vx,vy)=>[x0+W*(vx-xa)/(xb-xa),y0-H*(vy-ya)/(yb-ya)]}
+function curva(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||2.5;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function tracejada(c,x1,y1,x2,y2,cor){c.save();c.setLineDash([6,4]);c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function sol(c,x,y,r,luz){c.globalAlpha=0.25+0.75*luz;c.fillStyle='#FFC83D';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#FFC83D';c.lineWidth=3;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3);c.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7);c.stroke()}c.globalAlpha=1}
+function nuvem(c,x,y,s,cor){c.fillStyle=cor||'#C9D3E0';[[0,0,1],[0.9,-0.3,0.8],[1.7,0,0.9],[0.8,0.35,0.9]].forEach(a=>{c.beginPath();c.arc(x+a[0]*20*s,y+a[1]*20*s,a[2]*20*s,0,7);c.fill()})}
+// planta: s = tamanho (1 = muda média), murcha 0 a 1
+function planta(c,x,y,s,murcha){const cor=murcha>0.5?'#9BB35A':VD,core=murcha>0.5?'#6E8A3A':VDE;
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*0.42*(1+murcha*0.9),L=34*s*(k%2?0.8:1);c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+  c.fillStyle=k%2?cor:core;c.beginPath();c.ellipse(0,-L/2,9*s,L/2,0,0,7);c.fill();c.restore()}}
+function gota(c,x,y,r,cor){c.fillStyle=cor||AG;c.beginPath();c.moveTo(x,y-r*1.8);c.quadraticCurveTo(x+r,y-r*0.2,x,y+r*0.9);c.quadraticCurveTo(x-r,y-r*0.2,x,y-r*1.8);c.fill()}
+// ---------------- modelo da estufa: 1 passo = 1 minuto
+// o = {dias, clima:[0 sol,1 nublado,2 chuva por dia], lim, sup (null = um limite só), vaz mL/s, seg s por rega, vent 0/1, sombra 0/1, mudas, u0}
+const CLIMA=['sol','nublado','chuva'],LUZ=[1,0.45,0.15];
+function luzH(h,cl){return Math.max(0,Math.sin(Math.PI*(h-6)/12))*LUZ[cl]}
+function tempFora(h,cl){return 16+[10,6,3][cl]*Math.max(0,Math.sin(Math.PI*(h-7)/13))}
+function tempDentro(h,cl,vent,sombra){return tempFora(h,cl)+8*luzH(h,cl)*(1-0.45*sombra)*(1-0.4*vent)}
+function simular(o){const CAP=8;let u=o.u0==null?60:o.u0,on=false,regas=0,agua=0,quente=0,seco=0;const U=[],T=[],F=[],R=[];
+ for(let t=0;t<o.dias*1440;t++){const d=Math.floor(t/1440),h=(t%1440)/60,cl=o.clima[d%o.clima.length];
+  const Ti=tempDentro(h,cl,o.vent,o.sombra),et=(0.03+0.17*luzH(h,cl))*(1+0.04*(Ti-20))*(o.vent?1.1:1);u-=et*o.mudas/CAP;
+  let reg=false;
+  if(o.sup==null){if(t%1==0&&u<o.lim){const ml=o.vaz*o.seg;u+=ml/CAP;agua+=ml;regas++;reg=true}}
+  else{if(!on&&u<o.lim){on=true;regas++}if(on){const ml=o.vaz*60;u+=ml/CAP;agua+=ml;reg=true;if(u>o.sup)on=false}}
+  u=Math.max(0,Math.min(100,u));if(Ti>25)quente++;if(u<20)seco++;
+  if(t%10==0){U.push(u);T.push(Ti);F.push(tempFora(h,cl));R.push(reg?1:0)}else if(reg)R[R.length-1]=1}
+ return {U,T,F,R,regas,agua,horasQuente:quente/60,horasSeco:seco/60}}
+
+const PAP='#C8955A',PAPE='#9A6B37',BOR='#333B4A',EMB='#E6E6E6';
+// seringa deitada: bico em (x,y) à esquerda (dir=1) ou à direita (dir=-1); L = corpo; r = raio; f = fração com conteúdo; cont 'agua'|'ar'
+function seringa(c,x,y,L,r,f,cont,dir){dir=dir||1;c.save();c.translate(x,y);c.scale(dir,1);
+ c.fillStyle=VIDE;c.fillRect(-16,-4,16,8);c.fillStyle=VID;c.strokeStyle=VIDE;c.lineWidth=1.5;c.fillRect(0,-r,L,2*r);c.strokeRect(0,-r,L,2*r);
+ c.fillStyle=cont=='ar'?'#EAF4FB':AG;c.fillRect(1,-r+1,Math.max(0,L*f-1),2*r-2);
+ if(cont=='ar'){c.fillStyle=VIDE;const n=Math.max(1,Math.floor(L*f/14));for(let i=0;i<n;i++){c.beginPath();c.arc(8+i*(L*f-12)/Math.max(1,n-1||1),(i%2?0.4:-0.35)*r,2.2,0,7);c.fill()}}
+ c.strokeStyle=VIDE;c.lineWidth=1;for(let k=1;k<10;k++){c.beginPath();c.moveTo(L*k/10,-r);c.lineTo(L*k/10,-r+6);c.stroke()}
+ const px=L*f;c.fillStyle=BOR;c.fillRect(px,-r+1,7,2*r-2);c.fillStyle=EMB;c.strokeStyle='#B5B5B5';c.fillRect(px+7,-4,L*0.8,8);c.strokeRect(px+7,-4,L*0.8,8);
+ c.fillRect(px+7+L*0.8,-r-6,7,2*r+12);c.strokeRect(px+7+L*0.8,-r-6,7,2*r+12);c.restore()}
+function tabua(c,a,b,lw,cor){c.strokeStyle=PAPE;c.lineWidth=lw+3;c.lineCap='round';c.beginPath();c.moveTo(a[0]+2,a[1]+2);c.lineTo(b[0]+2,b[1]+2);c.stroke();
+ c.strokeStyle=cor||PAP;c.lineWidth=lw;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+function pino(c,x,y){c.fillStyle=AZ;c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#FBB57A';c.beginPath();c.arc(x,y,2.4,0,7);c.fill()}
+function seta(c,x1,y1,x2,y2,cor){c.strokeStyle=cor;c.fillStyle=cor;c.lineWidth=3;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);
+ c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-11*Math.cos(a-0.45),y2-11*Math.sin(a-0.45));c.lineTo(x2-11*Math.cos(a+0.45),y2-11*Math.sin(a+0.45));c.fill()}
+
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){let a=+$('a').value,b=+$('b').value;if(a>=b){b=a+1;$('b').value=b}const s=+$('s').value,f=+$('f').value;
+ $('la').textContent=a+' cm';$('lb').textContent=b+' cm';$('ls').textContent=fmt(s,2)+' cm';$('lf').textContent=f+' g';
+ const ang=Math.asin(Math.min(1,s/a)),pt=b*Math.sin(ang),F=f*a/b,U=26,ox=90,oy=260;c.clearRect(0,0,800,320);
+ c.fillStyle=AZ;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox-16,oy+30);c.lineTo(ox+16,oy+30);c.fill();
+ c.save();c.globalAlpha=0.25;tabua(c,[ox,oy],[ox+b*U,oy],16);c.restore();
+ const ex=[ox+b*U*Math.cos(ang),oy-b*U*Math.sin(ang)];tabua(c,[ox,oy],ex,16);pino(c,ox,oy);
+ const sx=ox+a*U*Math.cos(ang),sy=oy-a*U*Math.sin(ang);seta(c,sx,oy+60,sx,sy+12,LJ);txt(c,'seringa',sx,oy+78,LJ,12);
+ c.fillStyle=VM;c.fillRect(ex[0]-14,ex[1]-36,28,28);
+ tracejada(c,ex[0],oy,ex[0],ex[1],LJ);txt(c,fmt(pt,1)+' cm',ex[0]+30,(oy+ex[1])/2,LJ,13,'left');
+ $('rP').textContent=fmt(pt,2)+' cm';$('rF').textContent=fmt(F,0)+' g';$('rA').textContent=fmt(ang*180/Math.PI,0)+'°';
+ $('msg').innerHTML='A ponta está '+b+' ÷ '+a+' = <b>'+fmt(b/a,2)+' vezes</b> mais longe do pino. Ela anda '+fmt(b/a,2)+' × '+fmt(s,2)+' ≈ <b>'+fmt(b/a*s,2)+' cm</b>'+(s/a>0.3?' (na conta reta; girando, sobe '+fmt(pt,1)+' cm)':'')+
+  ' e recebe '+f+' ÷ '+fmt(b/a,2)+' ≈ <b>'+fmt(F,0)+' g</b> de força. Um cubo de 3 cm pesa uns 15 g.'}
+['a','b','s','f'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>

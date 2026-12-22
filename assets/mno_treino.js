@@ -4,6 +4,60 @@ const MNO_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('pt-BR', { maximumFractionDigits: d });
   const LIV = {
+    st4: {
+      T: ['Desmontar uma seringa', 'Ar e água sob pressão', 'Áreas e forças', 'A alavanca do braço', 'Protótipo de papelão', 'Montar a versão 1', 'Testar e refazer', 'Feira Maker'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = P([5, 10, 20, 60]), c = P([100, 200, 300, 500, 1000]); return { q: `Quantas seringas de <b>${v} mL</b> cheias enchem <b>${F(c, 0)} mL</b>? (uma casa)`, a: +(c / v).toFixed(1), tol: 0.1, exp: `${F(c, 0)} ÷ ${v} = ${F(c / v, 1)}.` }; }
+          if (t == 1) { const l = P([0.25, 0.5, 1, 1.5, 2, 2.5]); return { q: `Quantos mL há em <b>${F(l)} L</b>?`, a: l * 1000, exp: `${F(l)} × 1 000 = ${F(l * 1000, 0)} mL.` }; }
+          const v0 = 20, v = P([2, 4, 5, 8, 10, 12, 15]); return { q: `Com o bico tapado, 20 mL de ar foram apertados até <b>${v} mL</b>. Que porcentagem do espaço inicial o ar ocupa?`, a: v / v0 * 100, exp: `${v} ÷ 20 = ${F(v / 20)} → ${F(v / 20 * 100, 0)}%.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const e = R(4, 20), b = R(1, Math.max(1, Math.floor(e / 3))); return { q: `Empurrei <b>${e} mL</b>, mas uma bolha “comeu” <b>${b} mL</b>. Quanto a outra seringa recebeu?`, a: e - b, exp: `${e} − ${b} = ${e - b} mL.` }; }
+          if (t == 1) { const e = R(2, 10) * 4, fr = P([[3, 4], [1, 2], [2, 3]]); if (e % fr[1]) return LIV.st4.G[2](); return { q: `Com bolha, a outra seringa recebe só <b>${fr[0]}/${fr[1]}</b> do que é empurrado. Empurrando <b>${e} mL</b>, quanto ela recebe?`, a: e / fr[1] * fr[0], exp: `${e} ÷ ${fr[1]} × ${fr[0]} = ${F(e / fr[1] * fr[0], 1)} mL.` }; }
+          const g = R(1, 10) * 50; return { q: `Um peso de <b>${g} g</b> está sobre um êmbolo de 1 cm². Quantos gramas empurram cada cm² da água?`, a: g, exp: `Pressão igual em todos os pontos: ${g} g em cada cm².` };
+        },
+        3: () => {
+          const t = R(0, 3);
+          if (t == 0) { const a = P([0.5, 1, 1.5, 2, 2.5, 3]), c = P([2, 4, 5, 6, 8]); const v = a * c; return { q: `A escala de 0 a <b>${F(v, 1)} mL</b> de uma seringa ocupa <b>${c} cm</b>. Qual é a área do êmbolo, em cm²?`, a: a, tol: 0.01, exp: `${F(v, 1)} ÷ ${c} = ${F(a, 2)} cm².` }; }
+          if (t == 1) { const a1 = P([1, 2]), a2 = P([3, 4, 6]), d = R(2, 12); return { q: `Um êmbolo de <b>${a1} cm²</b> anda <b>${d} cm</b> e empurra outro de <b>${a2} cm²</b>. Quanto o outro anda? (duas casas)`, a: +(a1 * d / a2).toFixed(2), tol: 0.01, exp: `Água: ${a1} × ${d} = ${a1 * d} mL; ${a1 * d} ÷ ${a2} ≈ ${F(a1 * d / a2)} cm.` }; }
+          if (t == 2) { const a1 = 1, a2 = P([2, 3, 4, 5]), f = R(2, 10) * 50; return { q: `A pequena (1 cm²) empurra como <b>${f} g</b>. Com quanta força empurra a grande, de <b>${a2} cm²</b>?`, a: f * a2, exp: `${f} g em cada cm²; ${a2} × ${f} = ${f * a2} g.` }; }
+          const v = P([6, 12, 24]), a = P([1, 2, 3, 4, 6]); return { q: `Entram <b>${v} mL</b> numa seringa de <b>${a} cm²</b>. Quanto o êmbolo anda?`, a: v / a, exp: `${v} ÷ ${a} = ${F(v / a)} cm.` };
+        },
+        4: () => {
+          const t = R(0, 3), a = R(2, 6), k = R(2, 6), b = a * k;
+          if (t == 0) { return { q: `A seringa empurra a <b>${a} cm</b> do pino e a ponta está a <b>${b} cm</b>. Quantas vezes a ponta anda mais que a seringa?`, a: k, exp: `${b} ÷ ${a} = ${k}.` }; }
+          if (t == 1) { const s = P([0.5, 1, 1.5, 2]); return { q: `Seringa a <b>${a} cm</b>, ponta a <b>${b} cm</b>. A seringa anda <b>${F(s, 1)} cm</b>. Quanto a ponta anda?`, a: k * s, exp: `${b} ÷ ${a} = ${k}; ${k} × ${F(s, 1)} = ${F(k * s, 1)} cm.` }; }
+          if (t == 2) { const f = R(4, 20) * 60; return { q: `Seringa a <b>${a} cm</b>, ponta a <b>${b} cm</b>. A seringa empurra com <b>${f} g</b>. Quanto chega à ponta? (uma casa)`, a: +(f / k).toFixed(1), tol: 0.1, exp: `${f} ÷ ${k} = ${F(f / k, 1)} g.` }; }
+          const x = R(1, 6) * 5, y = x + R(4, 14) * 5; return { q: `O braço foi de <b>${x}°</b> a <b>${y}°</b>. Quantos graus ele girou?`, a: y - x, exp: `${y} − ${x} = ${y - x}°.` };
+        },
+        5: () => {
+          const t = R(0, 2), e = P([2, 4, 5, 10]);
+          if (t == 0) { const m = R(2, 12) * e; return { q: `Na escala <b>1 : ${e}</b>, quanto mede no desenho uma peça de <b>${m} cm</b>?`, a: m / e, exp: `${m} ÷ ${e} = ${F(m / e, 1)} cm.` }; }
+          if (t == 1) { const d = R(2, 16) / 2; return { q: `No desenho em escala <b>1 : ${e}</b>, uma peça mede <b>${F(d, 1)} cm</b>. Quanto ela mede de verdade?`, a: d * e, exp: `${F(d, 1)} × ${e} = ${F(d * e, 1)} cm.` }; }
+          const b = R(8, 16), a = R(6, 14); return { q: `Braço de <b>${b} cm</b> e antebraço de <b>${a} cm</b>. Qual é o alcance esticado, em cm?`, a: a + b, exp: `${b} + ${a} = ${a + b} cm.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(30, 90), d1 = R(1, 10), v = [m - d1, m + d1 * 2, m - d1]; return { q: `Três testes deram <b>${v.join(' s, ')} s</b>. Qual é a média, em segundos?`, a: m, exp: `(${v.join(' + ')}) ÷ 3 = ${v[0] + v[1] + v[2]} ÷ 3 = ${m} s.` }; }
+          if (t == 1) { const m = R(8, 25) * 5; return { q: `Com média de <b>${m} s</b> para 5 cubos, quantos segundos leva cada cubo, em média?`, a: m / 5, exp: `${m} ÷ 5 = ${F(m / 5, 1)} s.` }; }
+          const m = R(50, 90), a = R(m - 10, m + 10), b = R(m - 10, m + 10), c = 3 * m - a - b; return { q: `Dois testes deram <b>${a} s</b> e <b>${b} s</b>. Qual deve ser o terceiro para a média dar <b>${m} s</b>?`, a: c, exp: `${m} × 3 = ${3 * m}; ${3 * m} − ${a} − ${b} = ${c} s.` };
+        },
+        7: () => {
+          const t = R(0, 1), p = P([10, 20, 25, 30, 40, 50, 60, 75]), a = P([40, 60, 80, 100, 120, 200]);
+          if (t == 0) { const d = a * (1 - p / 100); return { q: `A média caiu de <b>${a} s</b> para <b>${F(d, 1)} s</b>. Qual foi a melhora em %?`, a: p, exp: `${a} − ${F(d, 1)} = ${F(a - d, 1)}; ${F(a - d, 1)} ÷ ${a} = ${F(p / 100)} → ${p}%.` }; }
+          const d = a * (1 + p / 100); return { q: `Uma medida passou de <b>${a}</b> para <b>${F(d, 1)}</b>. Qual foi o aumento em %?`, a: p, exp: `${F(d, 1)} − ${a} = ${F(d - a, 1)}; ${F(d - a, 1)} ÷ ${a} = ${F(p / 100)} → ${p}%.` };
+        },
+        8: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(2, 6); return { q: `Um pitch de <b>${m} minutos</b> tem quantos segundos?`, a: m * 60, exp: `${m} × 60 = ${m * 60} s.` }; }
+          if (t == 1) { const n = R(10, 30), s = R(4, 12) * 10; return { q: `<b>${n}</b> crianças jogam uma rodada cada, de <b>${s} s</b>. Quantos minutos leva tudo? (uma casa)`, a: +(n * s / 60).toFixed(1), tol: 0.1, exp: `${n} × ${s} = ${n * s} s; ${n * s} ÷ 60 ≈ ${F(n * s / 60, 1)} min.` }; }
+          const p = R(1, 5), al = 5 - p; return { q: `Uma equipe teve “Pronto” (3 pontos) em <b>${p}</b> critérios e “Além” (4 pontos) em <b>${al}</b>. Qual é a soma?`, a: 3 * p + 4 * al, exp: `${p} × 3 + ${al} × 4 = ${3 * p} + ${4 * al} = ${3 * p + 4 * al}.` };
+        },
+      },
+    },
     st3: {
       T: ['O bairro de 2.000 moradores', 'Ler o lugar no mapa', 'Quanto o bairro consome', 'Sol, sombra e placas', 'A chuva em litros', 'A maquete em escala', 'Luzes e balanço de energia', 'A audiência pública'],
       G: {
