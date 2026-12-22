@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os cinco sólidos girando · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática das Civilizações</div><h1>Os cinco sólidos girando</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha um sólido e gire com o dedo ou com os controles. O simulador conta vértices, arestas e faces, confere V − A + F e mostra a soma dos ângulos que se encontram em cada canto.</p>
+<div class="tg"><button id="s0" class="on">tetraedro</button><button id="s1">cubo</button><button id="s2">octaedro</button><button id="s3">icosaedro</button><button id="s4">dodecaedro</button></div>
+<div class="duas"><label class="l">Girar na horizontal: <b id="lx"></b><input type="range" id="gx" min="0" max="360" step="1" value="25"></label>
+<label class="l">Girar na vertical: <b id="ly"></b><input type="range" id="gy" min="0" max="360" step="1" value="35"></label></div>
+<canvas id="cv" width="800" height="360"></canvas>
+<div class="read"><div>V − A + F<b id="rE"></b></div><div>faces em cada canto<b id="rC"></b></div><div>ângulos no canto<b id="rA"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Em qual sólido os ângulos no canto chegam mais perto de 360°?</li><li>Troque vértices por faces: o cubo vira qual sólido? E o icosaedro?</li><li>Por que não existe sólido regular com 6 triângulos em cada canto?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const CLARO='#FDEBD9',PEDRA='#D8C3A5',VERDE='#1F9E8A',AZC='#BBD3F5';
+function pt(c,x,y,r,cor){c.fillStyle=cor;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function seg(c,x1,y1,x2,y2,cor,w,dash){c.strokeStyle=cor;c.lineWidth=w||2;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
+function caixa(c,x,y,w,h,cor,r){c.fillStyle=cor;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
+function poli(c,P,cor,borda,lw){c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(cor){c.fillStyle=cor;c.fill()}if(borda){c.strokeStyle=borda;c.lineWidth=lw||1.5;c.stroke()}}
+function tgl(ids,f){ids.forEach(i=>$(i).onclick=()=>{ids.forEach(j=>$(j).classList.toggle('on',j==i));f(i)})}
+function linhas(c,L,x,y,dy,tam){L.forEach((t,i)=>{const [s,cor,b]=Array.isArray(t)?t:[t,AZ];txt(c,s,x,y+i*dy,cor,tam||15,'left',b?700:600)})}
+
+const cv=$('cv'),c=cv.getContext('2d');const f=(1+Math.sqrt(5))/2;let S=0,drag=null;
+const ico=[];[-1,1].forEach(a=>[-f,f].forEach(b=>ico.push([0,a,b],[a,b,0],[b,0,a])));
+const dod=[];[-1,1].forEach(x=>[-1,1].forEach(y=>[-1,1].forEach(z=>dod.push([x,y,z]))));[-1,1].forEach(a=>[-1,1].forEach(b=>dod.push([0,a/f,b*f],[a/f,b*f,0],[b*f,0,a/f])));
+const SOL=[['tetraedro',[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],4,3,60,'fogo'],['cubo',[[-1,-1,-1],[-1,-1,1],[-1,1,-1],[-1,1,1],[1,-1,-1],[1,-1,1],[1,1,-1],[1,1,1]],6,3,90,'terra'],
+ ['octaedro',[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],8,4,60,'ar'],['icosaedro',ico,20,5,60,'água'],['dodecaedro',dod,12,3,108,'cosmos']];
+function draw(){const [nome,V,F,k,ang,el]=SOL[S],ax=+$('gx').value*Math.PI/180,ay=+$('gy').value*Math.PI/180;$('lx').textContent=$('gx').value+'°';$('ly').textContent=$('gy').value+'°';c.clearRect(0,0,800,360);
+ const R=Math.max(...V.map(p=>Math.hypot(...p))),s=140/R;const P=V.map(([x,y,z])=>{const x1=x*Math.cos(ax)-z*Math.sin(ax),z1=x*Math.sin(ax)+z*Math.cos(ax),y1=y*Math.cos(ay)-z1*Math.sin(ay),z2=y*Math.sin(ay)+z1*Math.cos(ay);return [250+x1*s,180-y1*s,z2]});
+ let d=1e9;for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)d=Math.min(d,Math.hypot(V[i][0]-V[j][0],V[i][1]-V[j][1],V[i][2]-V[j][2]));const E=[];
+ for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(Math.abs(Math.hypot(V[i][0]-V[j][0],V[i][1]-V[j][1],V[i][2]-V[j][2])-d)<1e-6)E.push([i,j]);
+ const Q=P.map(p=>[p[0]-250,180-p[1],p[2]]),FV=[];const n0=Q.length;
+ for(let i=0;i<n0;i++)for(let j=i+1;j<n0;j++)for(let k=j+1;k<n0;k++){const u=[0,1,2].map(t=>Q[j][t]-Q[i][t]),v=[0,1,2].map(t=>Q[k][t]-Q[i][t]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const m=Math.hypot(...n);if(m<1e-6)continue;n=n.map(x=>x/m);let dd=n[0]*Q[i][0]+n[1]*Q[i][1]+n[2]*Q[i][2];if(dd<0){n=n.map(x=>-x);dd=-dd}
+  if(n[2]>1e-6&&Q.every(q=>n[0]*q[0]+n[1]*q[1]+n[2]*q[2]<=dd+1e-3)){const F=new Set();Q.forEach((q,a)=>{if(Math.abs(n[0]*q[0]+n[1]*q[1]+n[2]*q[2]-dd)<1e-3)F.add(a)});FV.push(F)}}
+ const fr=([i,j])=>FV.some(F=>F.has(i)&&F.has(j));
+ E.filter(e=>!fr(e)).forEach(([i,j])=>seg(c,P[i][0],P[i][1],P[j][0],P[j][1],'#B8C4DA',1.2,[4,3]));E.filter(fr).forEach(([i,j])=>seg(c,P[i][0],P[i][1],P[j][0],P[j][1],AZ,2.5));
+ P.forEach((p,k)=>{const v=FV.some(F=>F.has(k));pt(c,p[0],p[1],v?5:3,v?LJ:'#F6C7A0')});
+ const Vn=V.length,A=E.length;linhas(c,[[nome,LJ,1],'Vértices (V): '+Vn,'Arestas (A): '+A,'Faces (F): '+F,['V − A + F = '+Vn+' − '+A+' + '+F+' = '+(Vn-A+F),VD,1],k+' faces em cada canto','Ângulos no canto: '+k+' × '+ang+'° = '+k*ang+'°','Platão: '+el],500,60,34,15);
+ $('rE').textContent=Vn-A+F;$('rC').textContent=k;$('rA').textContent=k*ang+'°';$('msg').innerHTML='No '+nome+', '+k+' faces se encontram em cada canto e somam <b>'+k*ang+'°</b>, menos que 360°. Por isso o canto "fecha" e o sólido existe.'}
+tgl(['s0','s1','s2','s3','s4'],i=>{S=+i[1];draw()});['gx','gy'].forEach(i=>$(i).oninput=draw);
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,+$('gx').value,+$('gy').value];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;$('gx').value=((drag[2]+(e.clientX-drag[0])*0.8)%360+360)%360;$('gy').value=((drag[3]+(e.clientY-drag[1])*0.8)%360+360)%360;draw()});
+cv.addEventListener('pointerup',()=>drag=null);cv.style.touchAction='none';draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
