@@ -269,5 +269,68 @@ const CIV_LIV = (() => {
         },
       },
     },
+    civ5: {
+      T: ['Números escritos com letras', 'Tales e a sombra', 'Números triangulares e quadrados', 'O teorema de Pitágoras', 'A música das razões', 'A crise da raiz de 2', 'Aquiles e a tartaruga', 'Os três problemas impossíveis', 'Os cinco sólidos de Platão', 'Eudoxo e a exaustão', 'Euclides e as poucas regras', 'Os primos e o MDC'],
+      G: {
+        1: () => {
+          const J = [['', 'Α', 'Β', 'Γ', 'Δ', 'Ε', 'Ϛ', 'Ζ', 'Η', 'Θ'], ['', 'Ι', 'Κ', 'Λ', 'Μ', 'Ν', 'Ξ', 'Ο', 'Π', 'Ϟ'], ['', 'Ρ', 'Σ', 'Τ', 'Υ', 'Φ', 'Χ', 'Ψ', 'Ω', 'Ϡ']];
+          const c = R(0, 9), d = R(0, 9), u = R(1, 9), n = c * 100 + d * 10 + u, w = J[2][c] + J[1][d] + J[0][u];
+          if (R(0, 1)) return { q: `No sistema jônico (Α = 1, Ι = 10, Ρ = 100...), as letras <b>${w}</b> valem quanto? Use a tabela do livro.`, a: n, exp: `${[c * 100, d * 10, u].filter(x => x).join(' + ')} = ${n}.` };
+          const at = v => { let k = 0; for (const p of [100, 10, 1]) { let q = Math.floor(v / p); v %= p; if (q >= 5) { k++; q -= 5; } k += q; } return k; };
+          return { q: `Quantos símbolos o sistema ático usa para escrever <b>${n}</b>? (50 e 500 têm sinal próprio)`, a: at(n), exp: `Cada casa: algarismo até 4 = tantos sinais; de 5 a 9 = 1 sinal de cinco + o que passa de 5. Total: ${at(n)}.` };
+        },
+        2: () => {
+          const v = P([1, 1.5, 2]), sv = R(4, 30) / 10, sp = R(20, 200), h = v * sp / sv;
+          return { q: `Uma vara de <b>${F(v, 1)} m</b> faz sombra de <b>${F(sv, 1)} m</b>. Na mesma hora, a sombra total de uma torre mede <b>${sp} m</b>. Qual a altura da torre? (uma casa)`, a: h, tol: 0.06, exp: `Razão: ${F(v, 1)} ÷ ${F(sv, 1)}. Altura = ${sp} × ${F(v, 1)} ÷ ${F(sv, 1)} ≈ ${F(h, 1)} m.` };
+        },
+        3: () => {
+          const n = R(3, 40), t = R(0, 2);
+          if (t == 0) return { q: `Quanto é o <b>${n}º</b> número triangular (1 + 2 + ... + ${n})?`, a: n * (n + 1) / 2, exp: `${n} × ${n + 1} ÷ 2 = ${n * (n + 1) / 2}.` };
+          if (t == 1) return { q: `Some os <b>${n}</b> primeiros ímpares (1 + 3 + 5 + ...).`, a: n * n, exp: `A soma dos ${n} primeiros ímpares é ${n}² = ${n * n}.` };
+          return { q: `Somando o ${n}º triangular com o ${n - 1}º, que número aparece?`, a: n * n, exp: `${n * (n + 1) / 2} + ${(n - 1) * n / 2} = ${n * n} = ${n}².` };
+        },
+        4: () => {
+          const t = P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R(1, 5), [a, b, c] = t.map(x => x * k);
+          if (R(0, 1)) return { q: `Os catetos medem <b>${a}</b> e <b>${b}</b>. Quanto mede a hipotenusa?`, a: c, exp: `${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}; hipotenusa = ${c}.` };
+          const o = 2 * R(1, 15) + 1; return { q: `Pela receita dos pitagóricos, com o ímpar <b>${o}</b>, qual é a hipotenusa? ((${o}² + 1) ÷ 2)`, a: (o * o + 1) / 2, exp: `(${o * o} + 1) ÷ 2 = ${(o * o + 1) / 2}. O outro cateto é ${(o * o - 1) / 2}.` };
+        },
+        5: () => {
+          const L = 12 * R(3, 10), r = P([[1, 2, 'oitava'], [2, 3, 'quinta'], [3, 4, 'quarta'], [8, 9, 'tom']]);
+          return { q: `Uma corda mede <b>${L} cm</b>. Que comprimento deve vibrar para dar a <b>${r[2]}</b> acima (fração ${r[0]}/${r[1]})?`, a: L * r[0] / r[1], tol: 0.01, exp: `${L} × ${r[0]} ÷ ${r[1]} = ${F(L * r[0] / r[1], 2)} cm.` };
+        },
+        6: () => {
+          let l = 1, g = 1; const k = R(2, 6); for (let i = 0; i < k; i++) [l, g] = [l + g, 2 * l + g];
+          if (R(0, 1)) return { q: `Na sequência do lado e da diagonal (1 e 1; 2 e 3; 5 e 7...), o lado vale <b>${l}</b>. Quanto vale a diagonal?`, a: g, exp: `Cada passo: lado novo = lado + diagonal; diagonal nova = 2 × lado + diagonal. Com lado ${l}, a diagonal é ${g}; ${g}² − 2 × ${l}² = ${g * g - 2 * l * l}.` };
+          const d = R(2, 60), n = Math.round(d * Math.SQRT2); return { q: `Com denominador <b>${d}</b>, qual numerador deixa a fração mais perto de √2 ≈ 1,4142?`, a: n, exp: `${d} × 1,4142 ≈ ${F(d * Math.SQRT2, 2)}; o inteiro mais perto é ${n}. (${n}/${d})² = ${F(n * n / (d * d), 4)}, que não é 2.` };
+        },
+        7: () => {
+          const v = 10 * R(1, 20), k = R(2, 10), e = v * k / (k - 1);
+          return { q: `A tartaruga sai <b>${v} m</b> na frente, e Aquiles é <b>${k}</b> vezes mais rápido. A quantos metros da largada de Aquiles ele a alcança? (duas casas)`, a: e, tol: 0.011, exp: `${v} + ${v}/${k} + ... = ${v} ÷ (1 − 1/${k}) = ${F(e, 3)} m.` };
+        },
+        8: () => {
+          if (R(0, 1)) { const s = R(2, 9); return { q: `Um cubo tem lado <b>${s}</b>. Dobrando o lado, o volume fica quantas vezes maior?`, a: 8, exp: `(${2 * s})³ = ${8 * s ** 3} e ${s}³ = ${s ** 3}: 8 vezes. Dobrar o lado não dobra o volume.` }; }
+          const r = 2 * R(1, 10); return { q: `Na lúnula de Hipócrates, o círculo grande tem raio <b>${r}</b>. Qual a área da lúnula (= triângulo AOC)?`, a: r * r / 2, exp: `Triângulo AOC: ${r} × ${r} ÷ 2 = ${r * r / 2}.` };
+        },
+        9: () => {
+          const S = P([['tetraedro', 4, 6, 4], ['cubo', 8, 12, 6], ['octaedro', 6, 12, 8], ['dodecaedro', 20, 30, 12], ['icosaedro', 12, 30, 20]]), t = R(0, 1);
+          return t ? { q: `O <b>${S[0]}</b> tem ${S[1]} vértices e ${S[3]} faces. Quantas arestas? (V − A + F = 2)`, a: S[2], exp: `${S[1]} − A + ${S[3]} = 2, então A = ${S[2]}.` }
+            : { q: `O <b>${S[0]}</b> tem ${S[2]} arestas e ${S[3]} faces. Quantos vértices?`, a: S[1], exp: `V − ${S[2]} + ${S[3]} = 2, então V = ${S[1]}.` };
+        },
+        10: () => {
+          if (R(0, 1)) { const a = R(2, 9), b = R(2, 9); return { q: `Dois círculos têm diâmetros ${a} e ${b * a}. A área do maior é quantas vezes a do menor?`, a: b * b, exp: `Diâmetros na razão ${b}: áreas na razão ${b}² = ${b * b}.` }; }
+          const l = R(2, 10), h = 3 * R(1, 6); return { q: `Uma pirâmide de base quadrada de lado <b>${l}</b> e altura <b>${h}</b> tem que volume?`, a: l * l * h / 3, exp: `Prisma: ${l} × ${l} × ${h} = ${l * l * h}; pirâmide = 1/3 disso = ${l * l * h / 3}.` };
+        },
+        11: () => {
+          if (R(0, 1)) { const a = R(20, 120), b = R(20, 150 - a); return { q: `Um triângulo tem ângulos de <b>${a}°</b> e <b>${b}°</b>. Quanto mede o terceiro?`, a: 180 - a - b, exp: `180 − ${a} − ${b} = ${180 - a - b}°.` }; }
+          const n = R(5, 12); return { q: `Quanto dá a soma dos ângulos internos de um polígono de <b>${n}</b> lados?`, a: (n - 2) * 180, exp: `Ele se divide em ${n - 2} triângulos: ${n - 2} × 180° = ${(n - 2) * 180}°.` };
+        },
+        12: () => {
+          const g = R(2, 15); let p = R(1, 12), q = R(1, 12); while ((() => { let x = p, y = q; while (y) [x, y] = [y, x % y]; return x; })() != 1) { p = R(1, 12); q = R(1, 12); }
+          if (R(0, 1)) return { q: `Qual o MDC de <b>${p * g}</b> e <b>${q * g}</b>? (tire o menor do maior até ficarem iguais)`, a: g, exp: `Tirando o menor do maior, as barras ficam iguais em ${g}. MDC = ${g}.` };
+          const k = R(2, 5), Ps = [2, 3, 5, 7, 11].slice(0, k), N = Ps.reduce((a, b) => a * b, 1) + 1;
+          return { q: `Calcule <b>${Ps.join(' × ')} + 1</b>.`, a: N, exp: `${Ps.join(' × ')} = ${N - 1}; mais 1 dá ${N}. Dividido por ${Ps.join(', ')} sobra sempre 1.` };
+        },
+      },
+    },
   };
 })();
