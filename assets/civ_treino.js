@@ -332,5 +332,78 @@ const CIV_LIV = (() => {
         },
       },
     },
+    civ6: {
+      T: ['O crivo de Eratóstenes', 'O π de Arquimedes', 'A coroa e a densidade', 'A alavanca', 'O contador de areia', 'A área da parábola', 'A esfera e o cilindro', 'Apolônio e as cônicas', 'Hiparco e as cordas', 'O mecanismo de Anticítera', 'Heron: área e raízes', 'Ptolomeu e o Almagesto', 'Diofanto e o enigma', 'Hipátia'],
+      G: {
+        1: () => {
+          const N = P([30, 50, 100, 150, 200]), pr = []; for (let n = 2; n <= N; n++) { let ok = true; for (const p of pr) if (n % p == 0) { ok = false; break; } if (ok) pr.push(n); }
+          if (R(0, 1)) return { q: `No crivo até <b>${N}</b>, qual é o maior primo cujos múltiplos ainda é preciso riscar? (o quadrado dele não passa de ${N})`, a: pr.filter(p => p * p <= N).pop(), exp: `${pr.filter(p => p * p <= N).pop()}² = ${pr.filter(p => p * p <= N).pop() ** 2} ≤ ${N}; o primo seguinte ao quadrado já passa de ${N}.` };
+          return { q: `Quantos números primos há de 1 até <b>${N}</b>?`, a: pr.length, exp: `Depois de riscar os múltiplos, sobram ${pr.length} primos: ${pr.slice(0, 8).join(', ')}...` };
+        },
+        2: () => {
+          const d = 7 * R(1, 20); if (R(0, 1)) return { q: `Com π ≈ 22/7, quanto mede a volta de um círculo de diâmetro <b>${d}</b>?`, a: 22 * d / 7, exp: `${d} × 22 ÷ 7 = ${22 * d / 7}.` };
+          const n = P([6, 12, 24, 48, 96]), p = n * Math.sin(Math.PI / n); return { q: `Um polígono de <b>${n}</b> lados está dentro de um círculo de diâmetro 1. Qual o perímetro? (quatro casas)`, a: p, tol: 0.0002, exp: `Perímetro = ${n} × sen(180°/${n}) ≈ ${F(p, 4)}, um pouco menos que π.` };
+        },
+        3: () => {
+          const m = 100 * R(2, 20), v = R(20, 120);
+          if (R(0, 1)) return { q: `Um objeto de <b>${m} g</b> tem volume de <b>${v} cm³</b>. Qual a densidade, em g/cm³? (duas casas)`, a: m / v, tol: 0.006, exp: `${m} ÷ ${v} ≈ ${F(m / v, 2)} g/cm³. O ouro tem 19,3.` };
+          return { q: `Qual o volume, em cm³, de <b>${m} g</b> de ouro puro (19,3 g/cm³)? (uma casa)`, a: m / 19.3, tol: 0.06, exp: `${m} ÷ 19,3 ≈ ${F(m / 19.3, 1)} cm³.` };
+        },
+        4: () => {
+          const p1 = R(2, 40), d1 = R(1, 10), p2 = P([1, 2, 4, 5, 10].filter(x => (p1 * d1) % x == 0));
+          return { q: `Na alavanca, <b>${p1} kg</b> estão a <b>${d1} m</b> do apoio. A que distância deve ficar um peso de <b>${p2} kg</b> do outro lado para equilibrar?`, a: p1 * d1 / p2, exp: `${p1} × ${d1} = ${p1 * d1}; ${p1 * d1} ÷ ${p2} = ${p1 * d1 / p2} m.` };
+        },
+        5: () => {
+          const a = R(2, 9), b = R(2, 9), e1 = R(2, 12), e2 = R(2, 12);
+          if (R(0, 1)) return { q: `Quanto é 10<sup>${e1}</sup> × 10<sup>${e2}</sup>? Responda só o expoente.`, a: e1 + e2, exp: `Multiplicar potências de 10 é somar os expoentes: ${e1} + ${e2} = ${e1 + e2}.` };
+          return { q: `Um balde tem ${a} × 10<sup>${e1}</sup> grãos. Quantos grãos têm ${b} × 10<sup>${e2}</sup> baldes? Responda o expoente de 10 depois de escrever o número como (algo entre 1 e 10) × 10<sup>n</sup>.`, a: e1 + e2 + (a * b >= 10 ? 1 : 0), exp: `${a} × ${b} = ${a * b}; ${a * b} × 10^${e1 + e2} = ${F(a * b / (a * b >= 10 ? 10 : 1), 1)} × 10^${e1 + e2 + (a * b >= 10 ? 1 : 0)}.` };
+        },
+        6: () => {
+          const b = R(2, 20), h = 3 * R(1, 10);
+          if (R(0, 1)) return { q: `Um arco de parábola tem largura <b>${b}</b> e altura <b>${h}</b>. Qual a área dentro do arco?`, a: 2 * b * h / 3, tol: 0.01, exp: `Triângulo: ${b} × ${h} ÷ 2 = ${b * h / 2}. Parábola = 4/3 disso = ${F(2 * b * h / 3, 2)}.` };
+          const k = R(1, 6); let s = 1, t = 1; for (let i = 0; i < k; i++) { t /= 4; s += t; } return { q: `Na soma de Arquimedes 1 + 1/4 + 1/16 + ..., quanto dá com <b>${k + 1}</b> parcelas? (quatro casas)`, a: s, tol: 0.0002, exp: `Soma ≈ ${F(s, 4)}; com infinitas parcelas chega a 4/3 ≈ 1,3333.` };
+        },
+        7: () => {
+          const r = R(1, 10), t = R(0, 2), Vc = Math.PI * r * r * 2 * r;
+          if (t == 0) return { q: `Uma esfera tem raio <b>${r}</b>. Qual o volume? (π ≈ 3,14; uma casa)`, a: 4 / 3 * 3.14 * r ** 3, tol: 0.06, exp: `4/3 × 3,14 × ${r}³ = ${F(4 / 3 * 3.14 * r ** 3, 1)}.` };
+          if (t == 1) return { q: `O cilindro que abraça uma esfera tem volume <b>${F(Vc * 3.14 / Math.PI, 1)}</b>. Qual o volume da esfera? (uma casa)`, a: Vc * 3.14 / Math.PI * 2 / 3, tol: 0.06, exp: `Esfera = 2/3 do cilindro = ${F(Vc * 3.14 / Math.PI * 2 / 3, 1)}.` };
+          return { q: `Qual a superfície de uma esfera de raio <b>${r}</b>? (π ≈ 3,14; uma casa)`, a: 4 * 3.14 * r * r, tol: 0.06, exp: `4 × 3,14 × ${r}² = ${F(4 * 3.14 * r * r, 1)}.` };
+        },
+        8: () => {
+          const [c, b, a] = P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [9, 12, 15]]);
+          if (R(0, 1)) return { q: `Uma elipse tem largura <b>${2 * a}</b> e altura <b>${2 * b}</b>. A que distância do centro ficam os pregos (focos)?`, a: c, exp: `a = ${a}, b = ${b}; c² = ${a}² − ${b}² = ${c * c}; c = ${c}.` };
+          return { q: `Os pregos estão a <b>${c}</b> do centro e o barbante (d1 + d2) mede <b>${2 * a}</b>. Qual a altura da elipse?`, a: 2 * b, exp: `a = ${a}; b² = ${a}² − ${c}² = ${b * b}; b = ${b}; altura = ${2 * b}.` };
+        },
+        9: () => {
+          const A = P([30, 60, 90, 120, 180]), r = P([60, 10, 30]), cr = 2 * r * Math.sin(A * Math.PI / 360);
+          return { q: `Qual a corda de um ângulo de <b>${A}°</b> num círculo de raio <b>${r}</b>? (duas casas)`, a: cr, tol: 0.011, exp: `Corda = 2 × raio × sen(metade do ângulo) = 2 × ${r} × sen ${A / 2}° ≈ ${F(cr, 2)}.` };
+        },
+        10: () => {
+          const a = R(10, 80), b = R(6, 60); let x = a, y = b; while (y) [x, y] = [y, x % y]; const m = a * b / x;
+          if (R(0, 1)) return { q: `Uma roda de <b>${a}</b> dentes gira uma de <b>${b}</b>. Uma volta da grande dá quantas voltas da pequena? (duas casas)`, a: a / b, tol: 0.006, exp: `${a} ÷ ${b} ≈ ${F(a / b, 2)} voltas.` };
+          return { q: `Rodas de <b>${a}</b> e <b>${b}</b> dentes: depois de quantos dentes as marcas voltam juntas?`, a: m, exp: `MMC(${a}, ${b}) = ${a} × ${b} ÷ ${x} = ${m}.` };
+        },
+        11: () => {
+          const T = P([[13, 14, 15], [5, 5, 6], [5, 5, 8], [6, 8, 10], [10, 13, 13], [9, 10, 17], [7, 15, 20], [3, 4, 5]]), k = R(1, 3), [a, b, c] = T.map(v => v * k), s = (a + b + c) / 2;
+          if (R(0, 1)) return { q: `Pela fórmula de Heron, qual a área do triângulo de lados <b>${a}, ${b} e ${c}</b>?`, a: Math.sqrt(s * (s - a) * (s - b) * (s - c)), tol: 0.01, exp: `s = ${s}; ${s} × ${s - a} × ${s - b} × ${s - c} = ${s * (s - a) * (s - b) * (s - c)}; raiz = ${F(Math.sqrt(s * (s - a) * (s - b) * (s - c)), 2)}.` };
+          const n = R(5, 900), g = Math.max(1, Math.round(Math.sqrt(n))), g1 = (g + n / g) / 2; return { q: `Para achar √${n}, Heron chuta ${g}. Qual o próximo valor (média de ${g} e ${n} ÷ ${g})? (quatro casas)`, a: g1, tol: 0.0002, exp: `(${g} + ${F(n / g, 4)}) ÷ 2 ≈ ${F(g1, 4)}.` };
+        },
+        12: () => {
+          const [a, b] = P([[3, 4], [5, 12], [6, 8], [8, 15], [7, 24]]); const c = Math.hypot(a, b);
+          if (R(0, 1)) return { q: `Um retângulo de lados <b>${a}</b> e <b>${b}</b> está inscrito num círculo. Pelo teorema de Ptolomeu, diagonal × diagonal = ${a}² + ${b}². Quanto mede a diagonal?`, a: c, exp: `d × d = ${a * a} + ${b * b} = ${c * c}; d = ${c}.` };
+          const A = R(1, 89); return { q: `A corda de ${A}° é 120 × sen(${A / 2}°). Quanto ela vale, num círculo de raio 60? (duas casas)`, a: 120 * Math.sin(A * Math.PI / 360), tol: 0.011, exp: `120 × sen ${A / 2}° ≈ ${F(120 * Math.sin(A * Math.PI / 360), 2)}.` };
+        },
+        13: () => {
+          const s = 2 * R(20, 100), d = 2 * R(2, s / 2 - 2);
+          if (R(0, 1)) return { q: `Dividir <b>${s}</b> em dois números cuja diferença seja <b>${d}</b>. Qual é o maior?`, a: (s + d) / 2, exp: `Menor = x, maior = x + ${d}. 2x + ${d} = ${s}; x = ${(s - d) / 2}; maior = ${(s + d) / 2}.` };
+          const m = R(2, 6), x = R(3, 40); return { q: `Dividir <b>${(m + 1) * x}</b> em dois números em que o maior é <b>${m}</b> vezes o menor. Qual é o menor?`, a: x, exp: `Menor = x, maior = ${m}x. ${m + 1}x = ${(m + 1) * x}; x = ${x}.` };
+        },
+        14: () => {
+          const n = P([2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20, 30]), v = 3600 / n, a = Math.floor(v / 60), b = v % 60;
+          if (R(0, 1)) return { q: `Em base 60, 1/${n} = 0;${a},${F(b, 0)}. Quanto valem os <b>sexagésimos</b> (o primeiro número depois do ;)?`, a: a, exp: `60 ÷ ${n} = ${F(60 / n, 2)}: ${a} sexagésimos${b ? ` e ${F(b, 0)} de 3.600 avos` : ''}.` };
+          const x = R(1, 9), y = R(0, 59), z = R(0, 59); return { q: `Quanto vale <b>${x};${y},${z}</b> em decimal? (quatro casas)`, a: x + y / 60 + z / 3600, tol: 0.0002, exp: `${x} + ${y}/60 + ${z}/3.600 ≈ ${F(x + y / 60 + z / 3600, 4)}.` };
+        },
+      },
+    },
   };
 })();
