@@ -4,6 +4,58 @@ const MNO_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('pt-BR', { maximumFractionDigits: d });
   const LIV = {
+    st6: {
+      T: ['Calor e temperatura', 'Os caminhos do calor', 'Medir direito', 'Isolantes', 'Projeto em escala', 'Montar a versão 1', 'Testar e refazer', 'Feira Maker'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(-15, -1), b = R(1, 30); return { q: `De manhã fazia <b>${a} °C</b>; à tarde, <b>${b} °C</b>. Quantos graus a temperatura subiu?`, a: b - a, exp: `De ${a} até 0: ${-a}; de 0 até ${b}: ${b}; ${-a} + ${b} = ${b - a} °C.` }; }
+          if (t == 1) { const a = R(-25, -5), b = R(1, 10); return { q: `O congelador está a <b>${a} °C</b> e a geladeira a <b>${b} °C</b>. Quantos graus de diferença?`, a: b - a, exp: `${-a} + ${b} = ${b - a} °C.` }; }
+          const a = R(15, 40), b = R(2, 14); return { q: `A água estava a <b>${a} °C</b> e esfriou <b>${b} °C</b>. Qual a temperatura agora?`, a: a - b, exp: `${a} − ${b} = ${a - b} °C.` };
+        },
+        2: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(20, 28), d = R(5, 20); return { q: `Uma lata foi de <b>${a} °C</b> a <b>${a + d} °C</b> ao sol. Quanto subiu?`, a: d, exp: `${a + d} − ${a} = ${d} °C.` }; }
+          if (t == 1) { const b = R(3, 8), k = P([2, 3]); return { q: `A lata branca subiu <b>${b} °C</b> e a preta <b>${b * k} °C</b>. Quantas vezes a preta subiu mais?`, a: k, exp: `${b * k} ÷ ${b} = ${k}.` }; }
+          const d = P([6, 9, 12, 15, 18]), m = P([30, 60]); return { q: `Uma lata subiu <b>${d} °C</b> em <b>${m} minutos</b>. Quanto, em média, por minuto?`, a: d / m, tol: 0.001, exp: `${d} ÷ ${m} = ${F(d / m)} °C por minuto.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(22, 34), a = R(-2, 2), b = -a; const v = [m + a, m, m + b]; return { q: `Três termômetros marcaram <b>${v.join(' °C, ')} °C</b>. Qual é a média?`, a: m, exp: `${v.join(' + ')} = ${3 * m}; ${3 * m} ÷ 3 = ${m} °C.` }; }
+          if (t == 1) { const a = R(-10, 5), b = R(1, 6); return { q: `A temperatura estava em <b>${a} °C</b> e caiu <b>${b}</b> graus. Quanto ficou?`, a: a - b, exp: `${a} − ${b} = ${a - b} °C.` }; }
+          const a = R(18, 27), b = R(18, 27); return { q: `Às 14 h fazia <b>${a} °C</b>; às 18 h, <b>${b} °C</b>. Qual foi a variação (use sinal de menos se caiu)?`, a: b - a, exp: `${b} − ${a} = ${b - a} °C.` };
+        },
+        4: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(10, 30), b = R(8, 20); return { q: `Qual a área do teto de uma maquete de <b>${a} cm × ${b} cm</b>, em cm²?`, a: a * b, exp: `${a} × ${b} = ${a * b} cm².` }; }
+          if (t == 1) { const f = R(40, 60), d = R(3, 18); return { q: `Um copo foi de <b>${f} °C</b> a <b>${f - d} °C</b> em 20 minutos. Quanto perdeu?`, a: d, exp: `${f} − ${f - d} = ${d} °C.` }; }
+          const A = R(3, 9) * 100, b = 240; return { q: `Quantas bandejas de isopor de <b>240 cm²</b> são precisas, no mínimo, para cobrir <b>${A} cm²</b>?`, a: Math.ceil(A / b), exp: `${A} ÷ 240 ≈ ${F(A / b)}; arredonda para cima: ${Math.ceil(A / b)}.` };
+        },
+        5: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = P([2, 3, 4, 5, 6, 8, 10, 12.5, 15]); return { q: `Na escala <b>1 : 50</b>, quanto mede na maquete (em cm) uma parede de <b>${F(m)} m</b>?`, a: m * 100 / 50, exp: `${F(m)} m = ${F(m * 100)} cm; ${F(m * 100)} ÷ 50 = ${F(m * 2)} cm.` }; }
+          if (t == 1) { const c = R(1, 12); return { q: `Uma peça mede <b>${c} cm</b> na maquete (1 : 50). Quanto mede de verdade, em metros?`, a: c * 50 / 100, exp: `${c} × 50 = ${c * 50} cm = ${F(c / 2)} m.` }; }
+          const s = P([2, 5, 10]), b = P([20, 30, 40, 50, 60]); return { q: `Uma vareta de 10 cm faz sombra de <b>${s} cm</b>. Quantos cm de parede um beiral de <b>${b} cm</b> deixa na sombra?`, a: 10 / s * b, exp: `10 ÷ ${s} = ${F(10 / s)}; ${F(10 / s)} × ${b} = ${F(10 / s * b)} cm.` };
+        },
+        6: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(30, 38), a = R(-1, 1); const v = [m + a, m - a, m]; return { q: `A maquete marcou <b>${v.join(', ')} °C</b> em três dias. Qual é a média?`, a: m, exp: `${v.join(' + ')} = ${3 * m}; ÷ 3 = ${m} °C.` }; }
+          if (t == 1) { const ar = R(24, 29), d = R(3, 11); return { q: `Ar na sombra <b>${ar} °C</b>; maquete <b>${ar + d} °C</b>. Quantos graus acima do ar?`, a: d, exp: `${ar + d} − ${ar} = ${d} °C.` }; }
+          const a = R(3, 6), b = R(2, 4), n = R(2, 6); return { q: `A maquete tem <b>${n}</b> janelas de <b>${a} cm × ${b} cm</b>. Quanto plástico, em cm²?`, a: n * a * b, exp: `${a} × ${b} = ${a * b}; × ${n} = ${n * a * b} cm².` };
+        },
+        7: () => {
+          const t = R(0, 1);
+          if (t == 0) { const e0 = P([8, 10, 12, 16, 20]), p = P([25, 50, 75]), e1 = e0 * (100 - p) / 100; return { q: `O excesso caiu de <b>${e0} °C</b> para <b>${F(e1)} °C</b>. Qual a melhora em %?`, a: p, exp: `${e0} − ${F(e1)} = ${F(e0 - e1)}; ${F(e0 - e1)} ÷ ${e0} = ${F(p / 100)} → ${p}%.` }; }
+          const ar = R(24, 28), c = ar + 10, v = ar + R(2, 7); return { q: `Ar <b>${ar} °C</b>, controle <b>${c} °C</b>, versão 2 <b>${v} °C</b>. Em quantos % o excesso caiu?`, a: (10 - (v - ar)) * 10, exp: `Excessos: 10 e ${v - ar}; caiu ${10 - (v - ar)}; ${10 - (v - ar)} ÷ 10 → ${(10 - (v - ar)) * 10}%.` };
+        },
+        8: () => {
+          const t = R(0, 2);
+          if (t == 0) { const m = R(2, 6); return { q: `Um pitch de <b>${m} minutos</b> tem quantos segundos?`, a: m * 60, exp: `${m} × 60 = ${m * 60} s.` }; }
+          if (t == 1) { const A = P([60, 75, 90, 120]), p = P([3, 4, 5]); return { q: `O forro tem <b>${A} m²</b> e cada placa de 0,5 m² custa <b>R$ ${p}</b>. Quanto custa o forro?`, a: A / 0.5 * p, exp: `${A} ÷ 0,5 = ${A * 2} placas; × ${p} = R$ ${A * 2 * p}.` }; }
+          const A = P([70, 90, 110, 130]), l = 40; return { q: `Uma lata de tinta pinta <b>40 m²</b>. Quantas latas, no mínimo, para <b>${A} m²</b>?`, a: Math.ceil(A / l), exp: `${A} ÷ 40 = ${F(A / l)}; arredonda para cima: ${Math.ceil(A / l)}.` };
+        },
+      },
+    },
     st5: {
       T: ['Desmontar um brinquedo', 'O came', 'O gráfico do movimento', 'Biela e engrenagens', 'Personagem e caixa', 'Montar a versão 1', 'Testar e refazer', 'Feira Maker'],
       G: {

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O beiral · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Mão na Obra</div><h1>O beiral</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">A parede da sala tem 3 m, e a janela vai de 1 m a 3 m do chão. Mude o tamanho do beiral e a altura do Sol (pela sombra de uma vareta de 10 cm). Veja quanto da parede fica na sombra.</p>
+<div class="duas">
+<label class="l">Beiral: <b id="lb"></b><input type="range" id="b" min="0" max="150" step="10" value="50"></label>
+<label class="l">Sombra da vareta de 10 cm: <b id="ls"></b><input type="range" id="s" min="2" max="20" step="1" value="5"></label>
+</div>
+<canvas id="cv" width="800" height="400"></canvas>
+<div class="read"><div>altura ÷ sombra<b id="rR"></b></div><div>parede na sombra<b id="rP"></b></div><div>janela na sombra<b id="rJ"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Ao meio-dia (sombra 5 cm), qual beiral deixa a janela toda na sombra?</li><li>De manhã cedo (sombra 20 cm), o mesmo beiral ainda protege a janela?</li><li>Por que o beiral ajuda mais ao meio-dia do que no fim da tarde?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3A9BDC',AGE='#1E6FA8',VM='#E53935',VD='#3FA34D',VDE='#267A33',TER='#6B4423',VID='#CFE8F2',VIDE='#9CC9DB';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+function grade(c,x0,y0,W,H,xa,xb,ya,yb,px,py,ux,uy,fx){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=xa;v<=xb+1e-9;v+=px){const x=x0+W*(v-xa)/(xb-xa);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillStyle=CZ;c.fillText(fx?fx(v):fmt(v,0),x,y0+16)}
+ for(let v=ya;v<=yb+1e-9;v+=py){const y=y0-H*(v-ya)/(yb-ya);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillStyle=CZ;c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left');
+ return (vx,vy)=>[x0+W*(vx-xa)/(xb-xa),y0-H*(vy-ya)/(yb-ya)]}
+function curva(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||2.5;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function tracejada(c,x1,y1,x2,y2,cor){c.save();c.setLineDash([6,4]);c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function sol(c,x,y,r,luz){c.globalAlpha=0.25+0.75*luz;c.fillStyle='#FFC83D';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#FFC83D';c.lineWidth=3;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3);c.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7);c.stroke()}c.globalAlpha=1}
+function nuvem(c,x,y,s,cor){c.fillStyle=cor||'#C9D3E0';[[0,0,1],[0.9,-0.3,0.8],[1.7,0,0.9],[0.8,0.35,0.9]].forEach(a=>{c.beginPath();c.arc(x+a[0]*20*s,y+a[1]*20*s,a[2]*20*s,0,7);c.fill()})}
+// planta: s = tamanho (1 = muda média), murcha 0 a 1
+function planta(c,x,y,s,murcha){const cor=murcha>0.5?'#9BB35A':VD,core=murcha>0.5?'#6E8A3A':VDE;
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*0.42*(1+murcha*0.9),L=34*s*(k%2?0.8:1);c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+  c.fillStyle=k%2?cor:core;c.beginPath();c.ellipse(0,-L/2,9*s,L/2,0,0,7);c.fill();c.restore()}}
+function gota(c,x,y,r,cor){c.fillStyle=cor||AG;c.beginPath();c.moveTo(x,y-r*1.8);c.quadraticCurveTo(x+r,y-r*0.2,x,y+r*0.9);c.quadraticCurveTo(x-r,y-r*0.2,x,y-r*1.8);c.fill()}
+// ---------------- modelo da estufa: 1 passo = 1 minuto
+// o = {dias, clima:[0 sol,1 nublado,2 chuva por dia], lim, sup (null = um limite só), vaz mL/s, seg s por rega, vent 0/1, sombra 0/1, mudas, u0}
+const CLIMA=['sol','nublado','chuva'],LUZ=[1,0.45,0.15];
+function luzH(h,cl){return Math.max(0,Math.sin(Math.PI*(h-6)/12))*LUZ[cl]}
+function tempFora(h,cl){return 16+[10,6,3][cl]*Math.max(0,Math.sin(Math.PI*(h-7)/13))}
+function tempDentro(h,cl,vent,sombra){return tempFora(h,cl)+8*luzH(h,cl)*(1-0.45*sombra)*(1-0.4*vent)}
+function simular(o){const CAP=8;let u=o.u0==null?60:o.u0,on=false,regas=0,agua=0,quente=0,seco=0;const U=[],T=[],F=[],R=[];
+ for(let t=0;t<o.dias*1440;t++){const d=Math.floor(t/1440),h=(t%1440)/60,cl=o.clima[d%o.clima.length];
+  const Ti=tempDentro(h,cl,o.vent,o.sombra),et=(0.03+0.17*luzH(h,cl))*(1+0.04*(Ti-20))*(o.vent?1.1:1);u-=et*o.mudas/CAP;
+  let reg=false;
+  if(o.sup==null){if(t%1==0&&u<o.lim){const ml=o.vaz*o.seg;u+=ml/CAP;agua+=ml;regas++;reg=true}}
+  else{if(!on&&u<o.lim){on=true;regas++}if(on){const ml=o.vaz*60;u+=ml/CAP;agua+=ml;reg=true;if(u>o.sup)on=false}}
+  u=Math.max(0,Math.min(100,u));if(Ti>25)quente++;if(u<20)seco++;
+  if(t%10==0){U.push(u);T.push(Ti);F.push(tempFora(h,cl));R.push(reg?1:0)}else if(reg)R[R.length-1]=1}
+ return {U,T,F,R,regas,agua,horasQuente:quente/60,horasSeco:seco/60}}
+
+const TELHAS={preto:['#2B2B2B',18.5],cinza:['#7A7F87',14],branco:['#F4F4F4',9.25],aluminio:['#C9CED6',7]};
+const NOMES={preto:'preta',cinza:'cinza',branco:'branca',aluminio:'de papel-alumínio'};
+function tLata(cor,t){return 25+TELHAS[cor][1]*(1-Math.exp(-t/15))}
+function termo(c,x,y,h,v,vmin,vmax){c.fillStyle='#fff';c.strokeStyle=AZ;c.lineWidth=2;c.beginPath();c.roundRect(x-7,y-h,14,h,7);c.fill();c.stroke();
+ c.beginPath();c.arc(x,y+6,11,0,7);c.fillStyle=VM;c.fill();c.stroke();const f=Math.max(0,Math.min(1,(v-vmin)/(vmax-vmin)));c.fillStyle=VM;c.fillRect(x-3,y-(h-8)*f-2,6,(h-8)*f+4);
+ txt(c,fmt(v,1)+' °C',x+16,y-(h-8)*f+4,AZ,14,'left','bold')}
+function lata(c,x,y,w,h,cor){c.fillStyle=TELHAS[cor][0];c.strokeStyle='#555';c.lineWidth=2;c.fillRect(x,y-h,w,h);c.strokeRect(x,y-h,w,h);
+ c.fillStyle='#BFC5CC';c.beginPath();c.ellipse(x+w/2,y-h,w/2,7,0,0,7);c.fill();c.stroke()}
+
+const cv=$('cv'),c=cv.getContext('2d');
+function draw(){const b=+$('b').value,s=+$('s').value,r=10/s,cob=Math.min(300,b*r),jan=Math.max(0,Math.min(200,cob));$('lb').textContent=fmt(b,0)+' cm';$('ls').textContent=s+' cm';
+ c.clearRect(0,0,800,400);const K=1.0,x0=420,y0=360;c.fillStyle='#D8F0D0';c.fillRect(0,y0,800,40);
+ // parede, janela, beiral
+ c.fillStyle='#EBDCC4';c.fillRect(x0,y0-300*K,40,300*K);c.fillStyle=VID;c.strokeStyle=VIDE;c.lineWidth=2;c.fillRect(x0-2,y0-300*K,6,200*K);
+ c.fillStyle='#8A5A3A';c.beginPath();c.moveTo(x0-b*K-10,y0-300*K);c.lineTo(x0+60,y0-340*K);c.lineTo(x0+60,y0-300*K+6);c.lineTo(x0-b*K-10,y0-300*K+6);c.fill();
+ // sombra na parede
+ c.fillStyle='rgba(14,35,84,0.25)';c.fillRect(x0-2,y0-300*K,10,cob*K);
+ // raio de sol passando pela ponta do beiral
+ const px=x0-b*K,py=y0-300*K;c.strokeStyle='#F2B200';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();c.moveTo(px-150/r*1,py-150);c.lineTo(x0,py+cob*K);c.stroke();c.setLineDash([]);
+ sol(c,Math.max(30,px-150/r-10),Math.max(30,py-160),16,1);
+ txt(c,'beiral '+fmt(b,0)+' cm',x0-b*K/2-5,y0-312*K,AZ,13,'center','bold');txt(c,'janela',x0-10,y0-200*K,AGE,12,'right');
+ txt(c,fmt(cob,0)+' cm na sombra',x0+70,y0-300*K+cob*K/2,LJ,14,'left','bold');
+ // vareta
+ const vx=120;c.strokeStyle=AZ;c.lineWidth=4;c.beginPath();c.moveTo(vx,y0);c.lineTo(vx,y0-60);c.stroke();c.fillStyle='rgba(14,35,84,0.35)';c.fillRect(vx,y0-3,s*6,6);
+ txt(c,'vareta 10 cm',vx,y0-68,AZ,12,'center');txt(c,'sombra '+s+' cm',vx+s*3,y0+22,AZ,12,'center');
+ $('rR').textContent=fmt(r,2);$('rP').textContent=fmt(cob,0)+' cm';$('rJ').textContent=fmt(jan/200*100,0)+'%';
+ $('msg').innerHTML='Altura ÷ sombra: 10 ÷ '+s+' = <b>'+fmt(r,2)+'</b>. Parede na sombra: '+fmt(r,2)+' × '+fmt(b,0)+' = <b>'+fmt(b*r,0)+' cm</b>'+(b*r>300?' (a parede só tem 300 cm)':'')+'. '+
+  'A janela começa no alto e tem 200 cm: ficam na sombra '+fmt(jan,0)+' de 200 cm, ou <b>'+fmt(jan/200*100,0)+'%</b>.'}
+['b','s'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
