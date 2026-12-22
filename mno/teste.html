@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O teste de carga · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Mão na Obra</div><h1>O teste de carga</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Monte a ponte (treliça, painéis, altura, camadas e qualidade da colagem), escreva a previsão e encha o balde. A cada 0,5 kg, a ponte desce um pouco. Veja onde ela quebra e a nota.</p>
+<div class="tg" id="tt"><button data-v="howe">Howe</button><button data-v="pratt">Pratt</button><button data-v="warren" class="on">Warren</button></div>
+<div class="duas">
+<label class="l">Painéis: <b id="ln"></b><input type="range" id="n" min="3" max="8" step="1" value="5"></label>
+<label class="l">Altura: <b id="lH"></b><input type="range" id="H" min="4" max="16" step="1" value="8"></label>
+<label class="l">Camadas nas comprimidas: <b id="lc"></b><input type="range" id="cc" min="1" max="3" step="1" value="2"></label>
+<label class="l">Camadas nas tracionadas: <b id="lt"></b><input type="range" id="ct" min="1" max="3" step="1" value="2"></label>
+<label class="l">Qualidade da colagem: <b id="lq"></b><input type="range" id="q" min="50" max="100" step="5" value="80"></label>
+<label class="l">Previsão: <b id="lp"></b><input type="range" id="pv" min="1" max="30" step="0.5" value="10"></label>
+</div>
+<div class="tg"><button id="bA" class="alt">+ 0,5 kg</button><button id="bT" class="alt">▶ encher até quebrar</button><button id="bZ">esvaziar e refazer</button></div>
+<canvas id="cv" width="800" height="380"></canvas>
+<div class="read"><div>carga · flecha<b id="rC"></b></div><div>massa · eficiência<b id="rE"></b></div><div>fator · nota<b id="rN"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Com a Warren de 5 painéis, 8 cm e 2 camadas, onde a ponte quebra? Com 3 camadas nas comprimidas, quanto melhora a eficiência?</li><li>Uma camada só nas tracionadas deixa a ponte mais fraca ou só mais leve?</li><li>Ajuste a previsão até ganhar o fator 1,5 sem saber a resposta antes: use o simulador da treliça.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3A9BDC',AGE='#1E6FA8',VM='#E53935',VD='#3FA34D',VDE='#267A33',TER='#6B4423',VID='#CFE8F2',VIDE='#9CC9DB';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+function grade(c,x0,y0,W,H,xa,xb,ya,yb,px,py,ux,uy,fx){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=xa;v<=xb+1e-9;v+=px){const x=x0+W*(v-xa)/(xb-xa);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillStyle=CZ;c.fillText(fx?fx(v):fmt(v,0),x,y0+16)}
+ for(let v=ya;v<=yb+1e-9;v+=py){const y=y0-H*(v-ya)/(yb-ya);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillStyle=CZ;c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left');
+ return (vx,vy)=>[x0+W*(vx-xa)/(xb-xa),y0-H*(vy-ya)/(yb-ya)]}
+function curva(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||2.5;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function tracejada(c,x1,y1,x2,y2,cor){c.save();c.setLineDash([6,4]);c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function sol(c,x,y,r,luz){c.globalAlpha=0.25+0.75*luz;c.fillStyle='#FFC83D';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#FFC83D';c.lineWidth=3;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3);c.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7);c.stroke()}c.globalAlpha=1}
+function nuvem(c,x,y,s,cor){c.fillStyle=cor||'#C9D3E0';[[0,0,1],[0.9,-0.3,0.8],[1.7,0,0.9],[0.8,0.35,0.9]].forEach(a=>{c.beginPath();c.arc(x+a[0]*20*s,y+a[1]*20*s,a[2]*20*s,0,7);c.fill()})}
+// planta: s = tamanho (1 = muda média), murcha 0 a 1
+function planta(c,x,y,s,murcha){const cor=murcha>0.5?'#9BB35A':VD,core=murcha>0.5?'#6E8A3A':VDE;
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*0.42*(1+murcha*0.9),L=34*s*(k%2?0.8:1);c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+  c.fillStyle=k%2?cor:core;c.beginPath();c.ellipse(0,-L/2,9*s,L/2,0,0,7);c.fill();c.restore()}}
+function gota(c,x,y,r,cor){c.fillStyle=cor||AG;c.beginPath();c.moveTo(x,y-r*1.8);c.quadraticCurveTo(x+r,y-r*0.2,x,y+r*0.9);c.quadraticCurveTo(x-r,y-r*0.2,x,y-r*1.8);c.fill()}
+// ---------------- modelo da estufa: 1 passo = 1 minuto
+// o = {dias, clima:[0 sol,1 nublado,2 chuva por dia], lim, sup (null = um limite só), vaz mL/s, seg s por rega, vent 0/1, sombra 0/1, mudas, u0}
+const CLIMA=['sol','nublado','chuva'],LUZ=[1,0.45,0.15];
+function luzH(h,cl){return Math.max(0,Math.sin(Math.PI*(h-6)/12))*LUZ[cl]}
+function tempFora(h,cl){return 16+[10,6,3][cl]*Math.max(0,Math.sin(Math.PI*(h-7)/13))}
+function tempDentro(h,cl,vent,sombra){return tempFora(h,cl)+8*luzH(h,cl)*(1-0.45*sombra)*(1-0.4*vent)}
+function simular(o){const CAP=8;let u=o.u0==null?60:o.u0,on=false,regas=0,agua=0,quente=0,seco=0;const U=[],T=[],F=[],R=[];
+ for(let t=0;t<o.dias*1440;t++){const d=Math.floor(t/1440),h=(t%1440)/60,cl=o.clima[d%o.clima.length];
+  const Ti=tempDentro(h,cl,o.vent,o.sombra),et=(0.03+0.17*luzH(h,cl))*(1+0.04*(Ti-20))*(o.vent?1.1:1);u-=et*o.mudas/CAP;
+  let reg=false;
+  if(o.sup==null){if(t%1==0&&u<o.lim){const ml=o.vaz*o.seg;u+=ml/CAP;agua+=ml;regas++;reg=true}}
+  else{if(!on&&u<o.lim){on=true;regas++}if(on){const ml=o.vaz*60;u+=ml/CAP;agua+=ml;reg=true;if(u>o.sup)on=false}}
+  u=Math.max(0,Math.min(100,u));if(Ti>25)quente++;if(u<20)seco++;
+  if(t%10==0){U.push(u);T.push(Ti);F.push(tempFora(h,cl));R.push(reg?1:0)}else if(reg)R[R.length-1]=1}
+ return {U,T,F,R,regas,agua,horasQuente:quente/60,horasSeco:seco/60}}
+
+const TRA='#3A86D4',COM='#E0483A',NEU='#B8BEC9',PAL='#F1D7A6',PALE='#C9A76A';
+function montar(tipo,n,L,H){const N=[],M=[];
+ for(let i=0;i<=n;i++)N.push([i*L/n,0]);
+ if(tipo=='warren'){for(let i=0;i<n;i++)N.push([(i+0.5)*L/n,H]);const t=i=>n+1+i;
+  for(let i=0;i<n;i++)M.push([i,i+1,'inf']);for(let i=0;i<n-1;i++)M.push([t(i),t(i+1),'sup']);for(let i=0;i<n;i++){M.push([i,t(i),'diag']);M.push([t(i),i+1,'diag'])}}
+ else{for(let i=1;i<n;i++)N.push([i*L/n,H]);const t=i=>n+i;  // t(i) = nó de cima na posição i (1..n-1)
+  for(let i=0;i<n;i++)M.push([i,i+1,'inf']);for(let i=1;i<n-1;i++)M.push([t(i),t(i+1),'sup']);M.push([0,t(1),'diag']);M.push([t(n-1),n,'diag']);
+  for(let i=1;i<n;i++)M.push([i,t(i),'vert']);
+  for(let i=1;i<n-1;i++){const esq=(i+0.5)<n/2;if(tipo=='pratt')M.push(esq?[t(i),i+1,'diag']:[i,t(i+1),'diag']);else M.push(esq?[i,t(i+1),'diag']:[t(i),i+1,'diag'])}}
+ return {N,M,n}}
+function resolver(T,pos,P){const N=T.N,M=T.M,n=T.n,nn=N.length,nu=M.length+3,A=[],b=[];for(let k=0;k<2*nn;k++){A.push(new Array(nu).fill(0));b.push(0)}
+ M.forEach((m,j)=>{const [a,c]=m,dx=N[c][0]-N[a][0],dy=N[c][1]-N[a][1],l=Math.hypot(dx,dy);A[2*a][j]+=dx/l;A[2*a+1][j]+=dy/l;A[2*c][j]-=dx/l;A[2*c+1][j]-=dy/l});
+ A[0][M.length]=1;A[1][M.length+1]=1;A[2*n+1][M.length+2]=1;
+ const x=pos*n,i0=Math.min(n-1,Math.floor(x)),f=x-i0;b[2*i0+1]+=P*(1-f);b[2*(i0+1)+1]+=P*f;   // carga para baixo: A·F = −carga → b = +P
+ // eliminação de Gauss (sistema quadrado)
+ const m=A.length;for(let c=0;c<nu;c++){let p=c;for(let r=c+1;r<m;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+  if(Math.abs(A[c][c])<1e-12)continue;for(let r=0;r<m;r++)if(r!=c){const k=A[r][c]/A[c][c];if(k)for(let q=c;q<nu;q++)A[r][q]-=k*A[c][q];b[r]-=k*b[c]}}
+ const F=[];for(let j=0;j<M.length;j++)F.push(Math.abs(A[j][j])>1e-12?b[j]/A[j][j]:0);return F}
+function comp(T,j){const m=T.M[j];return Math.hypot(T.N[m[1]][0]-T.N[m[0]][0],T.N[m[1]][1]-T.N[m[0]][1])}
+function barra(c,a,b,cor,lw){c.lineCap='round';c.strokeStyle='#33415C';c.lineWidth=lw+2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+ c.strokeStyle=cor;c.lineWidth=lw;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+function apoio(c,x,y,rolo){c.fillStyle=AZ;c.beginPath();c.moveTo(x,y);c.lineTo(x-12,y+18);c.lineTo(x+12,y+18);c.fill();if(rolo){c.beginPath();c.arc(x-6,y+23,4,0,7);c.arc(x+6,y+23,4,0,7);c.fill()}}
+// capacidade em compressão de uma barra de palito (kg): 1 camada de 10 cm flamba com cerca de 1,5 kg; mais camadas e barras curtas aguentam muito mais
+const KC=[0,1,5.3,14];function capC(l,cam,q){return 1.5*KC[cam]*Math.pow(10/l,2)*q}function capT(cam,q){return 9*cam*q}
+
+const cv=$('cv'),c=cv.getContext('2d');let tipo='warren',carga=0,quebrou=false,play=false,pts=[],cont=0;
+document.querySelectorAll('#tt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tt button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tipo=b.dataset.v;zerar()});
+function zerar(){carga=0;quebrou=false;play=false;pts=[[0,0]];draw()}
+function ponte(){const n=+$('n').value,H=+$('H').value,cc=+$('cc').value,ct=+$('ct').value,q=+$('q').value/100,T=montar(tipo,n,50,H),F=resolver(T,0.5,1);let lim=1e9,ib=-1,tot=0;
+ T.M.forEach((m,j)=>{const l=comp(T,j),f=F[j],cam=f<0?cc:ct;tot+=l*cam*2;const cap=f<-1e-6?capC(l,cam,q)/(-f/2):(f>1e-6?capT(cam,q)/(f/2):1e9);if(cap<lim){lim=cap;ib=j}});
+ const nt=tipo=='warren'?2*n+1:2*n;tot+=nt*8;const massa=Math.ceil(tot/10)*1.8*1.2;return {T,F,lim,ib,massa,H}}
+function flecha(p,c2){return c2*0.6/p.H*0.12*8/1+Math.pow(c2/p.lim,6)*1.2}
+function addCarga(){if(quebrou)return;const p=ponte();carga=Math.round((carga+0.5)*10)/10;if(carga>=p.lim){quebrou=true;play=false;carga=Math.round(p.lim*10)/10}pts.push([carga,flecha(p,carga)]);draw()}
+$('bA').onclick=addCarga;$('bT').onclick=()=>{play=!quebrou};$('bZ').onclick=zerar;
+function draw(){const n=+$('n').value,H=+$('H').value,pv=+$('pv').value;$('ln').textContent=n;$('lH').textContent=H+' cm';$('lc').textContent=$('cc').value;$('lt').textContent=$('ct').value;$('lq').textContent=$('q').value+'%';$('lp').textContent=fmt(pv,1)+' kg';
+ const p=ponte(),fl=flecha(p,carga),k=8.4,X=q=>30+q[0]*k,Y=q=>150-q[1]*k+fl*k*(1-Math.pow(2*q[0]/50-1,2))*(q[1]==0?1:0.9);c.clearRect(0,0,800,380);
+ c.fillStyle='#7A4A1E';c.fillRect(0,160,30,140);c.fillRect(30+50*k,160,40,140);
+ p.T.M.forEach((m,j)=>{const a=p.T.N[m[0]],b=p.T.N[m[1]];let A=[X(a),Y(a)],B=[X(b),Y(b)];if(quebrou&&j==p.ib){const mx=(A[0]+B[0])/2+14,my=(A[1]+B[1])/2;barra(c,A,[mx,my],COM,6);barra(c,[mx+6,my+6],B,COM,6)}else barra(c,A,B,PAL,3+2*(p.F[j]<0?+$('cc').value:+$('ct').value))});
+ const bx=30+25*k,by=150+fl*k;c.strokeStyle='#444';c.lineWidth=1.5;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by+40);c.stroke();c.fillStyle='#B8BEC9';c.beginPath();c.moveTo(bx-26,by+40);c.lineTo(bx+26,by+40);c.lineTo(bx+20,by+90);c.lineTo(bx-20,by+90);c.fill();
+ c.fillStyle='#E3C58B';const hh=Math.min(48,carga*2.2);c.fillRect(bx-19,by+89-hh,38,hh);txt(c,fmt(carga,1)+' kg',bx,by+108,AZ,14,'center','bold');if(quebrou)txt(c,'QUEBROU!',bx,40,COM,22,'center','bold');
+ const G=grade(c,520,330,250,230,0,Math.max(10,Math.ceil(p.lim/5)*5),0,3,5,1,'carga (kg)','flecha (cm)');curva(c,pts.map(q=>G(q[0],Math.min(3,q[1]))),TRA,2.2);
+ const ef=carga/(p.massa/1000),dif=Math.abs(pv-carga)/Math.max(carga,0.01),fat=dif<=0.1?1.5:dif<=0.25?1.2:dif<=0.5?1.0:0.5;
+ $('rC').textContent=fmt(carga,1)+' kg · '+fmt(fl,2)+' cm';$('rE').textContent=fmt(p.massa,0)+' g · '+(quebrou?fmt(ef,1):'—');$('rN').textContent=quebrou?fmt(fat,1)+' · '+fmt(ef*fat,1):'—';
+ $('msg').innerHTML=quebrou?'A ponte quebrou com <b>'+fmt(carga,1)+' kg</b>, numa barra '+(p.F[p.ib]<0?'<b>comprimida</b> (flambou)':'<b>tracionada</b> (rasgou na colagem)')+'. Eficiência: '+fmt(carga,1)+' ÷ '+fmt(p.massa/1000,3)+' ≈ <b>'+fmt(ef,1)+'</b>. '+
+  'Previsão '+fmt(pv,1)+' kg: diferença '+fmt(Math.abs(pv-carga),1)+' ÷ '+fmt(carga,1)+' ≈ '+fmt(dif*100,0)+'% → fator '+fmt(fat,1)+'. Nota: '+fmt(ef,1)+' × '+fmt(fat,1)+' ≈ <b>'+fmt(ef*fat,1)+'</b>.'+(p.massa>300?' <b>Atenção:</b> a ponte passou de 300 g e seria desclassificada.':'')
+  :'Ponha carga de 0,5 em 0,5 kg. A ponte pesa cerca de <b>'+fmt(p.massa,0)+' g</b>'+(p.massa>300?' (passou de 300 g!)':'')+'. Escreva a previsão antes de encher o balde.'}
+function loop(){if(play&&!quebrou&&(++cont)%8==0)addCarga();draw();requestAnimationFrame(loop)}
+['n','H','cc','ct','q'].forEach(i=>$(i).oninput=zerar);$('pv').oninput=draw;zerar();loop();
+
+</script>
+</body></html>

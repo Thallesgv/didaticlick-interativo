@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quadrado ou triângulo? · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Mão na Obra</div><h1>Quadrado ou triângulo?</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha quantos palitos tem a forma e quantas diagonais saem do canto A. Aperte Empurrar: a forma amassa ou fica firme? Veja o tamanho de cada diagonal pela conta de Pitágoras.</p>
+<div class="duas">
+<label class="l">Lados: <b id="ll"></b><input type="range" id="n" min="3" max="6" step="1" value="4"></label>
+<label class="l">Diagonais saindo de A: <b id="ld"></b><input type="range" id="d" min="0" max="3" step="1" value="0"></label>
+<label class="l">Tamanho do palito: <b id="ls"></b><input type="range" id="s" min="6" max="14" step="1" value="10"></label>
+</div>
+<div class="tg"><button id="bE" class="alt">Empurrar</button></div>
+<canvas id="cv" width="800" height="340"></canvas>
+<div class="read"><div>triângulos formados<b id="rT"></b></div><div>diagonais que faltam<b id="rF"></b></div><div>a forma<b id="rR"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Quantas diagonais o quadrado precisa para ficar firme? E o hexágono?</li><li>Descubra a regra: para n lados, quantas diagonais saindo de um canto?</li><li>Num quadrado de palito 10 cm, a diagonal mede cerca de 14,1 cm. Confira: 10 × 10 + 10 × 10 = 200 e 14,1 × 14,1 ≈ 199.</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3A9BDC',AGE='#1E6FA8',VM='#E53935',VD='#3FA34D',VDE='#267A33',TER='#6B4423',VID='#CFE8F2',VIDE='#9CC9DB';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+function grade(c,x0,y0,W,H,xa,xb,ya,yb,px,py,ux,uy,fx){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=xa;v<=xb+1e-9;v+=px){const x=x0+W*(v-xa)/(xb-xa);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillStyle=CZ;c.fillText(fx?fx(v):fmt(v,0),x,y0+16)}
+ for(let v=ya;v<=yb+1e-9;v+=py){const y=y0-H*(v-ya)/(yb-ya);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillStyle=CZ;c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left');
+ return (vx,vy)=>[x0+W*(vx-xa)/(xb-xa),y0-H*(vy-ya)/(yb-ya)]}
+function curva(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||2.5;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function tracejada(c,x1,y1,x2,y2,cor){c.save();c.setLineDash([6,4]);c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function sol(c,x,y,r,luz){c.globalAlpha=0.25+0.75*luz;c.fillStyle='#FFC83D';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#FFC83D';c.lineWidth=3;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3);c.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7);c.stroke()}c.globalAlpha=1}
+function nuvem(c,x,y,s,cor){c.fillStyle=cor||'#C9D3E0';[[0,0,1],[0.9,-0.3,0.8],[1.7,0,0.9],[0.8,0.35,0.9]].forEach(a=>{c.beginPath();c.arc(x+a[0]*20*s,y+a[1]*20*s,a[2]*20*s,0,7);c.fill()})}
+// planta: s = tamanho (1 = muda média), murcha 0 a 1
+function planta(c,x,y,s,murcha){const cor=murcha>0.5?'#9BB35A':VD,core=murcha>0.5?'#6E8A3A':VDE;
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*0.42*(1+murcha*0.9),L=34*s*(k%2?0.8:1);c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+  c.fillStyle=k%2?cor:core;c.beginPath();c.ellipse(0,-L/2,9*s,L/2,0,0,7);c.fill();c.restore()}}
+function gota(c,x,y,r,cor){c.fillStyle=cor||AG;c.beginPath();c.moveTo(x,y-r*1.8);c.quadraticCurveTo(x+r,y-r*0.2,x,y+r*0.9);c.quadraticCurveTo(x-r,y-r*0.2,x,y-r*1.8);c.fill()}
+// ---------------- modelo da estufa: 1 passo = 1 minuto
+// o = {dias, clima:[0 sol,1 nublado,2 chuva por dia], lim, sup (null = um limite só), vaz mL/s, seg s por rega, vent 0/1, sombra 0/1, mudas, u0}
+const CLIMA=['sol','nublado','chuva'],LUZ=[1,0.45,0.15];
+function luzH(h,cl){return Math.max(0,Math.sin(Math.PI*(h-6)/12))*LUZ[cl]}
+function tempFora(h,cl){return 16+[10,6,3][cl]*Math.max(0,Math.sin(Math.PI*(h-7)/13))}
+function tempDentro(h,cl,vent,sombra){return tempFora(h,cl)+8*luzH(h,cl)*(1-0.45*sombra)*(1-0.4*vent)}
+function simular(o){const CAP=8;let u=o.u0==null?60:o.u0,on=false,regas=0,agua=0,quente=0,seco=0;const U=[],T=[],F=[],R=[];
+ for(let t=0;t<o.dias*1440;t++){const d=Math.floor(t/1440),h=(t%1440)/60,cl=o.clima[d%o.clima.length];
+  const Ti=tempDentro(h,cl,o.vent,o.sombra),et=(0.03+0.17*luzH(h,cl))*(1+0.04*(Ti-20))*(o.vent?1.1:1);u-=et*o.mudas/CAP;
+  let reg=false;
+  if(o.sup==null){if(t%1==0&&u<o.lim){const ml=o.vaz*o.seg;u+=ml/CAP;agua+=ml;regas++;reg=true}}
+  else{if(!on&&u<o.lim){on=true;regas++}if(on){const ml=o.vaz*60;u+=ml/CAP;agua+=ml;reg=true;if(u>o.sup)on=false}}
+  u=Math.max(0,Math.min(100,u));if(Ti>25)quente++;if(u<20)seco++;
+  if(t%10==0){U.push(u);T.push(Ti);F.push(tempFora(h,cl));R.push(reg?1:0)}else if(reg)R[R.length-1]=1}
+ return {U,T,F,R,regas,agua,horasQuente:quente/60,horasSeco:seco/60}}
+
+const TRA='#3A86D4',COM='#E0483A',NEU='#B8BEC9',PAL='#F1D7A6',PALE='#C9A76A';
+function montar(tipo,n,L,H){const N=[],M=[];
+ for(let i=0;i<=n;i++)N.push([i*L/n,0]);
+ if(tipo=='warren'){for(let i=0;i<n;i++)N.push([(i+0.5)*L/n,H]);const t=i=>n+1+i;
+  for(let i=0;i<n;i++)M.push([i,i+1,'inf']);for(let i=0;i<n-1;i++)M.push([t(i),t(i+1),'sup']);for(let i=0;i<n;i++){M.push([i,t(i),'diag']);M.push([t(i),i+1,'diag'])}}
+ else{for(let i=1;i<n;i++)N.push([i*L/n,H]);const t=i=>n+i;  // t(i) = nó de cima na posição i (1..n-1)
+  for(let i=0;i<n;i++)M.push([i,i+1,'inf']);for(let i=1;i<n-1;i++)M.push([t(i),t(i+1),'sup']);M.push([0,t(1),'diag']);M.push([t(n-1),n,'diag']);
+  for(let i=1;i<n;i++)M.push([i,t(i),'vert']);
+  for(let i=1;i<n-1;i++){const esq=(i+0.5)<n/2;if(tipo=='pratt')M.push(esq?[t(i),i+1,'diag']:[i,t(i+1),'diag']);else M.push(esq?[i,t(i+1),'diag']:[t(i),i+1,'diag'])}}
+ return {N,M,n}}
+function resolver(T,pos,P){const N=T.N,M=T.M,n=T.n,nn=N.length,nu=M.length+3,A=[],b=[];for(let k=0;k<2*nn;k++){A.push(new Array(nu).fill(0));b.push(0)}
+ M.forEach((m,j)=>{const [a,c]=m,dx=N[c][0]-N[a][0],dy=N[c][1]-N[a][1],l=Math.hypot(dx,dy);A[2*a][j]+=dx/l;A[2*a+1][j]+=dy/l;A[2*c][j]-=dx/l;A[2*c+1][j]-=dy/l});
+ A[0][M.length]=1;A[1][M.length+1]=1;A[2*n+1][M.length+2]=1;
+ const x=pos*n,i0=Math.min(n-1,Math.floor(x)),f=x-i0;b[2*i0+1]+=P*(1-f);b[2*(i0+1)+1]+=P*f;   // carga para baixo: A·F = −carga → b = +P
+ // eliminação de Gauss (sistema quadrado)
+ const m=A.length;for(let c=0;c<nu;c++){let p=c;for(let r=c+1;r<m;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+  if(Math.abs(A[c][c])<1e-12)continue;for(let r=0;r<m;r++)if(r!=c){const k=A[r][c]/A[c][c];if(k)for(let q=c;q<nu;q++)A[r][q]-=k*A[c][q];b[r]-=k*b[c]}}
+ const F=[];for(let j=0;j<M.length;j++)F.push(Math.abs(A[j][j])>1e-12?b[j]/A[j][j]:0);return F}
+function comp(T,j){const m=T.M[j];return Math.hypot(T.N[m[1]][0]-T.N[m[0]][0],T.N[m[1]][1]-T.N[m[0]][1])}
+function barra(c,a,b,cor,lw){c.lineCap='round';c.strokeStyle='#33415C';c.lineWidth=lw+2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+ c.strokeStyle=cor;c.lineWidth=lw;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+function apoio(c,x,y,rolo){c.fillStyle=AZ;c.beginPath();c.moveTo(x,y);c.lineTo(x-12,y+18);c.lineTo(x+12,y+18);c.fill();if(rolo){c.beginPath();c.arc(x-6,y+23,4,0,7);c.arc(x+6,y+23,4,0,7);c.fill()}}
+// capacidade em compressão de uma barra de palito (kg): 1 camada de 10 cm flamba com cerca de 1,5 kg; mais camadas e barras curtas aguentam muito mais
+const KC=[0,1,5.3,14];function capC(l,cam,q){return 1.5*KC[cam]*Math.pow(10/l,2)*q}function capT(cam,q){return 9*cam*q}
+
+const cv=$('cv'),c=cv.getContext('2d');let t0=-1e9;$('bE').onclick=()=>t0=performance.now();
+function draw(){const n=+$('n').value;$('d').max=n-3;let d=Math.min(+$('d').value,n-3);$('d').value=d;const s=+$('s').value;$('ll').textContent=n;$('ld').textContent=d;$('ls').textContent=s+' cm';
+ const firme=d>=n-3,el=(performance.now()-t0)/1000,a=firme?0:Math.min(1,Math.max(0,el))*0.55*Math.sin(Math.min(1,el)*Math.PI/2);
+ const R=s/(2*Math.sin(Math.PI/n)),k=130/R,cx=260,cy=190;const V=[];for(let i=0;i<n;i++){const t=-Math.PI/2-Math.PI/n+2*Math.PI*i/n+Math.PI;V.push([cx+R*k*Math.cos(t),cy+R*k*Math.sin(t)])}
+ // cisalhamento ao empurrar: os cantos de cima andam para o lado
+ const W=V.map(p=>[p[0]+a*(cy+130-p[1])*0.9,p[1]+a*a*20]);c.clearRect(0,0,800,340);
+ for(let i=0;i<n;i++)barra(c,W[i],W[(i+1)%n],PAL,9);const dl=[];for(let j=0;j<d;j++){barra(c,W[0],W[2+j],TRA,7);dl.push(Math.hypot(V[2+j][0]-V[0][0],V[2+j][1]-V[0][1])/k)}
+ W.forEach((p,i)=>{c.fillStyle=AZ;c.beginPath();c.arc(p[0],p[1],5,0,7);c.fill();txt(c,String.fromCharCode(65+i),p[0]+(p[0]<cx?-14:14),p[1]+5,AZ,14,'center','bold')});
+ if(el<1.2&&el>0){c.strokeStyle=LJ;c.lineWidth=3;c.beginPath();c.moveTo(40,W[Math.floor(n/2)][1]);c.lineTo(90,W[Math.floor(n/2)][1]);c.stroke()}
+ txt(c,'diagonais (Pitágoras)',560,60,AZ,14,'left','bold');dl.forEach((l,j)=>txt(c,'A até '+String.fromCharCode(67+j)+': '+fmt(l,1)+' cm',560,90+j*26,TRA,14,'left'));
+ if(n==4&&d==1)txt(c,s+' × '+s+' + '+s+' × '+s+' = '+(2*s*s)+'; √'+(2*s*s)+' ≈ '+fmt(Math.sqrt(2*s*s),2),560,150,CZ,13,'left');
+ $('rT').textContent=firme?n-2:d;$('rF').textContent=Math.max(0,n-3-d);$('rR').textContent=firme?'fica firme':'amassa';
+ $('msg').innerHTML=firme?'Com '+d+' diagonal(is), a forma de '+n+' lados virou <b>'+(n-2)+' triângulos</b>: nenhum canto pode girar, ela <b>fica firme</b>.':'A forma de '+n+' lados ainda tem um pedaço que não é triângulo: os cantos giram e ela <b>amassa</b>. Faltam <b>'+(n-3-d)+'</b> diagonal(is). Regra: n lados precisam de n − 3 diagonais saindo de um canto.'}
+function loop(){draw();requestAnimationFrame(loop)}['n','d','s'].forEach(i=>$(i).oninput=()=>{t0=-1e9;draw()});loop();
+
+</script>
+</body></html>
