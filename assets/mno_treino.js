@@ -4,6 +4,57 @@ const MNO_LIV = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const F = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('pt-BR', { maximumFractionDigits: d });
   const LIV = {
+    st5: {
+      T: ['Desmontar um brinquedo', 'O came', 'O gráfico do movimento', 'Biela e engrenagens', 'Personagem e caixa', 'Montar a versão 1', 'Testar e refazer', 'Feira Maker'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const v = R(20, 80), s = P([1, 2, 3]); return { q: `Uma criança dá 1 volta a cada <b>${s} s</b>. Quantos segundos levam <b>${v} voltas</b>?`, a: v * s, exp: `${v} × ${s} = ${v * s} s.` }; }
+          if (t == 1) { const a = R(1700, 1800), b = R(1950, 2026); return { q: `Quantos anos se passaram de <b>${a}</b> até <b>${b}</b>?`, a: b - a, exp: `${b} − ${a} = ${b - a} anos.` }; }
+          const x = R(8, 20), y = R(6, 15); return { q: `A base da caixa mede <b>${x} cm × ${y} cm</b>. Qual é a área da base, em cm²?`, a: x * y, exp: `${x} × ${y} = ${x * y} cm².` };
+        },
+        2: () => {
+          const t = R(0, 2), r = P([2, 2.5, 3, 3.5, 4, 5]), e = P([0.5, 1, 1.5]);
+          if (t == 0) return { q: `Came redondo de raio <b>${F(r)} cm</b>, com o furo a <b>${F(e)} cm</b> do centro. Qual é a MAIOR altura do seguidor, a partir do eixo?`, a: r + e, exp: `${F(r)} + ${F(e)} = ${F(r + e)} cm.` };
+          if (t == 1) return { q: `Came redondo de raio <b>${F(r)} cm</b>, com o furo a <b>${F(e)} cm</b> do centro. Quantos cm o seguidor sobe?`, a: 2 * e, exp: `Mais baixo ${F(r - e)}; mais alto ${F(r + e)}; ${F(r + e)} − ${F(r - e)} = ${F(2 * e)} cm (o dobro do furo).` };
+          const s = P([1, 2, 3, 4, 5]); return { q: `Para o seguidor subir <b>${s} cm</b>, a quantos cm do centro fica o furo de um came redondo?`, a: s / 2, exp: `O seguidor sobe o dobro do furo: ${s} ÷ 2 = ${F(s / 2)} cm.` };
+        },
+        3: () => {
+          const t = R(0, 2);
+          if (t == 0) { const f = P([[1, 2], [1, 4], [3, 4], [1, 8], [3, 8], [5, 8], [1, 3], [2, 3]]); return { q: `Quantos graus tem <b>${f[0]}/${f[1]}</b> de volta?`, a: 360 / f[1] * f[0], exp: `360 ÷ ${f[1]} = ${F(360 / f[1])}; × ${f[0]} = ${F(360 / f[1] * f[0])}°.` }; }
+          if (t == 1) { const v = R(2, 6) + P([0, 0.5]); return { q: `O came deu <b>${F(v)} voltas</b>. Quantos graus ele girou?`, a: v * 360, exp: `${F(v)} × 360 = ${F(v * 360)}°.` }; }
+          const a = P([45, 90, 135, 180, 270]); return { q: `Quantos passos de 45° cabem em <b>${a}°</b>?`, a: a / 45, exp: `${a} ÷ 45 = ${a / 45}.` };
+        },
+        4: () => {
+          const t = R(0, 3);
+          if (t == 0) { const r = P([0.5, 1, 1.5, 2, 2.5, 3]); return { q: `O pino da biela está a <b>${F(r)} cm</b> do eixo. Quantos cm a peça vai e vem?`, a: 2 * r, exp: `2 × ${F(r)} = ${F(2 * r)} cm.` }; }
+          if (t == 1) { const a = P([6, 8, 10, 12, 15]), k = P([2, 3, 4]); return { q: `Engrenagens de <b>${a}</b> e <b>${a * k}</b> dentes. Quantas voltas a pequena dá para a grande dar 1?`, a: k, exp: `${a * k} ÷ ${a} = ${k} voltas.` }; }
+          if (t == 2) { const a = P([10, 12, 15]), k = P([2, 3]), v = R(2, 8) * k; return { q: `Engrenagens de <b>${a}</b> e <b>${a * k}</b> dentes. A pequena deu <b>${v} voltas</b>. Quantas voltas deu a grande?`, a: v / k, exp: `${v} × ${a} = ${v * a} dentes; ${v * a} ÷ ${a * k} = ${F(v / k)} voltas.` }; }
+          const d = R(2, 20); return { q: `Um círculo tem <b>${d} cm</b> de diâmetro. Quanto mede a circunferência, usando π ≈ 3,14? (duas casas)`, a: +(3.14 * d).toFixed(2), tol: 0.01, exp: `3,14 × ${d} = ${F(3.14 * d)} cm.` };
+        },
+        5: () => {
+          const t = R(0, 2), a = R(8, 20), b = R(5, 15), c = R(5, 15);
+          if (t == 0) return { q: `Qual é o volume de uma caixa de <b>${a} × ${b} × ${c} cm</b>, em cm³?`, a: a * b * c, exp: `${a} × ${b} × ${c} = ${a * b * c} cm³.` };
+          if (t == 1) return { q: `Quanto papelão (área total, em cm²) gasta uma caixa fechada de <b>${a} × ${b} × ${c} cm</b>?`, a: 2 * (a * b + a * c + b * c), exp: `2 × (${a * b} + ${a * c} + ${b * c}) = 2 × ${a * b + a * c + b * c} = ${2 * (a * b + a * c + b * c)} cm².` };
+          const e = P([5, 10, 20]), m = R(3, 30); return { q: `Na escala <b>1 : ${e}</b>, quanto mede no desenho uma aresta de <b>${m} cm</b>? (duas casas)`, a: +(m / e).toFixed(2), tol: 0.01, exp: `${m} ÷ ${e} = ${F(m / e)} cm.` };
+        },
+        6: () => {
+          const t = R(0, 2), x = [R(0, 8), R(0, 8), R(0, 8)], s = x.reduce((a, b) => a + b, 0);
+          if (t == 0) return { q: `Travadas em três testes: <b>${x.join(', ')}</b>. Qual é a média? (uma casa)`, a: +(s / 3).toFixed(1), tol: 0.1, exp: `${x.join(' + ')} = ${s}; ${s} ÷ 3 ≈ ${F(s / 3, 1)}.` };
+          if (t == 1) { const d = R(10, 20), n = P([30, 50, 70, 100]); return { q: `10 voltas levam <b>${d} s</b>. Quantos segundos levam <b>${n} voltas</b>?`, a: d * n / 10, exp: `${n} ÷ 10 = ${n / 10}; ${n / 10} × ${d} = ${d * n / 10} s.` }; }
+          const tr = R(1, 10), v = P([50, 100, 150, 200]); return { q: `Em <b>${v} voltas</b> houve <b>${tr} travadas</b>. Que porcentagem das voltas travou?`, a: tr / v * 100, exp: `${tr} ÷ ${v} = ${F(tr / v, 3)} → ${F(tr / v * 100)}%.` };
+        },
+        7: () => {
+          const a = R(4, 12), b = R(0, a - 1);
+          return { q: `Antes <b>${a} travadas</b>, depois <b>${b}</b>. Qual foi a melhora em %? (uma casa)`, a: +((a - b) / a * 100).toFixed(1), tol: 0.1, exp: `${a} − ${b} = ${a - b}; ${a - b} ÷ ${a} ≈ ${F((a - b) / a, 3)}; × 100 ≈ ${F((a - b) / a * 100, 1)}%.` };
+        },
+        8: () => {
+          const t = R(0, 1);
+          if (t == 0) { const p = R(2, 5), a = R(0, 5 - p); return { q: `Na rubrica, “Pronto” vale 3 e “Além” vale 4. Uma equipe teve <b>${p}</b> critérios “Pronto” e <b>${a}</b> “Além”. Qual é a soma?`, a: 3 * p + 4 * a, exp: `3 × ${p} + 4 × ${a} = ${3 * p} + ${4 * a} = ${3 * p + 4 * a}.` }; }
+          const n = R(2, 4), v = R(20, 80); return { q: `Um sininho toca <b>${n} vezes</b> por volta. Em <b>${v} voltas</b>, quantas vezes toca?`, a: n * v, exp: `${n} × ${v} = ${n * v}.` };
+        },
+      },
+    },
     st4: {
       T: ['Desmontar uma seringa', 'Ar e água sob pressão', 'Áreas e forças', 'A alavanca do braço', 'Protótipo de papelão', 'Montar a versão 1', 'Testar e refazer', 'Feira Maker'],
       G: {
