@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A sala de leitura · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Mão na Obra</div><h1>A sala de leitura</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha as soluções da sala de leitura. Veja a temperatura dentro, hora a hora, comparada com o ar na sombra. O critério: às 14 h, no máximo 3 °C acima do ar.</p>
+<div class="duas">
+<label class="l">Telhado<select id="cor"><option value="1">cor de telha escura</option><option value="0.6">branco</option></select></label>
+<label class="l">Forro<select id="fo"><option value="1">sem forro</option><option value="0.7">forro de isopor</option></select></label>
+<label class="l">Janelas<select id="ja"><option value="1">só de um lado</option><option value="0.72">dos dois lados (ventilação cruzada)</option></select></label>
+<label class="l">Beiral<select id="be"><option value="1">sem beiral</option><option value="0.85">beiral de 50 cm</option></select></label>
+</div>
+<canvas id="cv" width="800" height="380"></canvas>
+<div class="read"><div>ar às 14 h<b id="rA"></b></div><div>dentro às 14 h<b id="rD"></b></div><div>excesso<b id="rE"></b></div><div>critério 3 °C<b id="rC"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Só o telhado branco basta para cumprir o critério?</li><li>Qual é a combinação mais barata que cumpre o critério?</li><li>Ligue tudo. Quanto o excesso caiu em porcentagem?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3A9BDC',AGE='#1E6FA8',VM='#E53935',VD='#3FA34D',VDE='#267A33',TER='#6B4423',VID='#CFE8F2',VIDE='#9CC9DB';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+function grade(c,x0,y0,W,H,xa,xb,ya,yb,px,py,ux,uy,fx){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=xa;v<=xb+1e-9;v+=px){const x=x0+W*(v-xa)/(xb-xa);c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillStyle=CZ;c.fillText(fx?fx(v):fmt(v,0),x,y0+16)}
+ for(let v=ya;v<=yb+1e-9;v+=py){const y=y0-H*(v-ya)/(yb-ya);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillStyle=CZ;c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left');
+ return (vx,vy)=>[x0+W*(vx-xa)/(xb-xa),y0-H*(vy-ya)/(yb-ya)]}
+function curva(c,pts,cor,lw){c.strokeStyle=cor;c.lineWidth=lw||2.5;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function tracejada(c,x1,y1,x2,y2,cor){c.save();c.setLineDash([6,4]);c.strokeStyle=cor;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function sol(c,x,y,r,luz){c.globalAlpha=0.25+0.75*luz;c.fillStyle='#FFC83D';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#FFC83D';c.lineWidth=3;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3);c.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7);c.stroke()}c.globalAlpha=1}
+function nuvem(c,x,y,s,cor){c.fillStyle=cor||'#C9D3E0';[[0,0,1],[0.9,-0.3,0.8],[1.7,0,0.9],[0.8,0.35,0.9]].forEach(a=>{c.beginPath();c.arc(x+a[0]*20*s,y+a[1]*20*s,a[2]*20*s,0,7);c.fill()})}
+// planta: s = tamanho (1 = muda média), murcha 0 a 1
+function planta(c,x,y,s,murcha){const cor=murcha>0.5?'#9BB35A':VD,core=murcha>0.5?'#6E8A3A':VDE;
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*0.42*(1+murcha*0.9),L=34*s*(k%2?0.8:1);c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+  c.fillStyle=k%2?cor:core;c.beginPath();c.ellipse(0,-L/2,9*s,L/2,0,0,7);c.fill();c.restore()}}
+function gota(c,x,y,r,cor){c.fillStyle=cor||AG;c.beginPath();c.moveTo(x,y-r*1.8);c.quadraticCurveTo(x+r,y-r*0.2,x,y+r*0.9);c.quadraticCurveTo(x-r,y-r*0.2,x,y-r*1.8);c.fill()}
+// ---------------- modelo da estufa: 1 passo = 1 minuto
+// o = {dias, clima:[0 sol,1 nublado,2 chuva por dia], lim, sup (null = um limite só), vaz mL/s, seg s por rega, vent 0/1, sombra 0/1, mudas, u0}
+const CLIMA=['sol','nublado','chuva'],LUZ=[1,0.45,0.15];
+function luzH(h,cl){return Math.max(0,Math.sin(Math.PI*(h-6)/12))*LUZ[cl]}
+function tempFora(h,cl){return 16+[10,6,3][cl]*Math.max(0,Math.sin(Math.PI*(h-7)/13))}
+function tempDentro(h,cl,vent,sombra){return tempFora(h,cl)+8*luzH(h,cl)*(1-0.45*sombra)*(1-0.4*vent)}
+function simular(o){const CAP=8;let u=o.u0==null?60:o.u0,on=false,regas=0,agua=0,quente=0,seco=0;const U=[],T=[],F=[],R=[];
+ for(let t=0;t<o.dias*1440;t++){const d=Math.floor(t/1440),h=(t%1440)/60,cl=o.clima[d%o.clima.length];
+  const Ti=tempDentro(h,cl,o.vent,o.sombra),et=(0.03+0.17*luzH(h,cl))*(1+0.04*(Ti-20))*(o.vent?1.1:1);u-=et*o.mudas/CAP;
+  let reg=false;
+  if(o.sup==null){if(t%1==0&&u<o.lim){const ml=o.vaz*o.seg;u+=ml/CAP;agua+=ml;regas++;reg=true}}
+  else{if(!on&&u<o.lim){on=true;regas++}if(on){const ml=o.vaz*60;u+=ml/CAP;agua+=ml;reg=true;if(u>o.sup)on=false}}
+  u=Math.max(0,Math.min(100,u));if(Ti>25)quente++;if(u<20)seco++;
+  if(t%10==0){U.push(u);T.push(Ti);F.push(tempFora(h,cl));R.push(reg?1:0)}else if(reg)R[R.length-1]=1}
+ return {U,T,F,R,regas,agua,horasQuente:quente/60,horasSeco:seco/60}}
+
+const TELHAS={preto:['#2B2B2B',18.5],cinza:['#7A7F87',14],branco:['#F4F4F4',9.25],aluminio:['#C9CED6',7]};
+const NOMES={preto:'preta',cinza:'cinza',branco:'branca',aluminio:'de papel-alumínio'};
+function tLata(cor,t){return 25+TELHAS[cor][1]*(1-Math.exp(-t/15))}
+function termo(c,x,y,h,v,vmin,vmax){c.fillStyle='#fff';c.strokeStyle=AZ;c.lineWidth=2;c.beginPath();c.roundRect(x-7,y-h,14,h,7);c.fill();c.stroke();
+ c.beginPath();c.arc(x,y+6,11,0,7);c.fillStyle=VM;c.fill();c.stroke();const f=Math.max(0,Math.min(1,(v-vmin)/(vmax-vmin)));c.fillStyle=VM;c.fillRect(x-3,y-(h-8)*f-2,6,(h-8)*f+4);
+ txt(c,fmt(v,1)+' °C',x+16,y-(h-8)*f+4,AZ,14,'left','bold')}
+function lata(c,x,y,w,h,cor){c.fillStyle=TELHAS[cor][0];c.strokeStyle='#555';c.lineWidth=2;c.fillRect(x,y-h,w,h);c.strokeRect(x,y-h,w,h);
+ c.fillStyle='#BFC5CC';c.beginPath();c.ellipse(x+w/2,y-h,w/2,7,0,0,7);c.fill();c.stroke()}
+
+const cv=$('cv'),c=cv.getContext('2d');const AR=[[6,18],[8,21],[10,24],[12,26],[14,27],[16,25],[18,22]];
+function ar(h){for(let i=0;i<AR.length-1;i++){const a=AR[i],b=AR[i+1];if(h<=b[0])return a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0])}return 22}
+function sol_(h){return Math.max(0,Math.sin(Math.PI*(h-7.5)/12))}
+function draw(){const f=['cor','fo','ja','be'].map(i=>+$(i).value),fat=f.reduce((a,b)=>a*b,1),Epk=10*fat;c.clearRect(0,0,800,380);
+ // casa
+ const x=40,y=300;c.fillStyle='#EBDCC4';c.fillRect(x,y-110,220,110);c.strokeStyle='#8A6A4A';c.lineWidth=2;c.strokeRect(x,y-110,220,110);
+ c.fillStyle=f[0]<1?'#F4F4F4':'#5A3A2A';c.beginPath();c.moveTo(x-(f[3]<1?28:6),y-110);c.lineTo(x+110,y-170);c.lineTo(x+220+(f[3]<1?28:6),y-110);c.closePath();c.fill();c.stroke();
+ if(f[1]<1){c.fillStyle='#FFFFFF';c.strokeStyle='#BBB';c.fillRect(x+2,y-110,216,10);c.strokeRect(x+2,y-110,216,10)}
+ c.fillStyle=VID;c.strokeStyle=VIDE;c.fillRect(x+30,y-80,50,40);c.strokeRect(x+30,y-80,50,40);if(f[2]<1){c.fillRect(x+140,y-80,50,40);c.strokeRect(x+140,y-80,50,40);
+  c.strokeStyle=AG;c.lineWidth=2;c.beginPath();c.moveTo(x+10,y-55);c.lineTo(x+210,y-55);c.stroke();txt(c,'→ ar passa',x+110,y-60,AGE,11,'center')}
+ sol(c,x+240,60,18,1);
+ // gráfico
+ const G=grade(c,360,330,400,280,6,18,15,40,2,5,'hora','°C',v=>v+' h');const pa=[],pd=[];
+ for(let h=6;h<=18;h+=0.25){pa.push(G(h,ar(h)));pd.push(G(h,ar(h)+Epk*sol_(h)))}curva(c,pa,AG,2.5);curva(c,pd,LJ,3.5);
+ const a14=ar(14),d14=a14+Epk*sol_(14),ex=d14-a14;tracejada(c,G(14,15)[0],G(14,15)[1],G(14,40)[0],G(14,40)[1],'#999');
+ txt(c,'dentro',G(18,ar(18)+Epk*sol_(18))[0]-4,G(18,ar(18)+Epk*sol_(18))[1]-10,LJ,13,'right','bold');txt(c,'ar na sombra',G(18,22)[0]-4,G(18,22)[1]+18,AGE,13,'right','bold');
+ $('rA').textContent=fmt(a14,1)+' °C';$('rD').textContent=fmt(d14,1)+' °C';$('rE').textContent=fmt(ex,1)+' °C';$('rC').textContent=ex<=3.05?'cumpre':'não cumpre';
+ const nomes=['telhado branco ×0,6','forro ×0,7','janelas dos dois lados ×0,72','beiral ×0,85'],usados=nomes.filter((_,i)=>f[i]<1);
+ $('msg').innerHTML='Sem nenhuma solução, a sala fica 10 °C acima do ar às 14 h. '+(usados.length?'Cada solução multiplica esse excesso: 10 × '+usados.map(s=>s.split('×')[1]).join(' × ')+' = <b>'+fmt(Epk,1)+' °C</b> ('+usados.map(s=>s.split(' ×')[0]).join(', ')+'). '+
+  'Caiu '+fmt((1-fat)*100,0)+'%. ':'')+(ex<=3.05?'A sala <b>cumpre</b> o critério.':'Ainda passa do critério em '+fmt(ex-3,1)+' °C.')+' <span class="muted">Modelo simplificado, ajustado aos testes de maquete deste livro.</span>'}
+['cor','fo','ja','be'].forEach(i=>$(i).oninput=draw);draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
