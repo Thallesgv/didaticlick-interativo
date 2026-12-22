@@ -469,5 +469,70 @@ const CIV_LIV = (() => {
         },
       },
     },
+    civ8: {
+      T: ['Pontos e barras', 'A base 20 e o zero', 'Somar com pontos e barras', 'O Tzolk’in', 'O Haab’', 'A Roda Calendárica', 'A Conta Longa', 'As datas das estelas', 'Vênus', 'A Lua e os eclipses', 'Chichén Itzá', 'O cacau'],
+      G: {
+        1: () => {
+          const n = R(1, 19), b = Math.floor(n / 5), d = n % 5;
+          if (R(0, 1)) return { q: `Quanto vale um algarismo maia com <b>${b} barra(s) e ${d} ponto(s)</b>?`, a: n, exp: `${b} × 5 + ${d} = ${n}.` };
+          return { q: `Quantos <b>pontos</b> tem o algarismo maia do número <b>${n}</b>? (barra = 5, ponto = 1)`, a: d, exp: `${n} = ${b} × 5 + ${d}: ${b} barra(s) e ${d} ponto(s).` };
+        },
+        2: () => {
+          const a = R(0, 19), b = R(0, 19), c = R(1, 19);
+          if (R(0, 1)) return { q: `Quanto vale a coluna maia <b>${c} | ${a} | ${b}</b> (de cima para baixo)?`, a: 400 * c + 20 * a + b, exp: `${c} × 400 + ${a} × 20 + ${b} = ${400 * c + 20 * a + b}.` };
+          const n = 400 * c + 20 * a + b; return { q: `Escrevendo <b>${n}</b> em coluna maia, qual algarismo fica na casa do meio (as vintenas)?`, a: a, exp: `${n} ÷ 400 = ${c}, sobram ${20 * a + b}; ${20 * a + b} ÷ 20 = ${a}, sobram ${b}. Coluna: ${c} | ${a} | ${b}.` };
+        },
+        3: () => {
+          const a = R(21, 399), b = R(21, 399);
+          if (R(0, 1)) return { q: `Some as colunas <b>${Math.floor(a / 20)} | ${a % 20}</b> e <b>${Math.floor(b / 20)} | ${b % 20}</b>. Dê o resultado em algarismos de hoje.`, a: a + b, exp: `${a} + ${b} = ${a + b}. Unidades: ${a % 20} + ${b % 20} = ${a % 20 + b % 20}${a % 20 + b % 20 >= 20 ? ' (sobe 1)' : ''}.` };
+          const x = R(5, 19), y = R(5, 19); return { q: `Juntando ${x} e ${y} na casa das unidades, quantos pontos sobem para a casa de cima?`, a: x + y >= 20 ? 1 : 0, exp: `${x} + ${y} = ${x + y}${x + y >= 20 ? ' = 20 + ' + (x + y - 20) + ': sobe 1 ponto.' : ', menos de 20: não sobe nada.'}` };
+        },
+        4: () => {
+          const d = R(14, 260);
+          if (R(0, 1)) return { q: `Começando em 1 Imix, qual é o <b>número</b> (1 a 13) do dia <b>${d}</b> do Tzolk’in?`, a: (d - 1) % 13 + 1, exp: `${d} ÷ 13 sobra ${d % 13}${d % 13 == 0 ? ' (resto 0 = 13)' : ''}: número ${(d - 1) % 13 + 1}.` };
+          const a = P([4, 6, 8, 9, 10, 12, 14, 15]), b = P([20, 18, 6, 21]); const g = (x, y) => y ? g(y, x % y) : x; return { q: `Rodas de <b>${a}</b> números e <b>${b}</b> nomes. Em quantos dias o par volta ao começo?`, a: a * b / g(a, b), exp: `MMC(${a}, ${b}) = ${a} × ${b} ÷ ${g(a, b)} = ${a * b / g(a, b)}.` };
+        },
+        5: () => {
+          const m = R(1, 18), d = R(0, 19);
+          if (R(0, 1)) return { q: `No Haab’, o mês ${m} tem os dias de 0 a 19. Que dia do ano é o dia <b>${d}</b> do mês <b>${m}</b>?`, a: (m - 1) * 20 + d + 1, exp: `${m - 1} meses × 20 = ${(m - 1) * 20}; mais ${d + 1} (o mês começa no 0) = ${(m - 1) * 20 + d + 1}.` };
+          const a = 25 * R(1, 40); return { q: `O Haab’ se afasta cerca de 0,24 dia por ano das estações. Quantos dias em <b>${a} anos</b>?`, a: 0.24 * a, tol: 0.01, exp: `${a} × 0,24 = ${F(0.24 * a, 2)} dias.` };
+        },
+        6: () => {
+          const k = R(1, 4);
+          if (R(0, 1)) return { q: `Quantos dias têm <b>${k}</b> Roda(s) Calendárica(s)?`, a: 18980 * k, exp: `${k} × 18.980 = ${18980 * k}.` };
+          const [a, b] = P([[260, 365], [260, 360], [584, 365], [260, 584], [20, 13], [18, 20]]); const g = (x, y) => y ? g(y, x % y) : x; return { q: `Qual o MMC de <b>${a}</b> e <b>${b}</b>?`, a: a * b / g(a, b), exp: `MDC = ${g(a, b)}; MMC = ${a} × ${b} ÷ ${g(a, b)} = ${a * b / g(a, b)}.` };
+        },
+        7: () => {
+          const v = [R(0, 13), R(0, 19), R(0, 19), R(0, 17), R(0, 19)], U = [144000, 7200, 360, 20, 1], n = v.reduce((s, x, i) => s + x * U[i], 0);
+          if (R(0, 1)) return { q: `Quantos dias são <b>${v.join('.')}</b> na Conta Longa?`, a: n, exp: v.map((x, i) => `${x} × ${U[i]}`).join(' + ') + ` = ${n}.` };
+          const m = R(400, 7199); return { q: `Escrevendo <b>${m}</b> dias na Conta Longa, quantos <b>tun</b> (360 dias) entram?`, a: Math.floor(m / 360), exp: `${m} ÷ 360 = ${Math.floor(m / 360)}, sobram ${m % 360}.` };
+        },
+        8: () => {
+          const b = R(7, 13), k = R(0, 19), n = b * 144000 + k * 7200, an = n / 365.2422, ano = Math.round(-3113 + an);
+          if (R(0, 1)) return { q: `A data <b>${b}.${k}.0.0.0</b> está a quantos anos (365,2422 dias) do começo da contagem? (arredonde)`, a: Math.round(an), tol: 1, exp: `${n} ÷ 365,2422 ≈ ${F(an, 1)} anos.` };
+          const d = 7200 * R(1, 20); return { q: `Quantos anos de 365,2422 dias são <b>${d}</b> dias? (uma casa)`, a: d / 365.2422, tol: 0.06, exp: `${d} ÷ 365,2422 ≈ ${F(d / 365.2422, 1)}.` };
+        },
+        9: () => {
+          const k = R(2, 13);
+          if (R(0, 1)) return { q: `Quantos dias têm <b>${5 * k}</b> ciclos de Vênus de 584 dias?`, a: 584 * 5 * k, exp: `${5 * k} × 584 = ${2920 * k} = ${8 * k} anos de 365.` };
+          return { q: `Quantos anos de 365 dias são <b>${5 * k}</b> ciclos de Vênus (584 dias)?`, a: 8 * k, exp: `${5 * k} × 584 = ${2920 * k}; ÷ 365 = ${8 * k}.` };
+        },
+        10: () => {
+          const [l, d] = P([[149, 4400], [81, 2392], [405, 11960], [12, 354], [235, 6940]]);
+          if (R(0, 1)) return { q: `Se <b>${l} luas = ${d} dias</b>, quantos dias tem o mês médio? (quatro casas)`, a: d / l, tol: 0.0002, exp: `${d} ÷ ${l} ≈ ${F(d / l, 4)}.` };
+          const n = R(2, 30); return { q: `Com o mês de 29,53 dias, quantos dias têm <b>${n} luas</b>? (duas casas)`, a: 29.53 * n, tol: 0.006, exp: `${n} × 29,53 = ${F(29.53 * n, 2)}.` };
+        },
+        11: () => {
+          const e = R(2, 6), g = R(10, 99);
+          if (R(0, 1)) return { q: `Uma pirâmide tem <b>${e}</b> escadas de <b>${g}</b> degraus e mais o degrau do topo. Quantos degraus ao todo?`, a: e * g + 1, exp: `${e} × ${g} + 1 = ${e * g + 1}.` };
+          const t = 4 * R(10, 99) + 1; return { q: `Uma pirâmide de 4 escadas iguais tem <b>${t}</b> degraus contando o topo. Quantos degraus tem cada escada?`, a: (t - 1) / 4, exp: `(${t} − 1) ÷ 4 = ${(t - 1) / 4}.` };
+        },
+        12: () => {
+          const t = R(0, 20), c = R(0, 6), p = R(0, 4), tot = t + 30 * c + 200 * p;
+          if (R(0, 1)) return { q: `Quantas sementes de cacau custam <b>${t} tomates, ${c} coelhos e ${p} perus</b>? (tomate 1, coelho 30, peru 200)`, a: tot, exp: `${t} + ${c} × 30 + ${p} × 200 = ${tot}.` };
+          const n = R(41, 2000); return { q: `<b>${n}</b> sementes agrupadas de 20 em 20: quantos grupos completos?`, a: Math.floor(n / 20), exp: `${n} ÷ 20 = ${Math.floor(n / 20)}, sobram ${n % 20}.` };
+        },
+      },
+    },
   };
 })();
