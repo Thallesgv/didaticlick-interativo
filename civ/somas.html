@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A pilha de Kalyan · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;touch-action:manipulation}
+label{font-size:14px;display:block;margin:8px 0}input[type=range]{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}
+.read div{background:var(--bg);border-radius:10px;padding:6px;font-size:13px;color:var(--gray)}
+.read b{display:block;font-size:18px;color:var(--navy)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tg button{flex:1 1 22%;padding:8px 4px;font-size:14px}
+.tg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:5px 4px;border-bottom:1px solid #EEF1F6;text-align:center}table.t th{color:var(--gray);font-weight:600}
+label.l{display:block!important;min-height:0!important;margin:8px 0!important}.pm{display:flex;gap:6px;align-items:center;width:100%;margin-top:3px}.pm button{padding:2px 10px;font-size:16px;min-width:34px;flex:none}.pm input{flex:1;min-width:0;width:auto}canvas,svg{max-width:100%;height:auto}.duas>*{min-width:0}@media(max-width:560px){.duas{grid-template-columns:1fr}}
+table.t td.on{background:#FFF4EA;font-weight:700}
+</style>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · A Matemática das Civilizações</div><h1>A pilha de Kalyan</h1></header>
+<main>
+
+<div class="card">
+<p class="muted" style="margin:0 0 8px">Escolha quantas camadas tem a pilha. Na pilha de quadrados, cada camada é um quadrado de tijolos (1, 4, 9, ...). Na de cubos, veja 1 + 8 + 27 + ... montar um quadrado cujo lado é 1 + 2 + 3 + ... .</p>
+<label>Camadas: <b id="ln"></b><input type="range" id="n" min="1" max="10" step="1" value="4"></label>
+<div class="tg"><button id="bQ" class="on">pilha de quadrados</button><button id="bC">soma de cubos</button></div>
+<canvas id="cv" width="800" height="360"></canvas>
+<div class="read"><div>somando um por um<b id="rS"></b></div><div>regra de Aryabhata<b id="rR"></b></div><div>soma simples 1 + ... + n<b id="rT"></b></div></div>
+<div class="msg info" id="msg"></div>
+</div>
+<div class="card"><h2>Para pensar</h2><ol style="padding-left:20px;margin:0"><li>Quantos tijolos tem a camada de baixo de uma pilha de 7 camadas? E a pilha toda?</li><li>Por que a regra dos quadrados sempre dá um número inteiro, se divide por 6?</li><li>Na figura dos cubos, por que cada faixa em L tem exatamente n³ quadradinhos?</li></ol></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+const $=x=>document.getElementById(x),fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+
+const AZ='#0E2354',LJ='#F78D33',CZ='#6B7280',AG='#3FA9F5',PET='#BFE6F2',PETE='#7FC3D8',VM='#E53935',VD='#2E7D4F',AZB='#3D7BD9';
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('div');w.className='pm';r.parentNode.insertBefore(w,r);
+ const m=document.createElement('button');m.textContent='−';m.className='alt';const p=document.createElement('button');p.textContent='+';p.className='alt';
+ w.appendChild(m);w.appendChild(r);w.appendChild(p);const st=d=>{r.value=(+r.value)+d*(+r.step||1);r.dispatchEvent(new Event('input'))};m.onclick=()=>st(-1);p.onclick=()=>st(1)});
+function txt(c,s,x,y,cor,tam,al,peso){c.fillStyle=cor||AZ;c.font=(peso||600)+' '+(tam||14)+'px Poppins';c.textAlign=al||'center';c.fillText(s,x,y)}
+// Foguete de garrafa (água e ar). Mesmo modelo usado nos números do livro. o: {agua mL, psi, ang graus, vol L, massa g, bico mm, cd, diam cm, g, ar (1 = com ar)}
+function voo(o){const Patm=101325,rho=1000,g=o.g||9.81,rar=(o.ar===0?0:1.2);const V=o.vol/1000;let Vw=o.agua/1e6;const Va0=V-Vw,P0=o.psi*6894.76+Patm;
+ const A=Math.PI*Math.pow(o.bico/2000,2),S=Math.PI*Math.pow(o.diam/200,2),m0=o.massa/1000,dt=0.001;let x=0,y=0,vx=0,vy=0,t=0,th=o.ang*Math.PI/180,Va=Va0;
+ const pts=[[0,0,0]];let vmax=0,ymax=0,tj=0,Fmax=0,k=0;
+ while(t<60){const m=m0+rho*Vw;let F=0;if(Vw>0&&Va0>0){const Pa=P0*Math.pow(Va0/Va,1.4);if(Pa>Patm){const ve=Math.sqrt(2*(Pa-Patm)/rho);F=rho*A*ve*ve;const dV=A*ve*dt;Vw-=dV;Va+=dV;tj=t}else Vw=0}
+  Fmax=Math.max(Fmax,F);const v=Math.hypot(vx,vy);let ux,uy;if(v>1.5){ux=vx/v;uy=vy/v}else{ux=Math.cos(th);uy=Math.sin(th)}
+  const D=0.5*rar*o.cd*S*v*v;let ax=(F*ux-D*ux)/m,ay=(F*uy-D*uy)/m-g;if(y<=0&&ay<0&&t<0.05)ay=0;
+  vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;vmax=Math.max(vmax,v);ymax=Math.max(ymax,y);if((++k)%20==0)pts.push([x,y,t]);if(y<0&&t>0.1)break}
+ pts.push([x,Math.max(y,0),t]);return {alc:x,t:t,ymax:ymax,vmax:vmax,pts:pts,tjato:tj,Fmax:Fmax}}
+function foguete(c,x,y,ang,L,D,agua){c.save();c.translate(x,y);c.rotate(-ang);const R=D/2;
+ c.fillStyle='#2A5AA6';c.beginPath();c.moveTo(-L/2+D*.6,-R);c.lineTo(-L/2-D*.3,-R-D*.8);c.lineTo(-L/2-D*.05,-R-D*.8);c.lineTo(-L/2+D*1.4,-R);c.fill();
+ c.fillStyle=PETE;c.fillRect(-L/2,-R*.35,D*.5,R*.7);c.fillStyle=PET;c.beginPath();c.roundRect(-L/2+D*.45,-R,L*.78-D*.45,D,R*.6);c.fill();
+ if(agua>0){c.fillStyle=AG;c.fillRect(-L/2+D*.5,-R+1,Math.min(L*.7,(L*.78-D*.5)*agua),D*.42)}
+ c.fillStyle=VM;c.beginPath();c.moveTo(-L/2+L*.78,-R);c.lineTo(L/2,0);c.lineTo(-L/2+L*.78,R);c.fill();
+ c.fillStyle=AZB;c.beginPath();c.moveTo(-L/2+D*.6,R);c.lineTo(-L/2-D*.3,R+D*.8);c.lineTo(-L/2-D*.05,R+D*.8);c.lineTo(-L/2+D*1.4,R);c.fill();c.restore()}
+function grade(c,x0,y0,W,H,xm,ym,px,py,ux,uy){c.strokeStyle='#EEF1F6';c.lineWidth=1;c.font='12px Poppins';c.fillStyle=CZ;
+ for(let v=0;v<=xm+1e-9;v+=px){const x=x0+W*v/xm;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0-H);c.stroke();c.textAlign='center';c.fillText(fmt(v,0),x,y0+16)}
+ for(let v=0;v<=ym+1e-9;v+=py){const y=y0-H*v/ym;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+W,y);c.stroke();c.textAlign='right';c.fillText(fmt(v,0),x0-5,y+4)}
+ c.strokeStyle=AZ;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y0-H);c.lineTo(x0,y0);c.lineTo(x0+W,y0);c.stroke();if(ux)txt(c,ux,x0+W,y0+34,AZ,12,'right');if(uy)txt(c,uy,x0+4,y0-H-8,AZ,12,'left')}
+
+const TERRA='#C98B54',CLARO='#FDEBD9',CORDA='#8A5A2B',VERDE='#1F9E8A';
+function pt(c,x,y,r,cor){c.fillStyle=cor;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function seg(c,x1,y1,x2,y2,cor,w,dash){c.strokeStyle=cor;c.lineWidth=w||2;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
+function caixa(c,x,y,w,h,cor,r){c.fillStyle=cor;c.beginPath();c.roundRect(x,y,w,h,r||8);c.fill()}
+function tgl(ids,f){ids.forEach(i=>$(i).onclick=()=>{ids.forEach(j=>$(j).classList.toggle('on',j==i));f(i)})}
+
+const cv=$('cv'),c=cv.getContext('2d');let modo='Q';tgl(['bQ','bC'],i=>{modo=i=='bQ'?'Q':'C';draw()});
+const PAL=[VM,AZB,LJ,VERDE,'#8E5BD0','#D4A514','#C2185B','#00838F','#6D4C41','#5C6BC0'];
+function cubo(x,y,s,cor){c.fillStyle=cor;c.beginPath();c.moveTo(x,y);c.lineTo(x+s,y-s/2);c.lineTo(x+2*s,y);c.lineTo(x+s,y+s/2);c.closePath();c.fill();
+ c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(x,y);c.lineTo(x+s,y+s/2);c.lineTo(x+s,y+s/2+s*.6);c.lineTo(x,y+s*.6);c.closePath();c.fill();
+ c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.moveTo(x+s,y+s/2);c.lineTo(x+2*s,y);c.lineTo(x+2*s,y+s*.6);c.lineTo(x+s,y+s/2+s*.6);c.closePath();c.fill()}
+function draw(){const n=+$('n').value;$('ln').textContent=n;c.clearRect(0,0,800,360);const T=n*(n+1)/2;
+ if(modo=='Q'){const s=Math.min(34,170/n),bx=230,by=330;
+  for(let L=n;L>=1;L--){const z=(n-L)*s*.6,o=(n-L)/2;for(let i=L-1;i>=0;i--)for(let j=L-1;j>=0;j--)cubo(bx+(j-i)*s,by-z-(i+j+2*o)*s/2,s,PAL[(L-1)%10])}
+  const ls=[];let soma=0;for(let k=1;k<=n;k++){ls.push(k*k);soma+=k*k}const reg=n*(n+1)*(2*n+1)/6;
+  txt(c,'camadas: '+ls.join(' + '),470,60,AZ,13,'left');txt(c,'= '+soma+' tijolos',470,88,AZ,15,'left',700);
+  txt(c,'Regra: n × (n + 1) × (2n + 1) ÷ 6',470,140,LJ,14,'left',700);txt(c,n+' × '+(n+1)+' × '+(2*n+1)+' ÷ 6 = '+n*(n+1)*(2*n+1)+' ÷ 6 = '+reg,470,166,LJ,14,'left');
+  $('rS').textContent=soma;$('rR').textContent=reg;$('rT').textContent=T;$('msg').innerHTML='Pilha de '+n+' camadas: '+ls.join(' + ')+' = <b>'+soma+'</b>. Pela regra de Aryabhata: '+n+' × '+(n+1)+' × '+(2*n+1)+' ÷ 6 = <b>'+reg+'</b>.'}
+ else{const q=Math.min(320/T,40),x0=40,y0=20;let acc=0;
+  for(let k=1;k<=n;k++){const a0=acc,a1=acc+k;for(let i=0;i<a1;i++)for(let j=0;j<a1;j++){if(i<a0&&j<a0)continue;c.fillStyle=PAL[(k-1)%10];c.fillRect(x0+j*q+.5,y0+i*q+.5,q-1,q-1)}acc=a1}
+  const L=[];let soma=0;for(let k=1;k<=n;k++){L.push(k**3);soma+=k**3}
+  for(let k=1;k<=n;k++)txt(c,k+'³ = '+k**3,x0+T*q+30+(k>5?150:0),40+((k-1)%5)*26,PAL[(k-1)%10],14,'left',700);
+  txt(c,'lado do quadrado: 1 + ... + '+n+' = '+T,x0+T*q+30,190,AZ,14,'left');txt(c,T+' × '+T+' = '+T*T,x0+T*q+30,216,AZ,15,'left',700);
+  $('rS').textContent=soma;$('rR').textContent=T+'² = '+T*T;$('rT').textContent=T;$('msg').innerHTML=L.join(' + ')+' = <b>'+soma+'</b> = '+T+' × '+T+'. A soma dos cubos é o quadrado da soma simples.'}}
+$('n').oninput=draw;draw();if(document.fonts)document.fonts.ready.then(draw);
+
+</script>
+</body></html>
