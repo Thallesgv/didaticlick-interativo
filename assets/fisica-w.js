@@ -65,9 +65,9 @@ function cena(el, o) {
 }
 const ZERA = ['zera', '↺ Recomeçar', 'alt'];
 // pergunta com caixa e OK dentro de uma simulação
-function perg(el, me, rot, un, certo, expl) {
+function perg(el, me, rot, un, certo, expl, tol) { // tol: margem absoluta (padrão: 6%)
   const d = document.createElement('div'); d.className = 'ask'; d.innerHTML = `${rot} <input class="n" inputmode="decimal" autocomplete="off" style="width:100px"> ${un} <button class="or">OK</button><div style="flex-basis:100%" id="${me.k}_r"></div>`; el.appendChild(d);
-  const i = d.querySelector('input'), f = () => { const v = num(i.value); if (isNaN(v)) return msg(me.k + '_r', 'Digite um número e toque em OK.', 'info'); const q = certo(); msg(me.k + '_r', Math.abs(v - q) <= .06 * q ? 'Certo! ' + expl(q) : 'Ainda não. Confira as medidas e tente de novo.', Math.abs(v - q) <= .06 * q ? 'ok' : 'bad'); };
+  const i = d.querySelector('input'), f = () => { const v = num(i.value); if (isNaN(v)) return msg(me.k + '_r', 'Digite um número e toque em OK.', 'info'); const q = certo(), ok = Math.abs(v - q) <= (typeof tol === 'function' ? tol(me.s) : tol || .06 * q); if (me.o.resp) me.o.resp(ok); msg(me.k + '_r', ok ? 'Certo! ' + expl(q) : 'Ainda não. Confira as medidas e tente de novo.', ok ? 'ok' : 'bad'); };
   d.querySelector('button').onclick = f; i.onkeydown = e => { if (e.key === 'Enter') f(); }; return () => { i.value = ''; msg(me.k + '_r', ''); };
 }
 
