@@ -71,6 +71,15 @@ function perg(el, me, rot, un, certo, expl, tol) { // tol: margem absoluta (padr
   d.querySelector('button').onclick = f; i.onkeydown = e => { if (e.key === 'Enter') f(); }; return () => { i.value = ''; msg(me.k + '_r', ''); };
 }
 
+const EXP = n => String(n).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+// jogo de escolha com OK: itens [[pergunta, certa, explicação]], ops
+function escolha(el, itens, ops) {
+  let ord = [], i = 0, ac = 0, tt = 0, sel, feito, q;
+  el.innerHTML = `<div class="placar" id="ep"></div><div class="dq" id="eq"></div><div id="eo"></div><div class="row" style="margin-top:8px"><button class="or" id="ek">OK</button><button class="alt" id="en">Próxima</button></div><div id="em"></div>`;
+  const novo = () => { if (i >= ord.length) { ord = shuffle(itens); i = 0; } q = ord[i++]; feito = false; sel = -1; $('ep').textContent = `Acertos: ${ac} de ${tt}`; $('eq').innerHTML = q[0]; msg('em', ''); $('eo').innerHTML = ops.map(t => `<button class="opt">${t}</button>`).join(''); [...$('eo').children].forEach((b, k) => b.onclick = () => { if (feito) return; sel = k; [...$('eo').children].forEach((x, j) => x.classList.toggle('sel', j === k)); }); };
+  $('ek').onclick = () => { if (feito) return; if (sel < 0) return msg('em', 'Escolha uma opção e toque em OK.', 'info'); feito = true; tt++; const ok = sel === q[1]; if (ok) ac++; $('eo').children[q[1]].classList.add('right'); if (!ok) $('eo').children[sel].classList.add('wrong'); $('ep').textContent = `Acertos: ${ac} de ${tt}`; msg('em', (ok ? 'Certo! ' : 'Ainda não. ') + q[2], ok ? 'ok' : 'bad'); };
+  $('en').onclick = novo; novo();
+}
 // ================================================================ Módulo 1
 F.cabo = el => {
   const R = s => s.nB * s.fB - s.nA * s.fA;
