@@ -313,5 +313,52 @@ const GRE_LIV = (() => {
         },
       },
     },
+    gre7: {
+      T: ['Circunferência e raio da curva', 'Por dentro ou por fora', 'A força na curva', 'A distância em 12 voltas', 'Combinações de chegada', 'Probabilidade de acidente'],
+      G: {
+        1: () => {
+          const t = R(0, 3), r = R(3, 30);
+          if (t == 0) return { q: `Quanto mede uma circunferência de raio <b>${r} m</b>? (π = 3,14; duas casas decimais)`, a: +(6.28 * r).toFixed(2), tol: 0.011, exp: `2 × 3,14 × ${r} = ${F(6.28 * r)} m.` };
+          if (t == 1) return { q: `Um carro faz <b>meia volta</b> a <b>${r} m</b> do poste. Quantos metros anda? (π = 3,14)`, a: +(3.14 * r).toFixed(2), tol: 0.011, exp: `3,14 × ${r} = ${F(3.14 * r)} m.` };
+          if (t == 2) { const d = P([50, 60, 80, 90, 100]), n = R(5, 40); return { q: `Uma roda tem <b>${d} cm</b> de diâmetro. Quantos <b>metros</b> o carro anda em <b>${n} giros</b>? (π = 3,14; uma casa decimal)`, a: +(3.14 * d / 100 * n).toFixed(1), tol: 0.06, exp: `3,14 × ${F(d / 100)} × ${n} = ${F(3.14 * d / 100 * n, 1)} m.` }; }
+          return { q: `O contorno de um círculo mede <b>${F(6.28 * r)} m</b>. Qual o raio, em metros? (π = 3,14)`, a: r, tol: 0.011, exp: `${F(6.28 * r)} ÷ 6,28 = ${r} m.` };
+        },
+        2: () => {
+          const t = R(0, 3), d = R(1, 9), n = R(2, 12);
+          if (t == 0) return { q: `Um carro corre <b>${d} m</b> por fora do outro. Quantos metros a mais anda em <b>${n} voltas</b>? (π = 3,14; uma casa decimal)`, a: +(6.28 * d * n).toFixed(1), tol: 0.06, exp: `6,28 × ${d} × ${n} = ${F(6.28 * d * n, 1)} m.` };
+          if (t == 1) { const [a, b, h] = P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 40, 41], [20, 21, 29]]); return { q: `Um carro vai <b>${b} m</b> para a frente e, ao mesmo tempo, <b>${a} m</b> para o lado. Qual o caminho, em metros?`, a: h, exp: `√(${b * b} + ${a * a}) = √${h * h} = ${h} m.` }; }
+          if (t == 2) { const g = P([.2, .4, .5, .8, 1]), m = 4 * R(2, 8); return { q: `Um carro é <b>${F(g)} m/s</b> mais rápido que o rival. Em quantos segundos ganha <b>${m} m</b>?`, a: +(m / g).toFixed(1), tol: 0.06, exp: `${m} ÷ ${F(g)} = ${F(m / g)} s.` }; }
+          const L = 50 * R(4, 12), r = R(3, 12); return { q: `Uma pista tem duas retas de <b>${L} m</b> e duas meias voltas de raio <b>${r} m</b>. Quanto mede uma volta? (π = 3,14; duas casas decimais)`, a: +(2 * L + 6.28 * r).toFixed(2), tol: 0.011, exp: `${2 * L} + 6,28 × ${r} = ${F(2 * L + 6.28 * r)} m.` };
+        },
+        3: () => {
+          const t = R(0, 3), v = R(3, 12), r = P([4, 5, 8, 10, 16, 20]), m = 20 * R(3, 10);
+          if (t == 0) return { q: `Um carro de <b>${m} kg</b> faz uma curva de raio <b>${r} m</b> a <b>${v} m/s</b>. Qual a força, em newtons?`, a: +(m * v * v / r).toFixed(1), tol: 0.06, exp: `${m} × ${v * v} ÷ ${r} = ${F(m * v * v / r)} N.` };
+          if (t == 1) { const [a, q, x] = P([[4, 9, 6], [2, 8, 4], [5, 20, 10], [4, 16, 8], [3, 12, 6], [2.5, 10, 5], [4.9, 10, 7]]); return { q: `O chão aguenta uma aceleração de <b>${F(a)} m/s²</b>. Qual a maior velocidade numa curva de raio <b>${q} m</b>, em m/s?`, a: x, tol: 0.011, exp: `√(${F(a)} × ${q}) = √${F(a * q)} = ${x} m/s.` }; }
+          if (t == 2) { const k = R(2, 5); return { q: `A velocidade fica <b>${k} vezes</b> maior na mesma curva. A força fica quantas vezes maior?`, a: k * k, exp: `${k}² = ${k * k}.` }; }
+          return { q: `Qual a aceleração, em m/s², de uma curva de raio <b>${r} m</b> a <b>${v} m/s</b>? (duas casas decimais)`, a: +(v * v / r).toFixed(2), tol: 0.011, exp: `${v * v} ÷ ${r} = ${F(v * v / r)} m/s².` };
+        },
+        4: () => {
+          const t = R(0, 3), a = R(80, 110), q = R(1, 6), n = R(4, 14);
+          if (t == 0) return { q: `A primeira volta leva <b>${a} s</b>, e cada uma leva <b>${q} s</b> a mais que a anterior. Quanto leva a volta <b>${n}</b>?`, a: a + q * (n - 1), exp: `${a} + ${n - 1} × ${q} = ${a + q * (n - 1)} s.` };
+          if (t == 1) { const u = a + q * (n - 1); return { q: `Uma progressão aritmética tem <b>${n}</b> números. O primeiro é <b>${a}</b>, e o último, <b>${u}</b>. Quanto dá a soma?`, a: (a + u) * n / 2, exp: `(${a} + ${u}) × ${n} ÷ 2 = ${F((a + u) * n / 2)}.` }; }
+          if (t == 2) { const k = R(2, 10), d = R(1, 4); return { q: `Os tempos por volta são <b>${a + d * k} + ${q}n</b> e <b>${a} + ${q + d}n</b>. Em que volta n eles são iguais?`, a: k, exp: `${a + d * k} − ${a} = ${d}n; ${d * k} = ${d}n; n = ${k}.` }; }
+          const k = R(3, 20); return { q: `Quanto dá <b>1 + 2 + 3 + ... + ${k}</b>?`, a: k * (k + 1) / 2, exp: `(1 + ${k}) × ${k} ÷ 2 = ${k * (k + 1) / 2}.` };
+        },
+        5: () => {
+          const t = R(0, 3), n = R(5, 15);
+          if (t == 0) return { q: `De quantos jeitos <b>${n}</b> carros podem ocupar o <b>1º, 2º e 3º</b> lugares?`, a: n * (n - 1) * (n - 2), exp: `${n} × ${n - 1} × ${n - 2} = ${F(n * (n - 1) * (n - 2))}.` };
+          if (t == 1) return { q: `De quantos jeitos se escolhem <b>2</b> carros entre <b>${n}</b>, sem ligar para a ordem?`, a: n * (n - 1) / 2, exp: `${n} × ${n - 1} ÷ 2 = ${n * (n - 1) / 2}.` };
+          if (t == 2) { const k = R(5, 10); return { q: `De quantos jeitos se escolhem <b>3</b> carros entre <b>${k}</b>, sem ligar para a ordem?`, a: k * (k - 1) * (k - 2) / 6, exp: `${k} × ${k - 1} × ${k - 2} ÷ 6 = ${k * (k - 1) * (k - 2) / 6}.` }; }
+          const k = R(2, n - 2), x = k * (k - 1) / (n * (n - 1)); return { q: `São <b>${n}</b> carros iguais, e <b>${k}</b> são do mesmo dono. Qual a chance de o 1º e o 2º serem dele? (três casas decimais)`, a: +x.toFixed(3), tol: 0.0011, exp: `(${k} × ${k - 1}) ÷ (${n} × ${n - 1}) = ${k * (k - 1)} ÷ ${n * (n - 1)} = ${F(x, 3)}.` };
+        },
+        6: () => {
+          const t = R(0, 3), p = R(1, 5) / 10, n = R(2, 4), x = (1 - p) ** n;
+          if (t == 0) return { q: `A chance de acidente em cada curva é <b>${F(p)}</b>. Qual a de escapar de <b>${n}</b> curvas seguidas? (três casas decimais)`, a: +x.toFixed(3), tol: 0.0011, exp: `${Array(n).fill(F(1 - p)).join(' × ')} = ${F(x, 3)}.` };
+          if (t == 1) return { q: `Cada carro quebra com chance <b>${F(p)}</b>. Qual a chance de <b>pelo menos um</b> de ${n} terminar? (três casas decimais)`, a: +(1 - p ** n).toFixed(3), tol: 0.0011, exp: `1 − ${Array(n).fill(F(p)).join(' × ')} = ${F(1 - p ** n, 3)}.` };
+          if (t == 2) { const m = 10 * R(1, 6), k = R(3, 9); return { q: `Cada carro termina com chance <b>${F(k / 10)}</b>. Quantos de <b>${m}</b> se espera que terminem?`, a: m * k / 10, exp: `${m} × ${F(k / 10)} = ${m * k / 10}.` }; }
+          const e = P([[1, 24, .786], [2, 24, .616], [3, 24, .481], [1, 10, .904], [2, 10, .817], [5, 10, .599]]); return { q: `Escapar de ${e[1]} curvas com risco de ${e[0]}% em cada uma tem chance <b>${F(e[2], 3)}</b>. Qual a chance, em %, de sofrer acidente em alguma? (uma casa decimal)`, a: +((1 - e[2]) * 100).toFixed(1), tol: 0.06, exp: `1 − ${F(e[2], 3)} = ${F(1 - e[2], 3)}, ou ${F((1 - e[2]) * 100, 1)}%.` };
+        },
+      },
+    },
   };
 })();
