@@ -157,5 +157,51 @@ const GRE_LIV = (() => {
         },
       },
     },
+    gre4: {
+      T: ['Centro de massa: média ponderada', 'O ângulo de saída', 'A função do 2º grau', 'A altura máxima', 'O melhor peso', 'Margem de erro'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1, 9), b = R(1, 9), k = R(2, 9), d = (a + b) * k; return { q: `Numa régua sem peso há <b>${a} kg</b> na marca 0 e <b>${b} kg</b> na marca <b>${d} cm</b>. Em que marca ela se equilibra, em cm?`, a: b * k, exp: `${b} × ${d} ÷ (${a} + ${b}) = ${b * d} ÷ ${a + b} = ${b * k} cm.` }; }
+          if (t == 1) { const m = 10 * R(5, 9), p = R(2, 8), x = R(4, 9) / 10; return { q: `Um corpo de <b>${m} kg</b> está na posição 0, e pesos de <b>${p} kg</b> estão <b>${F(x)} m</b> à frente. Quantos <b>centímetros</b> à frente está o centro de massa? (uma casa decimal)`, a: +(100 * p * x / (m + p)).toFixed(1), tol: 0.06, exp: `${p} × ${F(x)} ÷ ${m + p} = ${F(p * x / (m + p), 4)} m = ${F(100 * p * x / (m + p), 1)} cm.` }; }
+          const a = P([20, 24, 30, 36]), d = R(2, 5) / 2, k = P([[2, 3], [3, 4], [4, 5], [1, 2]]), b = a * k[1] / k[0]; return { q: `Numa gangorra, uma criança de <b>${a} kg</b> senta a <b>${F(d)} m</b> do apoio. A quantos metros do apoio, do outro lado, deve sentar alguém de <b>${F(b)} kg</b>? (duas casas decimais)`, a: +(a * d / b).toFixed(2), tol: 0.011, exp: `${a} × ${F(d)} ÷ ${F(b)} = ${F(a * d / b)} m.` };
+        },
+        2: () => {
+          const t = R(0, 3), [g, s, c, k] = P([[20, .342, .940, .364], [25, .423, .906, .466], [30, .5, .866, .577], [35, .574, .819, .7], [40, .643, .766, .839], [45, .707, .707, 1]]), v = R(6, 16) / 2, F3 = x => F(x, 3);
+          if (t == 0) return { q: `Um atleta sai a <b>${F(v)} m/s</b>, com <b>${g}°</b> (cos ${g}° = ${F3(c)}). Qual a parte da velocidade <b>para a frente</b>, em m/s? (duas casas)`, a: +(v * c).toFixed(2), tol: 0.011, exp: `${F(v)} × ${F3(c)} = ${F(v * c)} m/s.` };
+          if (t == 1) return { q: `Um atleta sai a <b>${F(v)} m/s</b>, com <b>${g}°</b> (sen ${g}° = ${F3(s)}). Qual a parte da velocidade <b>para cima</b>, em m/s? (duas casas)`, a: +(v * s).toFixed(2), tol: 0.011, exp: `${F(v)} × ${F3(s)} = ${F(v * s)} m/s.` };
+          if (t == 2) { const [a, b, h] = P([[3, 4, 5], [6, 8, 10], [5, 12, 13], [1.5, 2, 2.5], [4.5, 6, 7.5], [2.4, 3.2, 4]]); return { q: `As partes da velocidade são <b>${F(b)} m/s</b> para a frente e <b>${F(a)} m/s</b> para cima. Qual a velocidade de saída, em m/s?`, a: h, tol: 0.011, exp: `√(${F(b * b)} + ${F(a * a)}) = √${F(h * h)} = ${F(h)} m/s.` }; }
+          const a = R(4, 8) / 10, b = R(18, 23) / 10, d = R(1, 3) / 10; return { q: `Num salto, a saída vale <b>${F(a)} m</b>, o voo, <b>${F(b)} m</b>, e a chegada, <b>${F(d)} m</b>. Qual a distância medida, em metros?`, a: +(a + b + d).toFixed(1), tol: 0.011, exp: `${F(a)} + ${F(b)} + ${F(d)} = ${F(a + b + d)} m.` };
+        },
+        3: () => {
+          const t = R(0, 3), p = R(1, 9), q = R(1, 9);
+          if (t == 0) { const x = R(1, 5), a = -R(1, 3), b = R(2, 9), k = R(1, 9); return { q: `Em <b>y = −${a == -1 ? '' : -a}x² + ${b}x + ${k}</b>, quanto vale y quando <b>x = ${x}</b>?`, a: a * x * x + b * x + k, neg: 1, exp: `${a * x * x} + ${b * x} + ${k} = ${a * x * x + b * x + k}.` }; }
+          if (t == 1) { const g = Math.max(p, q), m = Math.min(p, q); return { q: `Qual a <b>maior</b> raiz de <b>x² − ${p + q}x + ${p * q} = 0</b>?`, a: g, exp: `Dois números com soma ${p + q} e produto ${p * q}: ${m} e ${g}.` }; }
+          if (t == 2) return { q: `Qual a raiz <b>positiva</b> de <b>x² ${p == q ? '' : (p > q ? '− ' : '+ ') + (Math.abs(p - q) == 1 ? '' : Math.abs(p - q)) + 'x '}− ${p * q} = 0</b>?`, a: p, exp: `Δ = ${(p - q) ** 2} + ${4 * p * q} = ${(p + q) ** 2}, e a raiz de Δ é ${p + q}. x = (${p - q} + ${p + q}) ÷ 2 = ${p}.` };
+          const a = R(1, 4), b = R(5, 12), k = R(1, 3); return { q: `Calcule o discriminante de <b>${a == 1 ? '' : a}x² − ${b}x + ${k} = 0</b>.`, a: b * b - 4 * a * k, neg: 1, exp: `${b * b} − 4 × ${a} × ${k} = ${b * b - 4 * a * k}.` };
+        },
+        4: () => {
+          const t = R(0, 3), h = R(1, 8), k = R(1, 9);
+          if (t == 0) return { q: `Em que x está o vértice de <b>y = −x² + ${2 * h}x + ${k}</b>?`, a: h, exp: `−${2 * h} ÷ (−2) = ${h}.` };
+          if (t == 1) return { q: `Qual o maior valor de <b>y = −x² + ${2 * h}x + ${k}</b>?`, a: h * h + k, exp: `Vértice em x = ${h}: −${h * h} + ${2 * h * h} + ${k} = ${h * h + k}.` };
+          if (t == 2) { const v = P([1.96, 2.45, 2.94, 3.43, 3.92, 4.9]); return { q: `Um atleta sai com <b>${F(v)} m/s</b> para cima. Com gravidade de 9,8 m/s², em quantos segundos chega ao topo?`, a: +(v / 9.8).toFixed(2), tol: 0.006, exp: `${F(v)} ÷ 9,8 = ${F(v / 9.8)} s.` }; }
+          const a = R(0, 6), b = a + 2 * R(1, 6); return { q: `Uma parábola tem a mesma altura em <b>x = ${a}</b> e em <b>x = ${b}</b>. Em que x fica o eixo de simetria?`, a: (a + b) / 2, exp: `(${a} + ${b}) ÷ 2 = ${(a + b) / 2}.` };
+        },
+        5: () => {
+          const t = R(0, 3), z = 2 * R(4, 10), n = R(2, 4), p = R(1, z - 1);
+          if (t == 0) return { q: `O ganho é <b>G = p × (${z} − p) ÷ ${n}</b>, em centímetros. Quanto se ganha com <b>${p} kg</b>? (uma casa decimal)`, a: +(p * (z - p) / n).toFixed(1), tol: 0.06, exp: `${p} × ${z - p} ÷ ${n} = ${F(p * (z - p) / n, 1)} cm.` };
+          if (t == 1) return { q: `O ganho é <b>G = p × (${z} − p) ÷ ${n}</b>. Qual o melhor peso, em kg?`, a: z / 2, exp: `O ganho é zero em 0 e em ${z}. O meio é ${z / 2} kg.` };
+          if (t == 2) return { q: `O ganho é <b>G = p × (${z} − p) ÷ ${n}</b>. Qual o <b>maior</b> ganho, em cm? (uma casa decimal)`, a: +(z * z / 4 / n).toFixed(1), tol: 0.06, exp: `Com p = ${z / 2}: ${z / 2} × ${z / 2} ÷ ${n} = ${F(z * z / 4 / n, 1)} cm.` };
+          const m = 5 * R(10, 20); return { q: `A melhor carga é 8% da massa do corpo. Quantos quilos em <b>cada mão</b> para um atleta de <b>${m} kg</b>?`, a: +(m * .04).toFixed(1), tol: 0.011, exp: `0,08 × ${m} = ${F(m * .08)} kg; dividido por 2: ${F(m * .04)} kg.` };
+        },
+        6: () => {
+          const t = R(0, 3);
+          if (t == 0) { const e = R(1, 4), m = P([2, 2.5, 4, 5]); return { q: `Uma medida é <b>${F(m)} m ± ${F(e / 100)} m</b>. Qual o erro relativo, em porcentagem?`, a: +(e / m).toFixed(2), tol: 0.011, exp: `${F(e / 100)} ÷ ${F(m)} = ${F(e / 100 / m, 4)} = ${F(e / m)}%.` }; }
+          if (t == 1) { const m = 300 + R(0, 15), d = [R(1, 6), R(1, 6)], q = [m - d[0], m + d[0], m - d[1], m + d[1]].sort(() => Math.random() - .5); return { q: `Quatro saltos, em centímetros: <b>${q.join('; ')}</b>. Qual o desvio médio, em cm?`, a: (d[0] + d[1]) / 2, tol: 0.011, exp: `Média: ${m}. Distâncias até ela: ${q.map(x => Math.abs(x - m)).join(', ')}. Soma ${2 * (d[0] + d[1])} ÷ 4 = ${F((d[0] + d[1]) / 2)} cm.` }; }
+          if (t == 2) { const k = R(1, 9); return { q: `As duas partes da velocidade aumentam <b>${k}%</b>. Quantos por cento aumenta o alcance R = 2 × vx × vy ÷ g? (uma casa decimal)`, a: +(100 * ((1 + k / 100) ** 2 - 1)).toFixed(1), tol: 0.06, exp: `1,0${k} × 1,0${k} = ${F((1 + k / 100) ** 2, 4)}: ${F(100 * ((1 + k / 100) ** 2 - 1), 1)}% a mais.` }; }
+          const m = 290 + R(0, 25), f = R(1, 3); return { q: `Dois saltos são medidos com folga de <b>${f} cm</b> cada um. O primeiro deu ${F(m / 100)} m. A partir de que diferença, em cm, as faixas deixam de se cruzar? (Responda a soma das folgas.)`, a: 2 * f, exp: `${f} + ${f} = ${2 * f} cm: só uma diferença maior que isso decide.` };
+        },
+      },
+    },
   };
 })();
