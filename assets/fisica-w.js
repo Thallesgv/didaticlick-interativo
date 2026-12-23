@@ -71,6 +71,8 @@ function perg(el, me, rot, un, certo, expl, tol) { // tol: margem absoluta (padr
   d.querySelector('button').onclick = f; i.onkeydown = e => { if (e.key === 'Enter') f(); }; return () => { i.value = ''; msg(me.k + '_r', ''); };
 }
 
+// compara a resposta do aluno com a certa (mesma folga do conferir)
+const certo = (v, q) => Math.abs(v - q) <= .0105 * Math.max(Math.abs(q), 1e-6);
 const EXP = n => String(n).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 // jogo de escolha com OK: itens [[pergunta, certa, explicação]], ops
 function escolha(el, itens, ops) {
