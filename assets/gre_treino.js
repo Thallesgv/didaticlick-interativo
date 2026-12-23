@@ -50,5 +50,61 @@ const GRE_LIV = (() => {
         },
       },
     },
+    gre2: {
+      T: ['Velocidade média', 'Comprimento × frequência', 'O gráfico de posição e tempo', 'Aceleração na largada', 'A volta no poste', 'O ritmo da corrida longa', 'Correr com armadura'],
+      G: {
+        1: () => {
+          const t = R(0, 4), v = R(4, 9), s = R(8, 40);
+          if (t == 0) return { q: `Um corredor percorre <b>${v * s} m</b> em <b>${s} s</b>. Qual a velocidade média, em m/s?`, a: v, exp: `${v * s} ÷ ${s} = ${v} m/s.` };
+          if (t == 1) return { q: `A <b>${v} m/s</b>, quantos segundos leva para percorrer <b>${v * s} m</b>?`, a: s, exp: `${v * s} ÷ ${v} = ${s} s.` };
+          if (t == 2) { const k = R(5, 30) / 2; return { q: `Passe <b>${F(k)} m/s</b> para km/h.`, a: +(k * 3.6).toFixed(2), tol: 0.06, exp: `${F(k)} × 3,6 = ${F(k * 3.6)} km/h.` }; }
+          if (t == 3) { const a = R(50, 75) / 10, b = R(50, 75) / 10, d = R(50, 75) / 10; return { q: `Os vasos marcaram <b>${F(a, 1)} s</b>, <b>${F(a + b, 1)} s</b> e <b>${F(a + b + d, 1)} s</b> desde a largada. Quanto durou o 3º trecho, em segundos?`, a: d, tol: 0.01, exp: `${F(a + b + d, 1)} − ${F(a + b, 1)} = ${F(d, 1)} s.` }; }
+          const [x, y] = P([[8, 5], [10, 5], [8, 4], [5, 4], [10, 8], [6, 4]]), d = 120; return { q: `Um atleta corre <b>${d} m</b> a <b>${x} m/s</b> e mais <b>${d} m</b> a <b>${y} m/s</b>. Qual a velocidade média dos ${2 * d} m? (duas casas decimais)`, a: +(2 * d / (d / x + d / y)).toFixed(2), tol: 0.011, exp: `Tempos: ${F(d / x)} s e ${F(d / y)} s. ${2 * d} ÷ ${F(d / x + d / y)} = ${F(2 * d / (d / x + d / y))} m/s.` };
+        },
+        2: () => {
+          const t = R(0, 3), k = R(14, 24) / 10, f = R(6, 10) / 2;
+          if (t == 0) return { q: `Passos de <b>${F(k, 1)} m</b>, a <b>${F(f, 1)} passos por segundo</b>. Qual a velocidade, em m/s?`, a: +(k * f).toFixed(2), tol: 0.011, exp: `${F(k, 1)} × ${F(f, 1)} = ${F(k * f)} m/s.` };
+          if (t == 1) { const n = R(10, 60); return { q: `Um corredor deu <b>${n} passos</b> em <b>${F(n * k, 1)} m</b>. Qual o comprimento médio do passo, em metros?`, a: k, tol: 0.011, exp: `${F(n * k, 1)} ÷ ${n} = ${F(k, 1)} m.` }; }
+          if (t == 2) return { q: `A <b>${F(k * f)} m/s</b>, com passos de <b>${F(k, 1)} m</b>, quantos passos por segundo?`, a: f, tol: 0.011, exp: `${F(k * f)} ÷ ${F(k, 1)} = ${F(f, 1)}.` };
+          const a = 5 * R(14, 19), b = 5 * R(14, 19); return { q: `O comprimento do passo caiu para <b>${a}%</b> e a frequência caiu para <b>${b}%</b>. A velocidade ficou em quantos por cento do que era?`, a: a * b / 100, tol: 0.06, exp: `${F(a / 100)} × ${F(b / 100)} = ${F(a * b / 1e4, 4)}, ou ${F(a * b / 100)}%.` };
+        },
+        3: () => {
+          const t = R(0, 3), v = R(4, 9), a = R(2, 12), d = R(3, 9), s = 5 * R(2, 12);
+          if (t == 0) return { q: `Um corredor está em <b>${s} m</b> quando t = <b>${a} s</b> e em <b>${s + v * d} m</b> quando t = <b>${a + d} s</b>. Qual a velocidade média entre os dois pontos, em m/s?`, a: v, exp: `(${s + v * d} − ${s}) ÷ (${a + d} − ${a}) = ${v * d} ÷ ${d} = ${v} m/s.` };
+          if (t == 1) return { q: `A posição de um corredor é <b>s = ${s} + ${v}t</b>, em metros. Onde ele está em t = <b>${a} s</b>?`, a: s + v * a, exp: `${s} + ${v} × ${a} = ${s + v * a} m.` };
+          if (t == 2) return { q: `Com <b>s = ${s} + ${v}t</b>, em que instante, em segundos, o corredor passa pela marca de <b>${s + v * a} m</b>?`, a: a, exp: `${s + v * a} − ${s} = ${v * a}; ${v * a} ÷ ${v} = ${a} s.` };
+          const w = R(1, 3), T = R(4, 15); return { q: `Um corredor está <b>${w * T} m</b> à frente e vai a <b>${v} m/s</b>. Outro vem atrás a <b>${v + w} m/s</b>. Em quantos segundos o de trás alcança o da frente?`, a: T, exp: `Ele tira ${v + w} − ${v} = ${w} m por segundo: ${w * T} ÷ ${w} = ${T} s.` };
+        },
+        4: () => {
+          const t = R(0, 3), T = R(2, 6), a = R(3, 8) / 2, V = a * T, m = R(2, 9);
+          if (t == 0) return { q: `Um corredor sai do zero e chega a <b>${F(V)} m/s</b> em <b>${T} s</b>. Qual a aceleração, em m/s²?`, a: a, tol: 0.011, exp: `${F(V)} ÷ ${T} = ${F(a)} m/s².` };
+          if (t == 1) return { q: `Saindo do zero, com aceleração de <b>${F(a)} m/s²</b>, qual a velocidade depois de <b>${T} s</b>, em m/s?`, a: V, tol: 0.011, exp: `${F(a)} × ${T} = ${F(V)} m/s.` };
+          if (t == 2) return { q: `Um corredor vai de 0 a <b>${F(V)} m/s</b> em <b>${T} s</b>, sempre no mesmo ritmo. Quantos metros percorre?`, a: V * T / 2, tol: 0.011, exp: `Área do triângulo: ${F(V)} × ${T} ÷ 2 = ${F(V * T / 2)} m.` };
+          return { q: `Um corredor vai de 0 a <b>${F(V)} m/s</b> em <b>${T} s</b> e mantém essa velocidade por mais <b>${m} s</b>. Quantos metros percorre no total?`, a: V * T / 2 + V * m, tol: 0.011, exp: `${F(V)} × ${T} ÷ 2 = ${F(V * T / 2)}; ${F(V)} × ${m} = ${F(V * m)}; soma ${F(V * T / 2 + V * m)} m.` };
+        },
+        5: () => {
+          const t = R(0, 3), r = R(1, 12) / 2, v = R(2, 9);
+          if (t == 0) return { q: `Use 3,14. Quantos metros tem a meia volta de raio <b>${F(r)} m</b>?`, a: +(3.14 * r).toFixed(2), tol: 0.011, exp: `3,14 × ${F(r)} = ${F(3.14 * r)} m.` };
+          if (t == 1) return { q: `Que aceleração para o lado, em m/s², exige uma curva de raio <b>${F(r)} m</b> a <b>${v} m/s</b>? (uma casa decimal)`, a: +(v * v / r).toFixed(1), tol: 0.06, exp: `v² ÷ r = ${v * v} ÷ ${F(r)} = ${F(v * v / r)} m/s².` };
+          if (t == 2) { const [k, q, w] = P([[5, 5, 5], [5, 0.8, 2], [5, 1.8, 3], [4, 4, 4], [4, 1, 2], [8, 2, 4], [6, 1.5, 3], [2, 8, 4], [3, 3, 3]]); return { q: `O chão aguenta até <b>${k} m/s²</b> para o lado. Qual a maior velocidade, em m/s, numa curva de raio <b>${F(q)} m</b>?`, a: w, exp: `v = √(${k} × ${F(q)}) = √${w * w} = ${w} m/s.` }; }
+          const a = R(1, 3), b = a + R(1, 4); return { q: `Use 3,14. Um corredor faz a meia volta com raio <b>${b} m</b> e outro, com raio <b>${a} m</b>. Quantos metros a mais corre o primeiro?`, a: +(3.14 * (b - a)).toFixed(2), tol: 0.011, exp: `3,14 × (${b} − ${a}) = ${F(3.14 * (b - a))} m.` };
+        },
+        6: () => {
+          const t = R(0, 4), r = 10 * R(5, 30), v = R(6, 11) / 2, T = 20 * R(5, 40), p = R(30, 45), k = R(1, 3), n = R(6, 24);
+          if (t == 0) return { q: `Um corredor alcança <b>d = ${r} + ${F(v)} · t</b> metros em t segundos. Que distância faz em <b>${T} s</b>?`, a: r + v * T, exp: `${r} + ${F(v)} × ${T} = ${r} + ${F(v * T)} = ${F(r + v * T)} m.` };
+          if (t == 1) return { q: `Com <b>d = ${r} + ${F(v)} · t</b>, em quantos segundos ele faz <b>${F(r + v * T)} m</b>?`, a: T, exp: `${F(r + v * T)} − ${r} = ${F(v * T)}; ${F(v * T)} ÷ ${F(v)} = ${T} s.` };
+          if (t == 2) return { q: `O 1º estádio foi feito em <b>${p} s</b>, e cada um dos seguintes levou <b>${k} s</b> a mais que o anterior. Quantos segundos durou o <b>${n}º</b>?`, a: p + k * (n - 1), exp: `${p} + ${n - 1} × ${k} = ${p + k * (n - 1)} s.` };
+          if (t == 3) { const u = p + k * (n - 1); return { q: `Uma PA de <b>${n} termos</b> começa em <b>${p}</b> e termina em <b>${u}</b>. Qual é a soma?`, a: (p + u) * n / 2, exp: `(${p} + ${u}) × ${n} ÷ 2 = ${F((p + u) * n / 2)}.` }; }
+          const T2 = T + 20 * R(5, 20); return { q: `Um corredor fez <b>${F(r + v * T)} m</b> em <b>${T} s</b> e, noutro dia, <b>${F(r + v * T2)} m</b> em <b>${T2} s</b>. Qual a taxa da reta, em m/s?`, a: v, tol: 0.011, exp: `(${F(r + v * T2)} − ${F(r + v * T)}) ÷ (${T2} − ${T}) = ${F(v * (T2 - T))} ÷ ${T2 - T} = ${F(v)} m/s.` };
+        },
+        7: () => {
+          const t = R(0, 3), m = 10 * R(5, 10), x = R(4, 10), T = R(50, 70);
+          if (t == 0) return { q: `Uma armadura de <b>${x} kg</b> aumenta em quantos por cento a massa de um atleta de <b>${m} kg</b>? (uma casa decimal)`, a: +(100 * x / m).toFixed(1), tol: 0.06, exp: `${x} ÷ ${m} = ${F(x / m, 4)}, ou ${F(100 * x / m, 1)}%.` };
+          if (t == 1) return { q: `Um atleta de <b>${m} kg</b> faz a prova em <b>${T} s</b> sem carga. Pelo modelo, quantos segundos faria com <b>${x} kg</b>? (uma casa decimal)`, a: +(T * (m + x) / m).toFixed(1), tol: 0.06, exp: `${T} × ${m + x} ÷ ${m} = ${F(T * (m + x) / m)} s.` };
+          if (t == 2) { const k = R(5, 12) / 10; return { q: `Com <b>T = ${T} + ${F(k, 1)} · x</b>, que carga x, em kg, dá o tempo de <b>${F(T + k * x, 1)} s</b>?`, a: x, tol: 0.011, exp: `${F(T + k * x, 1)} − ${T} = ${F(k * x, 1)}; ${F(k * x, 1)} ÷ ${F(k, 1)} = ${x} kg.` }; }
+          const [M, V, c] = P([[60, 7, 10], [70, 8, 10], [80, 6, 16], [50, 6, 10], [90, 7, 15], [60, 8, 4], [75, 6, 15]]); return { q: `Massa e velocidade são inversamente proporcionais. Um corredor de <b>${M} kg</b> vai a <b>${V} m/s</b>. A que velocidade iria com <b>${c} kg</b> de carga? (uma casa decimal)`, a: +(M * V / (M + c)).toFixed(1), tol: 0.06, exp: `${M} × ${V} = ${M * V}; ${M * V} ÷ ${M + c} = ${F(M * V / (M + c))} m/s.` };
+        },
+      },
+    },
   };
 })();
