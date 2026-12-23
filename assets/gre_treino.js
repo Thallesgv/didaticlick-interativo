@@ -157,5 +157,266 @@ const GRE_LIV = (() => {
         },
       },
     },
+    gre4: {
+      T: ['Centro de massa: média ponderada', 'O ângulo de saída', 'A função do 2º grau', 'A altura máxima', 'O melhor peso', 'Margem de erro'],
+      G: {
+        1: () => {
+          const t = R(0, 2);
+          if (t == 0) { const a = R(1, 9), b = R(1, 9), k = R(2, 9), d = (a + b) * k; return { q: `Numa régua sem peso há <b>${a} kg</b> na marca 0 e <b>${b} kg</b> na marca <b>${d} cm</b>. Em que marca ela se equilibra, em cm?`, a: b * k, exp: `${b} × ${d} ÷ (${a} + ${b}) = ${b * d} ÷ ${a + b} = ${b * k} cm.` }; }
+          if (t == 1) { const m = 10 * R(5, 9), p = R(2, 8), x = R(4, 9) / 10; return { q: `Um corpo de <b>${m} kg</b> está na posição 0, e pesos de <b>${p} kg</b> estão <b>${F(x)} m</b> à frente. Quantos <b>centímetros</b> à frente está o centro de massa? (uma casa decimal)`, a: +(100 * p * x / (m + p)).toFixed(1), tol: 0.06, exp: `${p} × ${F(x)} ÷ ${m + p} = ${F(p * x / (m + p), 4)} m = ${F(100 * p * x / (m + p), 1)} cm.` }; }
+          const a = P([20, 24, 30, 36]), d = R(2, 5) / 2, k = P([[2, 3], [3, 4], [4, 5], [1, 2]]), b = a * k[1] / k[0]; return { q: `Numa gangorra, uma criança de <b>${a} kg</b> senta a <b>${F(d)} m</b> do apoio. A quantos metros do apoio, do outro lado, deve sentar alguém de <b>${F(b)} kg</b>? (duas casas decimais)`, a: +(a * d / b).toFixed(2), tol: 0.011, exp: `${a} × ${F(d)} ÷ ${F(b)} = ${F(a * d / b)} m.` };
+        },
+        2: () => {
+          const t = R(0, 3), [g, s, c, k] = P([[20, .342, .940, .364], [25, .423, .906, .466], [30, .5, .866, .577], [35, .574, .819, .7], [40, .643, .766, .839], [45, .707, .707, 1]]), v = R(6, 16) / 2, F3 = x => F(x, 3);
+          if (t == 0) return { q: `Um atleta sai a <b>${F(v)} m/s</b>, com <b>${g}°</b> (cos ${g}° = ${F3(c)}). Qual a parte da velocidade <b>para a frente</b>, em m/s? (duas casas)`, a: +(v * c).toFixed(2), tol: 0.011, exp: `${F(v)} × ${F3(c)} = ${F(v * c)} m/s.` };
+          if (t == 1) return { q: `Um atleta sai a <b>${F(v)} m/s</b>, com <b>${g}°</b> (sen ${g}° = ${F3(s)}). Qual a parte da velocidade <b>para cima</b>, em m/s? (duas casas)`, a: +(v * s).toFixed(2), tol: 0.011, exp: `${F(v)} × ${F3(s)} = ${F(v * s)} m/s.` };
+          if (t == 2) { const [a, b, h] = P([[3, 4, 5], [6, 8, 10], [5, 12, 13], [1.5, 2, 2.5], [4.5, 6, 7.5], [2.4, 3.2, 4]]); return { q: `As partes da velocidade são <b>${F(b)} m/s</b> para a frente e <b>${F(a)} m/s</b> para cima. Qual a velocidade de saída, em m/s?`, a: h, tol: 0.011, exp: `√(${F(b * b)} + ${F(a * a)}) = √${F(h * h)} = ${F(h)} m/s.` }; }
+          const a = R(4, 8) / 10, b = R(18, 23) / 10, d = R(1, 3) / 10; return { q: `Num salto, a saída vale <b>${F(a)} m</b>, o voo, <b>${F(b)} m</b>, e a chegada, <b>${F(d)} m</b>. Qual a distância medida, em metros?`, a: +(a + b + d).toFixed(1), tol: 0.011, exp: `${F(a)} + ${F(b)} + ${F(d)} = ${F(a + b + d)} m.` };
+        },
+        3: () => {
+          const t = R(0, 3), p = R(1, 9), q = R(1, 9);
+          if (t == 0) { const x = R(1, 5), a = -R(1, 3), b = R(2, 9), k = R(1, 9); return { q: `Em <b>y = −${a == -1 ? '' : -a}x² + ${b}x + ${k}</b>, quanto vale y quando <b>x = ${x}</b>?`, a: a * x * x + b * x + k, neg: 1, exp: `${a * x * x} + ${b * x} + ${k} = ${a * x * x + b * x + k}.` }; }
+          if (t == 1) { const g = Math.max(p, q), m = Math.min(p, q); return { q: `Qual a <b>maior</b> raiz de <b>x² − ${p + q}x + ${p * q} = 0</b>?`, a: g, exp: `Dois números com soma ${p + q} e produto ${p * q}: ${m} e ${g}.` }; }
+          if (t == 2) return { q: `Qual a raiz <b>positiva</b> de <b>x² ${p == q ? '' : (p > q ? '− ' : '+ ') + (Math.abs(p - q) == 1 ? '' : Math.abs(p - q)) + 'x '}− ${p * q} = 0</b>?`, a: p, exp: `Δ = ${(p - q) ** 2} + ${4 * p * q} = ${(p + q) ** 2}, e a raiz de Δ é ${p + q}. x = (${p - q} + ${p + q}) ÷ 2 = ${p}.` };
+          const a = R(1, 4), b = R(5, 12), k = R(1, 3); return { q: `Calcule o discriminante de <b>${a == 1 ? '' : a}x² − ${b}x + ${k} = 0</b>.`, a: b * b - 4 * a * k, neg: 1, exp: `${b * b} − 4 × ${a} × ${k} = ${b * b - 4 * a * k}.` };
+        },
+        4: () => {
+          const t = R(0, 3), h = R(1, 8), k = R(1, 9);
+          if (t == 0) return { q: `Em que x está o vértice de <b>y = −x² + ${2 * h}x + ${k}</b>?`, a: h, exp: `−${2 * h} ÷ (−2) = ${h}.` };
+          if (t == 1) return { q: `Qual o maior valor de <b>y = −x² + ${2 * h}x + ${k}</b>?`, a: h * h + k, exp: `Vértice em x = ${h}: −${h * h} + ${2 * h * h} + ${k} = ${h * h + k}.` };
+          if (t == 2) { const v = P([1.96, 2.45, 2.94, 3.43, 3.92, 4.9]); return { q: `Um atleta sai com <b>${F(v)} m/s</b> para cima. Com gravidade de 9,8 m/s², em quantos segundos chega ao topo?`, a: +(v / 9.8).toFixed(2), tol: 0.006, exp: `${F(v)} ÷ 9,8 = ${F(v / 9.8)} s.` }; }
+          const a = R(0, 6), b = a + 2 * R(1, 6); return { q: `Uma parábola tem a mesma altura em <b>x = ${a}</b> e em <b>x = ${b}</b>. Em que x fica o eixo de simetria?`, a: (a + b) / 2, exp: `(${a} + ${b}) ÷ 2 = ${(a + b) / 2}.` };
+        },
+        5: () => {
+          const t = R(0, 3), z = 2 * R(4, 10), n = R(2, 4), p = R(1, z - 1);
+          if (t == 0) return { q: `O ganho é <b>G = p × (${z} − p) ÷ ${n}</b>, em centímetros. Quanto se ganha com <b>${p} kg</b>? (uma casa decimal)`, a: +(p * (z - p) / n).toFixed(1), tol: 0.06, exp: `${p} × ${z - p} ÷ ${n} = ${F(p * (z - p) / n, 1)} cm.` };
+          if (t == 1) return { q: `O ganho é <b>G = p × (${z} − p) ÷ ${n}</b>. Qual o melhor peso, em kg?`, a: z / 2, exp: `O ganho é zero em 0 e em ${z}. O meio é ${z / 2} kg.` };
+          if (t == 2) return { q: `O ganho é <b>G = p × (${z} − p) ÷ ${n}</b>. Qual o <b>maior</b> ganho, em cm? (uma casa decimal)`, a: +(z * z / 4 / n).toFixed(1), tol: 0.06, exp: `Com p = ${z / 2}: ${z / 2} × ${z / 2} ÷ ${n} = ${F(z * z / 4 / n, 1)} cm.` };
+          const m = 5 * R(10, 20); return { q: `A melhor carga é 8% da massa do corpo. Quantos quilos em <b>cada mão</b> para um atleta de <b>${m} kg</b>?`, a: +(m * .04).toFixed(1), tol: 0.011, exp: `0,08 × ${m} = ${F(m * .08)} kg; dividido por 2: ${F(m * .04)} kg.` };
+        },
+        6: () => {
+          const t = R(0, 3);
+          if (t == 0) { const e = R(1, 4), m = P([2, 2.5, 4, 5]); return { q: `Uma medida é <b>${F(m)} m ± ${F(e / 100)} m</b>. Qual o erro relativo, em porcentagem?`, a: +(e / m).toFixed(2), tol: 0.011, exp: `${F(e / 100)} ÷ ${F(m)} = ${F(e / 100 / m, 4)} = ${F(e / m)}%.` }; }
+          if (t == 1) { const m = 300 + R(0, 15), d = [R(1, 6), R(1, 6)], q = [m - d[0], m + d[0], m - d[1], m + d[1]].sort(() => Math.random() - .5); return { q: `Quatro saltos, em centímetros: <b>${q.join('; ')}</b>. Qual o desvio médio, em cm?`, a: (d[0] + d[1]) / 2, tol: 0.011, exp: `Média: ${m}. Distâncias até ela: ${q.map(x => Math.abs(x - m)).join(', ')}. Soma ${2 * (d[0] + d[1])} ÷ 4 = ${F((d[0] + d[1]) / 2)} cm.` }; }
+          if (t == 2) { const k = R(1, 9); return { q: `As duas partes da velocidade aumentam <b>${k}%</b>. Quantos por cento aumenta o alcance R = 2 × vx × vy ÷ g? (uma casa decimal)`, a: +(100 * ((1 + k / 100) ** 2 - 1)).toFixed(1), tol: 0.06, exp: `1,0${k} × 1,0${k} = ${F((1 + k / 100) ** 2, 4)}: ${F(100 * ((1 + k / 100) ** 2 - 1), 1)}% a mais.` }; }
+          const m = 290 + R(0, 25), f = R(1, 3); return { q: `Dois saltos são medidos com folga de <b>${f} cm</b> cada um. O primeiro deu ${F(m / 100)} m. A partir de que diferença, em cm, as faixas deixam de se cruzar? (Responda a soma das folgas.)`, a: 2 * f, exp: `${f} + ${f} = ${2 * f} cm: só uma diferença maior que isso decide.` };
+        },
+      },
+    },
+    gre5: {
+      T: ['Raio e velocidade no giro', 'O instante de soltar', 'Vetores', 'Alcance e ângulo', 'O disco e o ar', 'A tira do dardo', 'Precisão × distância'],
+      G: {
+        1: () => {
+          const t = R(0, 3), w = R(6, 18), r = R(5, 12) / 10;
+          if (t == 0) return { q: `Um disco gira a <b>${F(r)} m</b> do eixo, com ω = <b>${w} rad/s</b>. Qual a velocidade dele, em m/s?`, a: +(w * r).toFixed(1), tol: 0.011, exp: `v = ω × r = ${w} × ${F(r)} = ${F(w * r)} m/s.` };
+          if (t == 1) return { q: `Um disco a <b>${F(r)} m</b> do eixo anda a <b>${F(w * r)} m/s</b>. Qual é ω, em rad/s?`, a: w, tol: 0.011, exp: `ω = v ÷ r = ${F(w * r)} ÷ ${F(r)} = ${w} rad/s.` };
+          if (t == 2) { const n = R(2, 8) / 2; return { q: `Uma roda dá <b>${F(n)}</b> voltas por segundo. Qual é ω, em rad/s? (Use uma volta = 6,28 rad.)`, a: +(n * 6.28).toFixed(2), tol: 0.02, exp: `${F(n)} × 6,28 = ${F(n * 6.28)} rad/s.` }; }
+          const k = P([10, 20, 25, 30, 40]); return { q: `O braço dobrado deixa o raio <b>${k}%</b> menor. O giro não muda, e a velocidade era <b>${w} m/s</b>. Qual é a nova velocidade, em m/s?`, a: +(w * (1 - k / 100)).toFixed(2), tol: 0.011, exp: `${w} × ${F(1 - k / 100)} = ${F(w * (1 - k / 100))} m/s.` };
+        },
+        2: () => {
+          const t = R(0, 3), w = R(8, 16), m = R(1, 4);
+          if (t == 0) return { q: `Com ω = <b>${w} rad/s</b>, o atleta solta <b>0,0${m} s</b> atrasado. Quantos graus o disco sai torto? (1 rad = 57,3°; uma casa decimal)`, a: +(w * m / 100 * 57.3).toFixed(1), tol: 0.11, exp: `${w} × 0,0${m} = ${F(w * m / 100)} rad; × 57,3 = ${F(w * m / 100 * 57.3, 1)}°.` };
+          if (t == 1) { const [g, tg] = P([[3, .052], [4, .07], [5, .087], [6, .105], [8, .141], [10, .176]]), d = R(10, 30); return { q: `Um disco sai <b>${g}°</b> torto (tan ${g}° = ${F(tg, 3)}). Qual o desvio a <b>${d} m</b>, em metros? (duas casas)`, a: +(d * tg).toFixed(2), tol: 0.011, exp: `${d} × ${F(tg, 3)} = ${F(d * tg)} m.` }; }
+          if (t == 2) { const v = R(8, 16); return { q: `A mão anda a <b>${v} m/s</b>. Quantos <b>centímetros</b> de arco ela percorre em <b>0,0${m} s</b>?`, a: v * m, exp: `${v} × 0,0${m} = ${F(v * m / 100)} m = ${v * m} cm.` }; }
+          const [a, b, h] = P([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25]]); return { q: `O raio de um círculo é <b>${a} m</b>, e um ponto está a <b>${h} m</b> do centro. Quanto mede, em metros, a reta tangente desse ponto até o círculo?`, a: b, exp: `O raio e a tangente formam 90°: √(${h * h} − ${a * a}) = √${b * b} = ${b} m.` };
+        },
+        3: () => {
+          const t = R(0, 3), S = x => x < 0 ? '−' + -x : x;
+          if (t == 0) { const [a, b, h] = P([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]); return { q: `Qual o tamanho do vetor <b>(${a}; ${b})</b>?`, a: h, exp: `√(${a * a} + ${b * b}) = √${h * h} = ${h}.` }; }
+          if (t == 1) { const a = R(-5, 5), b = R(6, 14), k = R(-4, 4), d = R(1, 4), i = R(0, 1); return { q: `Some <b>(${S(a)}; ${b})</b> e <b>(${S(k)}; ${d})</b>. Qual é o <b>${i ? 'segundo' : 'primeiro'}</b> número do resultado?`, a: i ? b + d : a + k, neg: 1, exp: `(${S(a + k)}; ${b + d}).` }; }
+          if (t == 2) { const f = R(10, 16), l = R(1, 3), k = R(1, 3); return { q: `Um disco sai com velocidade <b>(−${l}; ${f})</b>. Quantos metros ele se desvia para a esquerda depois de avançar <b>${f * k} m</b>?`, a: l * k, exp: `${f * k} × ${l} ÷ ${f} = ${l * k} m.` }; }
+          const k = 2 * R(1, 5); return { q: `O corpo anda a <b>${k} m/s</b>, numa direção a <b>60°</b> da direção do alvo (cos 60° = 0,5). Quantos m/s apontam para o alvo?`, a: k / 2, exp: `${k} × 0,5 = ${k / 2} m/s.` };
+        },
+        4: () => {
+          const t = R(0, 3), v = R(10, 20), [g, s] = P([[15, .5], [20, .643], [25, .766], [30, .866], [35, .94], [40, .985], [45, 1]]);
+          if (t == 0) return { q: `Um disco sai a <b>${v} m/s</b>, com <b>${g}°</b> (sen ${2 * g}° = ${F(s, 3)}). Qual o alcance, em metros, sem contar a altura da mão? (g = 9,8; uma casa decimal)`, a: +(v * v * s / 9.8).toFixed(1), tol: 0.06, exp: `${v * v} × ${F(s, 3)} ÷ 9,8 = ${F(v * v * s / 9.8, 1)} m.` };
+          if (t == 1) { const q = P([10, 15, 20, 25, 30, 35, 40, 50, 55, 65, 70]); return { q: `Soltando do chão, que outro ângulo tem o mesmo alcance que <b>${q}°</b>?`, a: 90 - q, exp: `Os dois somam 90°: 90 − ${q} = ${90 - q}°.` }; }
+          if (t == 2) { const k = R(2, 5) * (R(0, 1) ? 1 : 10); return k > 9 ? { q: `A velocidade aumentou <b>${k}%</b>. Quantos por cento aumentou o alcance?`, a: +(((1 + k / 100) ** 2 - 1) * 100).toFixed(1), tol: 0.06, exp: `${F(1 + k / 100)}² = ${F((1 + k / 100) ** 2)}: ${F(((1 + k / 100) ** 2 - 1) * 100)}% a mais.` } : { q: `A velocidade ficou <b>${k} vezes</b> maior. O alcance ficou quantas vezes maior?`, a: k * k, exp: `${k}² = ${k * k}.` }; }
+          const u = R(5, 15); return { q: `Um lançamento a <b>45°</b>, solto do chão, alcançou <b>${F(u * u / 9.8)} m</b>. Qual foi a velocidade, em m/s? (g = 9,8; arredonde para o inteiro)`, a: u, tol: 0.06, exp: `v² = ${F(u * u / 9.8)} × 9,8 ≈ ${u * u}; v ≈ ${u} m/s.` };
+        },
+        5: () => {
+          const t = R(0, 3), v = R(12, 25), u = R(2, 8), f = R(0, 1);
+          if (t == 0) return { q: `Um disco sai a <b>${v} m/s</b> com vento <b>${f ? 'contra' : 'a favor'}</b> de <b>${u} m/s</b>. Qual a velocidade em relação ao ar, em m/s?`, a: f ? v + u : v - u, exp: `${v} ${f ? '+' : '−'} ${u} = ${f ? v + u : v - u} m/s.` };
+          if (t == 1) { const a = P([10, 20]), k = P([1.1, 1.2, 1.3, 1.5, 2, 3]); return { q: `A velocidade em relação ao ar foi de <b>${a}</b> para <b>${F(a * k)} m/s</b>. A sustentação ficou quantas vezes maior?`, a: +(k * k).toFixed(2), tol: 0.006, exp: `(${F(a * k)} ÷ ${a})² = ${F(k)}² = ${F(k * k)}.` }; }
+          if (t == 2) { const d = 2 * R(8, 14); return { q: `Um disco tem <b>${d} cm</b> de diâmetro. Qual a área dele, em <b>cm²</b>? (π = 3,14; uma casa decimal)`, a: +(3.14 * d * d / 4).toFixed(1), tol: 0.06, exp: `Raio ${d / 2} cm: 3,14 × ${d * d / 4} = ${F(3.14 * d * d / 4, 1)} cm².` }; }
+          const x = R(10, 25); return { q: `Com L = 0,01 × v², qual a sustentação, em newtons, a <b>${x} m/s</b>?`, a: +(x * x / 100).toFixed(2), tol: 0.006, exp: `0,01 × ${x * x} = ${F(x * x / 100)} N.` };
+        },
+        6: () => {
+          const t = R(0, 3);
+          if (t == 0) { const d = R(15, 35), k = P([20, 30, 40, 50, 58, 60]); return { q: `Sem a tira, o dardo vai a <b>${d} m</b>. Com a tira, vai <b>${k}%</b> mais longe. A quantos metros chega?`, a: +(d * (1 + k / 100)).toFixed(2), tol: 0.011, exp: `${d} × ${F(1 + k / 100)} = ${F(d * (1 + k / 100))} m.` }; }
+          if (t == 1) { const k = P([1.1, 1.2, 1.3, 1.4, 1.5, 2, 3]); return { q: `O alcance ficou <b>${F(k * k)}</b> vezes maior. Por quanto a velocidade foi multiplicada?`, a: k, tol: 0.006, exp: `√${F(k * k)} = ${F(k)}.` }; }
+          if (t == 2) { const n = R(3, 9), d = P([1.5, 2, 2.5, 3]); return { q: `Uma haste tem <b>${F(d)} cm</b> de grossura. Quantos centímetros de tira são precisos para <b>${n} voltas</b>? (π = 3,14; uma casa decimal)`, a: +(3.14 * d * n).toFixed(1), tol: 0.06, exp: `3,14 × ${F(d)} × ${n} = ${F(3.14 * d * n, 1)} cm.` }; }
+          const a = 10 * R(2, 5), k = 5 * R(2, 12); return { q: `Um lançamento passou de <b>${a} m</b> para <b>${F(a * (1 + k / 100))} m</b>. De quantos por cento foi o aumento?`, a: k, tol: 0.011, exp: `${F(a * (1 + k / 100))} ÷ ${a} = ${F(1 + k / 100)}: ${k}% a mais.` };
+        },
+        7: () => {
+          const t = R(0, 3), p = R(1, 9) / 10, d = R(18, 30);
+          if (t == 0) return { q: `Um lançamento de <b>${d} m</b> tem chance <b>${F(p)}</b> de valer. Qual o valor esperado, em metros?`, a: +(d * p).toFixed(1), tol: 0.011, exp: `${d} × ${F(p)} = ${F(d * p)} m.` };
+          if (t == 1) { const n = R(2, 3), x = 1 - (1 - p) ** n; return { q: `Cada lançamento vale com chance <b>${F(p)}</b>. Qual a chance de <b>pelo menos um</b> de ${n} valer? (três casas decimais)`, a: +x.toFixed(3), tol: 0.0011, exp: `Nenhum vale: ${F(1 - p)}${n == 2 ? '²' : '³'} = ${F((1 - p) ** n, 3)}. 1 − ${F((1 - p) ** n, 3)} = ${F(x, 3)}.` }; }
+          if (t == 2) { const n = 10 * R(2, 9); return { q: `Com chance <b>${F(p)}</b> de valer, quantos de <b>${n}</b> lançamentos se espera que valham?`, a: +(n * p).toFixed(0), exp: `${n} × ${F(p)} = ${F(n * p)}.` }; }
+          const v = R(3, 9); return { q: `De 10 lançamentos, <b>${v}</b> valeram. Usando essa frequência como chance, qual a chance de <b>dois seguidos</b> valerem? (duas casas decimais)`, a: +(v * v / 100).toFixed(2), tol: 0.0011, exp: `${F(v / 10)} × ${F(v / 10)} = ${F(v * v / 100)}.` };
+        },
+      },
+    },
+    gre6: {
+      T: ['Alavanca e momento', 'A base de apoio', 'O ângulo das articulações', 'Força e pressão', 'O impulso do soco', 'A árvore de decisões', 'As chaves do torneio'],
+      G: {
+        1: () => {
+          const t = R(0, 3), w = 100 * R(4, 20), a = R(2, 6) / 10, k = P([2, 4, 5]);
+          if (t == 0) { const f = 10 * R(5, 40), d = R(4, 18) / 10; return { q: `Uma força de <b>${f} N</b> age a <b>${F(d)} m</b> do ponto de giro. Qual o momento, em N·m?`, a: Math.round(f * d), tol: 0.011, exp: `${f} × ${F(d)} = ${F(f * d)} N·m.` }; }
+          if (t == 1) return { q: `Uma carga de <b>${F(w)} N</b> está a <b>${F(a)} m</b> do apoio. A mão está a <b>${F(a * k)} m</b>. Que força equilibra a alavanca, em newtons?`, a: w / k, tol: 0.011, exp: `${F(w)} × ${F(a)} = ${F(w * a)}; ${F(w * a)} ÷ ${F(a * k)} = ${F(w / k)} N.` };
+          if (t == 2) return { q: `Uma carga de <b>${F(w)} N</b> está a <b>${F(a)} m</b> do apoio. A mão só faz <b>${F(w / k)} N</b>. A quantos metros do apoio ela deve ficar?`, a: +(a * k).toFixed(2), tol: 0.011, exp: `${F(w * a)} ÷ ${F(w / k)} = ${F(a * k)} m.` };
+          const m = 10 * R(1, 9); return { q: `A mão está <b>${k} vezes</b> mais longe do apoio que a carga. Se a mão desce <b>${m * k / 2} cm</b>, quantos centímetros a carga sobe?`, a: m / 2, tol: 0.011, exp: `${m * k / 2} ÷ ${k} = ${m / 2} cm.` };
+        },
+        2: () => {
+          const t = R(0, 3), m = 10 * R(5, 12), d = 5 * R(3, 10) / 100, h = R(8, 14) / 10;
+          if (t == 0) return { q: `Uma pessoa de <b>${m} kg</b> tem d = <b>${F(d)} m</b> e é empurrada a <b>${F(h)} m</b> do chão. Que força começa a derrubá-la, em newtons? (g = 9,8; arredonde para o inteiro)`, a: Math.round(m * 9.8 * d / h), tol: 1.01, exp: `${F(m * 9.8)} × ${F(d)} ÷ ${F(h)} = ${F(m * 9.8 * d / h, 0)} N.` };
+          if (t == 1) { const H = R(8, 11) / 10; return { q: `O centro de massa está a <b>${F(H)} m</b> do chão, e d = <b>${F(d)} m</b>. Qual é a <b>tangente</b> do ângulo sem volta? (duas casas decimais)`, a: +(d / H).toFixed(2), tol: 0.0101, exp: `${F(d)} ÷ ${F(H)} = ${F(d / H)}.` }; }
+          if (t == 2) { const f = 10 * R(10, 30); return { q: `Uma pessoa pesa <b>${m * 10} N</b> e quer aguentar <b>${f} N</b> a <b>${F(h)} m</b> do chão. Que d é preciso, em metros? (duas casas decimais)`, a: +(f * h / (m * 10)).toFixed(2), tol: 0.0101, exp: `${f} × ${F(h)} ÷ ${m * 10} = ${F(f * h / (m * 10))} m.` }; }
+          const f = 20 * R(5, 15); return { q: `Com os pés juntos, um lutador aguenta <b>${f} N</b>. Ele põe um pé atrás, e d fica <b>1,5 vez</b> maior. Quantos newtons aguenta agora?`, a: f * 1.5, exp: `São diretamente proporcionais: ${f} × 1,5 = ${F(f * 1.5)} N.` };
+        },
+        3: () => {
+          const t = R(0, 3);
+          if (t == 0) { const [a, b, x] = P([[5, 8, 7], [3, 8, 7], [8, 15, 13], [7, 15, 13], [10, 10, 10]]); return { q: `Um triângulo tem lados <b>${a}</b> e <b>${b}</b>, com <b>60°</b> entre eles (cos 60° = 0,5). Quanto mede o terceiro lado?`, a: x, exp: `${a * a} + ${b * b} − 2 × ${a} × ${b} × 0,5 = ${x * x}; √${x * x} = ${x}.` }; }
+          if (t == 1) { const [a, b, x] = P([[3, 5, 7], [7, 8, 13], [5, 16, 19], [6, 10, 14]]); return { q: `Um triângulo tem lados <b>${a}</b> e <b>${b}</b>, com <b>120°</b> entre eles (cos 120° = −0,5). Quanto mede o terceiro lado?`, a: x, exp: `${a * a} + ${b * b} + ${a * b} = ${x * x}; √${x * x} = ${x}.` }; }
+          if (t == 2) { const f = 20 * R(5, 20), [g, s] = P([[30, .5], [90, 1], [0, 0], [45, .707], [60, .866]]); return { q: `Uma força de <b>${f} N</b> puxa a mão, a <b>0,3 m</b> do cotovelo, a <b>${g}°</b> do osso (sen ${g}° = ${F(s, 3)}). Qual o momento, em N·m? (uma casa decimal)`, a: +(f * .3 * s).toFixed(1), tol: 0.11, exp: `${f} × 0,3 × ${F(s, 3)} = ${F(f * .3 * s, 1)} N·m.` }; }
+          const k = 10 * R(4, 9), l = P([.25, .2, .4]); return { q: `Um cotovelo aguenta <b>${k} N·m</b>, com a mão a <b>${F(l)} m</b> dele. Que força segura, em ângulo reto, em newtons?`, a: k / l, tol: 0.5, exp: `${k} ÷ ${F(l)} = ${F(k / l)} N.` };
+        },
+        4: () => {
+          const t = R(0, 3), f = 100 * R(3, 12), A = P([20, 50, 100, 200, 400]);
+          if (t == 0) return { q: `Uma força de <b>${F(f)} N</b> se apoia em <b>${A} cm²</b>. Qual a pressão, em pascals?`, a: Math.round(f / (A / 1e4)), exp: `${A} cm² = ${F(A / 1e4, 4)} m²; ${F(f)} ÷ ${F(A / 1e4, 4)} = ${F(f / (A / 1e4))} Pa.` };
+          if (t == 1) { const c = 10 * R(2, 60); return { q: `Escreva <b>${c} cm²</b> em metros quadrados.`, a: +(c / 1e4).toFixed(4), tol: 0.00001, exp: `${c} × 0,0001 = ${F(c / 1e4, 4)} m².` }; }
+          if (t == 2) { const u = R(2, 9) / 10; return { q: `Com μ = <b>${F(u)}</b>, que empurrão faz escorregar quem pesa <b>${F(f)} N</b>?`, a: Math.round(u * f), exp: `${F(u)} × ${F(f)} = ${F(u * f)} N.` }; }
+          const k = P([2, 4, 5, 10]), p = 1000 * R(5, 30); return { q: `A pressão é de <b>${F(p)} Pa</b>. A área de apoio fica <b>${k} vezes</b> menor, com a mesma força. Qual a nova pressão, em pascals?`, a: p * k, exp: `Inversamente proporcionais: ${F(p)} × ${k} = ${F(p * k)} Pa.` };
+        },
+        5: () => {
+          const t = R(0, 3), m = R(2, 20), v = R(2, 10), d = P([.01, .02, .05, .1, .2, .5]);
+          if (t == 0) return { q: `Um corpo de <b>${m} kg</b> a <b>${v} m/s</b> para em <b>${F(d)} s</b>. Qual a força média, em newtons?`, a: Math.round(m * v / d), tol: 0.5, exp: `${m} × ${v} = ${m * v}; ${m * v} ÷ ${F(d)} = ${F(m * v / d)} N.` };
+          if (t == 1) return { q: `Um corpo de <b>${m} kg</b> a <b>${v} m/s</b> deve parar com força média de <b>${F(m * v / d)} N</b>. Em quantos segundos?`, a: d, tol: 0.0011, exp: `${m * v} ÷ ${F(m * v / d)} = ${F(d)} s.` };
+          if (t == 2) { const [h, u] = P([[2.5, 7], [.4, 2.8], [.9, 4.2], [1.6, 5.6], [.1, 1.4]]); return { q: `Um corpo cai de <b>${F(h)} m</b>. Com que velocidade chega ao chão, em m/s? (g = 9,8; uma casa decimal)`, a: u, tol: 0.06, exp: `√(2 × 9,8 × ${F(h)}) = √${F(19.6 * h)} = ${F(u)} m/s.` }; }
+          const a = R(4, 12), b = R(2, a - 1); return { q: `Uma bola de <b>0,5 kg</b> bate na parede a <b>${a} m/s</b> e volta a <b>${b} m/s</b>. Qual o impulso, em N·s?`, a: (a + b) / 2, tol: 0.011, exp: `A velocidade mudou ${a} + ${b} = ${a + b} m/s; 0,5 × ${a + b} = ${F((a + b) / 2)} N·s.` };
+        },
+        6: () => {
+          const t = R(0, 3), p = R(2, 7) / 10, f = R(1, 8) / 10, r = P([.4, .5, .6]);
+          if (t == 0) return { q: `Um golpe acerta com <b>${F(p)}</b>. Se falha, leva a queda com <b>${F(f)}</b> ou recomeça. Quando recomeça, ganha com <b>${F(r)}</b>. Qual a chance total de ganhar a queda? (três casas decimais)`, a: +(p + (1 - p) * (1 - f) * r).toFixed(3), tol: 0.0011, exp: `${F(p)} + ${F(1 - p)} × ${F(1 - f)} × ${F(r)} = ${F(p + (1 - p) * (1 - f) * r, 3)}.` };
+          if (t == 1) return { q: `Um golpe falha com <b>${F(1 - p)}</b> e, quando falha, leva a queda com <b>${F(f)}</b>. Qual a chance desse caminho?`, a: +((1 - p) * f).toFixed(2), tol: 0.0011, exp: `${F(1 - p)} × ${F(f)} = ${F((1 - p) * f)}.` };
+          if (t == 2) return { q: `Cada queda é ganha com chance <b>${F(p)}</b>. Qual a chance de vencer por <b>3 a 0</b>? (três casas decimais)`, a: +(p ** 3).toFixed(3), tol: 0.0011, exp: `${F(p)}³ = ${F(p ** 3, 3)}.` };
+          return { q: `Cada queda é ganha com chance <b>${F(p)}</b>. Qual a chance de vencer por <b>3 a 1</b>? (três casas decimais)`, a: +(3 * p ** 3 * (1 - p)).toFixed(3), tol: 0.0011, exp: `São 3 ordens: 3 × ${F(p ** 3, 3)} × ${F(1 - p)} = ${F(3 * p ** 3 * (1 - p), 3)}.` };
+        },
+        7: () => {
+          const t = R(0, 4), n = R(5, 60);
+          if (t == 0) return { q: `Quantas lutas são precisas para achar o campeão entre <b>${n}</b> lutadores?`, a: n - 1, exp: `Cada luta elimina um: ${n} − 1 = ${n - 1}.` };
+          const L = [n]; while (L[L.length - 1] > 1) L.push(Math.ceil(L[L.length - 1] / 2));
+          if (t == 1) return { q: `Quantas rodadas tem um torneio com <b>${n}</b> lutadores?`, a: L.length - 1, exp: `${L.join(', ')}: ${L.length - 1} rodadas.` };
+          if (t == 2) { const o = L.slice(0, -1).filter(x => x % 2).length; return { q: `Num torneio de <b>${n}</b> lutadores, em quantas rodadas alguém tira o lote livre?`, a: o, exp: `Restam ${L.join(', ')}. ${o ? 'Ímpares maiores que 1: ' + o + '.' : 'Nenhum número ímpar antes do campeão.'}` }; }
+          if (t == 3) { const [k, x, e] = P([[4, 3, '3 × 1'], [6, 15, '5 × 3 × 1'], [8, 105, '7 × 5 × 3 × 1'], [10, 945, '9 × 7 × 5 × 3 × 1']]); return { q: `De quantos jeitos <b>${k}</b> lutadores podem formar pares?`, a: x, exp: `${e} = ${x}.` }; }
+          const p = R(4, 8) / 10, k = R(2, 4); return { q: `Um lutador vence cada luta com chance <b>${F(p)}</b>. Qual a chance de vencer <b>${k} seguidas</b>? (três casas decimais)`, a: +(p ** k).toFixed(3), tol: 0.0011, exp: `${Array(k).fill(F(p)).join(' × ')} = ${F(p ** k, 3)}.` };
+        },
+      },
+    },
+    gre7: {
+      T: ['Circunferência e raio da curva', 'Por dentro ou por fora', 'A força na curva', 'A distância em 12 voltas', 'Combinações de chegada', 'Probabilidade de acidente'],
+      G: {
+        1: () => {
+          const t = R(0, 3), r = R(3, 30);
+          if (t == 0) return { q: `Quanto mede uma circunferência de raio <b>${r} m</b>? (π = 3,14; duas casas decimais)`, a: +(6.28 * r).toFixed(2), tol: 0.011, exp: `2 × 3,14 × ${r} = ${F(6.28 * r)} m.` };
+          if (t == 1) return { q: `Um carro faz <b>meia volta</b> a <b>${r} m</b> do poste. Quantos metros anda? (π = 3,14)`, a: +(3.14 * r).toFixed(2), tol: 0.011, exp: `3,14 × ${r} = ${F(3.14 * r)} m.` };
+          if (t == 2) { const d = P([50, 60, 80, 90, 100]), n = R(5, 40); return { q: `Uma roda tem <b>${d} cm</b> de diâmetro. Quantos <b>metros</b> o carro anda em <b>${n} giros</b>? (π = 3,14; uma casa decimal)`, a: +(3.14 * d / 100 * n).toFixed(1), tol: 0.06, exp: `3,14 × ${F(d / 100)} × ${n} = ${F(3.14 * d / 100 * n, 1)} m.` }; }
+          return { q: `O contorno de um círculo mede <b>${F(6.28 * r)} m</b>. Qual o raio, em metros? (π = 3,14)`, a: r, tol: 0.011, exp: `${F(6.28 * r)} ÷ 6,28 = ${r} m.` };
+        },
+        2: () => {
+          const t = R(0, 3), d = R(1, 9), n = R(2, 12);
+          if (t == 0) return { q: `Um carro corre <b>${d} m</b> por fora do outro. Quantos metros a mais anda em <b>${n} voltas</b>? (π = 3,14; uma casa decimal)`, a: +(6.28 * d * n).toFixed(1), tol: 0.06, exp: `6,28 × ${d} × ${n} = ${F(6.28 * d * n, 1)} m.` };
+          if (t == 1) { const [a, b, h] = P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 40, 41], [20, 21, 29]]); return { q: `Um carro vai <b>${b} m</b> para a frente e, ao mesmo tempo, <b>${a} m</b> para o lado. Qual o caminho, em metros?`, a: h, exp: `√(${b * b} + ${a * a}) = √${h * h} = ${h} m.` }; }
+          if (t == 2) { const g = P([.2, .4, .5, .8, 1]), m = 4 * R(2, 8); return { q: `Um carro é <b>${F(g)} m/s</b> mais rápido que o rival. Em quantos segundos ganha <b>${m} m</b>?`, a: +(m / g).toFixed(1), tol: 0.06, exp: `${m} ÷ ${F(g)} = ${F(m / g)} s.` }; }
+          const L = 50 * R(4, 12), r = R(3, 12); return { q: `Uma pista tem duas retas de <b>${L} m</b> e duas meias voltas de raio <b>${r} m</b>. Quanto mede uma volta? (π = 3,14; duas casas decimais)`, a: +(2 * L + 6.28 * r).toFixed(2), tol: 0.011, exp: `${2 * L} + 6,28 × ${r} = ${F(2 * L + 6.28 * r)} m.` };
+        },
+        3: () => {
+          const t = R(0, 3), v = R(3, 12), r = P([4, 5, 8, 10, 16, 20]), m = 20 * R(3, 10);
+          if (t == 0) return { q: `Um carro de <b>${m} kg</b> faz uma curva de raio <b>${r} m</b> a <b>${v} m/s</b>. Qual a força, em newtons?`, a: +(m * v * v / r).toFixed(1), tol: 0.06, exp: `${m} × ${v * v} ÷ ${r} = ${F(m * v * v / r)} N.` };
+          if (t == 1) { const [a, q, x] = P([[4, 9, 6], [2, 8, 4], [5, 20, 10], [4, 16, 8], [3, 12, 6], [2.5, 10, 5], [4.9, 10, 7]]); return { q: `O chão aguenta uma aceleração de <b>${F(a)} m/s²</b>. Qual a maior velocidade numa curva de raio <b>${q} m</b>, em m/s?`, a: x, tol: 0.011, exp: `√(${F(a)} × ${q}) = √${F(a * q)} = ${x} m/s.` }; }
+          if (t == 2) { const k = R(2, 5); return { q: `A velocidade fica <b>${k} vezes</b> maior na mesma curva. A força fica quantas vezes maior?`, a: k * k, exp: `${k}² = ${k * k}.` }; }
+          return { q: `Qual a aceleração, em m/s², de uma curva de raio <b>${r} m</b> a <b>${v} m/s</b>? (duas casas decimais)`, a: +(v * v / r).toFixed(2), tol: 0.011, exp: `${v * v} ÷ ${r} = ${F(v * v / r)} m/s².` };
+        },
+        4: () => {
+          const t = R(0, 3), a = R(80, 110), q = R(1, 6), n = R(4, 14);
+          if (t == 0) return { q: `A primeira volta leva <b>${a} s</b>, e cada uma leva <b>${q} s</b> a mais que a anterior. Quanto leva a volta <b>${n}</b>?`, a: a + q * (n - 1), exp: `${a} + ${n - 1} × ${q} = ${a + q * (n - 1)} s.` };
+          if (t == 1) { const u = a + q * (n - 1); return { q: `Uma progressão aritmética tem <b>${n}</b> números. O primeiro é <b>${a}</b>, e o último, <b>${u}</b>. Quanto dá a soma?`, a: (a + u) * n / 2, exp: `(${a} + ${u}) × ${n} ÷ 2 = ${F((a + u) * n / 2)}.` }; }
+          if (t == 2) { const k = R(2, 10), d = R(1, 4); return { q: `Os tempos por volta são <b>${a + d * k} + ${q}n</b> e <b>${a} + ${q + d}n</b>. Em que volta n eles são iguais?`, a: k, exp: `${a + d * k} − ${a} = ${d}n; ${d * k} = ${d}n; n = ${k}.` }; }
+          const k = R(3, 20); return { q: `Quanto dá <b>1 + 2 + 3 + ... + ${k}</b>?`, a: k * (k + 1) / 2, exp: `(1 + ${k}) × ${k} ÷ 2 = ${k * (k + 1) / 2}.` };
+        },
+        5: () => {
+          const t = R(0, 3), n = R(5, 15);
+          if (t == 0) return { q: `De quantos jeitos <b>${n}</b> carros podem ocupar o <b>1º, 2º e 3º</b> lugares?`, a: n * (n - 1) * (n - 2), exp: `${n} × ${n - 1} × ${n - 2} = ${F(n * (n - 1) * (n - 2))}.` };
+          if (t == 1) return { q: `De quantos jeitos se escolhem <b>2</b> carros entre <b>${n}</b>, sem ligar para a ordem?`, a: n * (n - 1) / 2, exp: `${n} × ${n - 1} ÷ 2 = ${n * (n - 1) / 2}.` };
+          if (t == 2) { const k = R(5, 10); return { q: `De quantos jeitos se escolhem <b>3</b> carros entre <b>${k}</b>, sem ligar para a ordem?`, a: k * (k - 1) * (k - 2) / 6, exp: `${k} × ${k - 1} × ${k - 2} ÷ 6 = ${k * (k - 1) * (k - 2) / 6}.` }; }
+          const k = R(2, n - 2), x = k * (k - 1) / (n * (n - 1)); return { q: `São <b>${n}</b> carros iguais, e <b>${k}</b> são do mesmo dono. Qual a chance de o 1º e o 2º serem dele? (três casas decimais)`, a: +x.toFixed(3), tol: 0.0011, exp: `(${k} × ${k - 1}) ÷ (${n} × ${n - 1}) = ${k * (k - 1)} ÷ ${n * (n - 1)} = ${F(x, 3)}.` };
+        },
+        6: () => {
+          const t = R(0, 3), p = R(1, 5) / 10, n = R(2, 4), x = (1 - p) ** n;
+          if (t == 0) return { q: `A chance de acidente em cada curva é <b>${F(p)}</b>. Qual a de escapar de <b>${n}</b> curvas seguidas? (três casas decimais)`, a: +x.toFixed(3), tol: 0.0011, exp: `${Array(n).fill(F(1 - p)).join(' × ')} = ${F(x, 3)}.` };
+          if (t == 1) return { q: `Cada carro quebra com chance <b>${F(p)}</b>. Qual a chance de <b>pelo menos um</b> de ${n} terminar? (três casas decimais)`, a: +(1 - p ** n).toFixed(3), tol: 0.0011, exp: `1 − ${Array(n).fill(F(p)).join(' × ')} = ${F(1 - p ** n, 3)}.` };
+          if (t == 2) { const m = 10 * R(1, 6), k = R(3, 9); return { q: `Cada carro termina com chance <b>${F(k / 10)}</b>. Quantos de <b>${m}</b> se espera que terminem?`, a: m * k / 10, exp: `${m} × ${F(k / 10)} = ${m * k / 10}.` }; }
+          const e = P([[1, 24, .786], [2, 24, .616], [3, 24, .481], [1, 10, .904], [2, 10, .817], [5, 10, .599]]); return { q: `Escapar de ${e[1]} curvas com risco de ${e[0]}% em cada uma tem chance <b>${F(e[2], 3)}</b>. Qual a chance, em %, de sofrer acidente em alguma? (uma casa decimal)`, a: +((1 - e[2]) * 100).toFixed(1), tol: 0.06, exp: `1 − ${F(e[2], 3)} = ${F(1 - e[2], 3)}, ou ${F((1 - e[2]) * 100, 1)}%.` };
+        },
+      },
+    },
+    gre8: {
+      T: ['O perfil do atleta', 'Média e desvio', 'Onde treinar mais', 'Regras do vencedor', 'A probabilidade de vencer', 'A lista de Hípias', 'Projeto final'],
+      G: {
+        1: () => {
+          const t = R(0, 3);
+          if (t == 0) { const m = P([20, 25, 40, 50]), k = R(12, 19) * 5, v = m * k / 100; return { q: `O melhor disco do grupo é <b>${m} m</b>. Que nota, de 0 a 100, tira quem lança <b>${F(v)} m</b>?`, a: k, exp: `${F(v)} ÷ ${m} × 100 = ${k}.` }; }
+          if (t == 1) { const e = P([[24, 25, 96], [24, 30, 80], [27, 30, 90], [21, 28, 75], [24, 32, 75], [23, 25, 92], [22, 25, 88]]); return { q: `Na corrida, o melhor tempo é <b>${e[0]} s</b>. Que nota tira quem corre em <b>${e[1]} s</b>?`, a: e[2], exp: `Menor é melhor: ${e[0]} ÷ ${e[1]} × 100 = ${e[2]}.` }; }
+          const n = [1, 2, 3, 4].map(() => R(10, 20) * 5);
+          if (t == 2) { let x = R(10, 20) * 5; const s = n.reduce((a, b) => a + b) + x; return { q: `As notas de um atleta são <b>${n.join(', ')} e ${x}</b>. Qual a média?`, a: s / 5, exp: `${s} ÷ 5 = ${F(s / 5)}.` }; }
+          const s = n.reduce((a, b) => a + b), x = R(10, 20) * 5, m = (s + x) / 5; return { q: `Quatro notas são <b>${n.join(', ')}</b>. Que nota na quinta prova deixa a média em <b>${F(m)}</b>?`, a: x, exp: `${F(m)} × 5 = ${s + x}; ${s + x} − ${s} = ${x}.` };
+        },
+        2: () => {
+          const t = R(0, 3), m = R(20, 60), d = P([[-2, -1, 0, 1, 2], [-3, -1, 0, 1, 3], [-4, -2, 0, 2, 4], [-3, -3, 0, 3, 3], [-5, 0, 0, 0, 5], [-4, -3, 0, 3, 4]]), L = P([[2, 0, 4, 1, 3], [4, 1, 0, 3, 2], [1, 3, 2, 4, 0]]).map(i => m + d[i]), v = d.reduce((a, b) => a + b * b, 0) / 5;
+          if (t == 0) return { q: `Lançamentos, em metros: <b>${L.join(', ')}</b>. Qual a média?`, a: m, exp: `${5 * m} ÷ 5 = ${m}.` };
+          if (t == 1) return { q: `Lançamentos, em metros: <b>${L.join(', ')}</b>. Qual a variância, em m²?`, a: v, exp: `Média ${m}. Quadrados dos desvios: ${L.map(x => (x - m) ** 2).join(' + ')} = ${F(v * 5)}. Dividido por 5: ${F(v)}.` };
+          if (t == 2) return { q: `Lançamentos, em metros: <b>${L.join(', ')}</b>. Qual o desvio padrão, em metros? (duas casas decimais)`, a: +Math.sqrt(v).toFixed(2), tol: 0.011, exp: `Média ${m}; variância ${F(v)}; √${F(v)} = ${F(Math.sqrt(v), 2)}.` };
+          const k = R(2, 12); return { q: `A variância é <b>${k * k} cm²</b>. Qual o desvio padrão, em cm?`, a: k, exp: `√${k * k} = ${k}.` };
+        },
+        3: () => {
+          const t = R(0, 3), x = R(2, 7), y = R(2, 7);
+          if (t == 0) return { q: `Resolva <b>x + y = ${x + y}</b> e <b>2x + y = ${2 * x + y}</b>. Quanto vale x?`, a: x, exp: `Subtraindo: x = ${2 * x + y} − ${x + y} = ${x}.` };
+          const g = R(2, 6), h = R(1, 5);
+          if (t == 1) return { q: `Cada hora de luta rende <b>${g}</b> pontos, e cada hora de corrida, <b>${h}</b>. Qual o ganho de ${x} h de luta e ${y} h de corrida?`, a: g * x + h * y, exp: `${g} × ${x} + ${h} × ${y} = ${g * x + h * y}.` };
+          if (t == 2) return { q: `A luta cansa <b>2</b> por hora, e a corrida, <b>1</b>. O limite de cansaço é <b>${2 * x + y}</b>. Depois de ${x} h de luta, quantas horas de corrida ainda cabem?`, a: y, exp: `${2 * x + y} − 2 × ${x} = ${y}.` };
+          const C = [[x + y / 2, 0], [x, y], [0, x + y]].map(c => g * c[0] + h * c[1]), m = Math.max(0, ...C); return { q: `Os cantos da região são (0; 0), (${F(x + y / 2)}; 0), (${x}; ${y}) e (0; ${x + y}). Qual o maior valor de <b>G = ${g}x + ${h}y</b>?`, a: m, exp: `Nos cantos: 0, ${C.map(v => F(v)).join(', ')}. O maior é ${F(m)}.` };
+        },
+        4: () => {
+          const t = R(0, 3), L = [1, 2, 3, 4, 5].map(() => R(1, 4)), s = L.reduce((a, b) => a + b);
+          if (t == 0) return { q: `Um atleta ficou em <b>${L.map(v => v + 'º').join(', ')}</b>. Qual a soma dos lugares?`, a: s, exp: `${L.join(' + ')} = ${s}.` };
+          if (t == 1) { const p = [5, 3, 2, 1], k = L.map(v => p[v - 1]), r = k.reduce((a, b) => a + b); return { q: `Pontos: 1º = 5, 2º = 3, 3º = 2, 4º = 1. Quantos pontos faz quem ficou em <b>${L.map(v => v + 'º').join(', ')}</b>?`, a: r, exp: `${k.join(' + ')} = ${r}.` }; }
+          if (t == 2) { const a = R(2, 4), n = R(2, 5); return { q: `São <b>${a}</b> atletas e <b>${n}</b> provas, sem empates. De quantas maneiras as vitórias podem se distribuir?`, a: a ** n, exp: `${Array(n).fill(a).join(' × ')} = ${F(a ** n)}.` }; }
+          const n = R(3, 9), q = n * (n - 1) / 2; return { q: `Para comparar <b>${n}</b> atletas dois a dois, quantos pares há?`, a: q, exp: `${n} × ${n - 1} ÷ 2 = ${q}.` };
+        },
+        5: () => {
+          const t = R(0, 4), a = R(3, 8) / 10, b = R(3, 8) / 10;
+          if (t == 0) return { q: `As chances nas duas provas que faltam são <b>${F(a)}</b> e <b>${F(b)}</b>. Qual a chance de vencer as duas?`, a: +(a * b).toFixed(2), exp: `${F(a)} × ${F(b)} = ${F(a * b, 2)}.` };
+          if (t == 1) return { q: `As chances nas duas provas que faltam são <b>${F(a)}</b> e <b>${F(b)}</b>. Qual a chance de vencer <b>pelo menos uma</b>?`, a: +(1 - (1 - a) * (1 - b)).toFixed(2), exp: `1 − ${F(1 - a)} × ${F(1 - b)} = ${F(1 - (1 - a) * (1 - b), 2)}.` };
+          if (t == 2) return { q: `As chances em duas provas são <b>${F(a)}</b> e <b>${F(b)}</b>. Qual a chance de vencer <b>exatamente uma</b>?`, a: +(a * (1 - b) + b * (1 - a)).toFixed(2), exp: `${F(a)} × ${F(1 - b)} + ${F(1 - a)} × ${F(b)} = ${F(a * (1 - b) + b * (1 - a), 2)}.` };
+          if (t == 3) { const r = a * a * a + 3 * a * a * (1 - a); return { q: `Vence quem fizer <b>2 de 3</b> provas. A chance em cada uma é <b>${F(a)}</b>. Qual a chance de vencer? (três casas decimais)`, a: +r.toFixed(3), tol: 0.0011, exp: `${F(a)} três vezes: ${F(a ** 3, 3)}. Exatamente duas: 3 × ${F(a)} × ${F(a)} × ${F(1 - a)} = ${F(3 * a * a * (1 - a), 3)}. Soma: ${F(r, 3)}.` }; }
+          const n = R(4, 7), k = R(2, 3), v = k == 2 ? n * (n - 1) / 2 : n * (n - 1) * (n - 2) / 6; return { q: `De quantos jeitos se escolhem as <b>${k}</b> provas vencidas entre <b>${n}</b>?`, a: v, exp: k == 2 ? `${n} × ${n - 1} ÷ 2 = ${v}.` : `${n} × ${n - 1} × ${n - 2} ÷ 6 = ${v}.` };
+        },
+        6: () => {
+          const t = R(0, 3), n = R(2, 190), y = 776 - 4 * (n - 1);
+          if (t == 0) return { q: `A 1ª Olimpíada foi em 776 a.C., e elas vêm de 4 em 4 anos. Em que ano a.C. foi a <b>${n}ª</b>?`, a: y, exp: `776 − 4 × ${n - 1} = ${y} a.C.` };
+          if (t == 1) return { q: `Que número tem a Olimpíada de <b>${y} a.C.</b>? (A 1ª foi em 776 a.C.)`, a: n, exp: `(776 − ${y}) ÷ 4 = ${n - 1} intervalos; mais 1: ${n}ª.` };
+          if (t == 2) { const a = R(10, 700), d = R(2, 1500); return { q: `Quantos anos passam de <b>${a} a.C.</b> até <b>${d} d.C.</b>? (Não existe ano zero.)`, a: a + d - 1, exp: `${a} + ${d} − 1 = ${a + d - 1}.` }; }
+          const N = R(2, 12) * 10, k = R(2, 9) * 10; return { q: `Uma cidade guardou <b>${k}%</b> dos nomes e aparece com <b>${N * k / 100}</b> campeões na lista. Quantos ela teve?`, a: N, exp: `${N * k / 100} ÷ ${F(k / 100)} = ${N}.` };
+        },
+        7: () => {
+          const t = R(0, 4);
+          if (t == 0) { const v = P([6, 7.5, 8]), d = R(1, 5) / 10; return { q: `Um corredor vai a <b>${F(v)} m/s</b> e chega <b>${F(d)} s</b> depois do outro. A quantos metros da linha ele estava?`, a: +(v * d).toFixed(2), exp: `${F(v)} × ${F(d)} = ${F(v * d, 2)} m.` }; }
+          if (t == 1) { const s = P([0.5, 0.75, 0.8, 1.25]), h = R(3, 15); return { q: `Uma estaca de 1 m faz sombra de <b>${F(s, 2)} m</b>. A sombra da estátua mede <b>${F(h * s, 2)} m</b>. Qual a altura dela?`, a: h, exp: `${F(h * s, 2)} ÷ ${F(s, 2)} = ${h} m.` }; }
+          if (t == 2) { const f = R(1, 8) * 100, d = R(2, 9) / 10; return { q: `Uma força de <b>${f} N</b> age a <b>${F(d)} m</b> do apoio. Qual o momento, em N·m?`, a: f * d, exp: `${f} × ${F(d)} = ${F(f * d)}.` }; }
+          if (t == 3) { const n = R(2, 10) * 10, p = R(5, 9) * 10; return { q: `Um grupo fez <b>${n}</b> previsões dando <b>${p}%</b> ao favorito. Quantas vitórias do favorito se espera?`, a: n * p / 100, exp: `${n} × ${F(p / 100)} = ${n * p / 100}.` }; }
+          const x = R(5, 9) * 4 / 10, a = P([0.2, 0.25, 0.5]); return { q: `O salto segue <b>h = ${F(a * x, 3)}x − ${F(a, 2)}x²</b>, em metros. A que distância o atleta toca o chão?`, a: x, tol: 0.011, exp: `${F(a * x, 3)} ÷ ${F(a, 2)} = ${F(x)} m.` };
+        },
+      },
+    },
   };
 })();
