@@ -106,5 +106,56 @@ const GRE_LIV = (() => {
         },
       },
     },
+    gre3: {
+      T: ['Metade da corda: a oitava', 'A quinta e a quarta', 'Multiplicar e dividir razões', 'Frequência e onda', 'Ritmo e frações', 'Por que a afinação nunca fecha'],
+      G: {
+        1: () => {
+          const t = R(0, 4), n = R(1, 4), b = R(3, 12), L = b * 2 ** n, o = n == 1 ? 'uma oitava' : n + ' oitavas';
+          if (t == 0) return { q: `Uma corda de <b>${L} cm</b> sobe <b>${o}</b>. Quantos centímetros vibram?`, a: b, exp: `${L} ÷ ${2 ** n} = ${b} cm.` };
+          if (t == 1) return { q: `A parte que vibra tem <b>${b} cm</b>. Que comprimento soa <b>${o} abaixo</b>?`, a: L, exp: `${b} × ${2 ** n} = ${L} cm.` };
+          if (t == 2) return { q: `Quantas oitavas há entre cordas iguais de <b>${L} cm</b> e <b>${b} cm</b>?`, a: n, exp: `${L} ÷ ${b} = ${2 ** n}, que é 2 multiplicado por si mesmo: ${n} ${n == 1 ? 'oitava' : 'oitavas'}.` };
+          if (t == 3) { const k = R(10, 40); return { q: `Uma corda de <b>${3 * k} cm</b> tem um cavalete, e um lado soa uma oitava acima do outro. Quanto mede o lado <b>menor</b>, em cm?`, a: k, exp: `São 2 + 1 = 3 partes: ${3 * k} ÷ 3 = ${k} cm.` }; }
+          const k = R(4, 20); return { q: `Uma corda de <b>${5 * k} cm</b> tem um cavalete, e um lado soa <b>duas oitavas</b> acima do outro. Quanto mede o lado <b>maior</b>, em cm?`, a: 4 * k, exp: `Um lado é 4 vezes o outro: 5 partes de ${k} cm. Lado maior: 4 × ${k} = ${4 * k} cm.` };
+        },
+        2: () => {
+          const t = R(0, 3), [nm, a, b] = P([['quinta', 3, 2], ['quarta', 4, 3]]), k = R(5, 25);
+          if (t == 0) return { q: `Uma corda tem <b>${a * k} cm</b>. Que comprimento soa uma <b>${nm}</b> acima, em cm?`, a: b * k, exp: `${a * k} × ${b}/${a} = ${b * k} cm.` };
+          if (t == 1) return { q: `Uma corda de <b>${b * k} cm</b> soa uma <b>${nm}</b> acima de outra. Quanto mede a outra, em cm?`, a: a * k, exp: `${b * k} × ${a}/${b} = ${a * k} cm.` };
+          if (t == 2) { const p = R(2, 7), q = R(1, p - 1), n = p + q; return { q: `Divida <b>${n * k} cm</b> na razão <b>${p} : ${q}</b>. Quanto mede a parte <b>maior</b>, em cm?`, a: p * k, exp: `${n * k} ÷ ${n} = ${k}; ${p} × ${k} = ${p * k} cm.` }; }
+          return { q: `Os dois lados do cavalete formam uma <b>${nm}</b>. O lado maior mede <b>${a * k} cm</b>. Quanto mede a corda <b>inteira</b>, em cm?`, a: (a + b) * k, exp: `Cada parte: ${a * k} ÷ ${a} = ${k}. São ${a + b} partes: ${(a + b) * k} cm.` };
+        },
+        3: () => {
+          const I = [['uma quinta', 3, 2], ['uma quarta', 4, 3], ['um tom', 9, 8], ['uma oitava', 2, 1]], t = R(0, 2), f = ([, a, b]) => b == 1 ? '' + a : a + '/' + b;
+          if (t == 0) { const x = P(I), y = P(I), r = x[1] * y[1] / (x[2] * y[2]); return { q: `Suba <b>${x[0]}</b> e depois <b>${y[0]}</b>. Qual a razão total? (número decimal, duas casas)`, a: +r.toFixed(2), tol: 0.011, exp: `${f(x)} × ${f(y)} = ${x[1] * y[1]}/${x[2] * y[2]} ≈ ${F(r, 4)}.` }; }
+          if (t == 1) { const [x, y] = P([[I[3], I[0]], [I[3], I[1]], [I[3], I[2]], [I[0], I[1]], [I[0], I[2]], [I[1], I[2]]]), r = x[1] * y[2] / (x[2] * y[1]); return { q: `Quanto falta para ir de <b>${y[0]}</b> até <b>${x[0]}</b>? Dê a razão em número decimal, com duas casas.`, a: +r.toFixed(2), tol: 0.011, exp: `${f(x)} ÷ ${f(y)} = ${x[1] * y[2]}/${x[2] * y[1]} ≈ ${F(r, 4)}.` }; }
+          const k = 9 * R(4, 12); return { q: `Uma corda soa com <b>${k} cm</b>. Que comprimento soa <b>um tom</b> acima, em cm?`, a: k * 8 / 9, exp: `${k} × 8/9 = ${k * 8 / 9} cm.` };
+        },
+        4: () => {
+          const t = R(0, 4);
+          if (t == 0) { const s = R(2, 9), f = 10 * R(8, 60); return { q: `Uma corda vibra <b>${F(f * s)} vezes</b> em <b>${s} segundos</b>. Qual a frequência, em Hz?`, a: f, exp: `${F(f * s)} ÷ ${s} = ${f} Hz.` }; }
+          if (t == 1) { const [L, M] = P([[60, 40], [60, 45], [60, 30], [50, 40], [80, 60], [90, 60], [72, 48]]), f = 60 * R(2, 6); return { q: `Uma corda de <b>${L} cm</b> soa a <b>${f} Hz</b>. A quantos Hz soa com <b>${M} cm</b>, no mesmo aperto?`, a: f * L / M, tol: 0.06, exp: `${L} × ${f} ÷ ${M} = ${F(f * L / M)} Hz.` }; }
+          if (t == 2) { const r = R(2, 8) / 2, k = 10 * R(6, 15); return { q: `Numa corda vale <b>f = ${k} × √P</b>. Qual a frequência, em Hz, com <b>P = ${F(r * r)} kg</b>?`, a: k * r, exp: `√${F(r * r)} = ${F(r)}; ${k} × ${F(r)} = ${F(k * r)} Hz.` }; }
+          if (t == 3) { const v = P([2, 3, 1.5, 4]), m = R(1, 5); return { q: `Uma corda está esticada por <b>${m} kg</b>. Que peso, em kg, multiplica a frequência por <b>${F(v)}</b>?`, a: m * v * v, tol: 0.011, exp: `${F(v)} × ${F(v)} = ${F(v * v)}; ${m} × ${F(v * v)} = ${F(m * v * v)} kg.` }; }
+          const f = P([50, 80, 100, 125, 200, 250, 400, 500]); return { q: `Um som tem <b>${f} Hz</b>. Qual o período, em <b>milésimos de segundo</b>?`, a: 1000 / f, tol: 0.011, exp: `1 ÷ ${f} = ${F(1 / f, 4)} s = ${F(1000 / f)} milésimos de segundo.` };
+        },
+        5: () => {
+          const t = R(0, 4), a = R(3, 10), g = (x, y) => y ? g(y, x % y) : x; let b = R(3, 10); if (a == b) b++;
+          const m = a * b / g(a, b);
+          if (t == 0) return { q: `Uma pessoa bate de <b>${a} em ${a}</b> tempos, e outra, de <b>${b} em ${b}</b>. Começam juntas. Depois de quantos tempos batem juntas de novo?`, a: m, exp: `MMC(${a}, ${b}) = ${m}.` };
+          if (t == 1) { const s = P([0.1, 0.2, 0.25, 0.5]); return { q: `Batidas de <b>${a} em ${a}</b> e de <b>${b} em ${b}</b> tempos começam juntas. Cada tempo dura <b>${F(s)} s</b>. Em quantos segundos se encontram de novo?`, a: +(m * s).toFixed(2), tol: 0.011, exp: `MMC = ${m}; ${m} × ${F(s)} = ${F(m * s)} s.` }; }
+          if (t == 2) { const q = Array.from({ length: R(4, 8) }, () => P(['L', 'B'])), n = q.reduce((x, y) => x + (y == 'L' ? 2 : 1), 0); return { q: `A longa (L) vale 2 tempos, e a breve (B), 1. Quantos tempos tem <b>${q.join(' ')}</b>?`, a: n, exp: `${q.map(y => y == 'L' ? 2 : 1).join(' + ')} = ${n}.` }; }
+          if (t == 3) { const n = R(4, 10), f = [1, 1]; for (let i = 2; i <= n; i++) f.push(f[i - 1] + f[i - 2]); return { q: `De quantos jeitos se enchem <b>${n} tempos</b> com longas (2) e breves (1)?`, a: f[n], exp: `Cada total é a soma dos dois anteriores: ${f.slice(1).join(', ')}.` }; }
+          const [nm, k] = P([['iambos (B L)', 3], ['dátilos (L B B)', 4], ['peônios (L B L)', 5]]), n = R(5, 40); return { q: `Quantos <b>${nm}</b> cabem em <b>${k * n} tempos</b>?`, a: n, exp: `Cada um tem ${k} tempos: ${k * n} ÷ ${k} = ${n}.` };
+        },
+        6: () => {
+          const t = R(0, 4);
+          if (t == 0) { const f = R(100, 500), d = R(1, 9); return { q: `Dois sons, de <b>${f} Hz</b> e <b>${f + d} Hz</b>, tocam juntos. Quantos batimentos por segundo?`, a: d, exp: `${f + d} − ${f} = ${d}.` }; }
+          if (t == 1) { const n = R(2, 5); return { q: `Suba <b>${n} quintas</b>. Qual a razão total, (3/2)<sup>${n}</sup>, com duas casas decimais?`, a: +(1.5 ** n).toFixed(2), tol: 0.011, exp: `${3 ** n} ÷ ${2 ** n} ≈ ${F(1.5 ** n, 4)}.` }; }
+          if (t == 2) { const n = R(1, 11); return { q: `Num teclado moderno, a oitava tem 12 semitons iguais. Qual a razão de <b>${n} ${n == 1 ? 'semitom' : 'semitons'}</b>? (duas casas decimais; use calculadora)`, a: +(2 ** (n / 12)).toFixed(2), tol: 0.011, exp: `2 elevado a ${n}/12 ≈ ${F(2 ** (n / 12), 4)}.` }; }
+          if (t == 3) { const f = 16 * R(8, 30); return { q: `A 1ª corda soa a <b>${f} Hz</b>. A quantos Hz soa a 3ª corda, afinada em <b>5/4</b>?`, a: f * 5 / 4, exp: `${f} × 5 ÷ 4 = ${f * 5 / 4} Hz.` }; }
+          const n = R(1, 5); return { q: `Um instrumento divide <b>${n} ${n == 1 ? 'oitava' : 'oitavas'}</b> em semitons iguais, 12 por oitava. Quantas <b>quintas</b> de 7 semitons cabem inteiras?`, a: Math.floor(12 * n / 7), exp: `${12 * n} ÷ 7 ≈ ${F(12 * n / 7)}: cabem ${Math.floor(12 * n / 7)} inteiras.` };
+        },
+      },
+    },
   };
 })();
