@@ -65,11 +65,25 @@ function cena(el, o) {
 }
 const ZERA = ['zera', '↺ Recomeçar', 'alt'];
 // pergunta com caixa e OK dentro de uma simulação
-function perg(el, me, rot, un, certo, expl) {
+function perg(el, me, rot, un, certo, expl, tol) { // tol: margem absoluta (padrão: 6%)
   const d = document.createElement('div'); d.className = 'ask'; d.innerHTML = `${rot} <input class="n" inputmode="decimal" autocomplete="off" style="width:100px"> ${un} <button class="or">OK</button><div style="flex-basis:100%" id="${me.k}_r"></div>`; el.appendChild(d);
-  const i = d.querySelector('input'), f = () => { const v = num(i.value); if (isNaN(v)) return msg(me.k + '_r', 'Digite um número e toque em OK.', 'info'); const q = certo(); msg(me.k + '_r', Math.abs(v - q) <= .06 * q ? 'Certo! ' + expl(q) : 'Ainda não. Confira as medidas e tente de novo.', Math.abs(v - q) <= .06 * q ? 'ok' : 'bad'); };
+  const i = d.querySelector('input'), f = () => { const v = num(i.value); if (isNaN(v)) return msg(me.k + '_r', 'Digite um número e toque em OK.', 'info'); const q = certo(), ok = Math.abs(v - q) <= (typeof tol === 'function' ? tol(me.s) : tol || .06 * q); if (me.o.resp) me.o.resp(ok); msg(me.k + '_r', ok ? 'Certo! ' + expl(q) : 'Ainda não. Confira as medidas e tente de novo.', ok ? 'ok' : 'bad'); };
   d.querySelector('button').onclick = f; i.onkeydown = e => { if (e.key === 'Enter') f(); }; return () => { i.value = ''; msg(me.k + '_r', ''); };
 }
+
+const EXP = n => String(n).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+// jogo de escolha com OK: itens [[pergunta, certa, explicação]], ops
+function escolha(el, itens, ops) {
+  let ord = [], i = 0, ac = 0, tt = 0, sel, feito, q;
+  el.innerHTML = `<div class="placar" id="ep"></div><div class="dq" id="eq"></div><div id="eo"></div><div class="row" style="margin-top:8px"><button class="or" id="ek">OK</button><button class="alt" id="en">Próxima</button></div><div id="em"></div>`;
+  const novo = () => { if (i >= ord.length) { ord = shuffle(itens); i = 0; } q = ord[i++]; feito = false; sel = -1; $('ep').textContent = `Acertos: ${ac} de ${tt}`; $('eq').innerHTML = q[0]; msg('em', ''); $('eo').innerHTML = ops.map(t => `<button class="opt">${t}</button>`).join(''); [...$('eo').children].forEach((b, k) => b.onclick = () => { if (feito) return; sel = k; [...$('eo').children].forEach((x, j) => x.classList.toggle('sel', j === k)); }); };
+  $('ek').onclick = () => { if (feito) return; if (sel < 0) return msg('em', 'Escolha uma opção e toque em OK.', 'info'); feito = true; tt++; const ok = sel === q[1]; if (ok) ac++; $('eo').children[q[1]].classList.add('right'); if (!ok) $('eo').children[sel].classList.add('wrong'); $('ep').textContent = `Acertos: ${ac} de ${tt}`; msg('em', (ok ? 'Certo! ' : 'Ainda não. ') + q[2], ok ? 'ok' : 'bad'); };
+  $('en').onclick = novo; novo();
+}
+G.carro = (c, x, y, cor = CP, k = 1, inv) => { const m = inv ? -1 : 1, r = (a, b, w, h, q) => { c.beginPath(); c.roundRect(m > 0 ? x + a * k : x - (a + w) * k, y - b * k, w * k, h * k, q * k); c.fill(); c.stroke(); }; c.fillStyle = cor; c.strokeStyle = NV; c.lineWidth = 3; r(18, 58, 50, 26, 8); r(0, 38, 96, 26, 8); c.fillStyle = NV;[22, 74].forEach(d => { c.beginPath(); c.arc(x + m * d * k, y - 11 * k, 11 * k, 0, 7); c.fill(); }); };
+// pista reta numerada: X(v) → px
+function pista(c, y, a, b, p, X, un = 'm') { G.ln(c, X(a), y, X(b), y, NV, 3); for (let v = a; v <= b + 1e-9; v += p) { G.ln(c, X(v), y - 8, X(v), y + 8, NV, 2); G.tx(c, X(v), y + 34, nf(v), { fs: 14, c: CZ, w: 500 }); } G.tx(c, 790, y - 16, un, { fs: 14, a: 'right', c: CZ }); }
+const bandeira = (c, x, y, cor, t) => { G.ln(c, x, y, x, y - 62, cor, 4); c.fillStyle = cor; c.beginPath(); c.moveTo(x, y - 62); c.lineTo(x + 28, y - 51); c.lineTo(x, y - 40); c.fill(); if (t) G.tx(c, clamp(x, 70, 730), y - 72, t, { fs: 14, c: cor }); };
 
 // ================================================================ Módulo 1
 F.cabo = el => {
