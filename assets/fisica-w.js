@@ -71,6 +71,8 @@ function perg(el, me, rot, un, certo, expl, tol) { // tol: margem absoluta (padr
   d.querySelector('button').onclick = f; i.onkeydown = e => { if (e.key === 'Enter') f(); }; return () => { i.value = ''; msg(me.k + '_r', ''); };
 }
 
+// compara a resposta do aluno com a certa (mesma folga do conferir)
+const certo = (v, q) => Math.abs(v - q) <= .0105 * Math.max(Math.abs(q), 1e-6);
 const EXP = n => String(n).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 // jogo de escolha com OK: itens [[pergunta, certa, explicação]], ops
 function escolha(el, itens, ops) {
@@ -390,7 +392,7 @@ F.des.pouso = {
 F.desafio = (sim, d) => {
   const M = F.des[sim]; let me; me = cena($('fg'), { h: M.h, init(s) { if (s.o) M.init(s); }, step: (s, dt) => M.step(s, dt), draw(c, s) { if (s.o) M.draw(c, s); } });
   D.ciclo({
-    livros: [d.livro], sortear: d.sort, res: d.res, montar(o) { window._cur = o; window._resp = d.resp; $('dq').innerHTML = d.enun(o); me.s.o = o; me.s.v = null; me.zera(); d.ids.forEach(i => { $(i).value = ''; $(i).style.borderColor = ''; }); },
+    livros: [d.livro], sortear: d.sort, res: d.res, montar(o) { window._cur = o; window._resp = d.resp; $('dq').innerHTML = d.enun(o).replace(/(\d) (?=\d{3}(?!\d)|[A-Za-zΩ°µ²³\/·]{1,5}<\/b>)/g, '$1\u00a0').replace(/R\$ /g, 'R$\u00a0'); me.s.o = o; me.s.v = null; me.zera(); d.ids.forEach(i => { $(i).value = ''; $(i).style.borderColor = ''; }); },
     conferir(o) { const v = D.ler(d.ids); if (!v) return null; const ok = d.resp(o).map((x, k) => Math.abs(v[k] - x) <= Math.max(1e-9, (d.tol || .01) * Math.abs(x))); D.marcar(d.ids, ok); me.s.v = v; me.go(); return { ok: ok.every(Boolean), exp: d.exp(o) }; }
   }); return me;
 };
