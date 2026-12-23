@@ -306,3 +306,16 @@ QW.classifica = function (el, p) {
   chipsOn('op', k => { if (!fim) s = k; }); $('nv').onclick = () => { i++; nova(); };
   $('ok').onclick = () => { if (fim) return; if (s < 0) return msg('dm', 'Escolha uma opção e toque em OK.', 'info'); const a = L[i % L.length]; fim = true; tt++; if (s == a[1]) ac++; $('pl').textContent = `Acertos: ${ac} de ${tt}`; msg('dm', `${s == a[1] ? 'Certo!' : 'Ainda não.'} <b>${p.cats[a[1]]}</b>: ${a[2]}`, s == a[1] ? 'ok' : 'bad'); }; nova();
 };
+
+// ---------- fórmulas: contagem de átomos, massas e bolinhas (Q09 em diante)
+function cont(f) { // conta os átomos de uma fórmula, com um nível de parênteses
+  const r = {}, soma = (s, k) => { for (const m of s.matchAll(/([A-Z][a-z]?)(\d*)/g)) r[m[1]] = (r[m[1]] || 0) + (+m[2] || 1) * k; };
+  soma(f.replace(/\(([^)]+)\)(\d*)/g, (_, g, n) => { soma(g, +n || 1); return ' '; }), 1);
+  return Object.fromEntries([...new Set(f.match(/[A-Z][a-z]?/g))].map(e => [e, r[e]]));
+}
+const CORE = { Si: '#64748B', Pb: '#4B5563', Au: '#E0A800', H: '#F4F6FB', O: '#E0483E', C: '#3B3F46', N: '#2457D6', S: '#F2D230', P: '#D97706', Ca: '#7BAF7B', Al: '#9AA8C7', Fe: '#B45309', Na: '#7A4BB5', K: '#7A4BB5', Mg: '#15803D', Cr: '#0E9488', Cl: '#22A35A', Cu: '#C2703D', Zn: '#6B7280', Ag: '#C3CAD6', Mn: '#A21CAF', Br: '#8A3B2E', I: '#5B21B6' };
+const uni = s => String(s).replace(/([A-Za-z)])(\d+)/g, (_, a, d) => a + d.replace(/\d/g, x => '₀₁₂₃₄₅₆₇₈₉'[x]));
+const bola = (x, y, e, r = 10) => C(x, y, r, CORE[e], '#0E2354') + T(x, y + r * .36, e, { fs: r * .95, c: 'H S Al Ag'.split(' ').includes(e) ? '#0E2354' : '#fff' });
+const seta = (a, b, c, d) => Ln(a, b, c, d, '#F7821F', 4) + `<polygon points="${c + 8},${d} ${c - 4},${d - 7} ${c - 4},${d + 7}" fill="#F7821F"/>`;
+const MAT = { H: 1, C: 12, N: 14, O: 16, F: 19, Na: 23, Mg: 24, Al: 27, Si: 28, P: 31, S: 32, Cl: 35.5, K: 39, Ca: 40, Mn: 55, Fe: 56, Cu: 63.5, Zn: 65, Br: 80, Ag: 108, I: 127, Ba: 137, Au: 197, Pb: 207 };
+const mform = f => { const c = cont(f); return Object.keys(c).reduce((a, e) => a + c[e] * MAT[e], 0); };
