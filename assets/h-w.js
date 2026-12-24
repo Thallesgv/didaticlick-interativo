@@ -30,7 +30,7 @@ HW.pontos = function (el, p) {
     $('fg').innerHTML = SVG(p.svg[0], p.svg[1], p.svg[2] + p.pts.map((q, i) => `<g data-i="${i}" style="cursor:pointer">${C(q[0], q[1], 17, 'transparent')}${C(q[0], q[1], 11, i == at ? LR : vis.has(i) ? VD : NV, '#fff', 2)}${T(q[0], q[1] + 4.4, i + 1, { fs: 12, c: '#fff', w: 700 })}</g>`).join(''));
     $('pt').innerHTML = p.pts.map((q, i) => `<button type="button" data-i="${i}" class="${i == at ? 'on' : ''}">${i + 1}</button>`).join('');
     document.querySelectorAll('#fg [data-i],#pt [data-i]').forEach(b => b.onclick = () => { at = +b.dataset.i; vis.add(at); go(); });
-    if (at >= 0) $('nt').innerHTML = `<b>${p.pts[at][2]}.</b> ${p.pts[at][3]}`;
+    if (at >= 0) $('nt').innerHTML = `<b>${p.pts[at][2]}${/[?!]$/.test(p.pts[at][2])?'':'.'}</b> ${p.pts[at][3]}`;
     $('ct').textContent = vis.size == p.pts.length ? (p.fim || 'Você viu todas as pistas.') : `${vis.size} de ${p.pts.length} pistas vistas.`;
   }; go();
 };
