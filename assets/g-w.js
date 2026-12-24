@@ -58,7 +58,7 @@ function cena(el, o) {
     zera() { s.run = false; s.t = 0; me.msg(''); o.init && o.init(s, me); me.draw(); }
   };
   function loop(t) { if (!s.run) return; const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; me.tick(dt); if (s.run) requestAnimationFrame(loop); }
-  (o.ctl || []).forEach(x => { const i = $(k + x[0]), m = () => { s[x[0]] = +i.value; $(k + x[0] + '_v').textContent = nf(+i.value, x[7] === undefined ? 1 : x[7]) + (x[6] ? ' ' + x[6] : ''); }; m(); i.oninput = () => { m(); if (o.muda) o.muda(s, x[0], me); else me.zera(); me.draw(); }; me['set_' + x[0]] = v => { i.value = v; m(); }; });
+  (o.ctl || []).forEach(x => { const i = $(k + x[0]), m = () => { s[x[0]] = +i.value; $(k + x[0] + '_v').textContent = (x[7] < 0 ? String(Math.round(+i.value)) : nf(+i.value, x[7] === undefined ? 1 : x[7])) + (x[6] ? ' ' + x[6] : ''); }; m(); i.oninput = () => { m(); if (o.muda) o.muda(s, x[0], me); else me.zera(); me.draw(); }; me['set_' + x[0]] = v => { i.value = v; m(); }; });
   (o.sel || []).forEach(x => { const bs = [...$(k + x[0]).children], m = i => { s[x[0]] = x[2][i][0]; bs.forEach((b, j) => b.classList.toggle('on', i === j)); }; m(0); bs.forEach((b, i) => b.onclick = () => { m(i); if (o.muda) o.muda(s, x[0], me); else me.zera(); me.draw(); }); });
   (o.bt || []).forEach(b => $(k + b[0]).onclick = () => { (o.on && o.on[b[0]] || (b[0] === 'zera' ? me.zera : me.go))(s, me); me.draw(); });
   F.cenas.push(me); me.zera(); if (document.fonts) document.fonts.ready.then(() => me.draw()); return me;
