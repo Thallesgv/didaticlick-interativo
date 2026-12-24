@@ -499,3 +499,98 @@ W.mapa = function (el) {
   [['mN', 0, -1], ['mS', 0, 1], ['mL', 1, 0], ['mO', -1, 0]].forEach(([b, a, c]) => $(b).onclick = () => { const X = x + a, Y = y + c; if (X < 0 || Y < 0 || X >= N || Y >= N) return; x = X; y = Y; ps.push([x, y]); msg('mm', ''); go(0); });
   $('mk').onclick = () => { const ok = x == tx && y == ty; go(ok); msg('mm', ok ? 'Achou o tesouro! Você sabe usar os pontos cardeais.' : 'Nada aqui. Leia a pista de novo, contando do começo da linha azul.', ok ? 'ok' : 'bad'); }; $('mz').onclick = novo; novo();
 };
+// ---------------------------------------------------------------- som e audição (CI09)
+// Toca um tom de f vibrações por segundo por d segundos, com volume v (0 a 1). Só roda depois de um toque na tela; sem áudio, o desenho continua valendo.
+let _ac = null;
+function SOM(f, d, v, tipo) {
+  try {
+    _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); _ac.resume && _ac.resume();
+    const o = _ac.createOscillator(), g = _ac.createGain(), t = _ac.currentTime; o.type = tipo || 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, .22 * v), t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(_ac.destination); o.start(t); o.stop(t + d + .05);
+  } catch (e) { }
+}
+// Roda f(k), com k de 0 a 1, durante ms milissegundos; um novo ANDA cancela o anterior
+let _anda = 0;
+function ANDA(ms, f, fim) { const id = ++_anda, t0 = performance.now(); (function q(t) { if (id != _anda) return; const k = Math.max(0, Math.min(1, (t - t0) / ms)); f(k); if (k < 1) requestAnimationFrame(q); else fim && fim(); })(t0); }
+// Tambor com arroz: a força da batida muda o tamanho da vibração
+W.tambor = function (el) {
+  let fo = 2; H(el, '<div class="w-row" id="ab"></div><div class="fig" id="af" style="display:block"></div><div class="row" style="justify-content:center"><button class="or" id="at">Bater no tambor</button></div><div id="am"></div>');
+  const N = ['bem fraco', 'médio', 'bem forte'];
+  function des(k) { const A = [0, 7, 16, 30][fo] * (k ? (1 - k) : 0), y = A * Math.sin(k * 60); let g = `<rect width="480" height="300" rx="12" fill="#FEF3D6"/><path d="M110 170 V262 Q240 296 370 262 V170" fill="${RD}" stroke="${NV}" stroke-width="4"/><path d="M110 170 Q240 ${190 + 2 * y} 370 170 Q240 ${150 + 2 * y} 110 170Z" fill="#fff" stroke="${NV}" stroke-width="4"/>`;
+    for (let i = 0; i < 26; i++) { const x = 140 + (i * 53 % 200), h = Math.abs(Math.sin(k * 22 + i)) * A * 3.2 * (.5 + (i * 7 % 10) / 14); g += `<ellipse cx="${x}" cy="${168 - h}" rx="6" ry="3" fill="#F8F4E3" stroke="#8B7A4B" stroke-width="1.5" transform="rotate(${i * 40} ${x} ${168 - h})"/>`; }
+    if (k && k < .8) for (let r = 0; r < fo; r++) g += `<path d="M${392 + r * 22} ${130 - r * 12} q${14 + r * 5} ${36 + r * 12} 0 ${72 + r * 24}" fill="none" stroke="${BL}" stroke-width="5" stroke-linecap="round"/>`;
+    $('af').innerHTML = PSVG(g); }
+  function go() { $('ab').innerHTML = N.map((n, i) => `<button class="${i + 1 == fo ? 'or' : 'alt'}" data-k="${i + 1}" style="font-size:16px">${n}</button>`).join(''); $('ab').querySelectorAll('button').forEach(b => b.onclick = () => { fo = +b.dataset.k; _anda++; msg('am', ''); go(); }); des(0); }
+  $('at').onclick = () => { SOM(95, .9, [0, .25, .6, 1][fo], 'sine'); ANDA(1500, des, () => msg('am', ['', 'Vibração pequena, som <b>fraco</b>. O arroz quase não pula.', 'O couro vibra e o arroz pula.', 'Vibração grande, som <b>forte</b>. Olhe a altura do arroz!'][fo], 'info')); }; go();
+};
+// Corda: comprimento, aperto e grossura mudam o tom (f proporcional a 1/comprimento; valores ilustrativos)
+W.corda = function (el) {
+  let L = 80, ap = 1, gr = 0, ult = 0; H(el, '<div class="fig" id="cf" style="display:block"></div><div class="nota">Tamanho da corda</div><input type="range" id="cr" min="30" max="100" step="5" value="80" style="width:100%" aria-label="tamanho da corda"><div class="row" style="justify-content:center"><button class="alt" id="ca"></button><button class="alt" id="cg"></button></div><div class="row" style="justify-content:center"><button class="or" id="ct">Tocar a corda</button></div><div id="cm"></div>');
+  const fr = () => 165 * 100 / L * [.8, 1, 1.3][ap] * (gr ? .6 : 1);
+  function des(k) { const x0 = 40, x1 = 40 + 4 * L, A = k ? 34 * (1 - k) : 0, e = gr ? 11 : 4, y = 130 + A * Math.sin(k * fr() / 3.2), c = (x0 + x1) / 2; let g = `<rect width="480" height="300" rx="12" fill="#EEF3FF"/><rect x="20" y="180" width="440" height="60" rx="10" fill="#D8A062" stroke="${NV}" stroke-width="3"/><circle cx="240" cy="210" r="22" fill="#5B3A1E"/>`;
+    if (A > 2) g += `<path d="M${x0} 130 Q${c} ${130 + 2 * A} ${x1} 130 Q${c} ${130 - 2 * A} ${x0} 130Z" fill="${BL}" opacity=".18"/>`;
+    g += `<path d="M${x0} 130 Q${c} ${130 + 2 * (y - 130)} ${x1} 130" fill="none" stroke="${NV}" stroke-width="${e}"/>` + [x0, x1].map(x => `<path d="M${x} 118 V182" stroke="${OR}" stroke-width="10" stroke-linecap="round"/>`).join('') + T(240, 276, `${Math.round(fr())} vibrações por segundo`, { fs: 20, w: 700 }); $('cf').innerHTML = PSVG(g); }
+  function go() { $('ca').textContent = ['Corda frouxa', 'Corda normal', 'Corda esticada'][ap]; $('cg').textContent = gr ? 'Corda grossa' : 'Corda fina'; des(0); }
+  $('cr').oninput = e => { L = +e.target.value; _anda++; go(); }; $('ca').onclick = () => { ap = (ap + 1) % 3; _anda++; go(); }; $('cg').onclick = () => { gr = 1 - gr; _anda++; go(); };
+  $('ct').onclick = () => { const f = fr(); SOM(f, 1.4, .8); msg('cm', !ult ? 'Agora mude só <b>uma</b> coisa e toque de novo.' : Math.abs(f - ult) < 1 ? 'O mesmo tom de antes.' : f > ult ? 'Ficou mais <b>agudo</b> (fino): a corda vibra mais depressa.' : 'Ficou mais <b>grave</b> (grosso): a corda vibra mais devagar.', 'info'); ult = f; ANDA(1600, des); }; go();
+};
+// Garrafas com água: soprar (vibra o ar: mais água, mais agudo) ou bater com a colher (vibra a garrafa: mais água, mais grave)
+W.garrafas = function (el) {
+  let so = 1; const N = [10, 25, 40, 55, 70, 85], F = { 1: [220, 247, 277, 311, 370, 466], 0: [1047, 988, 932, 880, 784, 698] };
+  H(el, '<div class="w-row" id="ub"></div><div class="fig" id="uf" style="display:block"></div><div id="um"></div>');
+  function des(q, k) { let g = `<rect width="480" height="300" rx="12" fill="#EEF3FF"/><path d="M10 262 H470" stroke="#8B5A2B" stroke-width="8"/>`; N.forEach((n, i) => { const x = 44 + i * 78, tr = q == i ? 3 * Math.sin(k * 90) * (1 - k) : 0, h = n * 1.4;
+      g += `<g data-i="${i}" style="cursor:pointer" transform="translate(${so ? 0 : tr} 0)"><rect x="${x - 34}" y="40" width="68" height="222" fill="transparent"/><path d="M${x - 25} ${256 - h} V250 Q${x - 25} 256 ${x - 19} 256 H${x + 19} Q${x + 25} 256 ${x + 25} 250 V${256 - h}Z" fill="${BL}" opacity=".5"/><path d="M${x - 9} 62 V92 Q${x - 27} 102 ${x - 27} 122 V250 Q${x - 27} 258 ${x - 19} 258 H${x + 19} Q${x + 27} 258 ${x + 27} 250 V122 Q${x + 27} 102 ${x + 9} 92 V62Z" fill="none" stroke="${NV}" stroke-width="4"/>` + (q == i && k < 1 ? EMJ(x + (so ? 0 : 22), so ? 36 : 104, so ? '💨' : '🥄', 34) : '') + `</g>`; });
+    $('uf').innerHTML = PSVG(g); $('uf').querySelectorAll('g[data-i]').forEach(e => e.onclick = () => toca(+e.dataset.i)); }
+  function toca(i) { SOM(F[so][i], so ? .9 : .7, .8, so ? 'sine' : 'triangle'); msg('um', so ? 'Soprando, quem vibra é o <b>ar</b>. Mais água deixa menos ar: som mais <b>agudo</b>.' : 'Batendo, quem vibra é a <b>garrafa com a água</b>. Mais água: som mais <b>grave</b>.', 'info'); ANDA(800, k => des(i, k)); }
+  function go() { $('ub').innerHTML = ['🥄 Bater', '💨 Soprar'].map((n, i) => `<button class="${i == so ? 'or' : 'alt'}" data-k="${i}">${n}</button>`).join(''); $('ub').querySelectorAll('button').forEach(b => b.onclick = () => { so = +b.dataset.k; _anda++; msg('um', 'Toque em cada garrafa e compare.', 'info'); go(); }); des(-1, 1); }
+  msg('um', 'Toque em cada garrafa e compare.', 'info'); go();
+};
+// Desenho do som: N ondas (tom) e altura (volume)
+const ONDA = (f, v, cy, cor, x0 = 20, x1 = 460) => { let d = ''; for (let x = x0; x <= x1; x += 3) d += (d ? 'L' : 'M') + x + ' ' + (cy - v * Math.sin((x - x0) / (x1 - x0) * 2 * Math.PI * f)).toFixed(1); return `<path d="${d}" fill="none" stroke="${cor}" stroke-width="4" stroke-linejoin="round"/>`; };
+W.onda = function (el) {
+  let f = 5, v = 40; H(el, '<div class="fig" id="of" style="display:block"></div><div class="nota">Força</div><input type="range" id="ov" min="8" max="90" value="40" style="width:100%" aria-label="força"><div class="nota">Tom: do grave ao agudo</div><input type="range" id="ot" min="2" max="14" value="5" style="width:100%" aria-label="tom"><div class="row" style="justify-content:center"><button class="or" id="ok2">Ouvir este som</button></div><div id="om"></div>');
+  function go() { $('of').innerHTML = PSVG(`<rect width="480" height="300" rx="12" fill="#EEF3FF"/><path d="M20 150 H460" stroke="#9AA8C7" stroke-width="2" stroke-dasharray="6 6"/>` + ONDA(f, v * 1.4, 150, BL)); msg('om', `Som <b>${v < 30 ? 'fraco' : v > 60 ? 'forte' : 'médio'}</b> e <b>${f < 5 ? 'grave' : f > 9 ? 'agudo' : 'nem grave nem agudo'}</b>. A altura da onda mostra a força; a quantidade de ondas mostra o tom.`, 'info'); }
+  $('ov').oninput = e => { v = +e.target.value; go(); }; $('ot').oninput = e => { f = +e.target.value; go(); }; $('ok2').onclick = () => SOM(90 * f, .9, v / 90); go();
+};
+// Qual é o mais agudo? Dois sons; depois do OK aparecem as ondas (também dá para jogar sem áudio, olhando as ondas)
+W.agudo = function (el) {
+  let F, es = -1, ve = 0, ac = 0, n = 0; H(el, '<div class="row" style="justify-content:center"><button class="alt" id="g0">▶ Som 1</button><button class="alt" id="g1">▶ Som 2</button></div><div class="nota" style="text-align:center">Qual é o mais <b>agudo</b>?</div><div id="gc" style="text-align:center"></div><div class="fig" id="gf" style="display:block"></div><div class="row" style="justify-content:center"><button class="or" id="gk">OK</button><button class="alt" id="gv">Ver as ondas</button><button class="alt" id="gn">Outro</button></div><div id="gm"></div>');
+  function go() { $('gc').innerHTML = [0, 1].map(k => `<span class="w-item${k == es ? ' on' : ''}" data-k="${k}">Som ${k + 1}</span>`).join(''); $('gc').querySelectorAll('span').forEach(b => b.onclick = () => { es = +b.dataset.k; go(); }); $('gf').innerHTML = PSVG(`<rect width="480" height="300" rx="12" fill="#EEF3FF"/>` + (ve ? T(60, 30, 'Som 1', { fs: 18 }) + ONDA(F[0], 40, 88, BL) + T(60, 170, 'Som 2', { fs: 18 }) + ONDA(F[1], 40, 228, OR) : EMJ(240, 150, '👂', 110))); }
+  function novo() { const a = rnd(3, 9), b = a + rnd(2, 5); F = shuffle([a, b]); es = -1; ve = 0; msg('gm', ''); go(); }
+  [0, 1].forEach(k => $('g' + k).onclick = () => SOM(F[k] * 85, .8, .7)); $('gv').onclick = () => { ve = 1; go(); }; $('gn').onclick = novo;
+  $('gk').onclick = () => { if (es < 0) return msg('gm', 'Escolha um dos sons.', 'bad'); const ok = F[es] == Math.max(...F); ve = 1; n++; if (ok) ac++; go(); msg('gm', (ok ? 'Isso! ' : 'Ainda não. ') + `O mais agudo tem <b>mais ondas</b> no mesmo espaço. Acertos: ${ac} de ${n}.`, ok ? 'ok' : 'bad'); }; novo();
+};
+// Sino na redoma: sem ar, o som some (a luz continua passando)
+W.vacuo = function (el) {
+  let ar = 100; H(el, '<div class="fig" id="vf" style="display:block"></div><div class="nota">Quanto ar há na redoma</div><input type="range" id="vr" min="0" max="100" step="10" value="100" style="width:100%" aria-label="quantidade de ar"><div class="row" style="justify-content:center"><button class="or" id="vt">Tocar o sino</button></div><div id="vm"></div>');
+  function des(k) { const s = k && k < 1 ? 9 * Math.sin(k * 40) * (1 - k) : 0; let g = `<rect width="480" height="300" rx="12" fill="#EEF3FF"/><rect x="110" y="254" width="260" height="22" rx="6" fill="#8B5A2B"/>`; for (let i = 0; i < ar * .6; i++) g += `<circle cx="${148 + (i * 67 % 184)}" cy="${70 + (i * 43 % 176)}" r="4" fill="${BL}" opacity=".45"/>`;
+    g += `<path d="M130 254 V130 Q130 30 240 30 Q350 30 350 130 V254Z" fill="none" stroke="${NV}" stroke-width="5"/><path d="M240 34 V84" stroke="${NV}" stroke-width="3"/><g transform="rotate(${s} 240 84)">` + EMJ(240, 130, '🔔', 88) + '</g>';
+    if (k && k < 1 && ar) for (let r = 0; r < 3; r++) g += `<path d="M${368 + r * 24} ${110 - r * 14} q${16 + r * 6} ${40 + r * 14} 0 ${80 + r * 28}" fill="none" stroke="${OR}" stroke-width="5" opacity="${ar / 100}"/>`; $('vf').innerHTML = PSVG(g); }
+  $('vr').oninput = e => { ar = +e.target.value; _anda++; des(0); msg('vm', ''); };
+  $('vt').onclick = () => { if (ar) SOM(880, 1.1, ar / 100); ANDA(1300, des); msg('vm', ar == 0 ? 'O sino balança, mas <b>ninguém ouve</b>! Sem ar, não há quem leve a vibração.' : ar < 50 ? 'Pouco ar: o som chega bem fraquinho.' : 'O ar leva a vibração até você. Agora tire o ar e toque de novo.', 'info'); }; des(0);
+};
+// Raio e trovão: 3 segundos para cada quilômetro (tempo de verdade)
+W.trovao = function (el) {
+  let d = 2, on = 0, tm = 0, seg = 0; H(el, '<div class="fig" id="hf" style="display:block"></div><div class="row" style="justify-content:center"><button class="or" id="hr">Ver o raio</button><button class="alt" id="ho">Ouvi o trovão!</button></div><div id="hc" style="text-align:center"></div><div class="row" style="justify-content:center"><button class="or" id="hk">OK</button></div><div id="hm"></div>'); let es = 0, fim = 0;
+  function des(f, tr) { $('hf').innerHTML = PSVG(`<rect width="480" height="300" rx="12" fill="${f ? '#C7D2FE' : '#22304F'}"/><path d="M0 250 H480 V300 H0Z" fill="#14532D"/>` + EMJ(330, 60, '☁️', 110) + (f ? `<path d="M330 90 L300 160 H326 L304 236 L366 144 H338 L356 90Z" fill="${YE}" stroke="${OR}" stroke-width="3"/>` : '') + EMJ(80, 226, '🏠', 70) + T(120, 46, on || fim ? seg.toFixed(0) + ' s' : '0 s', { fs: 36, c: f ? NV : '#fff', w: 700 }) + (tr ? T(330, 150, 'BRUUUM!', { fs: 30, c: '#fff', w: 700 }) : '')); }
+  function chips() { $('hc').innerHTML = [1, 2, 3, 4].map(k => `<span class="w-item${k == es ? ' on' : ''}" data-k="${k}">${k} km</span>`).join(''); $('hc').querySelectorAll('span').forEach(b => b.onclick = () => { es = +b.dataset.k; chips(); }); }
+  function para() { clearInterval(tm); on = 0; }
+  $('hr').onclick = () => { para(); let v; do v = rnd(1, 4); while (v == d); d = v; seg = 0; es = 0; fim = 0; on = 1; chips(); msg('hm', 'Conte os segundos até o trovão…', 'info'); des(1); const t0 = Date.now(); let bum = 0; tm = setInterval(() => { seg = (Date.now() - t0) / 1000; if (!bum && seg >= 3 * d) { bum = 1; SOM(55, 1.6, 1, 'sawtooth'); } des(seg < .4, bum && seg < 3 * d + 1.5); if (seg > 3 * d + 1.5) { seg = 3 * d; para(); fim = 1; des(0); msg('hm', `O trovão chegou depois de <b>${3 * d} segundos</b>. A quantos quilômetros caiu o raio?`, 'info'); } }, 100); };
+  $('ho').onclick = () => { if (!on) return msg('hm', 'Toque primeiro em Ver o raio.', 'bad'); if (seg < 3 * d) return msg('hm', 'Ainda não trovejou. Continue contando.', 'bad'); seg = 3 * d; para(); fim = 1; des(0); msg('hm', `Você contou <b>${3 * d} segundos</b>. A quantos quilômetros caiu o raio?`, 'info'); };
+  $('hk').onclick = () => { if (!fim) return msg('hm', 'Primeiro veja o raio e espere o trovão.', 'bad'); if (!es) return msg('hm', 'Escolha a distância.', 'bad'); msg('hm', es == d ? `Certo! ${3 * d} ÷ 3 = ${d}. O raio caiu a ${d} km.` : 'Ainda não. Cada quilômetro gasta 3 segundos: divida por 3.', es == d ? 'ok' : 'bad'); }; chips(); des(0);
+};
+// Medidor de som. p.itens: [[emoji, nome, decibéis, tempo seguro por semana, comentário]] (Organização Mundial da Saúde)
+W.decibel = function (el, p) {
+  let i = 0; H(el, '<div id="di" style="text-align:center"></div><div class="fig" id="df" style="display:block"></div><div id="dm"></div>');
+  function go() { $('di').innerHTML = p.itens.map((x, k) => `<span class="w-item${k == i ? ' on' : ''}" data-k="${k}">${x[0]} ${x[1]}</span>`).join(''); $('di').querySelectorAll('span').forEach(e => e.onclick = () => { i = +e.dataset.k; go(); }); const x = p.itens[i], c = x[2] < 80 ? GR : x[2] < 100 ? OR : RD; let g = `<rect width="480" height="300" rx="12" fill="#EEF3FF"/>` + EMJ(90, 110, x[0], 90) + T(90, 206, x[2] + ' dB', { fs: 34, c, w: 700 });
+    for (let k = 0; k < 15; k++) g += `<rect x="190" y="${270 - k * 17.5}" width="${60 + k * 13}" height="13" rx="4" fill="${k * 10 < x[2] ? (k < 8 ? GR : k < 10 ? OR : RD) : '#D7DEEA'}"/>`; $('df').innerHTML = PSVG(g);
+    msg('dm', `<b>${x[3]}</b><br>${x[4]}`, x[2] < 80 ? 'ok' : x[2] < 100 ? 'info' : 'bad'); } go();
+};
+// Morcego: o grito vai e volta; o tempo do eco diz a distância (340 m por segundo; mostrado bem devagar)
+W.morcego = function (el) {
+  let d = 5; H(el, '<div class="fig" id="nf" style="display:block"></div><div class="nota">Distância até a mariposa</div><input type="range" id="nr" min="2" max="10" value="5" style="width:100%" aria-label="distância em metros"><div class="row" style="justify-content:center"><button class="or" id="nt">Gritar</button></div><div id="nm"></div>');
+  function des(k) { const X = 90 + 34 * d, L = X - 100; let g = `<rect width="480" height="300" rx="12" fill="#1B2545"/>` + EMJ(56, 150, '🦇', 64) + EMJ(X + 26, 150, '🦋', 46) + `<path d="M90 240 H${X + 10}" stroke="#fff" stroke-width="3"/><path d="M90 232 V248 M${X + 10} 232 V248" stroke="#fff" stroke-width="3"/>` + T(50 + X / 2, 272, d + ' metros', { fs: 20, c: '#fff' });
+    if (k && k < 1) { const v = k < .5; const x = v ? 100 + L * k * 2 : X - L * (k - .5) * 2; for (let r = 0; r < 3; r++) { const q = x - (v ? 1 : -1) * r * 14; if (q > 92 && q < X + 6) g += `<path d="M${q} ${120 + r * 6} q${v ? 16 : -16} ${30 - r * 6} 0 ${60 - r * 12}" fill="none" stroke="${v ? YE : '#7DD3FC'}" stroke-width="5" stroke-linecap="round"/>`; } } $('nf').innerHTML = PSVG(g); }
+  $('nr').oninput = e => { d = +e.target.value; _anda++; des(0); msg('nm', ''); };
+  $('nt').onclick = () => { msg('nm', 'O grito vai em amarelo e o eco volta em azul…', 'info'); ANDA(350 * d, des, () => msg('nm', `O som andou ${d} metros para ir e ${d} para voltar: <b>${2 * d} metros</b>. ${d <= 4 ? 'O eco voltou depressa: a mariposa está <b>perto</b>!' : d >= 8 ? 'O eco demorou: a mariposa está <b>longe</b>.' : 'Mude a distância e compare o tempo do eco.'}`, 'ok')); }; des(0);
+};
