@@ -1,0 +1,145 @@
+// FL23 · Linguagem e Fenomenologia: experiências e bancos dos desafios (o item 0 é a questão da apostila)
+const nv = '#0E2354', lr = '#F7821F', az = '#2457D6', vd = '#15803D', vm = '#D7263D', ma = '#8A6414', rx = '#7A5AA8';
+const SIGN = [
+  ['Em inglês, o mesmo bicho se chama dog.', 0, 'Outro som, a mesma ideia: nada no bicho pede um som.'],
+  ['Morno só diz alguma coisa porque existem quente e frio.', 1, 'As vizinhas dão o lugar.'],
+  ['Ouço “chuva” e, no mesmo instante, penso em chuva.', 2, 'Som e ideia vêm juntos.'],
+  ['Se todos combinassem, sim poderia se dizer “pluf”.', 0, 'Só depende do acordo.'],
+  ['Tiraram a torre do tabuleiro, e as outras peças passaram a valer outra coisa.', 1, 'O valor vem do conjunto.'],
+  ['Não dá para cortar a frente da folha sem cortar o verso.', 2, 'Significante e significado.'],
+  ['Nada na palavra “pequeno” é pequeno.', 0, 'Tem até mais letras que “grande”.'],
+  ['Uma língua com só duas cores dá a cada uma um território enorme.', 1, 'Menos vizinhas, mais espaço.'],
+  ['Repito um som sem ideia nenhuma: ainda não é palavra.', 2, 'Falta um dos lados.'],
+  ['O sinal de Libras para “casa” não é o mesmo de outras línguas de sinais.', 0, 'Mesmo quando lembra a coisa, é preciso combinar.']];
+const SENT = [
+  ['“O vencedor da final” e “o time que perdeu a semifinal passada” (é o mesmo time).', 0, 'Um time, dois modos de apresentá-lo.'],
+  ['“Água” e “H₂O”', 0, 'A mesma substância; uma expressão vem da cozinha, a outra, do laboratório.'],
+  ['“A mãe da Ângela” e “a avó da Ângela”', 1, 'São duas pessoas.'],
+  ['“Meio-dia” e “meio-dia”', 2, 'A mesma expressão.'],
+  ['“3 × 4” e “10 + 2”', 0, 'Doze, por dois caminhos.'],
+  ['“O primeiro mês do ano” e “janeiro”', 0, 'O mesmo mês.'],
+  ['“O rio mais longo do Brasil” e “a montanha mais alta do Brasil”', 1, 'Um rio e uma montanha.'],
+  ['“O gato” e “o gato” (o mesmo gato)', 2, 'Nada mudou.'],
+  ['“Pelé” e “Edson Arantes do Nascimento”', 0, 'Um homem, dois nomes.'],
+  ['“Ontem” e “amanhã”', 1, 'Dois dias.']];
+const MAQ = [
+  ['O copo está em cima do livro.', 0, 'Peças e arranjo: basta olhar.'],
+  ['Perdoar é mais belo que vencer.', 1, 'Fala do que vale.'],
+  ['Ou chove, ou não chove.', 2, 'Verdadeira com qualquer tempo.'],
+  ['O trem saiu às sete.', 0, 'Pode ser falsa: confere-se.'],
+  ['Todo solteiro é solteiro.', 2, 'Não informa nada.'],
+  ['A vida tem de ter um sentido.', 1, 'Não é um fato entre outros.'],
+  ['Marte tem duas luas.', 0, 'Confere-se com telescópio.'],
+  ['Nunca se deve humilhar alguém.', 1, 'Diz o que deve ser.'],
+  ['Se é azul, então é azul.', 2, 'Vale para qualquer coisa.'],
+  ['A chave está debaixo do tapete.', 0, 'Levante o tapete.']];
+const JOGO = [
+  ['Defina arte! Pois é: música, dança e grafite não têm um traço comum a todos.', 0, 'Parecenças que se cruzam.'],
+  ['Quer saber o que é “massa”? Veja como a turma do pão fala, e depois a da física.', 1, 'Cada jogo, um uso.'],
+  ['Se só eu pudesse saber o que é “ciúme”, como você teria me ensinado a palavra?', 2, 'O que só um vê não faz o significado.'],
+  ['Os primos não têm todos o mesmo nariz, mas dá para ver que são primos.', 0, 'A própria imagem dele.'],
+  ['“Bisturi!”, disse a cirurgiã. Ninguém explicou o que é um bisturi. Entregaram.', 1, 'A palavra pôs alguém em ação.'],
+  ['Cada um garante que a sua caixa está cheia, e a conversa segue igual.', 2, 'O conteúdo não pesa.'],
+  ['Cadeira de rodas, de praia, elétrica: o que todas têm?', 0, 'Uma rede de parentes.'],
+  ['“Perfeito!”, depois de derrubar o suco, não quer dizer perfeito.', 1, 'A ironia é um jogo.'],
+  ['Você diz “vermelho” e eu digo “vermelho”. O que cada um vê por dentro não muda o semáforo.', 2, 'Paramos juntos.'],
+  ['Aprendeu “por favor” pedindo, e não lendo o dicionário.', 1, 'Aprende-se fazendo.']];
+const ATOS = [
+  ['“Está aberta a sessão”, diz a presidente da câmara.', 0, 'Com a frase, a sessão se abre.'],
+  ['“A sessão começou às nove”, diz o jornal.', 1, 'Confere-se no relógio.'],
+  ['“Que calor!”, diz a visita, olhando o ventilador desligado.', 2, 'Um pedido nas entrelinhas.'],
+  ['“Você está demitido”, diz a dona da loja.', 0, 'A partir da frase, está.'],
+  ['“A sopa está na geladeira.”', 1, 'Basta abrir a porta.'],
+  ['— Ele cozinha bem? — Ele é muito simpático.', 2, 'Fugiu da pergunta de propósito.'],
+  ['“Dou a minha palavra: devolvo amanhã.”', 0, 'Isso já é prometer.'],
+  ['“Perdemos de três a um.”', 1, 'Um fato, infelizmente.'],
+  ['— Empresta o carro? — Acabei de lavar.', 2, 'Um não bem-educado.'],
+  ['“Peço desculpas pelo que eu disse.”', 0, 'Pedir é dizer que se pede.']];
+const TEMP = [
+  ['A sala ainda guarda o eco da última nota.', 0, 'O agora segura o que passou.'],
+  ['Meu pé já descia para um degrau que não havia.', 1, 'O corpo esperava.'],
+  ['O cérebro libera adrenalina, e o coração acelera.', 2, 'Causa, e não vivência.'],
+  ['Todos prendem o fôlego: a bola vai cair.', 1, 'O agora inclinado para a frente.'],
+  ['O gosto do café continua na boca.', 0, 'Passou e ainda está.'],
+  ['A luz vermelha tem ondas mais compridas que a azul.', 2, 'Física, e não aparência.'],
+  ['Deixou a frase pela metade, e completei sem querer.', 1, 'O fim já era esperado.'],
+  ['Ela saiu, e a cadeira ainda parece dela.', 0, 'O que foi colore o que é.'],
+  ['A memória depende de uma região chamada hipocampo.', 2, 'Explica; não descreve.'],
+  ['O refrão vem vindo, e já estou sorrindo.', 1, 'Espera feliz.']];
+const FERR = [
+  ['A caneta falhou, e só então reparei nela.', 0, 'O defeito a fez aparecer.'],
+  ['Li três horas e nem percebi que usava óculos.', 1, 'Some quem funciona.'],
+  ['Medimos a massa do martelo: 480 gramas.', 2, 'Olhar de laboratório.'],
+  ['A maçaneta saiu na minha mão. Que coisa esquisita é uma maçaneta!', 0, 'Quebrada, virou coisa.'],
+  ['Quando toco, esqueço o violão: há só a música.', 1, 'A mão e o violão são um.'],
+  ['O químico analisou a tinta do pincel.', 2, 'O pincel não pinta: é objeto.'],
+  ['Acabou a internet, e olhei para o aparelho na parede pela primeira vez.', 0, 'A falta mostra.'],
+  ['Quem dirige há anos não pensa na embreagem.', 1, 'Está no pé.'],
+  ['O catálogo descreve a cadeira: 45 cm de altura, pinho.', 2, 'Propriedades, e não uso.'],
+  ['O zíper emperrou no meio da pressa.', 0, 'Apareceu, e que hora!']];
+const IDEI = [
+  ['Nós dois saímos da conversa pensando outra coisa.', 0, 'Os dois horizontes se alargaram.'],
+  ['Com essa assinatura, a casa mudou de dono.', 1, 'Um ato feito de palavras.'],
+  ['Os dedos sabem a senha; eu, não.', 2, 'Saber nas mãos.'],
+  ['Esqueça por um minuto o que explicaram sobre o medo: como ele aparece?', 3, 'Explicação suspensa.'],
+  ['Li o poema aos quinze e aos trinta. Mudamos, ele e eu.', 0, 'O horizonte anda.'],
+  ['Eu te batizo, barquinho, de Teimoso.', 1, 'Dizer é batizar.'],
+  ['Passei pela porta sem medir: o corpo já sabia.', 2, 'O espaço vivido.'],
+  ['Não pergunto se o fantasma existe. Descrevo o arrepio.', 3, 'O mundo entre parênteses.'],
+  ['Cheguei certo de que o vô estava errado. Saí com uma pergunta nova.', 0, 'O pré-conceito entrou em jogo.'],
+  ['A bola saiu do pé antes que eu pensasse em chutar.', 2, 'O corpo age.']];
+
+// M1
+FW.signo = function (el) {
+  const I = [['peixe', { p: 'peixe', i: 'fish', e: 'pez', f: 'poisson' }, `<path d="M40 60 q34 -36 74 0 q-40 36 -74 0z" fill="#8FC0E4" stroke="${nv}" stroke-width="2.5"/><path d="M112 60 l22 -16 v32z" fill="#8FC0E4" stroke="${nv}" stroke-width="2.5"/>` + C(60, 55, 3, nv)], ['árvore', { p: 'árvore', i: 'tree', e: 'árbol', f: 'arbre' }, R(80, 64, 14, 36, '#8A5A2B', { s: nv }) + C(87, 46, 28, '#7DB36B', nv, 2.5)], ['sol', { p: 'sol', i: 'sun', e: 'sol', f: 'soleil' }, C(87, 60, 22, '#F7C948', nv, 2.5) + [0, 1, 2, 3, 4, 5, 6, 7].map(k => Ln(87 + 28 * Math.cos(k * .785), 60 + 28 * Math.sin(k * .785), 87 + 38 * Math.cos(k * .785), 60 + 38 * Math.sin(k * .785), lr, 3)).join('')]], L = [['português', 'p'], ['inglês', 'i'], ['espanhol', 'e'], ['francês', 'f'], ['blim-blês', 'x']];
+  folha(el, [{ id: 'i', r: 'A ideia', op: I.map(x => x[0]) }, { id: 'l', r: 'A língua', op: L.map(x => x[0]) }], s => { const o = I[s.i], w = s.l == 4 ? ['blup', 'trom', 'zazá'][s.i] : o[1][L[s.l][1]]; const g = R(0, 0, 360, 130, '#E9EDF6', { r: 8 }) + R(12, 10, 166, 110, '#fff', { s: az, w: 3 }) + R(182, 10, 166, 110, '#FFF6E8', { s: lr, w: 3 }) + Ln(180, 6, 180, 124, nv, 2, '5 5') + `<g transform="translate(8 0)">${o[2]}</g>` + T(265, 76, w, { fs: 28 }) + T(94, 116, 'significado', { fs: 11.5, c: az }) + T(265, 116, 'significante', { fs: 11.5, c: lr }); return `<div class="fig">${SVG(360, 130, g)}</div>` + quadro('O laço', s.l == 4 ? 'Uma língua que acabamos de inventar. “' + w + '” serviria tão bem quanto as outras. Só falta gente que combine!' : 'Quem fala ' + L[s.l][0] + ' liga esta ideia ao som “' + w + '”. Troque a língua: o desenho reclama?', lr) + quadro('Pergunta', 'Que motivo a coisa dá para ter esse nome? Procure bem.', '#66708A'); });
+};
+// M2
+FW.venus = function (el) {
+  cena(el, [{ id: 'v', r: 'De onde olhar', op: ['da janela', 'do espaço'] }, { id: 'h', r: 'hora', a: 4, b: 20, v: 5, fmt: v => v + ' h' }], s => { const dia = s.h >= 7 && s.h <= 17, man = s.h < 7; let g; if (s.v == 0) { g = R(0, 0, 360, 190, dia ? '#BFDFF7' : man ? '#3A3F73' : '#4A2F5E', { r: 8 }) + (dia ? C(40 + (s.h - 7) * 28, 100 - 60 * Math.sin((s.h - 6) / 12 * 3.14), 18, '#F7C948') : R(man ? 0 : 180, 120, 180, 34, '#F2A65A', { op: .5 })) + R(0, 152, 360, 38, '#26314F') + R(60, 122, 36, 32, '#26314F') + R(230, 112, 46, 42, '#26314F') + T(30, 178, 'leste', { fs: 12, c: '#fff' }) + T(326, 178, 'oeste', { fs: 12, c: '#fff' }); if (!dia) { const x = man ? 90 : 270, y = man ? 118 - (s.h - 4) * 18 : 66 + (s.h - 18) * 18; g += C(x, y, 10, '#fff').replace('/>', ' opacity=".3"/>') + C(x, y, 5, '#fff') + T(x, y - 16, man ? 'estrela da manhã' : 'estrela da tarde', { fs: 12.5, c: '#fff' }); } } else g = R(0, 0, 360, 190, '#12182F', { r: 8 }) + C(110, 95, 26, '#F7C948') + T(110, 99, 'Sol', { fs: 12 }) + C(110, 95, 58, 'none', '#6C7BA8') + C(110, 95, 85, 'none', '#6C7BA8') + C(110 + 58 * Math.cos(-.9), 95 + 58 * Math.sin(-.9), 9, '#F1D6A8', '#fff', 1.5) + T(196, 44, 'Vênus', { fs: 13, c: '#F1D6A8' }) + C(195, 95, 9, '#4C8FD6', '#fff', 1.5) + T(228, 99, 'Terra', { fs: 13, c: '#fff' }) + T(284, 140, 'uma referência só', { fs: 12, c: '#FFD166' }); return { f: [360, 190, g], n: s.v == 1 ? 'Nem duas, nem estrela: é um planeta mais perto do Sol que o nosso. Por isso, só aparece <b>perto do Sol</b>, antes do nascer ou depois do pôr.<br><small>Fora de escala. Vênus aparece ora de manhã, ora à tarde, conforme a época do ano.</small>' : dia ? 'De dia, o céu claro a esconde. Avance ou recue a hora.' : man ? '“O astro que brilha antes de o sol nascer”: este é um <b>sentido</b>.' : '“O astro que brilha depois de o sol se pôr”: este é <b>outro</b> sentido. Será outra coisa?' }; });
+};
+// M3
+FW.maquete = function (el) {
+  const F = [['O carro parou antes da faixa, e o ciclista já atravessava.', 1, 2], ['O carro estava sobre a faixa, e o ciclista ainda esperava na calçada.', 2, 0], ['O carro vinha longe, e o ciclista estava no meio da rua.', 0, 1]];
+  cena(el, [{ id: 'f', r: 'Testemunha', op: ['primeira', 'segunda', 'terceira'] }, { id: 'c', r: 'carro', a: 0, b: 2, v: 0, fmt: v => ['longe', 'perto', 'na faixa'][v] }, { id: 'p', r: 'ciclista', a: 0, b: 2, v: 0, fmt: v => ['calçada', 'meio', 'fim'][v] }], s => { const f = F[s.f], cx = [20, 116, 206][s.c], py = [178, 122, 72][s.p], okC = s.c == f[1], okP = s.f == 0 ? s.p >= 1 : s.p == f[2]; let g = R(0, 0, 360, 200, '#D9E3D0', { r: 8 }) + R(0, 50, 360, 92, '#6B7690') + Ln(0, 96, 200, 96, '#fff', 2, '12 10') + Ln(276, 96, 360, 96, '#fff', 2, '12 10'); for (let i = 0; i < 6; i++) g += R(208, 54 + i * 15, 62, 8, '#fff'); g += R(cx, 88, 76, 34, vm, { s: nv, w: 2, r: 8 }) + R(cx + 18, 93, 36, 24, '#CFE3F5', { s: nv, r: 4 }) + `<g>${C(228, py, 9, 'none', nv, 2.5)}${C(254, py, 9, 'none', nv, 2.5)}${Ln(228, py, 241, py - 13, lr, 3)}${Ln(254, py, 241, py - 13, lr, 3)}${gente(241, py - 5, az, 1.05)}</g>`; const ok = okC && okP; return { f: [360, 200, g], n: `A frase: “${f[0]}”<br>` + (ok ? '<b style="color:' + vd + '">Combina.</b> A frase e a maquete têm o mesmo arranjo. Se a rua também tiver, a frase é verdadeira.' : 'Ainda não combina: ' + (okC ? 'o carro está certo; mexa no ciclista.' : okP ? 'o ciclista está certo; mexa no carro.' : 'mexa nos dois.') + ' Repare: você entendeu a frase <b>antes</b> de a maquete ficar certa.') }; });
+};
+// M4
+FW.laje = function (el) {
+  const W = ['água!', 'fogo!', 'cinco!'], L = [['na obra', ['O ajudante traz o balde para a massa.', 'Soou errado. Todos param e procuram a fumaça.', 'Vêm cinco tijolos.'], 0], ['no jogo', ['Alguém joga a garrafinha.', 'O time está “pegando fogo”: é elogio.', 'Faltam cinco minutos, ou levaram cinco gols. Só a cara do técnico dirá.'], 1], ['no hospital', ['O enfermeiro traz um copo com canudo.', 'Alarme. Portas se abrem, camas rolam.', 'Cinco miligramas. Aqui, errar o jogo custa caro.'], 2]];
+  folha(el, [{ id: 'w', r: 'A palavra gritada', op: W }, { id: 'l', r: 'O lugar', op: L.map(x => x[0]) }], s => { let g = R(0, 0, 360, 140, ['#F3E3C8', '#CFE8C6', '#E4EEF8'][s.l], { r: 8 }) + R(0, 118, 360, 22, ['#C9A877', '#7DB36B', '#B6C6DA'][s.l]); if (s.l == 0) for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) g += R(262 + c * 26 - (r % 2) * 10, 104 - r * 15, 25, 14, '#C65D3B', { s: nv }); if (s.l == 1) g += R(262, 48, 80, 70, 'none', { s: '#fff', w: 5 }) + C(222, 108, 10, '#fff', nv, 2); if (s.l == 2) g += R(236, 88, 104, 16, '#fff', { s: nv, w: 2 }) + Ln(242, 104, 242, 118, nv, 3) + Ln(334, 104, 334, 118, nv, 3) + C(256, 80, 8, '#E9B48C', nv, 1.5) + T(300, 60, '+', { fs: 34, c: vm }); g += gente(60, 120, lr, 1.9) + gente(186, 120, az, 1.9) + R(82, 14, 90, 36, '#fff', { s: nv, w: 2, r: 12 }) + `<path d="M92 48 l-14 16 l28 -16z" fill="#fff" stroke="${nv}" stroke-width="2"/>` + R(90, 44, 24, 6, '#fff') + T(127, 38, W[s.w], { fs: 17 }); return `<div class="fig">${SVG(360, 140, g)}</div>` + quadro('O que acontece', L[s.l][1][s.w], az) + quadro('O que a palavra significa?', 'Veja o que se faz com ela. Troque só o lugar e olhe de novo.', '#66708A'); });
+};
+FW.familia = function (el) {
+  const J = [['xadrez', [1, 1, 0, 0, 1]], ['futebol', [1, 1, 1, 1, 1]], ['paciência', [1, 0, 0, 0, 1]], ['bola na parede', [0, 0, 1, 1, 0]], ['ciranda', [0, 1, 0, 1, 0]], ['faz de conta', [0, 1, 0, 1, 0]]], Q = ['pode-se ganhar', 'é para mais de um', 'tem bola', 'mexe o corpo', 'regras fixas'];
+  folha(el, [{ id: 'q', r: 'O traço', op: Q }], s => { let n = 0, g = R(0, 0, 360, 190, '#F7F3EA', { r: 8 }); const P = J.map((x, i) => [62 + (i % 3) * 118, 52 + Math.floor(i / 3) * 90]); for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) if (J[i][1][s.q] && J[j][1][s.q]) g += Ln(P[i][0], P[i][1], P[j][0], P[j][1], lr, 3); J.forEach((x, i) => { const on = x[1][s.q]; n += on; g += R(P[i][0] - 53, P[i][1] - 21, 106, 42, on ? lr : '#fff', { s: on ? nv : '#B8C0D2', w: 2, r: 12 }) + T(P[i][0], P[i][1] + 5, x[0], { fs: 12.5, c: on ? '#fff' : '#66708A' }); }); return `<div class="fig">${SVG(360, 190, g)}</div>` + quadro(`${n} de 6`, `“${Q[s.q][0].toUpperCase() + Q[s.q].slice(1)}” deixa de fora: ` + J.filter(x => !x[1][s.q]).map(x => x[0]).join(', ') + '.', lr) + quadro('Tente todos', 'Nenhum traço pega os seis. Então por que chamamos todos de brincadeira ou jogo? Troque de traço e veja os fios se cruzarem.', '#66708A'); });
+};
+// M5
+FW.ato = function (el) {
+  const A = [['batizar um navio', 'Batizo este navio de Esperança!', ['Não há cerimônia de batizar aquilo: era uma poça com um graveto.', 'Era um penetra com uma garrafa. O navio continua sem nome.', 'O navio já estava batizado e em alto-mar.', 'Batizou rindo por dentro. O navio tem nome; ela, pouca vergonha.']], ['apitar pênalti', 'Pênalti!', ['No xadrez, não há pênalti.', 'Gritou da arquibancada. O jogo segue.', 'O jogo já tinha acabado.', 'Marcou por vingança. Vale no placar, e é uma injustiça.']], ['prometer', 'Prometo que venho.', ['Prometeu “ser alto”. Isso não se promete.', 'Prometeu em nome do irmão, que nem sabe.', 'Era fala de um ator, no palco.', 'Não pensava em vir. A promessa existe, e já nasceu traída.']]], K = ['tudo certo', 'sem o costume', 'pessoa errada', 'hora errada', 'sem intenção'];
+  folha(el, [{ id: 'a', r: 'O ato', op: A.map(x => x[0]) }, { id: 'k', r: 'A condição', op: K }], s => { const a = A[s.a], ok = s.k == 0, ab = s.k == 4, cor = ok ? vd : ab ? ma : vm; let g = R(0, 0, 360, 130, '#E5EFF7', { r: 8 }) + R(0, 108, 360, 22, s.a == 0 ? '#5E93BF' : s.a == 1 ? '#7DB36B' : '#D8C7A6') + gente(56, 110, s.k == 2 ? '#8A94AB' : az, 1.9); if (s.a == 0) g += `<path d="M220 82 h116 l-18 30 h-80z" fill="${s.k == 1 ? '#C9B48F' : vm}" stroke="${nv}" stroke-width="2"/>` + Ln(276, 82, 276, 42, nv, 3) + `<polygon points="279,46 279,76 308,76" fill="#fff" stroke="${nv}"/>`; if (s.a == 1) g += R(262, 46, 78, 62, 'none', { s: '#fff', w: 5 }) + C(228, 100, 9, '#fff', nv, 2); if (s.a == 2) g += gente(290, 110, lr, 1.9); g += R(84, 12, 168, 32, '#fff', { s: cor, w: 3, r: 12 }) + T(168, 33, a[1], { fs: a[1].length > 24 ? 9.6 : 13 }) + T(170, 80, ok ? '✓' : ab ? '!' : '✗', { fs: 36, c: cor }); return `<div class="fig">${SVG(360, 130, g)}</div>` + quadro(ok ? 'Deu certo' : ab ? 'Aconteceu, mas é um abuso' : 'Falhou: nada aconteceu', ok ? 'Costume, pessoa, hora e intenção no lugar. As palavras <b>fizeram</b> alguma coisa.' : a[2][s.k - 1], cor); });
+};
+// M6
+FW.epoche = function (el) {
+  const I = [['chuva na janela', ['A chuva é vapor que se condensa e cai.', 'Está chovendo mesmo, ou é um vídeo de chuva?', 'Que chato: chuva estraga o domingo.'], 'Riscos que nascem no alto, hesitam e correm. Um chiado sem começo. O vidro parece mais perto. O quarto fica mais <b>dentro</b>.'], ['sala vazia', ['As aulas acabaram ao meio-dia.', 'Será que não há ninguém mesmo?', 'Finalmente, silêncio!'], 'As cadeiras ainda viradas umas para as outras, como quem conversa. O silêncio tem o tamanho das vozes que faltam.'], ['dor de dente', ['É uma inflamação que irrita o nervo.', 'E se for coisa da minha cabeça?', 'Eu mereço, comi doce demais.'], 'Ela pulsa. Puxa o corpo inteiro para um ponto. A conversa dos outros fica longe, como atrás de um vidro.']];
+  cena(el, [{ id: 'i', r: 'A cena', op: I.map(x => x[0]) }, { id: 'k', r: 'parênteses', a: 0, b: 3, v: 0 }], s => { const o = I[s.i], N = ['a explicação', 'a dúvida: existe?', 'a opinião']; let g = R(0, 0, 360, 200, '#EEF1F8', { r: 8 }); if (s.i == 0) { g += R(112, 40, 136, 124, '#9FB8D0', { s: nv, w: 5 }) + Ln(180, 40, 180, 164, nv, 4); for (let i = 0; i < 14; i++) g += Ln(120 + (i * 37) % 122, 48 + (i * 23) % 88, 120 + (i * 37) % 122, 62 + (i * 23) % 88, '#fff', 2.5); } if (s.i == 1) for (let i = 0; i < 3; i++) { const x = 104 + i * 56; g += R(x, 88, 34, 7, '#C98A3C', { s: nv }) + Ln(x + 3, 95, x + 3, 126, nv, 3) + Ln(x + 31, 95, x + 31, 126, nv, 3) + Ln(i == 2 ? x + 31 : x + 3, 88, i == 2 ? x + 31 : x + 3, 56, nv, 4); } if (s.i == 2) g += `<path d="M146 62 q34 -20 68 0 q8 40 -10 78 q-12 6 -14 -26 q-10 -12 -20 0 q-2 32 -14 26 q-18 -38 -10 -78z" fill="#fff" stroke="${nv}" stroke-width="3"/>` + C(196, 76, 9, vm) + C(196, 76, 17, 'none', vm, 2) + C(196, 76, 26, 'none', vm, 1.2); N.forEach((t, i) => { const on = i < s.k, x = [92, 268, 180][i], y = [22, 22, 188][i]; g += on ? T(x - 62, y + 2, '(', { fs: 18, c: lr }) + T(x, y + 1, t, { fs: 11, c: '#A9B1C4' }) + T(x + 62, y + 2, ')', { fs: 18, c: lr }) : R(x - 74, y - 15, 148, 22, '#fff', { s: nv, w: 1.5, r: 6 }) + T(x, y + 1, t, { fs: 12 }); }); return { f: [360, 200, g], n: s.k < 3 ? 'Ainda atrapalha: “' + o[1][s.k] + '”<br>Não é falso. Só não é o que <b>aparece</b>. Ponha entre parênteses.' : '<b>O que aparece:</b> ' + o[2] + '<br><small>Os parênteses se abrem de novo quando você quiser. Você descreveria igual?</small>' }; });
+};
+FW.melodia = function (el) {
+  const N = [['Pa', 0], ['ra', 0], ['béns', 2], ['a', 0], ['vo', 5], ['cê', 4]];
+  cena(el, [{ id: 'k', r: 'nota de agora', a: 1, b: 6, v: 4, fmt: v => N[v - 1][0] }, { id: 'e', r: 'quanto fica', a: 0, b: 5, v: 3 }], s => { let g = R(0, 0, 360, 180, '#FBFAF5', { r: 8 }); for (let i = 0; i < 5; i++) g += Ln(16, 50 + i * 16, 344, 50 + i * 16, '#B8C0D2', 1.5); N.forEach((n, i) => { const k = i + 1, x = 48 + i * 54, y = 122 - n[1] * 8, d = s.k - k; let o = d == 0 ? 1 : d > 0 ? (d <= s.e ? 1 - d / (s.e + 1) : 0) : (-d <= Math.min(1, s.e) ? .35 : 0); const c = d == 0 ? lr : d > 0 ? az : vd; if (o > 0) g += `<g opacity="${o.toFixed(2)}"><ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="${d < 0 ? 'none' : c}" stroke="${c}" stroke-width="2.5"${d < 0 ? ' stroke-dasharray="4 3"' : ''}/>${Ln(x + 10, y, x + 10, y - 40, c, 2.5)}${T(x, 160, n[0], { fs: 14, c })}</g>`; }); return { f: [360, 180, g], n: (s.e == 0 ? 'Cada nota some por completo. Você ouve um “' + N[s.k - 1][0] + '” sozinho. Que música é? <b>Nenhuma.</b>' : s.k == 1 ? 'A primeira nota ainda não tem passado, só promessa.' : s.k == 6 ? 'A frase pousou. O que passou ainda soa, e por isso ela parece <b>completa</b>.' : s.e < 3 ? 'Um rastro curto. Já há um caminho, meio nublado.' : 'O que passou continua ali, cada vez mais fraco, e o que vem já se anuncia. Agora há <b>melodia</b>.') + '<br><small>Laranja: agora. Azul: o que fica. Verde: o que se espera. É um desenho da ideia.</small>' }; });
+};
+// M7
+FW.pregos = function (el) {
+  const F = [['martelo', ['Você vê o prego e já imagina o quadro na parede.', 'O cabo rachou. Um pedaço de pau, um pedaço de ferro. E o quadro no chão.', 'Massa: 480 g. Cabo de madeira. Verdade, e não prega nada.']], ['celular', ['Você vê a sua amiga rindo. O vidro não está ali.', 'Bateria: 0%. Um retângulo preto. E o endereço da festa lá dentro.', 'Vidro, lítio, cobre. Nenhuma amiga na lista de peças.']], ['óculos', ['Você vê o letreiro do ônibus.', 'Uma gota na lente. De repente, há óculos no meu nariz!', 'Lentes de dois graus. O letreiro não consta.']]], M = ['funciona', 'falhou', 'na bancada'];
+  folha(el, [{ id: 'f', r: 'A ferramenta', op: F.map(x => x[0]) }, { id: 'm', r: 'O que houve', op: M }], s => { const op = s.m == 0 ? .18 : 1; let o = s.f == 0 ? (s.m == 1 ? R(150, 96, 62, 10, '#B07A45', { s: nv, w: 2 }) + `<g transform="rotate(24 240 90)">${R(222, 88, 40, 10, '#B07A45', { s: nv, w: 2 })}${R(258, 70, 24, 44, '#8A94AB', { s: nv, w: 2, r: 4 })}</g>` : R(130, 84, 100, 11, '#B07A45', { s: nv, w: 2 }) + R(222, 66, 26, 46, '#8A94AB', { s: nv, w: 2, r: 4 })) : s.f == 1 ? R(152, 30, 62, 110, s.m == 1 ? '#111' : '#CFE3F5', { s: nv, w: 3, r: 10 }) + (s.m == 1 ? T(183, 92, '0%', { fs: 16, c: vm }) : '') : C(148, 86, 26, s.m == 1 ? '#DCE9F5' : 'none', nv, 5) + C(214, 86, 26, 'none', nv, 5) + Ln(174, 84, 188, 84, nv, 5) + (s.m == 1 ? C(142, 82, 9, '#6FA8DC', az, 1.5) : ''); let g = R(0, 0, 360, 160, s.m == 2 ? '#E4EEF8' : '#F5EBD8', { r: 8 }); if (s.m == 0) g += s.f == 0 ? R(110, 18, 140, 96, '#fff', { s: ma, w: 7 }) + C(218, 44, 11, '#F7C948') + `<polygon points="118,110 158,54 190,96 210,76 242,110" fill="#7DB36B"/>` : s.f == 1 ? gente(180, 146, lr, 3.4) + `<path d="M173 46 q7 7 14 0" stroke="#fff" stroke-width="2.5" fill="none"/>` : R(96, 48, 170, 62, '#1D2440', { r: 6 }) + T(181, 88, '474 Centro', { fs: 24, c: '#FFD166' }); g += `<g opacity="${op}">${o}</g>`; if (s.m == 2) g += Ln(110, 146, 262, 146, nv, 2) + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => Ln(110 + i * 19, 146, 110 + i * 19, 139, nv, 2)).join(''); return `<div class="fig">${SVG(360, 160, g)}</div>` + quadro(['Some no uso', 'Aparece ao falhar', 'Vira objeto de estudo'][s.m], F[s.f][1][s.m], [vd, vm, az][s.m]) + quadro('Repare', ['Quanto melhor funciona, menos se nota.', 'Aparece também tudo o que dependia dela.', 'O olhar do cientista é valioso, e não é o primeiro.'][s.m], '#66708A'); });
+};
+FW.bengala = function (el) {
+  const F = ['bengala', 'raquete', 'caminhão'];
+  cena(el, [{ id: 'f', r: 'A ferramenta', op: F }, { id: 'd', r: 'tempo de uso', a: 0, b: 10, v: 0, fmt: v => v == 0 ? 'agora' : v < 4 ? 'dias' : v < 8 ? 'meses' : 'anos' }], s => { const k = s.d / 10, ab = [[82, 78, 210, 148], [82, 78, 150, 40], [150, 104, 330, 104]][s.f]; let g = R(0, 0, 360, 180, '#EAF0F8', { r: 8 }) + R(0, 150, 360, 30, '#C9CFDB'); const brilho = (x, y, r) => C(x.toFixed(1), y.toFixed(1), r, lr).replace('/>', ' opacity=".28"/>'); if (s.f < 2) { for (let i = 0; i <= 8; i++) if (i / 8 <= k) g += brilho(ab[0] + (ab[2] - ab[0]) * i / 8, ab[1] + (ab[3] - ab[1]) * i / 8, 15); g += C(60, 36, 15, az) + Ln(60, 52, 60, 104, az, 9) + Ln(60, 104, 46, 150, az, 8) + Ln(60, 104, 76, 150, az, 8) + Ln(60, 64, 82, 78, az, 7); } if (s.f == 0) g += Ln(82, 78, 210, 148, '#fff', 6) + Ln(82, 78, 210, 148, nv, 2.5) + `<path d="M196 150 h38 v-10 h40 v10" fill="#A9B1C4" stroke="${nv}" stroke-width="2"/>`; if (s.f == 1) g += Ln(82, 78, 128, 52, nv, 5) + `<ellipse cx="150" cy="40" rx="28" ry="20" transform="rotate(-28 150 40)" fill="#fff" stroke="${nv}" stroke-width="3"/>` + C(212, 26, 8, '#C6E34A', nv, 1.5); if (s.f == 2) { if (k > 0) g += R(292 - 262 * k, 42, 262 * k + 60, 112, lr, { r: 14, op: .28 }); g += R(40, 54, 214, 78, '#fff', { s: nv, w: 3 }) + R(258, 74, 76, 58, vm, { s: nv, w: 3, r: 6 }) + R(284, 82, 38, 24, '#CFE3F5', { s: nv }) + C(300, 97, 7, az) + [80, 124, 284].map(x => C(x, 140, 15, nv) + C(x, 140, 6, '#fff')).join(''); } const X = [['Você sente o cabo na palma da mão. A bengala é uma <b>coisa</b> que se segura.', 'A mão já lê umas batidas. É preciso prestar atenção.', 'Você não sente a bengala. Sente o <b>degrau</b>, lá na ponta.'], ['A raquete pesa, e a bola passa longe.', 'Às vezes, acerta no meio, e o som é outro.', 'Não há raquete: há um braço mais <b>comprido</b>, que sabe onde está a bola.'], ['Um monstro com espelhos. Cabe aqui? Não cabe?', 'Você ainda desce para conferir a traseira.', 'Você passa e <b>encolhe a barriga</b>. O caminhão termina onde você termina.']][s.f]; return { f: [360, 180, g], n: X[s.d < 4 ? 0 : s.d < 8 ? 1 : 2] + '<br><small>Laranja: até onde o corpo se sente. É um desenho da ideia, e não uma medida.</small>' }; });
+};
+// M8
+FW.polegar = function (el) {
+  const M = [['foto de contrato', 'Confirme o contrato, por favor.'], ['aviso de reunião', 'Reunião mudou para as 10 h.'], ['notícia triste', 'Meu cachorro morreu.']], U = ['nunca se falaram', 'já fecharam negócio assim', 'usam de brincadeira'], X = [['Recebi? Aceito? Não há como saber. Quem mandou o contrato deveria <b>perguntar</b>.', 'Foi o caso do tribunal: das outras vezes, valeu como <b>assinatura</b>. Desta, também.', 'Dá para defender que não era sério. Mas contrato é um lugar ruim para brincar.'], ['Provável: “vi”. E virá? Isso já é outra coisa.', '“Vi e estarei lá.” É o costume de quem trabalha junto.', '“Vi.” Ou é ironia por ser a terceira mudança do dia?'], ['Que frieza! Ou faltou jeito a quem não o conhece.', 'O polegar dos negócios, aqui, <b>fere</b>. O jogo mudou, e a figurinha não percebeu.', 'Nem entre brincalhões. Escreva com palavras. Ou ligue.']];
+  folha(el, [{ id: 'm', r: 'A mensagem', op: M.map(x => x[0]) }, { id: 'u', r: 'O costume dos dois', op: U }], s => { const g = R(0, 0, 360, 150, '#DDE6F2', { r: 8 }) + R(14, 16, 262, 44, '#fff', { s: nv, w: 1.5, r: 14 }) + T(28, 44, M[s.m][1], { fs: 14, a: 'start' }) + R(262, 78, 84, 58, '#CDEFC6', { s: nv, w: 1.5, r: 14 }) + `<g transform="translate(284 84) scale(.95)"><path d="M2 20 h10 v24 h-10z M14 20 l8 -18 q8 0 5 12 l-1 5 h12 q5 1 4 6 l-3 15 q-1 5 -6 5 h-19z" fill="#F7C948" stroke="${nv}" stroke-width="2.2" stroke-linejoin="round"/></g>`; const c = s.m == 2 ? vm : s.m == 0 && s.u != 1 ? ma : vd; return `<div class="fig">${SVG(360, 150, g)}</div>` + quadro('Que ato é este?', X[s.m][s.u], c) + quadro('Repare', 'A figurinha é sempre a mesma. O que mudou foi tudo o que está em volta dela.', '#66708A'); });
+};
+FW.horizonte = function (el) {
+  cena(el, [{ id: 'a', r: 'escuta da neta', a: 0, b: 10, v: 1 }, { id: 'v', r: 'escuta do avô', a: 0, b: 10, v: 1 }], s => { const r1 = 52 + s.a * 7, r2 = 52 + s.v * 7, d = 160, x = r1 + r2 - d, op = c => `fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="3"`; let g = R(0, 0, 360, 210, '#F7F5EF', { r: 8 }) + `<clipPath id="hz"><rect width="360" height="210" rx="8"/></clipPath><g clip-path="url(#hz)"><circle cx="100" cy="105" r="${r1}" ${op(lr)}/><circle cx="260" cy="105" r="${r2}" ${op(az)}/></g>` + gente(100, 128, lr, 1.7) + gente(260, 128, az, 1.7) + T(100, 152, 'neta', { fs: 13 }) + T(260, 152, 'avô', { fs: 13 }); if (x > 24) g += T(180, 96, x > 90 ? 'uma ideia' : '...', { fs: 13, c: nv }) + (x > 90 ? T(180, 114, 'nova', { fs: 13, c: nv }) : ''); const m = Math.abs(s.a - s.v); return { f: [360, 210, g], n: x <= 24 ? '“No meu tempo...” “Ai, vô.” Dois monólogos na mesma sala.' : m >= 6 ? 'Só um lado se abriu. Isso é gentileza, ou é ceder. Ainda não é <b>conversa</b>.' : x <= 90 ? '“Por que você tinha medo?” Uma pergunta de verdade. Algo já se cruza.' : 'Ela não virou avô, nem ele virou neta. Mas nenhum dos dois pensa como antes do café. É a <b>fusão de horizontes</b>.' }; });
+};
