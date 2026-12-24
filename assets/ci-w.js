@@ -113,7 +113,8 @@ W.troca = function (el, p) {
 // Antes e agora. p.objs: [{n, em, antes: [título, texto], agora: [título, texto]}]
 W.epocas = function (el, p) {
   let a = 0, h = 0;
-  H(el, '<div id="ea" style="text-align:center"></div><div class="w-row"><button id="e0">Antes</button><button id="e1">Agora</button></div><div class="fig" id="ef" style="display:block;text-align:center"></div>');
+  H(el, '<div id="ea" style="text-align:center"></div><div class="w-row"><button id="e0"></button><button id="e1"></button></div><div class="fig" id="ef" style="display:block;text-align:center"></div>');
+  $('e0').textContent = (p.rot || ['Antes'])[0]; $('e1').textContent = (p.rot || [0, 'Agora'])[1];
   function go() { const o = p.objs[a], x = h ? o.agora : o.antes;
     $('ea').innerHTML = p.objs.map((x, k) => `<span class="w-item${k == a ? ' on' : ''}" data-k="${k}">${x.n}</span>`).join(''); $('ea').querySelectorAll('span').forEach(e => e.onclick = () => { a = +e.dataset.k; go(); });
     $('e0').className = h ? 'alt' : 'or'; $('e1').className = h ? 'or' : 'alt';
@@ -303,4 +304,64 @@ W.disca = function (el, p) {
   function go() { n = ''; fim = 0; $('bv').textContent = '···'; msg('bm', ''); $('bf').innerHTML = `<div style="font-size:72px;line-height:1.2">${L[k][0]}</div><div style="font-size:18px">${L[k][1]}</div>`; }
   $('bok').onclick = () => { if (n.length < 3) { msg('bm', 'Disque os três números primeiro. É de brincadeira: a página não liga de verdade.', 'info'); return; } const ok = n == L[k][2]; fim = ok; msg('bm', (ok ? 'Certo! ' : 'Ainda não. Pense em quem ajuda nesse caso. ') + (ok ? L[k][3] : '192 é o SAMU, 193 são os Bombeiros e 190 é a Polícia.'), ok ? 'ok' : 'bad'); };
   $('bn').onclick = () => { k = (k + 1) % L.length; go(); }; go();
+};
+// ---------------------------------------------------------------- plantas (CI05): PLANTA() tem os mesmos traços de planta() em figsci.py
+// o: {alt: 0 a 1, cor, flor, fruto, tomba: -30 a 30 (graus), murcha: 0 a 1, on: parte em destaque}. Base do caule em (240, 200); desenho de 480 x 300.
+function PLANTA(o) {
+  o = Object.assign({ alt: 1, cor: '#22A34A', tomba: 0, murcha: 0 }, o); const h = 30 + 130 * o.alt, X = k => 240 + Math.sin(o.tomba * Math.PI / 180) * h * k * k, Y = k => 200 - h * k, st = p => o.on == p ? `stroke="${OR}" stroke-width="5"` : `stroke="${NV}" stroke-width="1.5"`;
+  let g = `<rect width="480" height="300" rx="12" fill="#E0F2FE"/><path d="M0 200 H480 V288 Q480 300 468 300 H12 Q0 300 0 288Z" fill="#8B5E3C"/>`;
+  const rz = .35 + .65 * o.alt; g += `<g data-p="raiz" style="cursor:pointer" fill="none" stroke="${o.on == 'raiz' ? OR : '#F1DDB8'}" stroke-width="${o.on == 'raiz' ? 9 : 6}" stroke-linecap="round"><path d="M240 200 V${200 + 80 * rz} M240 ${200 + 20 * rz} Q${240 - 40 * rz} ${200 + 34 * rz} ${240 - 66 * rz} ${200 + 62 * rz} M240 ${200 + 26 * rz} Q${240 + 40 * rz} ${200 + 38 * rz} ${240 + 70 * rz} ${200 + 58 * rz} M240 ${200 + 50 * rz} L${240 - 28 * rz} ${200 + 80 * rz} M240 ${200 + 50 * rz} L${240 + 30 * rz} ${200 + 82 * rz}"/><rect x="150" y="204" width="180" height="90" fill="transparent" stroke="none"/></g>`;
+  g += `<g data-p="caule" style="cursor:pointer"><path d="M240 200 Q240 ${Y(.5)} ${X(1)} ${Y(1)}" fill="none" stroke="${o.on == 'caule' ? OR : o.cor}" stroke-width="${7 + 5 * o.alt}" stroke-linecap="round"/></g>`;
+  [[.35, -1], [.5, 1], [.7, -1], [.85, 1]].forEach(([k, s], i) => { if (o.alt < .15 * i) return; const L = (22 + 34 * o.alt), x = X(k), y = Y(k), a = s * (-20 + 95 * o.murcha); g += `<g data-p="folha" style="cursor:pointer" transform="translate(${x} ${y}) rotate(${a}) scale(${s} 1)"><path d="M0 0 Q${L * .5} ${-L * .55} ${L * 1.25} 0 Q${L * .5} ${L * .4} 0 0Z" fill="${o.cor}" ${st('folha')}/><path d="M4 0 H${L}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/></g>`; });
+  if (o.flor) { const x = X(1), y = Y(1) - 6; g += `<g data-p="flor" style="cursor:pointer">`; for (let i = 0; i < 8; i++) g += `<ellipse cx="${x}" cy="${y - 17}" rx="8" ry="14" fill="#F472B6" ${st('flor')} transform="rotate(${i * 45} ${x} ${y})"/>`; g += `<circle cx="${x}" cy="${y}" r="10" fill="${YE}" stroke="${NV}"/></g>`; }
+  if (o.fruto) { const x = X(.6) + 34, y = Y(.6) + 14; g += `<g data-p="fruto" style="cursor:pointer"><path d="M${X(.62)} ${Y(.62)} Q${x - 6} ${y - 30} ${x} ${y - 12}" stroke="${o.cor}" stroke-width="4" fill="none"/><circle cx="${x}" cy="${y + 4}" r="17" fill="${RD}" ${st('fruto')}/><path d="M${x - 8} ${y - 11} l8 5 l8 -5" stroke="${GR}" stroke-width="4" fill="none"/></g>`; }
+  return g;
+}
+const PSVG = (g, h) => `<svg viewBox="0 0 480 ${h || 300}" style="width:100%;max-width:480px;display:block;margin:auto">${g}</svg>`;
+// Toque numa parte da planta. p: {partes: {raiz: [título, texto], ...}}
+W.planta = function (el, p) {
+  let on = 'raiz'; const N = Object.keys(p.partes); H(el, '<div class="fig" id="qf" style="display:block"></div><div class="w-row" id="qb"></div><div class="nota" id="qn"></div>');
+  function go() { $('qf').innerHTML = PSVG(PLANTA({ flor: 1, fruto: 1, on })); $('qf').querySelectorAll('[data-p]').forEach(e => e.onclick = () => { on = e.dataset.p; go(); });
+    $('qb').innerHTML = N.map(k => `<button class="${k == on ? 'or' : 'alt'}" data-k="${k}" style="font-size:16px">${p.partes[k][0]}</button>`).join(''); $('qb').querySelectorAll('button').forEach(b => b.onclick = () => { on = b.dataset.k; go(); }); $('qn').innerHTML = p.partes[on][1]; }
+  go();
+};
+// Horta virtual: escolha água e luz e veja a planta por 14 dias
+W.horta = function (el) {
+  let ag = 1, lz = 2, d = 0, tm = 0;
+  H(el, '<div class="w-row" id="ha"></div><div class="w-row" id="hl"></div><div class="fig" id="hf" style="display:block"></div><div class="big" id="hd"></div><input type="range" id="hr" min="0" max="14" value="0" style="width:100%" aria-label="dia"><div class="row"><button class="or" id="hp">Passar os dias</button></div><div id="hm"></div>');
+  const bt = (id, L, v, f) => { $(id).innerHTML = L.map((t, i) => `<button class="${i == v ? 'or' : 'alt'}" data-i="${i}" style="font-size:15px">${t}</button>`).join(''); $(id).querySelectorAll('button').forEach(b => b.onclick = () => { f(+b.dataset.i); clearInterval(tm); d = 0; go(); }); };
+  function go() {
+    bt('ha', ['🚱 sem água', '💧 água certa', '🌊 água demais'], ag, i => ag = i); bt('hl', ['📦 no escuro', '🪟 luz de um lado', '☀️ luz de cima'], lz, i => lz = i);
+    const k = d / 14; let o = { alt: .3 + .7 * k, tomba: 0, murcha: 0, cor: '#22A34A' }, t;
+    if (ag == 0) { o = { alt: .3 + .06 * Math.min(1, 3 * k), murcha: Math.min(1, 1.6 * k), cor: k > .6 ? '#B98A55' : k > .3 ? '#A3B744' : '#22A34A' }; o.tomba = 42 * o.murcha; t = 'Sem água, as folhas murcham e a planta seca.'; }
+    else if (ag == 2) { o = { alt: .3 + .2 * k, murcha: .8 * k, cor: k > .4 ? '#C9B93A' : '#22A34A' }; t = 'Com água demais, falta ar para a raiz, e ela apodrece.'; }
+    else if (lz == 0) { o = { alt: .3 + .6 * k, murcha: .5 * k, cor: k > .3 ? '#E6E08A' : '#7CBF4B' }; t = 'No escuro, ela estica procurando a luz, fica amarela e fraca. Depois de um tempo, morre.'; }
+    else if (lz == 1) { o.tomba = 32 * k; t = 'A planta se inclina para o lado da luz!'; } else t = 'Água certa e luz: a planta cresce verde e firme.';
+    if (ag == 1 && lz && d >= 13) o.flor = 1;
+    let g = PLANTA(o); if (lz == 0) g += '<rect width="480" height="200" fill="#0B1533" opacity=".45"/>'; if (lz == 1) g += EMJ(440, 60, '☀️', 60); if (lz == 2) g += EMJ(240, 24, '☀️', 44); if (ag) for (let i = 0; i < (ag == 2 ? 14 : 5); i++) g += EMJ(60 + (i * 97) % 380, 222 + (i * 37) % 66, '💧', 16);
+    $('hf').innerHTML = PSVG(g); $('hd').innerHTML = d ? `Dia <span class="r">${d}</span>` : 'Começo'; $('hr').value = d; msg('hm', d < 5 ? 'Observe a planta por alguns dias.' : t, d < 5 ? 'info' : ag == 1 && lz ? 'ok' : 'bad'); }
+  $('hr').oninput = () => { clearInterval(tm); d = +$('hr').value; go(); }; $('hp').onclick = () => { clearInterval(tm); d = 0; go(); tm = setInterval(() => { d++; go(); if (d >= 14) clearInterval(tm); }, 380); }; go();
+};
+// O caminho da água: flor branca em água colorida
+W.corante = function (el) {
+  let h = 0, c = 0, tm = 0; const C = [['azul', '#3B82F6'], ['vermelha', '#EF4444'], ['roxa', '#A855F7']];
+  H(el, '<div class="w-row" id="kc"></div><div class="fig" id="kf" style="display:block"></div><div class="big" id="kh"></div><input type="range" id="kr" min="0" max="24" value="0" style="width:100%" aria-label="horas"><div class="row"><button class="or" id="kp">Passar as horas</button></div><div id="km"></div>');
+  function go() { const cor = C[c][1], k = h / 24, sobe = Math.min(1, k / .4), pin = Math.max(0, (k - .35) / .65);
+    $('kc').innerHTML = C.map((x, i) => `<button class="${i == c ? 'or' : 'alt'}" data-i="${i}" style="font-size:16px">água ${x[0]}</button>`).join(''); $('kc').querySelectorAll('button').forEach(b => b.onclick = () => { c = +b.dataset.i; go(); });
+    let g = `<rect width="480" height="300" rx="12" fill="#EEF3FF"/><path d="M240 270 V100" stroke="#22A34A" stroke-width="14"/><path d="M240 270 V${270 - 170 * sobe}" stroke="${cor}" stroke-width="5"/><path d="M240 190 q40 -40 70 -14 q-30 30 -70 14z" fill="#22A34A" stroke="${NV}"/>`;
+    for (let i = 0; i < 10; i++) g += `<g transform="rotate(${i * 36} 240 82)"><ellipse cx="240" cy="50" rx="13" ry="26" fill="#fff" stroke="#9AA8C7" stroke-width="2"/><ellipse cx="240" cy="50" rx="13" ry="26" fill="${cor}" opacity="${.75 * pin}"/></g>`;
+    g += `<circle cx="240" cy="82" r="15" fill="${YE}"/><path d="M190 190 V282 H290 V190" fill="none" stroke="${NV}" stroke-width="4"/><rect x="192" y="${212 + 14 * k}" width="96" height="${68 - 14 * k}" fill="${cor}" opacity=".45"/>`;
+    $('kf').innerHTML = PSVG(g); $('kh').innerHTML = `<span class="r">${h}</span> ${h == 1 ? 'hora' : 'horas'}`; $('kr').value = h;
+    msg('km', !h ? 'A flor branca está num copo de água colorida.' : sobe < 1 ? 'A água sobe por canudinhos muito finos dentro do caule.' : pin < .9 ? 'A cor chegou às pétalas!' : 'A flor mudou de cor, e o copo ficou com menos água.', 'info'); }
+  $('kr').oninput = () => { clearInterval(tm); h = +$('kr').value; go(); }; $('kp').onclick = () => { clearInterval(tm); h = 0; go(); tm = setInterval(() => { h++; go(); if (h >= 24) clearInterval(tm); }, 260); }; go();
+};
+// Quem é maior? Compara dois itens em barras na mesma escala. p.itens: [[emoji, nome, medida em metros, texto da medida]]
+W.altura = function (el, p) {
+  let a = 0, b = p.itens.length - 1;
+  H(el, '<div class="nota"><b>1.</b> Escolha o primeiro</div><div id="xa" style="text-align:center"></div><div class="nota"><b>2.</b> Escolha o segundo</div><div id="xb" style="text-align:center"></div><div class="fig" id="xf" style="display:block"></div><div id="xm"></div>');
+  function go() { const L = p.itens, m = Math.max(L[a][2], L[b][2]); [['xa', a, k => a = k], ['xb', b, k => b = k]].forEach(([id, v, f]) => { $(id).innerHTML = L.map((x, k) => `<span class="w-item${k == v ? ' on' : ''}" data-k="${k}">${x[0]} ${x[1]}</span>`).join(''); $(id).querySelectorAll('span').forEach(e => e.onclick = () => { f(+e.dataset.k); go(); }); });
+    const bar = (x, i, c) => { const h = Math.max(2, 200 * L[i][2] / m); return `<rect x="${x - 40}" y="${240 - h}" width="80" height="${h}" rx="4" fill="${c}"/>` + EMJ(x, Math.max(26, 218 - h), L[i][0], 36) + T(x, 264, L[i][1], { fs: 17 }) + T(x, 284, L[i][3], { fs: 16, c: OR }); };
+    $('xf').innerHTML = PSVG(`<rect width="480" height="300" rx="12" fill="#F7F9FE"/><path d="M40 240 H440" stroke="${NV}" stroke-width="3"/>` + bar(150, a, GR) + bar(330, b, BL)); const r = L[a][2] / L[b][2], q = Math.round(Math.max(r, 1 / r)), g = r > 1 ? a : b, s = r > 1 ? b : a;
+    msg('xm', a == b ? 'É o mesmo! Escolha outro para comparar.' : q < 2 ? `${L[g][0]} é um pouco maior que ${L[s][0]}.` : `Uma altura de ${L[g][0]} é igual a cerca de <b>${q}</b> de ${L[s][0]} empilhados.`, 'info'); }
+  go();
 };
