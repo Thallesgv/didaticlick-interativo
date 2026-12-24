@@ -272,3 +272,51 @@ QW.dopagem = function (el) {
     if (on) g += '<rect x="4" y="14" width="18" height="160" rx="4" fill="#0E2354"/><rect x="338" y="14" width="18" height="160" rx="4" fill="#DC2626"/>' + T(13, 100, '−', { c: '#fff', fs: 20 }) + T(347, 100, '+', { c: '#fff', fs: 20 }); $('fg').innerHTML = SVG(360, 186, g); requestAnimationFrame(f);
   })();
 };
+// ---------- cena genérica: controles (op = botões, bt = ação, senão deslizador) + desenho f(s) => {f:[w,h,svg], n:nota} ----------
+function cena(el, c, f, anim) {
+  const s = { t: 0 }, ch = c.filter(x => x.op), sl = c.filter(x => !x.op && !x.bt), bt = c.filter(x => x.bt); ch.concat(sl).forEach(x => s[x.id] = x.v || 0);
+  el.innerHTML = ch.map(x => (x.r ? `<p style="margin:6px 0 4px"><b>${x.r}</b></p>` : '') + chipsQ('c_' + x.id, x.op, x.v || 0)).join('') + '<div class="fig" id="fg"></div>' + sl.map(x => slQ('c_' + x.id, x.r, x.a, x.b, x.v || 0, x.st || 1)).join('') +
+    (bt.length ? '<div class="row" style="margin-top:8px">' + bt.map(x => `<button type="button" class="${x.c || 'or'}" id="b_${x.id}">${x.bt}</button>`).join('') + '</div>' : '') + '<div class="nota" id="nt"></div>';
+  const go = () => { const r = f(s); $('fg').innerHTML = SVG(...r.f); if (r.n !== s._n) { $('nt').innerHTML = r.n; s._n = r.n; } };
+  s._go = go;
+  const rot = x => $('c_' + x.id + 'v').textContent = x.fmt ? x.fmt(s[x.id]) : fmt(s[x.id]) + (x.u ? ' ' + x.u : '');
+  s.poe = (id, v) => { s[id] = v; const x = sl.find(q => q.id == id); if (x) { $('c_' + id).value = v; rot(x); } };
+  ch.forEach(x => chipsOn('c_' + x.id, v => { s[x.id] = v; if (x.on) x.on(s); go(); }));
+  sl.forEach(x => { rot(x); $('c_' + x.id).oninput = e => { s[x.id] = +e.target.value; rot(x); if (x.on) x.on(s); go(); }; });
+  bt.forEach(x => $('b_' + x.id).onclick = () => { x.on(s); go(); }); go();
+  if (anim) (function q() { s.t++; go(); requestAnimationFrame(q); })();
+}
+const R = (x, y, w, h, f, o = {}) => `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" rx="${o.r || 0}" fill="${f}" stroke="${o.s || 'none'}" stroke-width="${o.w || 1}"${o.op ? ` opacity="${o.op}"` : ''}/>`;
+const Ln = (x1, y1, x2, y2, c = '#0E2354', w = 2, d = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${d ? ` stroke-dasharray="${d}"` : ''}/>`;
+const Pt = (pts, c = '#2457D6', w = 3, f = 'none') => `<polyline points="${pts.map(p => p.map(z => z.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const Bq = (x, y, w, h, nivel, cor, o = {}) => R(x + 2, y + h - nivel, w - 4, nivel - 2, cor, { op: o.op || .75, r: 4 }) + `<path d="M${x} ${y} V${y + h - 8} Q${x} ${y + h} ${x + 8} ${y + h} H${x + w - 8} Q${x + w} ${y + h} ${x + w} ${y + h - 8} V${y}" fill="none" stroke="#0E2354" stroke-width="2.5"/>`;
+// partículas que se agitam numa caixa: P = lista {x,y,...}; est 0 sólido, 1 líquido, 2 gás
+function agita(P, est, v, cx) {
+  P.forEach((p, i) => {
+    if (est == 0) { p.x += (p.hx - p.x) * .15 + (Math.random() - .5) * v; p.y += (p.hy - p.y) * .15 + (Math.random() - .5) * v; return; }
+    if (p.a === undefined) p.a = Math.random() * 6.3; if (est == 1 && Math.random() < .06) p.a = Math.random() * 6.3; const k = est == 1 ? v * .35 : v; p.x += Math.cos(p.a) * k; p.y += Math.sin(p.a) * k;
+    const top = est == 1 ? cx.nivel : cx.y0; if (p.x < cx.x0) { p.x = cx.x0; p.a = Math.PI - p.a; } if (p.x > cx.x1) { p.x = cx.x1; p.a = Math.PI - p.a; } if (p.y < top) { p.y += Math.min(3, top - p.y); p.a = -p.a; } if (p.y > cx.y1) { p.y = cx.y1; p.a = -p.a; }
+    if (est == 1) P.forEach((q, j) => { if (j <= i) return; const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, m = cx.d || 17; if (d < m) { const e = (m - d) / 2 / d; p.x -= dx * e; p.y -= dy * e; q.x += dx * e; q.y += dy * e; } });
+  });
+}
+// ---------- classifique (cartões) ----------
+QW.classifica = function (el, p) {
+  const L = shuffle(p.itens); let i = 0, s = -1, fim = false, ac = 0, tt = 0;
+  el.innerHTML = '<div class="placar" id="pl">Acertos: 0 de 0</div><div class="fig" style="padding:18px 10px;text-align:center"><div class="dq" id="dq" style="margin:0"></div></div>' + chipsQ('op', p.cats, -1) + '<div class="row" style="margin-top:10px"><button class="or" id="ok" type="button">OK</button><button class="alt" id="nv" type="button">Próximo</button></div><div id="dm"></div>';
+  const nova = () => { s = -1; fim = false; $('dq').innerHTML = L[i % L.length][0]; msg('dm', ''); document.querySelectorAll('#op button').forEach(b => b.className = ''); };
+  chipsOn('op', k => { if (!fim) s = k; }); $('nv').onclick = () => { i++; nova(); };
+  $('ok').onclick = () => { if (fim) return; if (s < 0) return msg('dm', 'Escolha uma opção e toque em OK.', 'info'); const a = L[i % L.length]; fim = true; tt++; if (s == a[1]) ac++; $('pl').textContent = `Acertos: ${ac} de ${tt}`; msg('dm', `${s == a[1] ? 'Certo!' : 'Ainda não.'} <b>${p.cats[a[1]]}</b>: ${a[2]}`, s == a[1] ? 'ok' : 'bad'); }; nova();
+};
+
+// ---------- fórmulas: contagem de átomos, massas e bolinhas (Q09 em diante)
+function cont(f) { // conta os átomos de uma fórmula, com um nível de parênteses
+  const r = {}, soma = (s, k) => { for (const m of s.matchAll(/([A-Z][a-z]?)(\d*)/g)) r[m[1]] = (r[m[1]] || 0) + (+m[2] || 1) * k; };
+  soma(f.replace(/\(([^)]+)\)(\d*)/g, (_, g, n) => { soma(g, +n || 1); return ' '; }), 1);
+  return Object.fromEntries([...new Set(f.match(/[A-Z][a-z]?/g))].map(e => [e, r[e]]));
+}
+const CORE = { Si: '#64748B', Pb: '#4B5563', Au: '#E0A800', H: '#F4F6FB', O: '#E0483E', C: '#3B3F46', N: '#2457D6', S: '#F2D230', P: '#D97706', Ca: '#7BAF7B', Al: '#9AA8C7', Fe: '#B45309', Na: '#7A4BB5', K: '#7A4BB5', Mg: '#15803D', Cr: '#0E9488', Cl: '#22A35A', Cu: '#C2703D', Zn: '#6B7280', Ag: '#C3CAD6', Mn: '#A21CAF', Br: '#8A3B2E', I: '#5B21B6' };
+const uni = s => String(s).replace(/([A-Za-z)])(\d+)/g, (_, a, d) => a + d.replace(/\d/g, x => '₀₁₂₃₄₅₆₇₈₉'[x]));
+const bola = (x, y, e, r = 10) => C(x, y, r, CORE[e], '#0E2354') + T(x, y + r * .36, e, { fs: r * .95, c: 'H S Al Ag'.split(' ').includes(e) ? '#0E2354' : '#fff' });
+const seta = (a, b, c, d) => Ln(a, b, c, d, '#F7821F', 4) + `<polygon points="${c + 8},${d} ${c - 4},${d - 7} ${c - 4},${d + 7}" fill="#F7821F"/>`;
+const MAT = { H: 1, C: 12, N: 14, O: 16, F: 19, Na: 23, Mg: 24, Al: 27, Si: 28, P: 31, S: 32, Cl: 35.5, K: 39, Ca: 40, Mn: 55, Fe: 56, Cu: 63.5, Zn: 65, Br: 80, Ag: 108, I: 127, Ba: 137, Au: 197, Pb: 207 };
+const mform = f => { const c = cont(f); return Object.keys(c).reduce((a, e) => a + c[e] * MAT[e], 0); };
