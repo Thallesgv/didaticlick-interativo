@@ -19,7 +19,7 @@ QW.escala = function (el) {
 };
 QW.comparar = function (el) {
   const z = s => { s.m = 0; };
-  cena(el, [{ id: 'a', r: 'Líquido A', a: 0, b: 11, v: 2, fmt: v => LIQ[v][0], on: z }, { id: 'c', r: 'Líquido B', a: 0, b: 11, v: 5, fmt: v => LIQ[v][0], on: z }, { id: 'b', bt: 'Ver a diferença', on: s => s.m = 1 }], s => {
+  cena(el, [{ id: 'a', r: 'Líquido A', a: 0, b: 11, v: 2, fmt: v => 'nº ' + (v + 1), on: z }, { id: 'c', r: 'Líquido B', a: 0, b: 11, v: 5, fmt: v => 'nº ' + (v + 1), on: z }, { id: 'b', bt: 'Ver a diferença', on: s => s.m = 1 }], s => {
     const A = LIQ[s.a], B = LIQ[s.c], d = Math.round((B[1] - A[1]) * 10) / 10, f = 10 ** Math.abs(d), copo = (x, L) => Bq(x, 40, 80, 80, 70, cph(L[1]), { op: .85 }) + T(x + 40, 138, L[0], { fs: 11 }) + T(x + 40, 30, s.m ? 'pH ' + dec(L[1]) : 'pH ?', { fs: 15 }); let g = copo(36, A) + copo(244, B); g += s.m ? T(180, 76, d == 0 ? 'iguais' : fmt(+f.toPrecision(2)) + '×', { fs: f > 1e6 ? 16 : 24, c: '#C2560B' }) + (d ? T(180, 96, 'mais H⁺ em ' + (d > 0 ? 'A' : 'B'), { fs: 12 }) : '') : T(180, 84, '?', { fs: 40, c: '#C2560B' });
     return { f: [360, 146, g], n: !s.m ? 'Qual é mais ácido? Quantas vezes? Diga antes de ver.' : d == 0 ? 'Escolha dois líquidos diferentes.' : `Diferença de ${dec(Math.abs(d))} no pH: 10 multiplicado ${dec(Math.abs(d))} vezes.` }; });
 };
