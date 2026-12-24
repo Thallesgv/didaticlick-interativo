@@ -100,13 +100,13 @@ W.ordena = function (el, p) {
 // E se fosse de outro material? p.objs: [{n, em, m: {material: [serve (0, 1 ou 2), comentário]}}]
 W.troca = function (el, p) {
   let a = 0, b = null;
-  H(el, '<div class="nota"><b>1.</b> Escolha o objeto</div><div id="ta" style="text-align:center"></div><div class="nota"><b>2.</b> Escolha o material</div><div id="tb" style="text-align:center"></div><div class="fig" id="tg" style="display:block;text-align:center"></div><div id="tn"></div>');
+  H(el, `<div class="nota"><b>1.</b> ${(p.rot || ['Escolha o objeto'])[0]}</div><div id="ta" style="text-align:center"></div><div class="nota"><b>2.</b> ${(p.rot || [0, 'Escolha o material'])[1]}</div><div id="tb" style="text-align:center"></div><div class="fig" id="tg" style="display:block;text-align:center"></div><div id="tn"></div>`);
   function go() {
     const o = p.objs[a]; $('ta').innerHTML = p.objs.map((x, k) => `<span class="w-item${k == a ? ' on' : ''}" data-k="${k}">${x.em} ${x.n}</span>`).join('');
     $('tb').innerHTML = Object.keys(o.m).map(m => `<span class="w-item${m == b ? ' on' : ''}" data-m="${m}">${m}</span>`).join('');
     $('ta').querySelectorAll('span').forEach(e => e.onclick = () => { a = +e.dataset.k; b = null; go(); }); $('tb').querySelectorAll('span').forEach(e => e.onclick = () => { b = e.dataset.m; go(); });
-    const r = b && o.m[b]; $('tg').innerHTML = `<div style="font-size:80px;line-height:1.2">${o.em}${r ? ['💥', '🤔', '👍'][r[0]] : '❓'}</div><div class="big">${o.n} de <span class="r">${b || '...'}</span></div>`;
-    msg('tn', r ? ['Não funciona. ', 'Mais ou menos. ', 'Boa escolha! '][r[0]] + r[1] : 'Escolha um material para ver o que acontece.', r ? ['bad', 'info', 'ok'][r[0]] : 'info');
+    const r = b && o.m[b]; $('tg').innerHTML = `<div style="font-size:80px;line-height:1.2">${o.em}${r ? ['💥', '🤔', '👍'][r[0]] : '❓'}</div><div class="big">${o.n}${p.rot ? ':' : ' de'} <span class="r">${b || '...'}</span></div>`;
+    msg('tn', r ? ['Não funciona. ', 'Mais ou menos. ', 'Boa escolha! '][r[0]] + r[1] : p.rot ? 'Escolha e veja o que acontece.' : 'Escolha um material para ver o que acontece.', r ? ['bad', 'info', 'ok'][r[0]] : 'info');
   }
   go();
 };
@@ -362,6 +362,38 @@ W.altura = function (el, p) {
   function go() { const L = p.itens, m = Math.max(L[a][2], L[b][2]); [['xa', a, k => a = k], ['xb', b, k => b = k]].forEach(([id, v, f]) => { $(id).innerHTML = L.map((x, k) => `<span class="w-item${k == v ? ' on' : ''}" data-k="${k}">${x[0]} ${x[1]}</span>`).join(''); $(id).querySelectorAll('span').forEach(e => e.onclick = () => { f(+e.dataset.k); go(); }); });
     const bar = (x, i, c) => { const h = Math.max(2, 200 * L[i][2] / m); return `<rect x="${x - 40}" y="${240 - h}" width="80" height="${h}" rx="4" fill="${c}"/>` + EMJ(x, Math.max(26, 218 - h), L[i][0], 36) + T(x, 264, L[i][1], { fs: 17 }) + T(x, 284, L[i][3], { fs: 16, c: OR }); };
     $('xf').innerHTML = PSVG(`<rect width="480" height="300" rx="12" fill="#F7F9FE"/><path d="M40 240 H440" stroke="${NV}" stroke-width="3"/>` + bar(150, a, GR) + bar(330, b, BL)); const r = L[a][2] / L[b][2], q = Math.round(Math.max(r, 1 / r)), g = r > 1 ? a : b, s = r > 1 ? b : a;
-    msg('xm', a == b ? 'É o mesmo! Escolha outro para comparar.' : q < 2 ? `${L[g][0]} é um pouco maior que ${L[s][0]}.` : `Uma altura de ${L[g][0]} é igual a cerca de <b>${q}</b> de ${L[s][0]} empilhados.`, 'info'); }
+    msg('xm', a == b ? 'É o mesmo! Escolha outro para comparar.' : q < 2 ? `${L[g][0]} ${L[g][1]} é um pouco maior que ${L[s][0]} ${L[s][1]}.` : p.fila ? `Para dar o comprimento de ${L[g][0]} ${L[g][1]}, é preciso pôr cerca de <b>${q}</b> ${L[s][0]} em fila!` : `Uma altura de ${L[g][0]} é igual a cerca de <b>${q}</b> de ${L[s][0]} empilhados.`, 'info'); }
   go();
+};
+// ---------------------------------------------------------------- animais (CI06)
+// Junte os animais por uma característica. p: {crit: [[nome, {valor: rótulo}]], animais: [[emoji, nome, [valor em cada critério]]]}
+W.grupos = function (el, p) {
+  let c = 0; const COR = ['#FFF1E4', '#E0F2FE', '#DCFCE7', '#F3E8FF', '#FEF9C3'];
+  H(el, '<div class="nota"><b>Juntar por:</b></div><div class="w-row" id="yc"></div><div id="yg"></div><div class="nota" id="yn"></div>');
+  function go() { $('yc').innerHTML = p.crit.map((x, j) => `<button class="${j == c ? 'or' : 'alt'}" data-j="${j}" style="font-size:16px">${x[0]}</button>`).join(''); $('yc').querySelectorAll('button').forEach(b => b.onclick = () => { c = +b.dataset.j; go(); });
+    const G = p.crit[c][1].map((t, v) => [t, p.animais.filter(a => a[2][c] == v)]).filter(g => g[1].length);
+    $('yg').innerHTML = G.map((g, i) => `<div style="background:${COR[i % 5]};border-radius:14px;padding:8px 12px;margin:8px 0"><b>${g[0]}</b> (${g[1].length})<div style="font-size:34px;line-height:1.35">${g[1].map(a => `<span title="${a[1]}">${a[0]}</span>`).join(' ')}</div><div style="font-size:15px">${g[1].map(a => a[1]).join(', ')}</div></div>`).join('');
+    $('yn').innerHTML = `São sempre os mesmos <b>${p.animais.length}</b> animais. Mudou a característica, mudaram os grupos: agora são <b>${G.length}</b>.`; }
+  go();
+};
+// Adivinhe o animal com perguntas de sim ou não. p: {perg: [texto], animais: [[emoji, nome, [0/1 em cada pergunta]]]}
+W.adivinha = function (el, p) {
+  let alvo, fora, feitas, fim;
+  H(el, '<div id="vb" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px"></div><div class="nota" id="vn"></div><div id="vp" style="text-align:center"></div><div class="row"><button class="or" id="vno">Outro animal</button></div><div id="vm"></div>');
+  function novo() { alvo = p.animais[rnd(0, p.animais.length - 1)]; fora = new Set(); feitas = []; fim = 0; msg('vm', ''); go(); }
+  function go() { $('vb').innerHTML = p.animais.map((a, i) => `<div data-i="${i}" style="text-align:center;border:2px solid ${fim && a == alvo ? GR : '#D7DEEA'};border-radius:12px;padding:4px;cursor:pointer;opacity:${fora.has(i) ? .2 : 1}"><div style="font-size:34px;line-height:1.2">${a[0]}</div><div style="font-size:14px">${a[1]}</div></div>`).join('');
+    $('vb').querySelectorAll('[data-i]').forEach(e => e.onclick = () => { if (fim) return; const i = +e.dataset.i; if (fora.has(i)) return; if (p.animais[i] == alvo) { fim = 1; go(); msg('vm', `Isso! É ${alvo[1]}. Você fez ${feitas.length} ${feitas.length == 1 ? 'pergunta' : 'perguntas'}.`, 'ok'); } else { fora.add(i); go(); msg('vm', `Não é ${p.animais[i][1]}. Faça mais perguntas.`, 'bad'); } });
+    $('vn').innerHTML = `Pensei num animal. Faça perguntas e toque nele quando souber. Ainda há <b>${p.animais.length - fora.size}</b> possíveis.`;
+    $('vp').innerHTML = p.perg.map((t, i) => { const f = feitas.find(x => x == i) !== undefined; return `<span class="w-item${f ? ' on' : ''}" data-q="${i}">${t}${f ? (alvo[2][i] ? ' <b>Sim</b>' : ' <b>Não</b>') : ''}</span>`; }).join('');
+    $('vp').querySelectorAll('span[data-q]').forEach(e => e.onclick = () => { const q = +e.dataset.q; if (fim || feitas.includes(q)) return; feitas.push(q); p.animais.forEach((a, i) => { if (!!a[2][q] != !!alvo[2][q]) fora.add(i); }); go(); msg('vm', alvo[2][q] ? 'Sim!' : 'Não!', 'info'); }); }
+  $('vno').onclick = novo; novo();
+};
+// Corrida dos animais: velocidades em km por hora; a pista tem 100 metros. p.itens: [[emoji, nome, km/h, como se move]]
+W.corrida = function (el, p) {
+  let a = 1, b = 3, id = 0; H(el, '<div class="nota"><b>Raia 1</b></div><div id="wa" style="text-align:center"></div><div class="nota"><b>Raia 2</b></div><div id="wb" style="text-align:center"></div><div class="fig" id="wf" style="display:block"></div><div class="row"><button class="or" id="wk">Já!</button></div><div id="wm"></div>');
+  const seg = i => 100 / (p.itens[i][2] / 3.6), tx = s => s < 90 ? `${Math.round(s)} segundos` : s < 5400 ? `${Math.round(s / 60)} minutos` : `${Math.round(s / 3600)} horas`;
+  function pinta(t) { const L = [a, b].map(i => Math.min(1, t / seg(i))); let g = `<rect width="480" height="200" rx="12" fill="#CDEBB8"/>` + [55, 145].map((y, k) => `<rect x="10" y="${y - 34}" width="460" height="68" rx="8" fill="#E9C99B"/>` + T(34, y - 18, `raia ${k + 1}`, { fs: 13 })).join('') + `<path d="M440 21 V179" stroke="#fff" stroke-width="8" stroke-dasharray="10 10"/>`;
+    [a, b].forEach((i, k) => g += `<g transform="translate(${50 + 380 * L[k]} ${[60, 150][k]}) scale(-1 1)">${EMJ(0, 0, p.itens[i][0], 44)}</g>`); $('wf').innerHTML = PSVG(g, 200); }
+  function go() { id++; [['wa', a, k => a = k], ['wb', b, k => b = k]].forEach(([d, v, f]) => { $(d).innerHTML = p.itens.map((x, k) => `<span class="w-item${k == v ? ' on' : ''}" data-k="${k}">${x[0]} ${x[1]}</span>`).join(''); $(d).querySelectorAll('span').forEach(e => e.onclick = () => { f(+e.dataset.k); go(); }); }); msg('wm', ''); pinta(0); }
+  $('wk').onclick = () => { const me = ++id, t0 = performance.now(), m = Math.min(seg(a), seg(b)); msg('wm', ''); (function f(t) { if (me != id) return; const k = Math.min(1, Math.max(0, (t - t0) / 2600)); pinta(m * k); if (k < 1) requestAnimationFrame(f); else msg('wm', [a, b].map(i => `${p.itens[i][0]} ${p.itens[i][1]}: ${p.itens[i][2]} km por hora. Faz 100 metros em cerca de <b>${tx(seg(i))}</b>, ${p.itens[i][3]}.`).join('<br>'), 'info'); })(t0); }; go();
 };
