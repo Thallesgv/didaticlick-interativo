@@ -194,3 +194,44 @@ W.braille = function (el) {
   const go = () => { const s = $('bn').value.trim().toLowerCase(), l = s.normalize('NFD').replace(/[^a-z ]/g, ''); if (!l) { msg('bm', 'Escreva um nome e toque em OK.', 'info'); $('bf').style.display = 'none'; return; } $('bf').style.display = ''; $('bf').innerHTML = BRS(l, 1); msg('bm', (l != s ? 'No braille as letras com acento têm outro sinal. Aqui mostramos sem o acento. ' : '') + 'Os pontos grandes são os que ficam em relevo no papel.', 'info'); };
   $('bk').onclick = go; $('bn').value = 'pietra'; go();
 };
+// ---------------------------------------------------------------- céu e tempo (CI03): CEU() igual a ceu() em figsci.py
+function CEU(h, o) {
+  o = o || {}; const dia = h >= 6 && h < 18, cor = h < 5 || h >= 19 ? '#1B2545' : h < 7 || h >= 17 ? '#F9B37A' : '#AEDCFB', k = dia ? (h - 6) / 12 : ((h + 6) % 24) / 12, x = 138 - 116 * k, y = 72 - 52 * Math.sin(Math.PI * k);
+  let g = `<clipPath id="cc"><rect width="160" height="100" rx="8"/></clipPath><g clip-path="url(#cc)"><rect width="160" height="100" fill="${cor}"/>`;
+  if (dia) g += `<circle cx="${x}" cy="${y}" r="12" fill="#FACC15" stroke="${OR}" stroke-width="2"/>`;
+  else { for (let i = 0; i < 16; i++) g += `<circle cx="${i * 47 % 156 + 2}" cy="${i * 29 % 62 + 4}" r="1.3" fill="#fff"/>`; g += `<circle cx="${x}" cy="${y}" r="11" fill="#F3F4F6"/><circle cx="${x + 5}" cy="${y - 3}" r="9.5" fill="${cor}"/>`; }
+  g += `<path d="M0 78 Q80 66 160 78 V100 H0Z" fill="${dia ? GR : '#14402A'}"/><path d="M66 82 V62 L80 50 L94 62 V82Z" fill="#fff" stroke="${NV}"/><path d="M62 64 L80 48 L98 64" fill="none" stroke="${RD}" stroke-width="4"/><rect x="75" y="66" width="10" height="10" fill="${dia ? '#93C5FD' : '#FDE047'}" stroke="${NV}"/>`;
+  (o.em || []).forEach((e, i) => g += EMJ([22, 44, 116, 138, 30][i], [90, 84, 88, 86, 60][i], e, 14));
+  return `<svg viewBox="0 0 160 100" style="width:100%;max-width:${o.w || 440}px;display:block;margin:auto">${g}</g></svg>`;
+}
+// Um dia inteiro: arraste a hora. p: {quem: [[emoji, nome, [horas de atividade: início, fim], ...]], falas: [[início, fim, texto]]}
+W.dia = function (el, p) {
+  let h = p.h || 7, tm = 0; const ON = (x) => { const [a, b] = x[2]; return a < b ? h >= a && h < b : h >= a || h < b; };
+  H(el, `<div class="fig" id="df" style="display:block"></div><div class="big" id="dh"></div><input type="range" id="dr" min="0" max="23" step="1" value="${h}" style="width:100%" aria-label="hora"><div class="row"><button class="or" id="dp">Passar o dia</button></div><div id="dl"></div><div id="dm"></div>`);
+  function go() { $('dr').value = h; const on = (p.quem || []).filter(ON); $('df').innerHTML = CEU(h + .01, { em: on.map(x => x[0]) }); $('dh').innerHTML = `${h} ${h == 1 || h == 0 ? 'hora' : 'horas'} · <span class="r">${PERIODO(h)}</span>`;
+    $('dl').innerHTML = (p.quem || []).length ? '<div style="text-align:center">' + p.quem.map(x => `<span class="w-item" style="opacity:${ON(x) ? 1 : .45};border-color:${ON(x) ? OR : '#D7DEEA'}">${x[0]} ${x[1]}${ON(x) ? '' : ' 💤'}</span>`).join('') + '</div>' : '';
+    const f = (p.falas || []).find(x => h >= x[0] && h < x[1]); msg('dm', f ? f[2] : '', 'info'); }
+  $('dr').oninput = () => { clearInterval(tm); h = +$('dr').value; go(); };
+  $('dp').onclick = () => { clearInterval(tm); let n = 0; tm = setInterval(() => { h = (h + 1) % 24; go(); if (++n >= 24) clearInterval(tm); }, 650); }; go();
+};
+// A Terra gira: o boneco passa pelo claro e pelo escuro
+W.gira = function (el) {
+  let a = 0, on = 0, t0 = 0;
+  H(el, '<div class="fig" id="gf" style="display:block"></div><div class="big" id="gb"></div><input type="range" id="gr" min="0" max="360" value="0" style="width:100%" aria-label="giro da Terra"><div class="row"><button class="or" id="gp">Girar</button></div><div class="nota">A Terra dá uma volta inteira em cerca de <b>24 horas</b>. Isso é um dia. O desenho não está em escala: o Sol é muito maior e está muito mais longe.</div>');
+  function go() { const r = a * Math.PI / 180, cx = 330, cy = 130, L = a => `translate(${cx} ${cy}) rotate(${-a})`; const lado = Math.cos(r);
+    let g = `<rect width="480" height="260" rx="10" fill="#0B1533"/><circle cx="60" cy="130" r="52" fill="#FACC15" stroke="${OR}" stroke-width="5"/>` + [80, 130, 180].map(y => `<path d="M130 ${y} H220 m-12 -6 l12 6 l-12 6" stroke="#FDE68A" stroke-width="4" fill="none"/>`).join('');
+    g += `<g transform="${L(a)}"><circle r="84" fill="#3B82F6"/><path d="M-60 -30 q30 -40 50 -10 q14 26 -10 40 q-30 14 -40 -30z M10 20 q40 -20 50 10 q-4 30 -34 36 q-30 -10 -16 -46z" fill="#22A34A"/></g><path d="M${cx} ${cy - 84} A84 84 0 0 1 ${cx} ${cy + 84}Z" fill="#000" opacity=".62"/>`;
+    g += `<g transform="${L(a)}"><g transform="translate(-84 0) rotate(-90)"><path d="M-6 0 L-4 -14 H4 L6 0Z" fill="${OR}"/><circle cy="-20" r="7" fill="#B97A4B"/></g></g>`;
+    $('gf').innerHTML = `<svg viewBox="0 0 480 260" style="width:100%;max-width:480px;display:block;margin:auto">${g}</svg>`;
+    $('gb').innerHTML = Math.abs(lado) < .2 ? (Math.sin(r) > 0 ? 'Anoitecendo 🌇' : 'Amanhecendo 🌅') : lado > 0 ? 'No boneco é dia ☀️' : 'No boneco é noite 🌙'; $('gr').value = a; }
+  $('gr').oninput = () => { on = 0; a = +$('gr').value; go(); }; $('gp').onclick = () => { on = !on; $('gp').textContent = on ? 'Parar' : 'Girar'; t0 = performance.now(); (function f(t) { if (!on) { $('gp').textContent = 'Girar'; return; } a = (a + Math.max(0, t - t0) * .045) % 360; t0 = t; go(); requestAnimationFrame(f); })(t0); }; go();
+};
+// Calendário: toque num dia. Mostra ontem, amanhã e daqui a uma semana.
+W.calendario = function (el, p) {
+  let y = p.y || 2027, mo = p.mo || 3, d = 10; const F = x => `${SEMANA[x.getDay()]}, ${x.getDate()} de ${MESN[x.getMonth()]}`;
+  H(el, '<div class="w-row"><button class="alt" id="ca">Mês anterior</button><button class="alt" id="cp">Próximo mês</button></div><div class="fig" id="cf"></div><div class="nota" id="cn"></div>');
+  function go() { const D = k => new Date(y, mo - 1, d + k), w = D(7); $('cf').innerHTML = CAL(y, mo, Object.assign({ [d]: OR }, w.getMonth() == mo - 1 ? { [w.getDate()]: BL } : {}));
+    const t = $('cf').querySelectorAll('svg > text, svg > rect'); let n = 0; $('cf').querySelectorAll('rect[height="34"]').forEach(r => { const k = ++n, f = () => { d = k; go(); }; r.style.cursor = 'pointer'; r.onclick = f; const x = r.nextElementSibling; if (x) x.onclick = f; });
+    $('cn').innerHTML = `<b>Hoje:</b> ${F(D(0))}<br><b>Ontem:</b> ${F(D(-1))}<br><b>Amanhã:</b> ${F(D(1))}<br><b>Daqui a uma semana (azul):</b> ${F(w)}. O dia da semana é o mesmo!<br>${MESN[mo - 1][0].toUpperCase() + MESN[mo - 1].slice(1)} tem <b>${new Date(y, mo, 0).getDate()} dias</b>.`; }
+  const muda = k => { const x = new Date(y, mo - 1 + k, 1); y = x.getFullYear(); mo = x.getMonth() + 1; d = Math.min(d, new Date(y, mo, 0).getDate()); go(); }; $('ca').onclick = () => muda(-1); $('cp').onclick = () => muda(1); go();
+};
