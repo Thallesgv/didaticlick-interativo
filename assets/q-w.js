@@ -278,6 +278,7 @@ function cena(el, c, f, anim) {
   el.innerHTML = ch.map(x => (x.r ? `<p style="margin:6px 0 4px"><b>${x.r}</b></p>` : '') + chipsQ('c_' + x.id, x.op, x.v || 0)).join('') + '<div class="fig" id="fg"></div>' + sl.map(x => slQ('c_' + x.id, x.r, x.a, x.b, x.v || 0, x.st || 1)).join('') +
     (bt.length ? '<div class="row" style="margin-top:8px">' + bt.map(x => `<button type="button" class="${x.c || 'or'}" id="b_${x.id}">${x.bt}</button>`).join('') + '</div>' : '') + '<div class="nota" id="nt"></div>';
   const go = () => { const r = f(s); $('fg').innerHTML = SVG(...r.f); if (r.n !== s._n) { $('nt').innerHTML = r.n; s._n = r.n; } };
+  s._go = go;
   const rot = x => $('c_' + x.id + 'v').textContent = x.fmt ? x.fmt(s[x.id]) : fmt(s[x.id]) + (x.u ? ' ' + x.u : '');
   s.poe = (id, v) => { s[id] = v; const x = sl.find(q => q.id == id); if (x) { $('c_' + id).value = v; rot(x); } };
   ch.forEach(x => chipsOn('c_' + x.id, v => { s[x.id] = v; if (x.on) x.on(s); go(); }));
