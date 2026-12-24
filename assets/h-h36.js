@@ -1,0 +1,58 @@
+// DidatiClick · História H36: simulações próprias (voto36, torre36, pao36, fuga36, direitos36, decimal36, minard36, museu36, dilema36)
+HW.voto36 = function (el) {
+  cena(el, [{ id: 'r', r: 'Como se vota', op: ['por ordem', 'por cabeça'], v: 0 }, { id: 'c', r: 'Padres que mudam de lado', a: 0, b: 300, v: 20, st: 20 }, { id: 'n', r: 'Nobres que mudam de lado', a: 0, b: 280, v: 20, st: 20 }], s => {
+    const oc = s.c > 150, on = s.n > 140, a = 600 + s.c + s.n, b = 1180 - a, L = [[300, s.c, 'clero', oc], [280, s.n, 'nobreza', on], [600, 600, 'Terceiro Estado', true]]; let g = R(0, 0, 360, 150, '#F4F1E8'), x = 14; L.forEach(e => { const w = e[0] * .27; g += R(x, 30, w, 54, '#7A4BB5', { s: NV, w: 1.4 }) + R(x, 30, e[1] * .27, 54, LR, { s: NV, w: 1.4 }) + T(x + w / 2, 22, e[2], { fs: 12 }) + (s.r ? T(x + w / 2, 62, e[0], { fs: 13, c: '#fff' }) : C(x + w / 2, 57, 13, e[3] ? LR : '#7A4BB5', '#fff', 2.4)); x += w + 8; });
+    const v = s.r ? a > b : (oc + on + 1) >= 2; const p = s.r ? `${fmt(a)} a ${fmt(b)}` : `${1 + oc + on} a ${2 - oc - on}`;
+    return { f: [360, 150, g + T(180, 116, `mudar: ${p}`, { fs: 17, c: v ? VD : VM }) + T(180, 138, 'laranja: quer mudar · roxo: não quer', { fs: 11.5 })], n: (v ? '<b>A mudança passa.</b> ' : '<b>Nada muda.</b> ') + (s.r ? 'Cada deputado, um voto: bastam poucos aliados.' : 'Cada ordem, um voto: 98% do povo vale um terço.') + ' <span class="muted">Deputados, em números redondos.</span>' };
+  });
+};
+HW.torre36 = function (el) {
+  cena(el, [{ id: 'm', r: 'Atacantes', a: 100, b: 2000, v: 900, st: 100 }, { id: 'c', r: 'Canhões do povo', a: 0, b: 6, v: 0 }, { id: 'g', r: 'Defensores', a: 20, b: 300, v: 110, st: 10 }, { id: 'd', r: 'Soldados mudam de lado', op: ['não', 'sim'], v: 0 }], s => {
+    const d = s.g * 9 * (s.d ? .7 : 1), a = s.m * (s.d ? .55 : .35) + s.c * 190, p = Math.min(100, Math.round(a / d * 70)), ok = p >= 100; let g = R(0, 0, 360, 140, '#D9DEE6') + R(0, 112, 360, 28, '#B9AE98'); [186, 232, 278, 324].forEach(x => g += R(x - 14, 26, 28, 88, ok ? '#B9B2A2' : '#8E8878', { s: NV, w: 1.5 })); g += R(172, 44, 168, 70, ok ? '#C9C2B2' : '#A19A88', { s: NV, w: 1.4 }) + (ok ? R(252, 4, 30, 18, '#fff', { s: NV, w: 1.4 }) + Ln(252, 4, 252, 44, NV, 2.4) : ''); for (let i = 0; i < Math.round(s.m / 50); i++) g += C(14 + (i % 14) * 10.6, 98 + Math.floor(i / 14) * 13, 4, i % 3 ? AZ : VM, NV, .8); for (let i = 0; i < s.c; i++) g += R(16 + i * 24, 70, 18, 7, '#5B6470', { s: NV, w: 1, r: 2 }) + C(22 + i * 24, 80, 4.5, '#7A5230', NV, 1);
+    return { f: [360, 140, g + T(256, 84, `pressão ${p}%`, { fs: 14 })], n: (ok ? '<b>Bandeira branca.</b> Agora é preciso cumprir a promessa de poupar quem se rendeu.' : !s.c ? 'Fuzil não fura muralha. Faltam canhões.' : s.d ? 'Quase. Os próprios defensores duvidam.' : 'A fortaleza aguenta, por enquanto.') + ' <span class="muted">Modelo inventado.</span>' };
+  });
+};
+HW.pao36 = function (el) {
+  cena(el, [{ id: 'c', r: 'Colheita', op: ['boa', 'média', 'péssima'], v: 1 }, { id: 's', r: 'Ganho por dia', a: 12, b: 40, v: 20, u: ' moedas' }, { id: 'b', r: 'Boatos', a: 0, b: 10, v: 3 }], s => {
+    const p = Math.round([8, 11, 14][s.c] * (1 + s.b * .015)), f = Math.min(100, Math.round(p * 100 / s.s)), r = Math.min(100, Math.round(Math.max(0, f - 45) * 1.5 + s.b * 4)); let g = R(0, 0, 360, 138, '#F4F1E8') + T(20, 24, 'o ganho do dia', { a: 'start', fs: 12.5 }) + R(20, 32, 320, 32, '#fff', { s: NV, w: 1.4, r: 4 }) + R(20, 32, 3.2 * f, 32, '#D9A441', { s: NV, w: 1.4, r: 4 }) + T(Math.max(60, 1.6 * f + 20), 53, `pão ${f}%`, { fs: 13.5 }) + T(20, 90, 'gente pronta para marchar', { a: 'start', fs: 12.5 }) + R(20, 98, 320, 22, '#fff', { s: NV, w: 1.4, r: 4 }) + R(20, 98, 3.2 * r, 22, VM, { s: NV, w: 1.4, r: 4 });
+    return { f: [360, 138, g], n: `O pão da família custa <b>${p} moedas</b>. ` + (r > 60 ? '<b>Alguém achou um tambor.</b>' : f > 85 ? 'Não sobra para lenha, aluguel, sapato.' : f > 60 ? 'Aperta. Fala-se alto no mercado.' : 'Dá para viver, e reclamar um pouco.') + ' <span class="muted">Modelo inventado.</span>' };
+  });
+};
+HW.fuga36 = function (el) {
+  cena(el, [{ id: 'k', r: 'Viajam em', op: ['uma carruagem pesada', 'duas leves'], v: 0 }, { id: 'p', r: 'Horas paradas', a: 0, b: 8, v: 4 }, { id: 'd', r: 'Disfarce', op: ['ruim', 'bom'], v: 0 }], s => {
+    const v = s.k ? 15 : 12, t = Math.round(320 / v) + s.p, km = s.d ? 320 : Math.max(0, Math.min(320, (s.k ? 330 : 294) - s.p * 6)), ok = km >= 320 && t <= 27, X = k => 24 + k * .97; const f = ok ? 320 : Math.min(270, km); let g = R(0, 0, 360, 126, '#24304F') + Ln(24, 70, 334, 70, '#D9C48E', 5) + [[0, 'Paris'], [270, 'Varennes'], [320, 'fronteira']].map((e, i) => C(X(e[0]), 70, 6, i == 2 ? VD : '#fff', NV, 1.5) + T(X(e[0]) - (i == 2 ? 6 : 0) + (i == 0 ? 6 : 0), i == 1 ? 106 : 92, e[1], { fs: 12, c: '#fff' })).join('') + R(X(f) - 16, 40, s.k ? 14 : 28, 18, '#1F7A5C', { s: '#fff', w: 1.4, r: 3 }) + (s.k ? R(X(f) + 2, 40, 14, 18, '#1F7A5C', { s: '#fff', w: 1.4, r: 3 }) : '') + C(X(f) - 9, 61, 4.5, LR, NV, 1) + C(X(f) + 8, 61, 4.5, LR, NV, 1);
+    return { f: [360, 126, g + T(180, 24, `${t} horas de viagem`, { fs: 14, c: '#fff' })], n: (ok ? '<b>Passaram.</b> E agora? Volta com um exército estrangeiro contra o próprio país?' : !s.d ? '<b>Reconhecidos.</b> Um cavalo sozinho corre mais que a carruagem.' : 'A tropa que esperava cansou e foi embora. <b>Barrados.</b>') + ' <span class="muted">Modelo inventado; distâncias aproximadas.</span>' };
+  });
+};
+HW.direitos36 = function (el) {
+  const D = [['1789', [1, 1, 0, 0, 0], 'A Declaração fala em todos os homens. As leis ainda vão escolher quais.'], ['1791', [2, 1, 0, 0, 1], 'Vota quem paga. Judeus viram cidadãos. O resto espera.'], ['1793', [2, 2, 0, 0, 1], 'Voto para todos os homens, no papel. A Constituição nunca foi usada.'], ['1794', [1, 1, 1, 1, 1], 'Abolição nas colônias. Mulheres já podem se divorciar, mas não se reunir em clubes.'], ['1804', [1, 1, 0, 0, 1], 'Código Civil: a esposa obedece. A escravidão tinha voltado em 1802.']], G = ['homens ricos', 'homens pobres', 'mulheres', 'escravizados', 'judeus'];
+  cena(el, [{ id: 'k', r: 'Data', op: D.map(x => x[0]), v: 0 }], s => {
+    const N = ['fora', 'parte dos direitos', 'direitos e voto']; let g = R(0, 0, 360, 158, '#F4F1E8'); G.forEach((n, i) => { const v = D[s.k][1][i]; g += T(116, 25 + i * 29, n, { a: 'end', fs: 13 }) + R(126, 9 + i * 29, 220, 23, v == 2 ? VD : v ? '#D9A441' : '#C9CED8', { s: NV, w: 1.2, r: 4 }) + T(236, 25 + i * 29, N[v], { fs: 12.5, c: v == 2 ? '#fff' : NV }); });
+    return { f: [360, 158, g], n: `<b>${D[s.k][0]}.</b> ${D[s.k][2]} <span class="muted">Quadro muito simplificado.</span>` };
+  });
+};
+HW.decimal36 = function (el) {
+  cena(el, [{ id: 'h', r: 'Hora comum', a: 0, b: 23, v: 12, u: ' h' }, { id: 'm', r: 'Minutos', a: 0, b: 55, v: 0, st: 5 }], s => {
+    const d = (s.h * 60 + s.m) / 144, dh = Math.floor(d + 1e-9), dm = Math.floor((d - dh) * 100 + 1e-6), rel = (x, n, ah, am, k) => { let g = C(x, 68, 56, '#fff', NV, 3); for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; g += T(x + 45 * Math.sin(a), 72 - 45 * Math.cos(a), i || n, { fs: 11.5 }); } return g + Ln(x, 68, x + 24 * Math.sin(ah), 68 - 24 * Math.cos(ah), NV, 5) + Ln(x, 68, x + 37 * Math.sin(am), 68 - 37 * Math.cos(am), k, 3) + C(x, 68, 4, NV); }, q = 2 * Math.PI;
+    return { f: [360, 152, R(0, 0, 360, 152, '#E6DCC6') + rel(92, 12, (s.h % 12 + s.m / 60) / 12 * q, s.m / 60 * q, AZ) + rel(268, 10, d / 10 * q, dm / 100 * q, VM) + T(92, 145, 'comum', { fs: 13 }) + T(268, 145, 'decimal', { fs: 13 })], n: `${s.h}h${String(s.m).padStart(2, '0')} são <b>${dh} horas e ${dm} minutos</b> decimais. ` + (s.h == 12 && !s.m ? 'Meio-dia, cinco em ponto.' : s.h < 6 ? 'Hora de dormir, em qualquer sistema.' : s.h < 12 ? 'De manhã, o ponteiro mal passou da metade.' : s.h < 18 ? 'A tarde começa nas cinco.' : 'O dia termina às dez.') };
+  });
+};
+HW.minard36 = function (el) {
+  const D = [['rio Neman, junho', 422, 24, 'Calor, lama, cavalos sem comida.'], ['Vitebsk, julho', 175, 88, 'Muitos ficaram em guarnições, doentes ou fugiram. Quase sem batalha.'], ['Smolensk, agosto', 145, 146, 'Os russos recuam e queimam tudo.'], ['Moscou, setembro', 100, 330, 'Cidade vazia. À noite, o fogo.'], ['Smolensk, novembro', 24, 146, 'Neve, roupa de verão, depósitos saqueados.'], ['Berezina, novembro', 28, 96, 'Juntou-se outra tropa; metade se perdeu na travessia.'], ['rio Neman, dezembro', 10, 24, 'Os que voltam. Vilnius fica logo antes.']];
+  cena(el, [{ id: 'k', r: 'Etapa', a: 1, b: 7, v: 1 }], s => {
+    const k = s.k - 1, W = n => Math.max(2.5, n * .13), seg = (i, y, c) => { const a = D[i], b = D[i + 1]; return `<path d="M${a[2]} ${y - W(b[1]) / 2 - (i == 0 ? W(a[1]) / 2 - W(b[1]) / 2 : 0)} L${b[2]} ${y - W(b[1]) / 2} V${y + W(b[1]) / 2} L${a[2]} ${y + W(i == 0 ? a[1] : b[1]) / 2}Z" fill="${c}" stroke="${NV}" stroke-width="1"/>`; }; let g = R(0, 0, 360, 146, '#EEF3F8') + T(24, 138, 'Neman', { fs: 11.5, a: 'start' }) + T(150, 138, 'Smolensk', { fs: 11.5 }) + T(330, 138, 'Moscou', { fs: 11.5 }); for (let i = 0; i < Math.min(k, 3); i++) g += seg(i, 46, '#E0B77A'); for (let i = 3; i < k; i++) g += seg(i, 108, NV); g += C(D[k][2], k > 3 ? 108 : 46, 7, LR, NV, 2);
+    return { f: [360, 146, g], n: `<b>${D[k][0]}: ${D[k][1]} mil homens.</b> ${D[k][3]} <span class="muted">A largura da faixa é o tamanho da tropa. Números do gráfico de Charles Minard, de 1869.</span>` };
+  });
+};
+HW.museu36 = function (el) {
+  cena(el, [{ id: 'c', r: 'Câmeras do lado de fora', a: 0, b: 10, v: 1 }, { id: 'g', r: 'Guardas na sala', a: 0, b: 8, v: 2 }, { id: 'v', r: 'Vidro', op: ['comum', 'reforçado'], v: 0 }], s => {
+    const av = Math.max(0, 6 - s.c * .6), po = 5, che = Math.round((av + po - s.g * .2) * 10) / 10, sai = 4 + (s.v ? 5 : 0) + s.g * .25 + 2, ok = che < sai, X = t => 30 + t * 21; let g = R(0, 0, 360, 128, '#F4F1E8') + Ln(30, 100, 346, 100, NV, 2.4); for (let i = 0; i <= 15; i += 3) g += Ln(X(i), 96, X(i), 104, NV, 2) + T(X(i), 119, i, { fs: 12 }); g += R(30, 22, sai * 21, 22, '#F6C445', { s: NV, w: 1.4, r: 3 }) + T(38, 38, 'ladrões', { a: 'start', fs: 12.5 }) + R(30, 56, che * 21, 22, ok ? VD : VM, { s: NV, w: 1.4, r: 3 }) + T(38, 72, 'polícia chega', { a: 'start', fs: 12.5, c: '#fff' });
+    return { f: [360, 128, g], n: `Eles precisam de <b>${fmt(Math.round(sai * 10) / 10)} min</b>; a polícia, de <b>${fmt(che)}</b>. ` + (ok ? '<b>Pegos na escada.</b>' : s.v ? 'O vidro atrasou, mas ninguém viu a tempo.' : 'Quando a sirene toca, eles já estão na esquina.') + ' <span class="muted">Em minutos. Modelo inventado.</span>' };
+  });
+};
+HW.dilema36 = function (el, p) {
+  cena(el, [{ id: 'q', r: 'Caso', op: p.casos.map(x => x[0]), v: 0 }, { id: 'v', r: 'Seu peso', a: 0, b: 10, v: 5, fmt: v => v < 5 ? 'lado A' : v > 5 ? 'lado B' : 'em dúvida' }], s => {
+    const c = p.casos[s.q], a = (s.v - 5) * 3.2 * Math.PI / 180, L = 120, dx = L * Math.cos(a), dy = L * Math.sin(a), pr = (x, y, t, k) => Ln(x, y, x - 24, y + 42, NV, 1.4) + Ln(x, y, x + 24, y + 42, NV, 1.4) + `<path d="M${x - 32} ${y + 42} Q${x} ${y + 66} ${x + 32} ${y + 42}Z" fill="${k}" stroke="${NV}" stroke-width="1.6"/>` + T(x, y + 56, t, { fs: 13, c: '#fff' });
+    return { f: [360, 150, R(0, 0, 360, 150, '#F4F1E8') + Ln(180, 40, 180, 136, '#7A5230', 6) + Ln(148, 138, 212, 138, '#7A5230', 6) + Ln(180 - dx, 40 - dy, 180 + dx, 40 + dy, '#7A5230', 5) + C(180, 40, 6, '#D9A441', NV, 1.5) + pr(180 - dx, 40 - dy, 'A', AZ) + pr(180 + dx, 40 + dy, 'B', LR)], n: `<b>${c[1]}</b><br><b style="color:${AZ}">A.</b> ${c[2]}<br><b style="color:#B4570A">B.</b> ${c[3]}<br><span class="muted">Não há gabarito. Diga o seu lado e o argumento do outro que mais incomoda você.</span>` };
+  });
+};

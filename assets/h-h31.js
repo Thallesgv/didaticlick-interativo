@@ -1,0 +1,71 @@
+// DidatiClick · História H31: simulações próprias (balanca31, navio31, castor31, cauri31, tecido31, bolha31, cerca31, alfinete31, choco31, dilema31)
+HW.balanca31 = function (el) {
+  cena(el, [{ id: 'v', r: 'Vendas ao vizinho', a: 0, b: 100, v: 50, st: 5 }, { id: 'c', r: 'Vontade de comprar', a: 0, b: 100, v: 80, st: 5 }, { id: 't', r: 'Imposto sobre o de fora', a: 0, b: 80, v: 0, st: 10, u: '%' }], s => {
+    const co = Math.round(s.c * (1 - s.t / 100)), tr = Math.round(s.v * (1 - Math.max(0, s.t - 30) / 100)), d = tr - co, n = Math.max(0, Math.min(20, 10 + Math.round(d / 10))); let g = R(0, 0, 360, 150, '#F4F1E8') + T(84, 20, 'vendas', { fs: 13 }) + R(20, 26, 128, 20, '#fff', { r: 4, s: NV }) + R(20, 26, 1.28 * tr, 20, VD, { r: 4 }) + T(84, 41, tr, { fs: 13 }) + T(84, 66, 'compras', { fs: 13 }) + R(20, 72, 128, 20, '#fff', { r: 4, s: NV }) + R(20, 72, 1.28 * co, 20, VM, { r: 4 }) + T(84, 87, co, { fs: 13 }) + T(84, 124, 'saldo: ' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d), { fs: 16, c: d < 0 ? VM : VD });
+    g += R(196, 32, 144, 102, '#7A5230', { r: 6, s: NV }) + R(204, 40, 128, 86, '#3A2614', { r: 4 }) + T(268, 24, 'cofre', { fs: 13 }); for (let i = 0; i < n; i++) g += C(218 + (i % 5) * 25, 114 - Math.floor(i / 5) * 20, 9, '#F6C445', '#7A5230', 1.4);
+    return { f: [360, 150, g], n: (d > 0 ? `<b>Entra ouro.</b> Colbert sorri.` : d < 0 ? `<b>Sai ouro.</b> Colbert não dorme.` : `<b>Empate.</b>`) + ' ' + (s.t > 30 ? 'Mas o vizinho se irritou, taxou os seus produtos também, e as vendas caíram.' : s.t > 0 ? 'O espelho de fora ficou caro: compra-se menos dele.' : 'Sem imposto, compra-se de quem faz melhor.') + ' <span class="muted">Modelo com números inventados.</span>' };
+  });
+};
+HW.navio31 = function (el) {
+  let r = null;
+  cena(el, [{ id: 'n', r: 'Navios em que você investe', op: ['1', '2', '5', '10'], v: 0 }, { id: 'z', r: 'Viagem número', a: 1, b: 30, v: 1 }], s => {
+    const N = [1, 2, 5, 10][s.n], q = 10 / N, ok = []; for (let i = 0; i < N; i++) { const x = Math.sin((s.z * 37 + i * 101) * 12.9898) * 43758.5453; ok.push(x - Math.floor(x) > .3); } const v = ok.filter(x => x).length, t = Math.round(v * q * 2 * 10) / 10; let g = R(0, 0, 360, 150, '#CFE3F4') + R(0, 104, 360, 46, '#5EA0DA');
+    ok.forEach((o, i) => { const w = 350 / N, x = 5 + w * i + w / 2, h = Math.min(1.3, w / 40 * .9 + .2), y = 100; g += o ? `<path d="M${x - 16 * h} ${y - 8 * h} H${x + 16 * h} L${x + 11 * h} ${y + 5 * h} H${x - 11 * h}Z" fill="#7A5230" stroke="${NV}" stroke-width="1.2"/>` + Ln(x, y - 8 * h, x, y - 44 * h, '#5B3A1E', 2) + `<path d="M${x - 11 * h} ${y - 14 * h} H${x + 11 * h} L${x + 8 * h} ${y - 40 * h} H${x - 8 * h}Z" fill="#fff" stroke="${NV}" stroke-width="1.1"/>` : `<path d="M${x - 5 * h} ${y + 6 * h} L${x + 8 * h} ${y - 14 * h}" stroke="#5B3A1E" stroke-width="3"/>` + T(x, y + 24, '×', { fs: 18, c: VM }); }); g += T(180, 24, `pôs 10 moedas, voltou com ${fmt(t)}`, { fs: 15, c: t > 10 ? VD : t < 10 ? VM : NV });
+    return { f: [360, 150, g], n: `<b>${v} de ${N}</b> ${N > 1 ? 'voltaram' : v ? 'voltou' : 'voltou. O seu afundou'}. Cada navio que volta dobra o que você pôs nele. ` + (N == 1 ? 'Um só navio: ou tudo ou nada.' : N == 10 ? 'Com dez, quase nunca se perde tudo, e quase nunca se dobra tudo.' : 'Mude a viagem várias vezes e compare com um navio só.') + ' <span class="muted">Modelo: em média, três em cada dez se perdem. Na vida real, perdiam-se bem menos.</span>' };
+  });
+};
+HW.castor31 = function (el) {
+  const O = [['facas', 8, 1], ['chaleira', 1, 1], ['machados', 2, 1], ['manta', 1, 1], ['pistola', 1, 4], ['mosquete', 1, 11]];
+  cena(el, [{ id: 'k', r: 'Quer', op: O.map(x => x[0]), v: 0 }, { id: 'p', r: 'Peles que levou', a: 1, b: 30, v: 6 }, { id: 'c', r: 'Compradores rivais', a: 1, b: 4, v: 1 }], s => {
+    const o = O[s.k], nm = m => m == 1 ? o[0].replace(/s$/, '') : o[0].replace(/([^s])$/, '$1s'), b = 1 + (s.c - 1) * .25, n = Math.floor(s.p / o[2] * o[1] * b); let g = R(0, 0, 360, 146, '#E9F0E1') + T(90, 22, 'você leva', { fs: 13 }) + T(270, 22, 'você recebe', { fs: 13 }) + T(180, 84, '→', { fs: 26 }); for (let i = 0; i < s.p; i++) { const x = 24 + (i % 6) * 24, y = 44 + Math.floor(i / 6) * 20; g += `<ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="#6B4226" stroke="${NV}" stroke-width="1"/>`; } g += T(270, 92, fmt(n), { fs: 40, c: n ? VD : VM }) + T(270, 118, nm(n), { fs: 14 });
+    return { f: [360, 146, g], n: `${s.p} ${s.p > 1 ? 'peles' : 'pele'} por <b>${fmt(n)} ${nm(n)}</b>. ` + (n ? '' : 'Ainda não dá. ') + (s.c > 1 ? `Com ${s.c} compradores disputando você, o preço melhora.` : 'Com um só comprador, ele põe o preço.') + ' <span class="muted">Tabela de um posto de comércio (oito facas, uma chaleira ou dois machados por castor). O efeito dos rivais é inventado.</span>' };
+  });
+};
+HW.cauri31 = function (el) {
+  const O = [['uma galinha, 1752', 300], ['um carregador, uma viagem', 120], ['chefe dos carregadores', 400], ['taxa do rei, 1773', 240000]];
+  cena(el, [{ id: 'k', r: 'Pagamento', op: O.map(x => x[0]), v: 0 }], s => {
+    const n = O[s.k][1], co = n / 40, kg = n * 1.25 / 1000; let g = R(0, 0, 360, 150, '#F6E8CB'); if (n < 1000) for (let i = 0; i < n; i++) g += `<ellipse cx="${20 + (i % 40) * 8.2}" cy="${18 + Math.floor(i / 40) * 12}" rx="3.600" ry="2.800" fill="#fff" stroke="#8C6A3A" stroke-width=".8"/>`; else { const b = Math.round(n / 16000); for (let i = 0; i < b; i++) g += `<path d="M${30 + (i % 8) * 40} ${62 + Math.floor(i / 8) * 54} q-14 -16 -6 -36 h24 q8 20 -6 36z" fill="#D8C49A" stroke="${NV}" stroke-width="1.3"/>` + T(36 + (i % 8) * 40, 50 + Math.floor(i / 8) * 54, '20', { fs: 12 }); } g += T(180, 142, n < 1000 ? 'cada linha é um cordão de 40' : 'cada saco: 16 mil cauris, 20 kg', { fs: 13 });
+    return { f: [360, 150, g], n: `<b>${O[s.k][0][0].toUpperCase() + O[s.k][0].slice(1)}:</b> cerca de ${fmt(n)} cauris, ou ${fmt(co)} cordões, ou ${fmt(Math.round(kg * 100) / 100)} kg. ` + (n > 1000 ? 'Dinheiro que se paga em sacos: haja carregador. A taxa vinha antes de qualquer negócio.' : 'Moeda miúda, boa para o dia a dia.') + ' <span class="muted">Contas a partir de registros franceses em Uidá, arredondadas.</span>' };
+  });
+};
+HW.tecido31 = function (el) {
+  const L = [['livre', [30, 85, 90, 80], 'A chita ganha as ruas. O tecelão de lã perde encomendas.'], ['imposto de 50%', [50, 55, 60, 60], 'A chita encarece. Compra quem pode, e o contrabando cresce.'], ['proibido usar', [60, 15, 40, 35], 'O vestido some da rua e vai para o baú. A Companhia vende em outros portos.'], ['proibido, com algodão cru livre', [55, 60, 50, 25], 'Surgem oficinas que imitam a chita com algodão importado. Quem perde é a Índia.']], N = ['tecelão de lã', 'freguesa', 'Companhia', 'artesã da Índia'];
+  cena(el, [{ id: 'k', r: 'Lei', op: L.map(x => x[0]), v: 0 }], s => {
+    let g = R(0, 0, 360, 150, '#F4F1E8'); L[s.k][1].forEach((v, i) => { const x = 48 + i * 88, k = v > 65 ? VD : v < 35 ? VM : '#D9A441', b = (v - 50) / 50 * 10; g += C(x, 54, 27, k, NV, 1.6) + C(x - 9, 48, 3, NV) + C(x + 9, 48, 3, NV) + `<path d="M${x - 12} ${64 - b / 2} Q${x} ${64 + b} ${x + 12} ${64 - b / 2}" fill="none" stroke="${NV}" stroke-width="3" stroke-linecap="round"/>`; const w = N[i].split(' '); g += T(x, 104, w[0], { fs: 12.5 }) + T(x, 120, w.slice(1).join(' '), { fs: 12.5 }); });
+    return { f: [360, 150, g], n: `<b>${L[s.k][0][0].toUpperCase() + L[s.k][0].slice(1)}.</b> ${L[s.k][2]} <span class="muted">Humores simplificados. Nenhuma lei deixa os quatro sorrindo.</span>` };
+  });
+};
+HW.bolha31 = function (el) {
+  const M = [['jan', 128], ['fev', 175], ['mar', 330], ['mai', 550], ['jun', 890], ['ago', 1000], ['set', 150], ['dez', 100]];
+  cena(el, [{ id: 'c', r: 'Entra em', op: M.slice(0, 7).map(x => x[0]), v: 4 }, { id: 'v', r: 'Sai em', op: M.slice(1).map(x => x[0]), v: 5 }], s => {
+    const a = s.c, b = s.v + 1, X = i => 30 + i * 43, Y = p => 122 - p * .1; let g = R(0, 0, 360, 150, '#fff') + Ln(20, 122, 350, 122, NV, 1.6) + `<polyline points="${M.map((m, i) => X(i) + ',' + Y(m[1])).join(' ')}" fill="none" stroke="${LR}" stroke-width="3.500" stroke-linejoin="round"/>` + M.map((m, i) => T(X(i), 140, m[0], { fs: 12.5 }) + C(X(i), Y(m[1]), 3, NV)).join('');
+    if (b <= a) return { f: [360, 150, g], n: 'Você precisa sair <b>depois</b> de entrar. Ninguém tinha máquina do tempo.' }; const r = Math.round(100 * M[b][1] / M[a][1]); g += C(X(a), Y(M[a][1]), 7, VD, '#fff', 2) + C(X(b), Y(M[b][1]), 7, VM, '#fff', 2) + T(12, 18, `100 libras viram ${fmt(r)}`, { a: 'start', fs: 15, c: r >= 100 ? VD : VM });
+    return { f: [360, 150, g], n: `Entrou a <b>${fmt(M[a][1])}</b>, saiu a <b>${fmt(M[b][1])}</b>. ` + (r > 300 ? 'Sorte de quem entrou cedo e soube sair.' : r >= 100 ? 'Ganhou. Vai contar a todos os vizinhos, e eles vão entrar.' : r > 50 ? 'Perdeu um bom pedaço.' : 'Perdeu quase tudo. Newton manda lembranças.') + ' Agora é fácil: você vê o gráfico inteiro. <span class="muted">Preços aproximados, em libras.</span>' };
+  });
+};
+HW.cerca31 = function (el) {
+  cena(el, [{ id: 'p', r: 'Terra cercada', a: 0, b: 100, v: 0, st: 10, u: '%' }], s => {
+    const f = Math.round(20 * (1 - s.p / 100)), ov = Math.round(s.p * .4), w = 2.4 * s.p; let g = R(0, 0, 360, 150, '#B7D49A') + R(110 + 240 - w, 8, w, 94, '#8FB574') + R(8, 8, 94, 94, '#EAD6A8', { r: 5, s: NV }); for (let i = 0; i < 20; i++) g += i < f ? `<path d="M${15 + (i % 5) * 18} ${28 + Math.floor(i / 5) * 22} v-9 l6 -6 l6 6 v9z" fill="#B4693C" stroke="${NV}" stroke-width="1"/>` : C(21 + (i % 5) * 18, 23 + Math.floor(i / 5) * 22, 2, '#A08A5A');
+    for (let i = 0; i < f; i++) { const W = 240 - w, cl = Math.max(1, Math.floor(W / 24)); g += `<ellipse cx="${122 + (i % cl) * 24}" cy="${20 + Math.floor(i / cl) * 19}" rx="8" ry="5" fill="#7A5230" stroke="${NV}" stroke-width="1"/>`; } for (let i = 0; i < ov; i++) { const cl = Math.max(1, Math.floor(w / 24)); g += `<ellipse cx="${360 - w + 2 + (i % cl) * 24}" cy="${18 + Math.floor(i / cl) * 19}" rx="7" ry="5" fill="#fff" stroke="${NV}" stroke-width="1"/>`; } if (s.p) g += Ln(350 - w, 8, 350 - w, 102, '#5B3A1E', 4, '7 4');
+    g += T(55, 124, f + (f == 1 ? ' família' : ' famílias'), { fs: 14 }) + T(230, 124, `${ov} ovelhas do dono`, { fs: 14 }) + T(180, 144, `na estrada: ${20 - f}`, { fs: 13, c: VM });
+    return { f: [360, 150, g], n: s.p == 0 ? 'Pasto comum: cada família põe a sua vaca. Não é rico, mas dá para viver.' : s.p < 50 ? `<b>${20 - f} famílias</b> já não têm onde pôr a vaca. Vendem o animal e procuram serviço.` : s.p < 100 ? `Mais ovelha que gente. O dono lucra com a lã; ${20 - f} famílias vivem de salário, quando há.` : '<b>Tudo cercado.</b> Nenhuma vaca de camponês. A aldeia vira uma placa no caminho.' + '' , };
+  });
+};
+HW.alfinete31 = function (el) {
+  cena(el, [{ id: 'n', r: 'Pessoas', a: 1, b: 10, v: 10 }, { id: 'm', r: 'Jeito', op: ['cada um faz tudo', 'cada um faz uma etapa'], v: 1 }, { id: 'f', r: 'Fonte', op: ['Smith, 1776', 'outro relato, 1723'], v: 0 }], s => {
+    const so = s.f ? 2000 : 20, un = s.m ? Math.round(so + (4800 - so) * (s.n - 1) / 9) : so, t = un * s.n; let g = R(0, 0, 360, 150, '#F4F1E8') + Ln(14, 82, 346, 82, '#7A5230', 7); for (let i = 0; i < s.n; i++) { const x = 180 + (i - (s.n - 1) / 2) * 34; g += C(x, 40, 9, i % 2 ? '#C98A5A' : '#E9C9A6', NV, 1.3) + R(x - 9, 50, 18, 28, s.m ? ['#2457D6', '#B4232A', '#1F7A5C', '#D9A441', '#7A4BB5'][i % 5] : '#8E9AA8', { r: 4, s: NV }); } g += T(180, 112, fmt(t) + ' alfinetes por dia', { fs: 17 }) + T(180, 138, fmt(un) + ' por pessoa', { fs: 14, c: '#B4570A' });
+    return { f: [360, 150, g], n: (s.m ? (s.n == 1 ? 'Uma pessoa só não tem com quem dividir.' : 'Um estica o arame, outro corta, outro afia, outro põe a cabeça. Rende mais.') : 'Cada um troca de ferramenta o dia todo.') + ' ' + (s.f ? 'Neste relato, uma pessoa sozinha já fazia uns 2 mil: a divisão ajuda, mas pouco mais que dobra.' : 'Smith diz que, sozinho e sem treino, ninguém faria nem 20.') + ' <span class="muted">Os números entre 1 e 10 pessoas são estimados.</span>' };
+  });
+};
+HW.choco31 = function (el) {
+  cena(el, [{ id: 'k', r: 'Pago ao agricultor por quilo', op: ['R$ 11', 'R$ 25'], v: 0 }, { id: 'c', r: 'Cacau na barra de 100 g', a: 20, b: 80, v: 40, st: 10, u: '%' }, { id: 'b', r: 'Preço da barra', a: 6, b: 30, v: 12, u: ' reais' }], s => {
+    const v = [11, 25][s.k] * s.c / 1000, pc = v / s.b * 100, W = 330, w = Math.max(3, W * Math.min(1, pc / 100)); let g = R(0, 0, 360, 140, '#F6E8CB') + R(15, 30, W, 60, '#5B3A1E', { r: 6, s: NV }); for (let i = 1; i < 10; i++) g += Ln(15 + i * 33, 32, 15 + i * 33, 88, '#7A4A2A', 2); g += Ln(17, 60, 343, 60, '#7A4A2A', 2) + R(15, 30, w, 60, '#F6A03C', { r: 3, s: NV }) + T(15, 22, 'quem plantou', { a: 'start', fs: 13, c: '#B4570A' }) + T(180, 118, `${pc.toFixed(1).replace('.', ',')}% do preço`, { fs: 17 });
+    return { f: [360, 140, g], n: `Numa barra de R$ ${s.b}, quem plantou o cacau recebe cerca de <b>R$ ${v.toFixed(2).replace('.', ',')}</b>. ` + (s.k ? 'E este é o preço recorde.' : 'Se o cacau dobrar de preço, a barra não precisa dobrar.') + ' <span class="muted">Conta simplificada: ignora perdas na fábrica. Os dois preços equivalem, mais ou menos, a 1 200 e 2 800 francos marfinenses.</span>' };
+  });
+};
+HW.dilema31 = function (el, p) {
+  cena(el, [{ id: 'q', r: 'Caso', op: p.casos.map(x => x[0]), v: 0 }, { id: 'v', r: 'Seu peso', a: 0, b: 10, v: 5, fmt: v => v < 5 ? 'lado A' : v > 5 ? 'lado B' : 'em dúvida' }], s => {
+    const c = p.casos[s.q], a = (s.v - 5) * 3.2 * Math.PI / 180, L = 120, dx = L * Math.cos(a), dy = L * Math.sin(a), pr = (x, y, t, k) => Ln(x, y, x - 24, y + 42, NV, 1.4) + Ln(x, y, x + 24, y + 42, NV, 1.4) + `<path d="M${x - 32} ${y + 42} Q${x} ${y + 66} ${x + 32} ${y + 42}Z" fill="${k}" stroke="${NV}" stroke-width="1.6"/>` + T(x, y + 56, t, { fs: 13, c: '#fff' });
+    return { f: [360, 150, R(0, 0, 360, 150, '#F4F1E8') + Ln(180, 40, 180, 136, '#7A5230', 6) + Ln(148, 138, 212, 138, '#7A5230', 6) + Ln(180 - dx, 40 - dy, 180 + dx, 40 + dy, '#7A5230', 5) + C(180, 40, 6, '#D9A441', NV, 1.5) + pr(180 - dx, 40 - dy, 'A', AZ) + pr(180 + dx, 40 + dy, 'B', LR)], n: `<b>${c[1]}</b><br><b style="color:${AZ}">A.</b> ${c[2]}<br><b style="color:#B4570A">B.</b> ${c[3]}<br><span class="muted">Não há gabarito. Diga o seu lado e o argumento do outro que mais incomoda você.</span>` };
+  });
+};
