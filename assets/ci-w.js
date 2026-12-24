@@ -120,3 +120,77 @@ W.epocas = function (el, p) {
     $('ef').innerHTML = `<div style="padding:12px;border-radius:12px;background:${h ? '#EEF3FF' : '#F6E9D2'}"><div style="font-size:76px;line-height:1.2">${x[0]}</div><div class="big">${x[1]}</div><div>${x[2]}</div></div>`; }
   $('e0').onclick = () => { h = 0; go(); }; $('e1').onclick = () => { h = 1; go(); }; go();
 };
+// ---------------------------------------------------------------- corpo humano (CI02): os mesmos traços de _corpo() em figsci.py
+const PELE = ['#F6D2B3', '#E0AC7E', '#B97A4B', '#7B4A2B'];
+function CORPO(o) {
+  o = o || {}; const p = o.pele || PELE[2], m = `fill="none" stroke="${p}" stroke-linecap="round" stroke-linejoin="round"`;
+  let s = `<path d="M84 196 L82 280 M116 196 L118 280" ${m} stroke-width="22"/><path d="M80 288 H66 M120 288 H134" ${m} stroke-width="16"/><path d="M72 108 L50 146 L38 184 M128 108 L150 146 L162 184" ${m} stroke-width="17"/><circle cx="37" cy="190" r="11" fill="${p}"/><circle cx="163" cy="190" r="11" fill="${p}"/><rect x="91" y="76" width="18" height="24" fill="${p}"/>`;
+  if (o.dentro) s += `<path d="M70 98 Q100 90 130 98 L124 204 H76Z" fill="${p}"/><circle cx="100" cy="46" r="36" fill="${p}"/><path d="M74 40 Q74 16 100 16 Q126 16 126 40 Q126 52 100 52 Q74 52 74 40Z" fill="#F2A7B5" stroke="#B85A70" stroke-width="1.5"/><path d="M100 17 V52 M82 28 q6 6 2 14 M92 24 q-3 8 3 14 M118 28 q-6 6 -2 14 M108 24 q3 8 -3 14" stroke="#B85A70" stroke-width="1.5" fill="none"/><path d="M100 74 V108 M100 106 L88 114 M100 106 L112 114" stroke="#C9D2E6" stroke-width="4" fill="none"/><path d="M95 108 Q78 106 78 134 Q78 148 95 142Z M105 108 Q122 106 122 134 Q122 148 105 142Z" fill="#F9B4AB" stroke="#B85A70" stroke-width="1.5"/><path d="M103 141 C92 134 92 122 99 122 Q103 122 104 126 Q107 121 111 123 C117 127 112 136 103 141Z" fill="#DC2626" stroke="#8B1A1A" stroke-width="1"/><path d="M106 150 Q124 146 122 162 Q119 176 100 172 Q108 166 106 150Z" fill="#F5B97A" stroke="#A8662A" stroke-width="1.5"/><path d="M84 180 q8 -6 16 0 t16 0 M84 189 q8 -6 16 0 t16 0" stroke="#D98A7A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M84 206 V240 M84 252 V278 M116 206 V240 M116 252 V278" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="83" cy="246" r="5" fill="#fff"/><circle cx="117" cy="246" r="5" fill="#fff"/>`;
+  else s += `<path d="M70 98 Q100 90 130 98 L126 186 H74Z" fill="${OR}"/><path d="M70 98 L58 122 L74 130Z M130 98 L142 122 L126 130Z" fill="${OR}"/><path d="M74 178 H126 L130 226 H104 L100 200 L96 226 H70Z" fill="${BL}"/><circle cx="64" cy="50" r="7" fill="${p}"/><circle cx="136" cy="50" r="7" fill="${p}"/><circle cx="100" cy="46" r="36" fill="${p}"/><path d="M64 44 Q62 6 100 7 Q138 6 136 44 Q126 24 100 26 Q74 24 64 44Z" fill="#2B1B12"/><circle cx="87" cy="46" r="4" fill="#1F2937"/><circle cx="113" cy="46" r="4" fill="#1F2937"/><path d="M100 50 l-4 8 h6" stroke="#1F2937" stroke-width="1.6" fill="none"/><path d="M88 65 Q100 74 112 65" stroke="#1F2937" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  (o.pontos || []).forEach(([x, y, c, k]) => s += `<circle ${k !== undefined ? `data-k="${k}" style="cursor:pointer"` : ''} cx="${x}" cy="${y}" r="${o.r || 9}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`);
+  if (o.anel) s += `<circle cx="${o.anel[0]}" cy="${o.anel[1]}" r="14" fill="none" stroke="${BL}" stroke-width="5"/>`;
+  return `<svg viewBox="10 0 180 304" style="width:100%;max-width:${o.w || 270}px;display:block;margin:auto">${s}</svg>`;
+}
+// Tocar nas partes do corpo. p: {dentro, partes: [[nome, x, y, o que faz]]}. Dois modos: descobrir e jogar (com OK).
+W.corpo = function (el, p) {
+  let jogo = 0, sel = -1, alvo = 0, ac = 0, tt = 0, fim = 0, fila = [];
+  H(el, '<div class="w-row"><button id="k0">Descobrir</button><button id="k1">Jogar</button></div><div class="big" id="kq"></div><div id="kf"></div><div class="row" id="kb"><button class="or" id="kok">OK</button><button class="alt" id="kn">Outra</button></div><div id="km"></div>');
+  function novo() { if (!fila.length) fila = shuffle(p.partes.map((_, i) => i)); alvo = fila.pop(); sel = -1; fim = 0; msg('km', ''); go(); }
+  function go() {
+    $('k0').className = jogo ? 'alt' : 'or'; $('k1').className = jogo ? 'or' : 'alt'; $('kb').style.display = jogo ? '' : 'none';
+    $('kq').innerHTML = jogo ? `Toque em: <span class="r">${p.partes[alvo][0]}</span>` : sel < 0 ? 'Toque numa bolinha' : p.partes[sel][0];
+    $('kf').innerHTML = CORPO({ dentro: p.dentro, pontos: p.partes.map((x, i) => [x[1], x[2], fim && i == alvo ? '#15803D' : i == sel ? (fim ? '#DC2626' : '#0E2354') : '#0E9AA7', i]) });
+    $('kf').querySelectorAll('[data-k]').forEach(c => c.onclick = () => { if (fim) return; sel = +c.dataset.k; if (!jogo) msg('km', p.partes[sel][3], 'info'); go(); });
+  }
+  $('k0').onclick = () => { jogo = 0; sel = -1; fim = 0; msg('km', ''); go(); }; $('k1').onclick = () => { jogo = 1; novo(); }; $('kn').onclick = novo;
+  $('kok').onclick = () => { if (fim) return; if (sel < 0) { msg('km', 'Toque numa bolinha e depois em OK.', 'info'); return; } fim = 1; tt++; const c = sel == alvo; if (c) ac++; go(); msg('km', (c ? 'Certo! ' : `Você tocou em: ${p.partes[sel][0]}. A resposta está em verde. `) + p.partes[alvo][3] + ` (${ac} de ${tt})`, c ? 'ok' : 'bad'); };
+  go();
+};
+// Lavar as mãos: escolha com o quê e por quantos segundos; as bolinhas verdes são os micróbios (modelo simplificado).
+W.lavar = function (el) {
+  let q = 0, s = 5, id = 0; const N = 60, P = [...Array(N)].map((_, i) => [178 + 124 * (i * .754878 % 1), 62 + 130 * (i * .569840 % 1), (i * 41 % N) / N]);
+  const sobra = (q, s) => Math.max(q == 2 ? 1 : 0, Math.round(N * (q == 0 ? 1 - .012 * Math.min(s, 20) : Math.exp(-s / (q == 1 ? 24 : 5)))));
+  H(el, '<div class="w-row" id="lq"></div><div class="w-row"><button class="alt" id="l5">5 segundos</button><button class="alt" id="l10">10 segundos</button><button class="alt" id="l20">20 segundos</button></div><div class="fig" id="lf"></div><div class="row"><button class="or" id="lok">Esfregar</button><button class="alt" id="lz">Sujar de novo</button></div><div id="lm"></div>');
+  function des(n, k) {
+    let g = `<rect width="480" height="250" rx="12" fill="#E0F2FE"/>` + EMJ(240, 128, '🤲', 170);
+    P.forEach(([x, y, o]) => { if (o < n / N) g += `<circle cx="${x + (k ? 3 * Math.sin(k * 60 + x) : 0)}" cy="${y}" r="6" fill="#22A34A" stroke="#fff" stroke-width="1.5"/>`; });
+    if (k && q == 2) for (let i = 0; i < 16; i++) g += `<circle cx="${130 + i * 14 + 8 * Math.sin(k * 30 + i)}" cy="${70 + (i * 53 % 120)}" r="${8 + i % 3 * 4}" fill="#fff" opacity=".8" stroke="#93C5FD"/>`;
+    if (k && q) for (let i = 0; i < 9; i++) g += `<path d="M${130 + i * 28} ${(k * 900 + i * 47) % 240} v12" stroke="#2457D6" stroke-width="4" stroke-linecap="round"/>`;
+    $('lf').innerHTML = `<svg viewBox="0 0 480 250" style="width:100%;max-width:480px;display:block;margin:auto">${g}</svg>`; }
+  function go() { $('lq').innerHTML = ['🧻 só pano seco', '💧 só água', '🧼 água e sabão'].map((t, i) => `<button class="${i == q ? 'or' : 'alt'}" data-q="${i}" style="font-size:16px">${t}</button>`).join(''); $('lq').querySelectorAll('button').forEach(b => b.onclick = () => { q = +b.dataset.q; suja(); });
+    [5, 10, 20].forEach(v => { $('l' + v).className = v == s ? 'or' : 'alt'; $('l' + v).style.fontSize = '16px'; $('l' + v).onclick = () => { s = v; suja(); }; }); }
+  function suja() { id++; msg('lm', 'As bolinhas verdes são os micróbios, bem aumentados.', 'info'); des(N, 0); go(); }
+  $('lz').onclick = suja; $('lok').onclick = () => { const me = ++id, t0 = performance.now(), f = sobra(q, s); (function r(t) { if (me != id) return; const k = Math.min(1, Math.max(0, (t - t0) / (600 + s * 90))); des(N - (N - f) * k, k < 1 ? k + .001 : 0); if (k < 1) requestAnimationFrame(r); else msg('lm', (f == 1 ? `Sobrou 1 de ${N} bolinhas. ` : `Sobraram ${f} de ${N} bolinhas. `) + (f <= 3 ? 'Muito bem! Sabão e tempo: essa é a receita.' : q == 2 ? 'O sabão ajuda, mas falta tempo. Tente 20 segundos.' : 'Ainda ficou muito micróbio. Tente com sabão.'), f <= 3 ? 'ok' : 'info'); })(t0); };
+  suja();
+};
+// Monte um rosto: cada escolha muda o desenho. Conta quantos rostos diferentes dá para montar.
+W.retrato = function (el) {
+  const O = { pele: ['tom de pele', PELE], cab: ['cabelo', ['liso', 'cacheado', 'crespo', 'sem cabelo']], cor: ['cor do cabelo', ['#1B120C', '#6B3E1E', '#C98B2B', '#B5451B']], olho: ['cor dos olhos', ['#4A2C17', '#15803D', '#2563EB', '#1B120C']], ex: ['detalhe', ['nada', 'óculos', 'sardas', 'aparelho no ouvido']] };
+  let v = { pele: 2, cab: 1, cor: 0, olho: 0, ex: 0 }, tur = [];
+  H(el, '<div class="fig" id="rf"></div><div id="rc"></div><div class="row"><button class="or" id="rg">Guardar na turma</button><button class="alt" id="rs">Sortear</button></div><div class="fig" id="rt" style="flex-wrap:wrap;gap:6px"></div><div id="rm"></div>');
+  function rosto(v, w) {
+    const p = PELE[v.pele], c = O.cor[1][v.cor], e = O.olho[1][v.olho]; let a = '', b = '';
+    if (v.cab == 0) { a = `<path d="M38 80 Q34 22 100 22 Q166 22 162 80 V150 H38Z" fill="${c}"/>`; b = `<path d="M50 80 Q58 44 104 44 Q146 46 150 82 Q164 26 100 24 Q36 26 50 80Z" fill="${c}"/>`; }
+    if (v.cab == 1 || v.cab == 2) { const n = v.cab == 1 ? 11 : 17, R = v.cab == 1 ? 17 : 22, d = v.cab == 1 ? 58 : 60; for (let i = 0; i < n; i++) { const t = Math.PI * (v.cab == 1 ? -.12 + 1.24 * i / (n - 1) : -.08 + 1.16 * i / (n - 1)); a += `<circle cx="${100 + d * Math.cos(t)}" cy="${88 - d * Math.sin(t)}" r="${R}" fill="${c}"/>`; } b = `<path d="M52 72 Q70 46 100 48 Q130 46 148 72 Q140 30 100 30 Q60 30 52 72Z" fill="${c}"/>`; }
+    let g = `<path d="M50 200 Q54 158 100 158 Q146 158 150 200Z" fill="${OR}"/><rect x="86" y="138" width="28" height="30" fill="${p}"/>` + a + `<circle cx="49" cy="98" r="10" fill="${p}"/><circle cx="151" cy="98" r="10" fill="${p}"/><ellipse cx="100" cy="96" rx="50" ry="54" fill="${p}"/>` + b;
+    [80, 120].forEach(x => g += `<ellipse cx="${x}" cy="94" rx="10" ry="8" fill="#fff"/><circle cx="${x}" cy="94" r="6" fill="${e}"/><circle cx="${x}" cy="94" r="2.6" fill="#111"/>`);
+    g += '<path d="M100 98 l-5 14 h8" fill="none" stroke="#1F2937" stroke-width="2" opacity=".6"/><path d="M82 124 Q100 138 118 124" fill="none" stroke="#1F2937" stroke-width="3.5" stroke-linecap="round"/>';
+    if (v.ex == 1) g += `<g fill="none" stroke="${NV}" stroke-width="3.5"><circle cx="80" cy="94" r="15"/><circle cx="120" cy="94" r="15"/><path d="M95 94 h10 M65 92 L50 88 M135 92 L150 88"/></g>`;
+    if (v.ex == 2) g += [[70, 110], [77, 116], [66, 118], [130, 110], [123, 116], [134, 118]].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="2" fill="#8B4A22"/>`).join('');
+    if (v.ex == 3) g += `<path d="M152 88 q12 4 6 18 q-3 7 -8 6" fill="none" stroke="${BL}" stroke-width="5" stroke-linecap="round"/>`;
+    return `<svg viewBox="10 0 180 200" width="${w}" height="${w * 200 / 180}">${g}</svg>`; }
+  function go() { $('rf').innerHTML = rosto(v, 210);
+    $('rc').innerHTML = Object.entries(O).map(([k, [n, L]]) => `<div class="w-row" style="margin:4px 0"><b style="min-width:100px">${n}</b>${L.map((x, i) => x[0] == '#' ? `<button data-o="${k}" data-i="${i}" aria-label="${n} ${i + 1}" style="background:${x};width:44px;height:40px;min-width:0;padding:0;border:4px solid ${v[k] == i ? OR : '#D7DEEA'}"></button>` : `<button data-o="${k}" data-i="${i}" class="${v[k] == i ? 'or' : 'alt'}" style="font-size:15px;padding:6px 9px">${x}</button>`).join('')}</div>`).join('');
+    $('rc').querySelectorAll('button').forEach(b => b.onclick = () => { v[b.dataset.o] = +b.dataset.i; go(); });
+    $('rt').style.display = tur.length ? '' : 'none'; $('rt').innerHTML = tur.map(x => rosto(x, 72)).join('');
+    msg('rm', `Só com estas escolhas dá para montar <b>${fmt(4 ** 5)}</b> combinações. Na vida real há muito mais: ninguém é igual a ninguém!`, 'info'); }
+  $('rg').onclick = () => { if (tur.length < 12) tur.push({ ...v }); go(); }; $('rs').onclick = () => { Object.keys(v).forEach(k => v[k] = rnd(0, 3)); go(); }; go();
+};
+// Braille: célula de 6 pontos (1 2 3 na coluna da esquerda, 4 5 6 na da direita)
+const BRA = { a: '1', b: '12', c: '14', d: '145', e: '15', f: '124', g: '1245', h: '125', i: '24', j: '245', k: '13', l: '123', m: '134', n: '1345', o: '135', p: '1234', q: '12345', r: '1235', s: '234', t: '2345', u: '136', v: '1236', w: '2456', x: '1346', y: '13456', z: '1356' };
+const BRS = (pal, letras, w) => pal.split('').map(c => { const L = BRA[c]; if (!L) return '<span style="display:inline-block;width:24px"></span>'; let g = '<rect x="2" y="2" width="56" height="84" rx="8" fill="#fff" stroke="#9AA8C7" stroke-width="2"/>'; for (let d = 0; d < 6; d++) { const on = L.includes(d + 1); g += `<circle cx="${18 + 24 * Math.floor(d / 3)}" cy="${20 + 24 * (d % 3)}" r="${on ? 8.5 : 3}" fill="${on ? NV : '#C9D2E6'}"/>`; } return `<svg viewBox="0 0 60 ${letras ? 112 : 88}" width="${w || 56}">${g}${letras ? T(30, 106, c.toUpperCase(), { fs: 20, w: 700 }) : ''}</svg>`; }).join('');
+W.braille = function (el) {
+  H(el, '<div class="ask" style="text-align:center">Seu nome: <input class="n" id="bn" maxlength="14" autocomplete="off" style="width:200px"></div><div class="row"><button class="or" id="bk">OK</button></div><div class="fig" id="bf" style="flex-wrap:wrap;gap:4px"></div><div id="bm"></div>');
+  const go = () => { const s = $('bn').value.trim().toLowerCase(), l = s.normalize('NFD').replace(/[^a-z ]/g, ''); if (!l) { msg('bm', 'Escreva um nome e toque em OK.', 'info'); $('bf').style.display = 'none'; return; } $('bf').style.display = ''; $('bf').innerHTML = BRS(l, 1); msg('bm', (l != s ? 'No braille as letras com acento têm outro sinal. Aqui mostramos sem o acento. ' : '') + 'Os pontos grandes são os que ficam em relevo no papel.', 'info'); };
+  $('bk').onclick = go; $('bn').value = 'pietra'; go();
+};
