@@ -80,10 +80,10 @@ function serie(el, n, montar, conferir, cab = '') {
 }
 const opcoes = (id, l, livre) => { document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { if (livre()) return; document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x == b)); }); };
 const escolhido = id => { const b = document.querySelector(`#${id} button.on`); return b ? +b.dataset.k : -1; };
-const pinta = (id, r, sel) => document.querySelectorAll(`#${id} button`).forEach((b, k) => { if (k == r) b.classList.add('okk'); else if (k == sel) b.classList.add('bad'); });
+const pinta = (id, r, sel) => document.querySelectorAll(`#${id} button`).forEach(b => { const k = +b.dataset.k; if (k == r) b.classList.add('okk'); else if (k == sel) b.classList.add('bad'); });
 // ---------- 4. lacuna: qs [[frase com ___, opções, certa, explicação]]
 EN.lacuna = function (el, p) {
-  let S; S = serie(el, p.qs.length, (i, c) => { const q = p.qs[i]; c.innerHTML = `<div class="dq">${q[0].replace('___', '<span class="k">____</span>')}</div><div class="chips" id="ol">${q[1].map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`; opcoes('ol', q[1], () => S && S.feito()); },
+  let S; S = serie(el, p.qs.length, (i, c) => { const q = p.qs[i]; c.innerHTML = `<div class="dq">${q[0].replace('___', '<span class="k">____</span>')}</div><div class="chips" id="ol">${(q[1].length > 2 ? shuffle(q[1].map((t, k) => [t, k])) : q[1].map((t, k) => [t, k])).map(([t, k]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`; opcoes('ol', q[1], () => S && S.feito()); },
     i => { const q = p.qs[i], s = escolhido('ol'); if (s < 0) { msg('rm', 'Escolha uma opção e toque em OK.', 'info'); return null; } pinta('ol', q[2], s); if (/___/.test(q[0]) && !p.mudo) falar(q[0].replace(/<[^>]+>/g, '').replace('___', q[1][q[2]])); return { ok: s == q[2], exp: q[3] }; });
 };
 // ---------- 5. montar a frase tocando nas palavras: frases [[inglês, tradução, palavras a mais?]]
@@ -114,7 +114,7 @@ EN.pares = function (el, p) {
 };
 // ---------- 8. gavetas: cats [nomes], itens [[texto, gaveta, explicação]]
 EN.gavetas = function (el, p) {
-  let S; S = serie(el, p.itens.length, (i, c) => { c.innerHTML = `<div class="ficha">${p.itens[i][0]}</div><div class="muted">${p.perg || 'Em qual gaveta vai?'}</div><div class="chips" id="ol">${p.cats.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`; opcoes('ol', p.cats, () => S && S.feito()); },
+  let S; S = serie(el, p.itens.length, (i, c) => { c.innerHTML = `<div class="ficha">${p.itens[i][0]}</div>${p.ouvir ? `<div class="row">${bt('gv', SOM + ' Ouvir', 'or')}</div>` : ''}<div class="muted">${p.perg || 'Em qual gaveta vai?'}</div><div class="chips" id="ol">${p.cats.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>`; if (p.ouvir) $('gv').onclick = () => falar(p.itens[i][0]); opcoes('ol', p.cats, () => S && S.feito()); },
     i => { const q = p.itens[i], s = escolhido('ol'); if (s < 0) { msg('rm', 'Escolha e toque em OK.', 'info'); return null; } pinta('ol', q[1], s); return { ok: s == q[1], exp: q[2] }; });
 };
 // ---------- 9. cartas: itens [[emoji, inglês, tradução]]
@@ -309,6 +309,110 @@ EN.metro = function (el) {
   el.innerHTML = AV + `<div class="fig" id="mm"></div><div class="fr" id="mt" style="min-height:0;font-size:17px;text-align:left"></div><div class="row">${bt('mo', SOM + ' Ouvir', 'or')}${bt('ms', 'Sortear')}</div><div class="rot">From (de):</div>${chips('mde')}<div class="rot">To (para):</div>${chips('mat')}`;
   $('mde').querySelectorAll('button').forEach(b => b.onclick = () => { de = b.dataset.e; des(); }); $('mat').querySelectorAll('button').forEach(b => b.onclick = () => { ate = b.dataset.e; des(); }); $('mo').onclick = () => falar(t); $('ms').onclick = () => { de = pick(EST); do ate = pick(EST); while (ate == de); des(); }; des();
 };
+// ---------- máquina do presente: pessoa × verbo × tipo de frase
+const PV = [['play', 'soccer', 'plays'], ['watch', 'TV', 'watches'], ['study', 'English', 'studies'], ['go', 'to school', 'goes'], ['have', 'breakfast', 'has'], ['do', 'the dishes', 'does'], ['wash', 'the car', 'washes'], ['work', 'here', 'works'], ['fly', 'a kite', 'flies'], ['live', 'in Recife', 'lives']], PS = [['I', 0], ['You', 0], ['He', 1], ['She', 1], ['My dog', 1], ['We', 0], ['They', 0], ['Ana and Leo', 0]];
+const PQ = s => (s == 'My dog' ? 'my dog' : ['I', 'Ana and Leo'].includes(s) ? s : s.toLowerCase());
+EN.presente = function (el) {
+  let s = 3, v = 1, m = 0, t = '';
+  const TS = ['Afirmar', 'Negar', 'Perguntar'], des = () => { const [S, z] = PS[s], [b, c, w] = PV[v]; let h, n;
+    if (m == 0) { t = `${S} ${z ? w : b} ${c}.`; h = `${S} ${z ? w.replace(/(ies|es|s)$/, '<span class="k">$1</span>') : b} ${c}.`; n = !z ? 'Fora de he, she e it, o verbo fica <b>puro</b>.' : b == 'have' ? 'Have vira <b>has</b>.' : /ies$/.test(w) ? 'Consoante + y: troca por <b>ies</b>.' : /[^aeiou]es$/.test(w) && !/ves$/.test(w) || /oes$/.test(w) ? 'Fim que chia, ou em o: <b>es</b>.' : 'He, she, it: o verbo ganha <b>s</b>.'; }
+    else if (m == 1) { t = `${S} ${z ? "doesn't" : "don't"} ${b} ${c}.`; h = `${S} <span class="k">${z ? "doesn't" : "don't"}</span> ${b} ${c}.`; n = z ? 'O s passou para <b>doesn’t</b>, e o verbo voltou a ser puro.' : '<b>Don’t</b> e o verbo puro.'; }
+    else { t = `${z ? 'Does' : 'Do'} ${PQ(S)} ${b} ${c}?`; h = `<span class="k">${z ? 'Does' : 'Do'}</span> ${PQ(S)} ${b} ${c}?`; n = z ? 'O s está em <b>does</b>. O verbo fica puro.' : '<b>Do</b> abre a pergunta.'; }
+    $('pf').innerHTML = h; msg('pm', n, 'info'); [['ps', s], ['pv', v], ['pt', m]].forEach(([k, x]) => document.querySelectorAll(`#${k} button`).forEach((b, i) => b.classList.toggle('on', i == x))); };
+  const ch = (id, l) => `<div class="chips" id="${id}">${l.map(x => `<button type="button">${x}</button>`).join('')}</div>`;
+  el.innerHTML = AV + `<div class="fr" id="pf"></div><div id="pm"></div><div class="row">${bt('po', SOM + ' Ouvir', 'or')}${bt('pr', 'Sortear')}</div><div class="rot">Tipo de frase</div>${ch('pt', TS)}<div class="rot">Quem</div>${ch('ps', PS.map(x => x[0]))}<div class="rot">O quê</div>${ch('pv', PV.map(x => x[0] + ' ' + x[1]))}`;
+  [['ps', i => { s = i; }], ['pv', i => { v = i; }], ['pt', i => { m = i; }]].forEach(([k, f]) => document.querySelectorAll(`#${k} button`).forEach((b, i) => b.onclick = () => { f(i); des(); }));
+  $('po').onclick = () => falar(t); $('pr').onclick = () => { s = rnd(0, PS.length - 1); v = rnd(0, PV.length - 1); m = rnd(0, 2); des(); }; des();
+};
+// ---------- o meu dia: escolha as atividades e as horas; o texto sai na primeira ou na terceira pessoa
+const ROT = [['⏰', 'get up', 'gets up', 390], ['🥖', 'have breakfast', 'has breakfast', 405], ['🚌', 'go to school', 'goes to school', 420], ['🍛', 'have lunch', 'has lunch', 750], ['📚', 'do my homework', 'does @ homework', 870], ['⚽', 'play soccer', 'plays soccer', 960], ['🚿', 'take a shower', 'takes a shower', 1080], ['🍽️', 'have dinner', 'has dinner', 1170], ['📱', 'watch videos', 'watches videos', 1230], ['🛏️', 'go to bed', 'goes to bed', 1320]];
+const hora12 = m => { m = (m + 1440) % 1440; const h = Math.floor(m / 60), k = m % 60; return `${h % 12 || 12}${k ? ':' + String(k).padStart(2, '0') : ''} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
+EN.dia = function (el) {
+  const H = ROT.map(r => r[3]), on = ROT.map((r, i) => ![1, 6, 8].includes(i)); let p = 'I', t = '';
+  el.innerHTML = AV + `<div class="chips" id="dp">${['I', 'She', 'He'].map(x => `<button type="button" data-p="${x}">${x}</button>`).join('')}</div><div class="fr" id="dt" style="min-height:0;font-size:17px;text-align:left"></div><div class="row">${bt('do', SOM + ' Ouvir', 'or')}</div><div class="rot">Toque na atividade para pôr ou tirar; use − e + para a hora.</div>${ROT.map((r, i) => `<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><button type="button" class="alt" id="a${i}" style="flex:1;text-align:left;padding:8px 10px">${r[0]} ${r[1]}</button><button type="button" class="alt" id="m${i}" aria-label="mais cedo" style="padding:8px 13px">−</button><b id="h${i}" style="min-width:86px;text-align:center"></b><button type="button" class="alt" id="p${i}" aria-label="mais tarde" style="padding:8px 13px">+</button></div>`).join('')}`;
+  const des = () => { const L = ROT.map((r, i) => i).filter(i => on[i]).sort((a, b) => H[a] - H[b]), G = []; L.forEach((i, k) => { const v = p == 'I' ? ROT[i][1] : ROT[i][2].replace('@', p == 'She' ? 'her' : 'his'), h = `at ${hora12(H[i])}`; G.push(k == 0 ? `${p} ${v} ${h}.` : k == L.length - 1 ? `Finally, ${p == 'I' ? p : p.toLowerCase()} ${v} ${h}.` : k == 1 ? `Then ${p == 'I' ? p : p.toLowerCase()} ${v} ${h}.` : `${p} ${v} ${h}.`); });
+    t = G.join(' ').replace(/\.m\.\./g, '.m.') || 'What a lazy day!'; $('dt').textContent = t; ROT.forEach((r, i) => { $('h' + i).textContent = hora12(H[i]); $('a' + i).classList.toggle('on', on[i]); $('a' + i).style.opacity = on[i] ? 1 : .45; }); document.querySelectorAll('#dp button').forEach(b => b.classList.toggle('on', b.dataset.p == p)); };
+  ROT.forEach((r, i) => { $('a' + i).onclick = () => { on[i] = !on[i]; des(); }; $('m' + i).onclick = () => { H[i] = Math.max(0, H[i] - 15); des(); }; $('p' + i).onclick = () => { H[i] = Math.min(1425, H[i] + 15); des(); }; });
+  document.querySelectorAll('#dp button').forEach(b => b.onclick = () => { p = b.dataset.p; des(); }); $('do').onclick = () => falar(t.replace(/a\.m\./g, 'AM').replace(/p\.m\./g, 'PM')); des();
+};
+// ---------- régua da frequência: escolha o hábito, quem e quantos dias por semana; o advérbio entra no lugar certo
+const VEZ = [['never', 'nunca'], ['rarely', 'raramente'], ['sometimes', 'às vezes'], ['sometimes', 'às vezes'], ['often', 'muitas vezes'], ['usually', 'geralmente'], ['usually', 'geralmente'], ['always', 'sempre']];
+const HAB = [['🎮', 'play video games', 'plays video games'], ['📖', 'read before bed', 'reads before bed'], ['🏃', 'run in the park', 'runs in the park'], ['🎧', 'listen to music', 'listens to music'], ['🍳', 'cook dinner', 'cooks dinner'], ['⏰', 'late', 'late'], ['😴', 'tired at night', 'tired at night']];
+EN.vezes = function (el) {
+  let h = 0, q = 'I', n = 3, t = '';
+  el.innerHTML = AV + `<div class="chips" id="vq">${['I', 'She', 'They'].map(x => `<button type="button" data-q="${x}">${x}</button>`).join('')}</div><div class="chips" id="vh">${HAB.map((x, i) => `<button type="button" data-h="${i}">${x[0]} ${i > 4 ? 'be ' : ''}${x[1]}</button>`).join('')}</div><div class="fr" id="vt"></div><div class="nota" id="vn"></div><label class="rot" for="vr">Quantos dias por semana?</label><input type="range" id="vr" min="0" max="7" value="3" style="width:100%"><div style="display:flex;justify-content:space-between;font-weight:700">${[0, 1, 2, 3, 4, 5, 6, 7].map(x => `<span>${x}</span>`).join('')}</div><div class="row">${bt('vo', SOM + ' Ouvir', 'or')}</div>`;
+  const des = () => {
+    const be = h > 4, a = VEZ[n][0], v = be ? { I: 'am', She: 'is', They: 'are' }[q] : HAB[h][q == 'She' ? 2 : 1], A = `<span style="color:#C2560C">${a}</span>`; t = be ? `${q} ${v} ${a} ${HAB[h][1]}.` : `${q} ${a} ${v}.`;
+    $('vt').innerHTML = be ? `${q} <b>${v}</b> ${A} ${HAB[h][1]}.` : `${q} ${A} ${v}.`; $('vn').innerHTML = `<b>${a}</b>: ${VEZ[n][1]}. ${be ? 'Com am, is, are, o advérbio vem <b>depois</b>.' : 'Com os outros verbos, o advérbio vem <b>antes</b>.'}`;
+    el.querySelectorAll('#vq button').forEach(b => b.classList.toggle('on', b.dataset.q == q)); el.querySelectorAll('#vh button').forEach(b => b.classList.toggle('on', b.dataset.h == h));
+  };
+  el.querySelectorAll('#vq button').forEach(b => b.onclick = () => { q = b.dataset.q; des(); }); el.querySelectorAll('#vh button').forEach(b => b.onclick = () => { h = +b.dataset.h; des(); }); $('vr').oninput = e => { n = +e.target.value; des(); }; $('vo').onclick = () => falar(t); des();
+};
+// ---------- a receita: mude o número de pessoas e as quantidades se refazem (em quartos)
+const REC = [['flour', 'farinha', 6, 'cup'], ['milk', 'leite', 5, 'cup'], ['sugar', 'açúcar', 2, 'spoon'], ['salt', 'sal', 1, 'pinch'], ['butter', 'manteiga', 3, 'spoon'], ['eggs', 'ovos', 4, '']];
+EN.receita = function (el) {
+  let n = 4, L = []; const FR = ['', '¼', '½', '¾'], NF = ['', 'a quarter', 'half', 'three quarters'], NN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
+  el.innerHTML = AV + `<div class="fr" id="rq" style="min-height:0"></div><input type="range" id="rr" min="2" max="8" step="2" value="4" aria-label="pessoas" style="width:100%"><div style="display:flex;justify-content:space-between;font-weight:700">${[2, 4, 6, 8].map(x => `<span>${x}</span>`).join('')}</div><div id="rl" style="text-align:left;font-size:17px;line-height:1.9;margin:10px 0"></div><div class="row">${bt('ro', SOM + ' Ouvir', 'or')}</div>`;
+  const des = () => {
+    $('rq').innerHTML = `Pancakes for <b>${n}</b> people`;
+    L = REC.map(([a, , q, u]) => {
+      const t = q * n / 4, uni = { cup: 'cup', spoon: 'tablespoon', pinch: 'pinch' }[u]; let i, f;
+      if (u == 'cup') { const w = t; i = Math.floor(w / 4); f = Math.round(w % 4 * 2) / 2; if (f % 1) f = Math.round(f); if (f == 4) { i++; f = 0; } } else if (u == 'pinch') { i = Math.max(1, Math.round(t)); f = 0; } else { i = Math.floor(t); f = (t % 1) * 4; }
+      if (!u) return [`${i} ${i == 1 ? 'egg' : 'eggs'}`, `${NN[i]} ${i == 1 ? 'egg' : 'eggs'}`];
+      const pl = i > 1 || (i == 1 && f) ? (u == 'pinch' ? 'es' : 's') : '', num = (i || '') + (i && f ? ' ' : '') + FR[f]; const fala = i && f ? `${NN[i]} and ${f == 2 ? 'a half' : f == 1 ? 'a quarter' : NF[f]} ${uni}s` : i ? `${i == 1 ? 'one' : NN[i]} ${uni}${pl}` : f == 2 ? `half a ${uni}` : `${NF[f]} of a ${uni}`;
+      return [`${num} ${uni}${pl} <span style="color:#C2560C">of</span> ${a}`, `${fala} of ${a}`];
+    });
+    $('rl').innerHTML = L.map((x, k) => `<div>• <b>${x[0]}</b> <span style="color:#6B7280;font-size:14px">${REC[k][1]}</span></div>`).join('');
+  };
+  $('rr').oninput = e => { n = +e.target.value; des(); }; $('ro').onclick = () => falar(`Pancakes for ${n} people. ` + L.map(x => x[1]).join('. ') + '.'); des();
+};
+// ---------- o garçom: escolha do cardápio; o pedido se escreve e a conta se soma
+const CARD = [['Soup of the day', 'sopa do dia', 5, 'the soup of the day'], ['Green salad', 'salada verde', 4, 'a green salad'], ['Grilled fish', 'peixe grelhado', 12, 'the grilled fish'], ['Cheeseburger and fries', 'hambúrguer com queijo e fritas', 9, 'the cheeseburger and fries'], ['Vegetable pasta', 'massa com legumes', 8, 'the vegetable pasta'], ['Orange juice', 'suco de laranja', 3, 'an orange juice'], ['Sparkling water', 'água com gás', 2, 'a sparkling water'], ['Apple pie', 'torta de maçã', 5, 'some apple pie'], ['Ice cream', 'sorvete', 4, 'some ice cream']];
+EN.cardapio = function (el) {
+  const on = new Set(); let t = '';
+  el.innerHTML = AV + `<div class="nota"><b>Waiter:</b> Are you ready to order? <span style="color:#6B7280">(Já querem pedir?)</span></div>${CARD.map((x, i) => `<button type="button" class="alt" data-i="${i}" style="display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;padding:9px 12px"><span><b>${x[0]}</b> <small>${x[1]}</small></span><b>$${x[2]}</b></button>`).join('')}<div class="fr" id="gt" style="min-height:0;font-size:18px"></div><div class="nota" id="gc"></div><div class="row">${bt('go', SOM + ' Fazer o pedido', 'or')}</div>`;
+  const B = [...el.querySelectorAll('[data-i]')];
+  const des = () => { const L = [...on].sort((a, b) => a - b).map(i => CARD[i]); t = L.length ? `I'd like ${L.length > 1 ? L.slice(0, -1).map(x => x[3]).join(', ') + ' and ' + L[L.length - 1][3] : L[0][3]}, please.` : 'Just a minute, please.'; $('gt').textContent = t; const s = L.reduce((a, x) => a + x[2], 0); $('gc').innerHTML = `<b>The bill:</b> $${s}. ${s ? `Nos Estados Unidos, some uns 20% de gorjeta (<i>tip</i>): $${(s * 1.2).toFixed(2)}.` : 'Escolha no cardápio.'}`; B.forEach((b, i) => { b.classList.toggle('on', on.has(i)); b.style.outline = on.has(i) ? '3px solid #F78D33' : ''; }); };
+  B.forEach((b, i) => b.onclick = () => { on.has(i) ? on.delete(i) : on.add(i); des(); }); $('go').onclick = () => falar(t); des();
+};
+// ---------- agora ou sempre: pessoa × verbo × tipo de frase × tempo; o verbo troca de roupa
+const AGV = [['read', 'reading', 'reads', '📖'], ['cook', 'cooking', 'cooks', '🍳'], ['swim', 'swimming', 'swims', '🏊'], ['write', 'writing', 'writes', '✍️'], ['sleep', 'sleeping', 'sleeps', '😴'], ['dance', 'dancing', 'dances', '💃']];
+EN.agora = function (el) {
+  let q = 'She', v = 0, k = '+', a = 1, t = '';
+  const G = (id, L) => `<div class="chips" id="${id}">${L.map(([d, x]) => `<button type="button" data-d="${d}">${x}</button>`).join('')}</div>`;
+  el.innerHTML = AV + G('gq', ['I', 'You', 'She', 'They'].map(x => [x, x])) + G('gv', AGV.map((x, i) => [i, x[3] + ' ' + x[0]])) + G('gk', [['+', 'afirmar'], ['-', 'negar'], ['?', 'perguntar']]) + G('ga', [[1, 'now, agora'], [0, 'every day, todo dia']]) + `<div class="fr" id="gt"></div><div class="nota" id="gn"></div><div class="row">${bt('go', SOM + ' Ouvir', 'or')}</div>`;
+  const des = () => {
+    const [b, g, s] = AGV[v], s3 = q == 'She', be = { I: 'am', You: 'are', She: 'is', They: 'are' }[q], qq = q == 'I' ? 'I' : q.toLowerCase(), O = x => `<span style="color:#C2560C">${x}</span>`; let h;
+    if (a) h = k == '?' ? `${O(be[0].toUpperCase() + be.slice(1))} ${qq} ${O(g)} now?` : `${q} ${O(be + (k == '-' ? ' not' : ''))} ${O(g)} now.`;
+    else h = k == '?' ? `${O(s3 ? 'Does' : 'Do')} ${qq} ${b} every day?` : k == '-' ? `${q} ${O(s3 ? "doesn't" : "don't")} ${b} every day.` : `${q} ${s3 ? O(s) : b} every day.`;
+    $('gt').innerHTML = h; t = $('gt').textContent; $('gn').innerHTML = a ? 'Agora: duas peças, <b>am, is, are</b> e o verbo com <b>-ing</b>.' + (k == '?' ? ' Na pergunta, a primeira pula para a frente.' : '') : k == '+' ? 'Sempre: o verbo sozinho' + (s3 ? ', com <b>s</b>.' : '.') : 'Sempre: o ajudante <b>do, does</b> e o verbo puro.';
+    [['gq', q], ['gv', v], ['gk', k], ['ga', a]].forEach(([i, x]) => document.querySelectorAll('#' + i + ' button').forEach(b => b.classList.toggle('on', b.dataset.d == x)));
+  };
+  const L = (i, f) => document.querySelectorAll('#' + i + ' button').forEach(b => b.onclick = () => { f(b.dataset.d); des(); }); L('gq', x => q = x); L('gv', x => v = +x); L('gk', x => k = x); L('ga', x => a = +x); $('go').onclick = () => falar(t); des();
+};
+// ---------- a cena do parque: toque em alguém e descubra o que está fazendo; depois responda
+const PARQ = [['The girl', 'She', 'is reading a book', 'está lendo um livro'], ['The boy', 'He', 'is flying a kite', 'está soltando pipa'], ['The woman', 'She', 'is running', 'está correndo'], ['The dog', 'It', 'is sleeping', 'está dormindo'], ['The man', 'He', 'is playing the guitar', 'está tocando violão'], ['The ducks', 'They', 'are swimming', 'estão nadando']];
+EN.cena = function (el) {
+  const N = '#0E2354', gente = (x, y, c, cab, cc, extra) => `<g transform="translate(${x} ${y})"><path d="M-9 34 Q-10 12 0 12 Q10 12 9 34z" fill="${c}" stroke="${N}"/><circle r="9" fill="${cab}" stroke="${N}"/><path d="M-9 -1Q-8 -11 0 -11Q8 -11 9 -1Q3 -6 -9 -1z" fill="${cc}"/><circle cx="-3" cy="1" r="1" fill="${N}"/><circle cx="3" cy="1" r="1" fill="${N}"/>${extra}</g>`, ob = (i, x, y, w, h, b) => `<g data-z="${i}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${b}</g>`;
+  const svg = `<svg viewBox="0 0 340 250" style="width:100%;border-radius:12px;background:#DDF1FF" id="pz"><path d="M0 95Q90 75 180 95T340 90V250H0z" fill="#BFE5B4"/><ellipse cx="255" cy="215" rx="78" ry="28" fill="#8CC6F2"/><rect x="28" y="70" width="9" height="42" fill="#8A5A24"/><circle cx="32" cy="58" r="27" fill="#5FA958"/><circle cx="304" cy="30" r="15" fill="#FFD15C"/>`
+    + ob(0, 8, 108, 60, 72, gente(38, 126, '#7A46B5', '#E9B48A', '#3A2417', `<path d="M-12 24L0 27L12 24V34L0 37L-12 34z" fill="#fff" stroke="${N}"/><path d="M0 27V37" stroke="${N}"/><path d="M-10 36h20l5 10h-30z" fill="#2457D6" stroke="${N}"/>`))
+    + ob(1, 92, 10, 96, 118, `<path d="M122 92Q140 60 160 34" fill="none" stroke="${N}"/><path d="M160 14L176 32L160 50L144 32z" fill="#F78D33" stroke="${N}"/><path d="M160 50q-6 8 0 14t0 12" fill="none" stroke="#C2281D" stroke-width="2"/>` + gente(112, 88, '#2457D6', '#8D5B3A', '#1E120B', `<path d="M8 18L14 6" stroke="${N}" stroke-width="3"/><path d="M-5 34V46M5 34V46" stroke="${N}" stroke-width="3"/>`))
+    + ob(2, 196, 76, 58, 80, gente(224, 96, '#C2281D', '#C98A5E', '#4A2C1A', `<path d="M8 18L18 24L22 16M-8 18L-17 26L-22 20" fill="none" stroke="${N}" stroke-width="3"/><path d="M4 34L14 40L10 50M-4 34L-10 44L-20 42" fill="none" stroke="${N}" stroke-width="3"/><path d="M-30 6h-10M-30 14h-14" stroke="#6B7280" stroke-width="2"/>`))
+    + ob(3, 82, 176, 70, 46, `<path d="M92 210Q92 192 112 192H130Q142 192 142 210z" fill="#C98B4B" stroke="${N}"/><circle cx="96" cy="203" r="10" fill="#C98B4B" stroke="${N}"/><path d="M90 203q3 3 6 0" fill="none" stroke="${N}" stroke-width="1.5"/><path d="M99 194l8 -2l-2 10z" fill="#7A4A20"/><text x="98" y="188" font-size="11" font-weight="700" fill="${N}">z z Z</text>`)
+    + ob(4, 272, 92, 62, 80, gente(302, 112, '#178A47', '#E9B48A', '#6B7280', `<ellipse cx="-4" cy="26" rx="9" ry="7" fill="#D9A25F" stroke="${N}"/><path d="M4 23L22 14" stroke="#8A5A24" stroke-width="4"/><path d="M-5 34V48M5 34V48" stroke="${N}" stroke-width="3"/><text x="-26" y="2" font-size="15" fill="#C2560C">♪</text>`))
+    + ob(5, 206, 196, 96, 42, [[228, 214], [266, 222]].map(([x, y]) => `<path d="M${x - 14} ${y}Q${x} ${y + 14} ${x + 14} ${y - 3}L${x + 6} ${y - 2}Q${x - 4} ${y - 6} ${x - 14} ${y}z" fill="#fff" stroke="${N}"/><circle cx="${x + 11}" cy="${y - 9}" r="5.5" fill="#fff" stroke="${N}"/><path d="M${x + 16} ${y - 9}l6 2l-6 1z" fill="#F78D33"/>`).join('')) + '</svg>';
+  const ver = () => {
+    el.innerHTML = AV + svg + `<div class="fr" id="zt" style="font-size:20px;min-height:52px">What's happening?</div><div class="row">${bt('zj', 'Agora me pergunte', 'or')}</div>`;
+    el.querySelectorAll('[data-z]').forEach(g => g.onclick = () => { const o = PARQ[g.dataset.z]; $('zt').innerHTML = `${o[0]} <b style="color:#C2560C">${o[2]}</b>.<div style="font-size:15px;color:#6B7280;font-weight:500">${o[3]}</div>`; falar(`${o[0]} ${o[2]}.`); }); $('zj').onclick = () => joga(shuffle(PARQ.map((x, i) => i)), 0, 0);
+  };
+  const joga = (L, i, c) => {
+    if (i == L.length) { el.innerHTML = AV + svg + `<div class="nota">Você acertou <b>${c} de ${L.length}</b>. ${c == L.length ? 'Nada escapa a você.' : 'Olhe a cena de novo e tente outra vez.'}</div><div class="row">${bt('zv', 'Ver a cena de novo', 'or')}</div>`; $('zv').onclick = ver; return; }
+    const o = PARQ[L[i]], op = shuffle([L[i]].concat(shuffle(PARQ.map((x, k) => k).filter(k => k != L[i])).slice(0, 2))), pl = o[1] == 'They', per = `What ${pl ? 'are' : 'is'} ${o[0].toLowerCase()} doing?`; let feito = 0;
+    const limpo = x => x.replace(/^(is|are) /, ''); el.innerHTML = AV + svg + `<div class="dq">${i + 1} de ${L.length}. ${per}</div><div class="chips" id="zo">${op.map(k => `<button type="button" data-k="${k}">${o[1]} ${pl ? 'are' : 'is'} ${limpo(PARQ[k][2])}.</button>`).join('')}</div><div id="zm"></div><div class="row">${bt('zk', 'OK', 'or')}${bt('zn', 'Próxima')}</div>`; $('zn').disabled = true; opcoes('zo', op, () => feito); falar(per);
+    $('zk').onclick = () => { if (feito) return; const s = escolhido('zo'); if (s < 0) { msg('zm', 'Escolha uma resposta e toque em OK.', 'info'); return; } feito = 1; const ok = s == L[i]; if (ok) c++; pinta('zo', L[i], s); msg('zm', `${ok ? 'Isso!' : 'Olhe de novo.'} <b>${o[1]} ${o[2]}.</b>`, ok ? 'ok' : 'bad'); falar(`${o[1]} ${o[2]}.`); $('zn').disabled = false; }; $('zn').onclick = () => joga(L, i + 1, c);
+  };
+  ver();
+};
 // ---------- jogo da memória da bandeja: itens [[emoji, inglês]]
 EN.kim = function (el, p) {
   let tm = null;
@@ -344,4 +448,63 @@ EN.des = function (spec, res) {
       const c = spec.tipo == 'opc' ? '' : `<b>${esc(spec.tipo == 'texto' ? o.a[0] : o.en)}</b> `; if (spec.tipo != 'opc') falar(spec.tipo == 'texto' ? o.a[0] : o.en); return { ok, exp: c + o.e };
     }
   });
+};
+// ---------- bichos: Can a penguin fly? (EN12)
+EN.bichos = function (el) {
+  const B = [['🐧', 'a penguin', 'um pinguim', 'NYNN'], ['🐒', 'a monkey', 'um macaco', 'NYYN'], ['🦜', 'a parrot', 'um papagaio', 'YNYY'], ['🐟', 'a goldfish', 'um peixinho dourado', 'NYNN'], ['🦆', 'a duck', 'um pato', 'YYNN'], ['🧒', 'a child', 'uma criança', 'NYYY']];
+  const V = [['fly', 'voar'], ['swim', 'nadar'], ['climb a tree', 'subir em árvore'], ['talk', 'falar']]; let b = 0, v = 0; const vis = new Set();
+  el.innerHTML = AV + `<div class="chips" id="bb">${B.map((x, n) => `<button type="button" data-n="${n}">${x[0]} ${x[1].replace(/^a /, '')}</button>`).join('')}</div><div class="chips" id="bv">${V.map((x, n) => `<button type="button" data-n="${n}">${x[0]}</button>`).join('')}</div><div class="ficha" id="bf"></div><div class="row">${bt('bs', 'Yes, it can.')}${bt('bn', 'No, it can’t.')}${bt('ov', SOM + ' Ouvir')}</div><div id="bm"></div><p class="muted" id="bc"></p>`;
+  const des = () => { const c = b == 5; $('bf').innerHTML = `<span style="font-size:52px;line-height:1.2">${B[b][0]}</span><br>Can ${B[b][1]} ${V[v][0]}?<em>${B[b][2]} sabe ${V[v][1]}?</em>`; $('bs').textContent = `Yes, ${c ? 'he or she' : 'it'} can.`; $('bn').textContent = `No, ${c ? 'he or she' : 'it'} can’t.`; msg('bm', ''); $('bc').textContent = `Perguntas respondidas: ${vis.size} de 24.`; [['bb', b], ['bv', v]].forEach(([i, k]) => $(i).querySelectorAll('button').forEach((x, n) => x.classList.toggle('on', n == k))); };
+  const resp = s => { const ok = (B[b][3][v] == 'Y') == s, y = B[b][3][v] == 'Y'; if (ok) vis.add(b * 4 + v); const A = B[b][1][0].toUpperCase() + B[b][1].slice(1); let x = `<b>${A} ${y ? 'can' : 'can’t'} ${V[v][0]}.</b>`; if (b == 2 && v == 3) x += ' Pelo menos, sabe imitar palavras.'; if (b == 5 && v > 0) x += ' Depois de aprender, claro.'; if (b == 1 && v == 1) x += ' Muitos nadam bem.'; msg('bm', (ok ? 'Certo! ' : 'Olhe de novo: ') + x, ok ? 'ok' : 'bad'); $('bc').textContent = `Perguntas respondidas: ${vis.size} de 24.`; };
+  $('bs').onclick = () => resp(true); $('bn').onclick = () => resp(false); $('ov').onclick = () => falar(`Can ${B[b][1]} ${V[v][0]}?`);
+  $('bb').querySelectorAll('button').forEach(x => x.onclick = () => { b = +x.dataset.n; des(); }); $('bv').querySelectorAll('button').forEach(x => x.onclick = () => { v = +x.dataset.n; des(); }); des();
+};
+// ---------- pedido: termômetro da educação (EN12)
+EN.pedido = function (el) {
+  const C = [['água', 'some water', 'have'], ['seu caderno', 'your notebook', 'borrow'], ['a janela aberta', 'the window', 'open'], ['ir ao banheiro', 'to the bathroom', 'go']]; let c = 0, t = 0;
+  const N = [['Give me!', '😠', 'Ordem. Só em emergência ou brincadeira.'], ['I want…', '😐', 'Parece criança pequena. É gramática certa e modos errados.'], ['Can I…?', '🙂', 'Ótimo entre amigos e em casa.'], ['Could I…?', '😊', 'Educado: professores, lojas, desconhecidos.'], ['Could I…, please?', '😍', 'O mais gentil. Abre qualquer porta.']];
+  const fr = () => { const [, o, v] = C[c]; const I = v == 'have' ? `Give me ${o}!` : v == 'borrow' ? `Give me ${o}!` : v == 'open' ? `Open ${o}!` : `Let me go ${o}!`, W = v == 'have' ? `I want ${o}.` : v == 'borrow' ? `I want ${o}.` : v == 'open' ? `I want to open ${o}.` : `I want to go ${o}.`; return [I, W, `Can I ${v} ${o}?`, `Could I ${v} ${o}?`, `Could I ${v} ${o}, please?`][t]; };
+  el.innerHTML = AV + `<div class="chips" id="pc">${C.map((x, n) => `<button type="button" data-n="${n}">${x[0]}</button>`).join('')}</div><label for="pr">Educação</label><input type="range" id="pr" min="0" max="4" value="0" style="width:100%"><div class="ficha" id="pf"></div><div id="pm"></div><div class="row">${bt('ov', SOM + ' Ouvir')}</div>`;
+  const des = () => { $('pf').innerHTML = `<span style="font-size:52px;line-height:1.2">${N[t][1]}</span><br>${esc(fr())}`; msg('pm', N[t][2], t < 2 ? 'bad' : 'ok'); $('pc').querySelectorAll('button').forEach((x, n) => x.classList.toggle('on', n == c)); };
+  $('pr').oninput = () => { t = +$('pr').value; des(); }; $('pc').querySelectorAll('button').forEach(x => x.onclick = () => { c = +x.dataset.n; des(); }); $('ov').onclick = () => falar(fr()); des();
+};
+// ---------- braille: escreva e veja os pontos; depois leia (EN12)
+EN.braille = function (el, p) {
+  const P = { a: '1', b: '12', c: '14', d: '145', e: '15', f: '124', g: '1245', h: '125', i: '24', j: '245', w: '2456' }; 'klmnopqrst'.split('').forEach((x, n) => P[x] = P['abcdefghij'[n]] + '3'); 'uvxyz'.split('').forEach((x, n) => P[x] = P['abcde'[n]] + '36');
+  const cel = (l, x, k) => { let g = ''; for (let q = 1; q <= 6; q++) { const X = x + (q > 3 ? 17 : 0), Y = 14 + ((q - 1) % 3) * 17, on = (P[l] || '').includes(q); g += `<circle cx="${X}" cy="${Y}" r="${on ? 6 : 2.2}" fill="${on ? '#0E2354' : '#C3CADB'}"/>`; } return g + (k ? `<text x="${x + 8}" y="80" text-anchor="middle" font-size="16" font-weight="700" font-family="Poppins,sans-serif" fill="#C2560C">${l}</text>` : ''); };
+  const pal = (t, k) => { t = t.toLowerCase().replace(/[^a-z ]/g, ''); const W = Math.max(120, t.length * 42 + 10); return `<svg viewBox="0 0 ${W} 90" width="${Math.min(W, 360)}" role="img" aria-label="palavra em braille">${[...t].map((l, n) => l == ' ' ? '' : cel(l, 14 + n * 42, k)).join('')}</svg>`; };
+  let i = 0; const ps = shuffle(p.palavras.slice());
+  el.innerHTML = AV + `<label for="bw">Escreva uma palavra em inglês</label><input class="n tx" id="bw" value="could" maxlength="9" autocomplete="off" autocapitalize="none"><div class="fig" id="bg"></div><p style="margin:14px 0 4px"><b>Agora leia com os olhos o que um dedo leria:</b></p><div class="fig" id="bq"></div><input class="n tx" id="br" placeholder="Que palavra é?" maxlength="9" autocomplete="off" autocapitalize="none"><div class="row">${bt('bo', 'OK', 'or')}${bt('px', 'Outra palavra')}</div><div id="bm"></div>`;
+  const des = () => { $('bq').innerHTML = pal(ps[i][0], false); $('br').value = ''; msg('bm', ''); };
+  $('bw').oninput = () => { $('bg').innerHTML = pal($('bw').value || ' ', true); }; $('bw').oninput();
+  $('bo').onclick = () => { const v = limpa($('br').value); if (!v) return msg('bm', 'Escreva a palavra. Compare os pontos com as letras lá de cima.', 'info'); const ok = v == ps[i][0]; msg('bm', ok ? `Certo! <b>${ps[i][0]}</b>: ${ps[i][1]}.` : 'Ainda não. Escreva o seu palpite no primeiro campo e compare os pontos.', ok ? 'ok' : 'bad'); if (ok) falar(ps[i][0]); };
+  $('px').onclick = () => { i = (i + 1) % ps.length; des(); }; des();
+};
+// ---------- recebe: quem faz e quem recebe (EN13); p.r = permite a mesma pessoa (myself)
+EN.recebe = function (el, p) {
+  const Q = [['I', 'me', 'myself', '🙋', 'eu'], ['you', 'you', 'yourself', '🫵', 'você'], ['he', 'him', 'himself', '👦', 'ele'], ['she', 'her', 'herself', '👧', 'ela'], ['we', 'us', 'ourselves', '👫', 'nós'], ['they', 'them', 'themselves', '👥', 'eles']];
+  const V = p.r ? [['see', 'sees'], ['draw', 'draws'], ['help', 'helps'], ['teach', 'teaches']] : [['help', 'helps'], ['call', 'calls'], ['know', 'knows'], ['love', 'loves']]; let a = p.r ? 0 : 3, b = p.r ? 0 : 2, v = 0;
+  const bot = (id, l, k) => `<div class="chips" id="${id}">${l.map((x, n) => `<button type="button" data-n="${n}">${x[k]}</button>`).join('')}</div>`;
+  el.innerHTML = AV + `<p class="muted" style="margin:0">Quem faz?</p>${bot('ra', Q, 0)}<p class="muted" style="margin:6px 0 0">O quê?</p>${bot('rv', V, 0)}<p class="muted" style="margin:6px 0 0">Quem recebe?</p>${bot('rb', Q, 1)}<div class="ficha" id="rf"></div><div id="rm"></div><div class="row">${bt('ov', SOM + ' Ouvir')}</div>`;
+  const mix = () => a != b && ((a == 0 && b == 4) || (a == 4 && b == 0)); let t = '';
+  const des = () => { [['ra', a], ['rv', v], ['rb', b]].forEach(([i, k]) => $(i).querySelectorAll('button').forEach((x, n) => x.classList.toggle('on', n == k))); const s = Q[a][0], S = s[0].toUpperCase() + s.slice(1), ve = V[v][a == 2 || a == 3 ? 1 : 0], ig = a == b, o = ig ? Q[b][2] : Q[b][1]; t = `${S} ${ve} ${o}.`;
+    $('rf').innerHTML = `<span style="font-size:42px;line-height:1.3">${Q[a][3]} ${ig ? '🪞' : '➜'} ${Q[b][3]}</span><br>${S} ${ve} <span style="color:#C2560C">${o}</span>.`;
+    msg('rm', mix() ? 'Esta quase não se usa: quem diz “nós” já se incluiu.' : ig && (a == 2 || a == 3 || a == 5) ? `Com <b>${Q[b][2]}</b>, é a mesma pessoa. <b>${S} ${ve} ${Q[b][1]}</b> também existe, mas aí quem recebe é outra pessoa.` : ig ? `Quem faz é quem recebe: <b>${Q[b][2]}</b>.` : `Antes do verbo, <b>${s}</b>. Depois dele, <b>${o}</b>${s == Q[a][1] || o == Q[b][0] ? ' (you não muda)' : ''}.`, 'info'); };
+  ['ra', 'rv', 'rb'].forEach(i => $(i).querySelectorAll('button').forEach(x => x.onclick = () => { const n = +x.dataset.n; if (i == 'ra') a = n; else if (i == 'rb') b = n; else v = n; des(); })); $('ov').onclick = () => falar(t); des();
+};
+// ---------- donos: my book / mine (EN13)
+EN.donos = function (el) {
+  const D = [['my', 'mine', 'eu', 'meu'], ['your', 'yours', 'você', 'seu'], ['his', 'his', 'ele', 'dele'], ['her', 'hers', 'ela', 'dela'], ['our', 'ours', 'nós', 'nosso'], ['their', 'theirs', 'eles', 'deles']], C = [['🎒', 'backpack'], ['🚲', 'bike'], ['🥪', 'sandwich'], ['☂️', 'umbrella']]; let d = 0, c = 0, k = 0;
+  el.innerHTML = AV + `<div class="chips" id="dc">${C.map((x, n) => `<button type="button" data-n="${n}">${x[0]} ${x[1]}</button>`).join('')}</div><div class="chips" id="dd">${D.map((x, n) => `<button type="button" data-n="${n}">${x[2]}</button>`).join('')}</div><div class="ficha" id="df"></div><div class="row">${bt('dk', 'Esconder a coisa', 'or')}${bt('ov', SOM + ' Ouvir')}</div><div id="dm"></div>`;
+  const fr = () => k ? `It's ${D[d][1]}.` : `It's ${D[d][0]} ${C[c][1]}.`;
+  const des = () => { [['dc', c], ['dd', d]].forEach(([i, q]) => $(i).querySelectorAll('button').forEach((x, n) => x.classList.toggle('on', n == q))); $('df').innerHTML = `Whose ${C[c][1]} is it?<br><span style="font-size:44px;line-height:1.35;opacity:${k ? .25 : 1}">${C[c][0]}</span><br><span style="color:#C2560C">${fr()}</span><em>${k ? `É ${D[d][3]}.` : ''}</em>`; $('dk').textContent = k ? 'Mostrar a coisa' : 'Esconder a coisa'; msg('dm', k ? `Sem a coisa: <b>${D[d][1]}</b>, sozinho.${d == 2 ? ' His é igual nas duas formas.' : ''}` : `Com a coisa: <b>${D[d][0]}</b> + ${C[c][1]}.`, 'info'); };
+  $('dk').onclick = () => { k = 1 - k; des(); }; $('ov').onclick = () => falar(fr()); [['dc', 0], ['dd', 1]].forEach(([i, q]) => $(i).querySelectorAll('button').forEach(x => x.onclick = () => { if (q) d = +x.dataset.n; else c = +x.dataset.n; des(); })); des();
+};
+// ---------- estreia: Who's on first? (EN13)
+EN.estreia = function (el) {
+  const J = [['Who', 'primeira base', 'first'], ['What', 'segunda base', 'second'], ['I Don’t Know', 'terceira base', 'third'], ['Why', 'campo esquerdo', 'left field'], ['Tomorrow', 'arremessador', 'pitcher'], ['Today', 'receptor', 'catcher']];
+  const P = [['Costello: “Who’s on first?” Abbott: “Yes.” Por quê?', ['Abbott não ouviu', 'Who é o nome do jogador', 'não há ninguém ali'], 1, 'Para Abbott, é uma afirmação: o Who está na primeira.'], ['“What’s the name of the guy on second?” Certo ou errado?', ['Certo: What é o nome dele', 'Errado: é Who'], 0, 'Dita como afirmação, a frase é verdadeira.'], ['“Who’s on second?” O que Abbott responde?', ['“Who is on first!”', '“Yes.”', '“Tomorrow.”'], 0, 'Who é o da primeira.'], ['“I don’t know!”, grita Costello. E Abbott:', ['“Ask me!”', '“Third base!”', '“Why?”'], 1, 'I Don’t Know é o nome do jogador da terceira.'], ['“When does he pitch? Tomorrow?” O que é Tomorrow?', ['só o dia', 'só o nome', 'as duas coisas: aí está a graça'], 2, 'O arremessador se chama Tomorrow.']]; let i = 0, e = -1;
+  el.innerHTML = AV + `<div class="lst">${J.map(x => `<button type="button" class="lin" data-t="${x[0]} is ${x[2] == 'pitcher' || x[2] == 'catcher' ? 'the ' + x[2] : x[2] == 'left field' ? 'in left field' : 'on ' + x[2]}."><span class="ic">${SOM}</span><span><b>${x[0]}</b><em>${x[1]} (${x[2]})</em></span></button>`).join('')}</div><div id="ep"></div><div class="row">${bt('eo', 'OK', 'or')}${bt('ex', 'Próxima')}</div><div id="em"></div>`;
+  const des = () => { e = -1; msg('em', ''); $('ep').innerHTML = `<p style="margin:14px 0 6px"><b>${i + 1} de ${P.length}. ${P[i][0]}</b></p><div class="chips">${P[i][1].map((x, n) => `<button type="button" data-n="${n}">${x}</button>`).join('')}</div>`; $('ep').querySelectorAll('button').forEach(x => x.onclick = () => { e = +x.dataset.n; $('ep').querySelectorAll('button').forEach(y => y.classList.toggle('on', y == x)); }); };
+  el.querySelectorAll('.lin').forEach(x => x.onclick = () => falar(x.dataset.t)); $('eo').onclick = () => { if (e < 0) return msg('em', 'Escolha uma resposta.', 'info'); const ok = e == P[i][2]; msg('em', ok ? 'Certo! ' + P[i][3] : 'Ainda não. Olhe de novo a lista dos jogadores.', ok ? 'ok' : 'bad'); }; $('ex').onclick = () => { i = (i + 1) % P.length; des(); }; des();
 };
