@@ -186,6 +186,26 @@ EN.leitura = function (el, p) {
   $('lp').querySelectorAll('.gl').forEach(s => s.onclick = () => { msg('gm', `<b>${s.dataset.g}</b>: ${p.glos[s.dataset.g]}`, 'info'); falar(s.dataset.g); });
   $('ov').onclick = () => { const L = p.pars.join(' ').replace(/<[^>]+>/g, '').match(/[^.!?]+[.!?]+/g); const v = i => { if (i < L.length) falar(L[i].trim(), { fim: () => v(i + 1) }); }; v(0); }; $('pr').onclick = calar; const av = $('avv'); EN.lacuna($('lq'), { qs: p.qs, mudo: 1 }); $('lq').querySelector('#avv').remove();
 };
+// ---------- 17. soletrar: nomes [[palavra, tradução]]; o aluno ouve as letras e escreve a palavra. Também soletra o que ele digitar
+EN.soletra = function (el, p) {
+  const letras = s => limpa(s).replace(/[^a-z]/g, '').toUpperCase().split('').join(', ');
+  const cx = document.createElement('div'), cy = document.createElement('div'); el.innerHTML = '<div class="rot">1. Ouça as letras e descubra a palavra</div>'; el.append(cx); const h = document.createElement('div'); h.className = 'rot'; h.textContent = '2. Agora soletre o seu nome'; el.append(h, cy);
+  serie(cx, p.nomes.length, (i, c) => { c.innerHTML = `<div class="row">${bt('o1', SOM + ' Ouvir as letras', 'or')}${bt('o2', 'Devagar')}</div><input class="n tx" id="dt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Que palavra é?">`; $('o1').onclick = () => falar(letras(p.nomes[i][0]), { r: .8 }); $('o2').onclick = () => falar(letras(p.nomes[i][0]), { r: .45 }); $('dt').onkeydown = e => { if (e.key == 'Enter') $('okk').click(); }; },
+    i => { const f = p.nomes[i], x = $('dt').value; if (!x.trim()) { msg('rm', 'Ouça, escreva e toque em OK.', 'info'); return null; } $('dt').disabled = true; return { ok: limpa(x).replace(/ /g, '') == limpa(f[0]).replace(/ /g, ''), exp: `<b>${esc(f[0])}</b> (${esc(f[1])}): ${letras(f[0]).replace(/, /g, '-')}` }; });
+  cy.innerHTML = `<input class="n tx" id="sn" maxlength="24" autocomplete="off" placeholder="Seu nome, sem acentos"><div class="row">${bt('so', SOM + ' Soletrar', 'or')}</div><div id="sm"></div>`;
+  $('so').onclick = () => { const l = letras($('sn').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')); if (!l) { msg('sm', 'Escreva o seu nome.', 'info'); return; } msg('sm', `<b>${l.replace(/, /g, '-')}</b>`, 'info'); falar(l, { r: .7 }); };
+};
+// ---------- 18. treino de ouvido: pares [[palavra a, palavra b, tradução a, tradução b]]; toca uma das duas e o aluno diz qual foi
+EN.ouvido = function (el, p) {
+  let S; const R = p.pares.map(() => rnd(0, 1));
+  S = serie(el, p.pares.length, (i, c) => { const q = p.pares[i]; c.innerHTML = `<div class="row">${bt('o1', SOM + ' Ouvir', 'or')}${bt('o2', 'Devagar')}</div><div class="muted">Qual das duas você ouviu?</div><div class="chips" id="ol">${[0, 1].map(k => `<button type="button" data-k="${k}">${q[k]}</button>`).join('')}</div>`; opcoes('ol', q, () => S && S.feito()); $('o1').onclick = () => falar(q[R[i]]); $('o2').onclick = () => falar(q[R[i]], { r: .5 }); },
+    i => { const q = p.pares[i], s = escolhido('ol'); if (s < 0) { msg('rm', 'Ouça, escolha e toque em OK.', 'info'); return null; } const r = R[i]; pinta('ol', r, s); R[i] = rnd(0, 1); falar(q[0] + ', ' + q[1], { r: .75 }); return { ok: s == r, exp: `Era <b>${q[r]}</b> (${q[r + 2]}). Compare: ${q[0]}, ${q[2]}; ${q[1]}, ${q[3]}.` }; });
+};
+// ---------- 19. escrever a resposta: itens [[pergunta, resposta ou [respostas], explicação]]
+EN.escreve = function (el, p) {
+  serie(el, p.itens.length, (i, c) => { c.innerHTML = `<div class="ficha">${p.itens[i][0]}</div><input class="n tx" id="dt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${p.ph || 'Escreva em inglês'}">`; $('dt').onkeydown = e => { if (e.key == 'Enter') $('okk').click(); }; },
+    i => { const f = p.itens[i], x = $('dt').value, a = [].concat(f[1]); if (!x.trim()) { msg('rm', 'Escreva a resposta e toque em OK.', 'info'); return null; } $('dt').disabled = true; if (!p.mudo) falar(a[0]); return { ok: igual(x, a, p.estrito), exp: `<b>${esc(a[0])}</b>. ${f[2]}` }; });
+};
 // ---------- desafios laranjas: spec {tipo: 'opc'|'texto'|'monta', banco: [...], estrito}; o 1º item é a questão da apostila
 EN.des = function (spec, res) {
   let ler, bolsa = []; window._resp = o => spec.tipo == 'opc' ? o.r : spec.tipo == 'texto' ? o.a[0] : o.en;
