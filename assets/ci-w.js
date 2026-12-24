@@ -235,3 +235,72 @@ W.calendario = function (el, p) {
     $('cn').innerHTML = `<b>Hoje:</b> ${F(D(0))}<br><b>Ontem:</b> ${F(D(-1))}<br><b>Amanhã:</b> ${F(D(1))}<br><b>Daqui a uma semana (azul):</b> ${F(w)}. O dia da semana é o mesmo!<br>${MESN[mo - 1][0].toUpperCase() + MESN[mo - 1].slice(1)} tem <b>${new Date(y, mo, 0).getDate()} dias</b>.`; }
   const muda = k => { const x = new Date(y, mo - 1 + k, 1); y = x.getFullYear(); mo = x.getMonth() + 1; d = Math.min(d, new Date(y, mo, 0).getDate()); go(); }; $('ca').onclick = () => muda(-1); $('cp').onclick = () => muda(1); go();
 };
+// ---------------------------------------------------------------- segurança em casa (CI04)
+// Ache na cena: toque em tudo o que é resposta. p: {pede, cenas: [{n, parede, chao, extra, itens: [[emoji, x, y, tamanho, 1 = é resposta, frase]]}]}
+W.acha = function (el, p) {
+  let c = 0, on = {}, fim = 0;
+  H(el, '<div class="w-row" id="ac"></div><div class="fig" id="af" style="display:block"></div><div class="nota" id="an" style="text-align:center"></div><div class="row"><button class="or" id="aok">OK</button><button class="alt" id="az">Recomeçar</button></div><div id="am"></div>');
+  function go() {
+    const s = p.cenas[c]; $('ac').innerHTML = p.cenas.length > 1 ? p.cenas.map((x, j) => `<button class="${j == c ? 'or' : 'alt'}" data-j="${j}" style="font-size:16px">${x.n}</button>`).join('') : '';
+    $('ac').querySelectorAll('button').forEach(b => b.onclick = () => { c = +b.dataset.j; novo(); });
+    let g = `<rect width="480" height="320" rx="12" fill="${s.parede}"/><path d="M0 210 H480 V308 Q480 320 468 320 H12 Q0 320 0 308Z" fill="${s.chao}"/>${s.extra || ''}`;
+    s.itens.forEach((t, k) => { const cor = fim ? (t[4] ? GR : on[k] ? RD : 'none') : on[k] ? OR : 'none', R = t[3] * .72;
+      g += `<g data-k="${k}" style="cursor:pointer"><circle cx="${t[1]}" cy="${t[2]}" r="${R}" fill="${on[k] || cor != 'none' ? '#fff' : 'transparent'}" fill-opacity=".75" stroke="${cor}" stroke-width="5"/>${EMJ(t[1], t[2], t[0], t[3])}</g>`; });
+    $('af').innerHTML = `<svg viewBox="0 0 480 320" style="width:100%;max-width:480px;display:block;margin:auto">${g}</svg>`;
+    $('af').querySelectorAll('g[data-k]').forEach(e => e.onclick = () => { if (fim) return; const k = +e.dataset.k; on[k] = !on[k]; go(); });
+    const n = s.itens.filter(t => t[4]).length; $('an').innerHTML = `${p.pede} Há <b>${n}</b> nesta cena. Você marcou <b>${Object.values(on).filter(Boolean).length}</b>.`;
+  }
+  function novo() { on = {}; fim = 0; msg('am', ''); go(); }
+  $('aok').onclick = () => { if (!Object.values(on).some(Boolean)) { msg('am', 'Toque em alguma coisa da cena primeiro.', 'info'); return; }
+    const L = p.cenas[c].itens, ok = L.every((t, k) => !!on[k] == !!t[4]); fim = 1; go();
+    msg('am', (ok ? 'Certo! Você achou tudo.' : 'Quase! Veja o que está circulado de verde.') + '<br>' + L.filter((t, k) => t[4] || on[k]).map(t => `${t[0]} ${t[5]}`).join('<br>'), ok ? 'ok' : 'info'); };
+  $('az').onclick = novo; go();
+};
+// Tampa de segurança: só girar não abre; é preciso apertar e girar ao mesmo tempo
+W.trava = function (el) {
+  let ap = 0, a = 0, ab = 0, id = 0;
+  H(el, '<div class="fig" id="vf" style="display:block"></div><div class="w-row"><button id="va"></button><button class="or" id="vg">Girar a tampa</button></div><div class="row"><button class="alt" id="vz">Fechar o frasco</button></div><div id="vm"></div>');
+  function go() { const y = ab ? 18 : ap ? 64 : 52; let g = `<rect width="480" height="250" rx="12" fill="#EEF3FF"/><path d="M196 104 H284 V120 Q304 128 304 146 V222 Q304 232 294 232 H186 Q176 232 176 222 V146 Q176 128 196 120Z" fill="#F7A34B" stroke="${NV}" stroke-width="3"/><rect x="188" y="156" width="104" height="48" rx="4" fill="#fff"/>` + T(240, 186, 'REMÉDIO', { fs: 17 });
+    if (!ap && !ab) g += `<path d="M206 104 v-6 M240 104 v-6 M274 104 v-6" stroke="${RD}" stroke-width="5"/>`;
+    g += `<g transform="translate(240 ${y})"><rect x="-52" y="0" width="104" height="40" rx="6" fill="#fff" stroke="${NV}" stroke-width="3"/>`; for (let i = 0; i < 9; i++) { const x = 50 * Math.sin((a + i * 40) * Math.PI / 180); if (Math.cos((a + i * 40) * Math.PI / 180) > 0) g += `<path d="M${x} 4 V36" stroke="#9AA8C7" stroke-width="3"/>`; } g += '</g>';
+    if (ap && !ab) g += `<path d="M240 12 V50 m-12 -12 l12 12 l12 -12" stroke="${OR}" stroke-width="7" fill="none"/>`;
+    $('vf').innerHTML = `<svg viewBox="0 0 480 250" style="width:100%;max-width:480px;display:block;margin:auto">${g}</svg>`; $('va').textContent = ap ? 'Apertando ✓' : 'Apertar para baixo'; $('va').className = ap ? 'or' : 'alt'; }
+  $('va').onclick = () => { if (ab) return; ap = !ap; go(); };
+  $('vg').onclick = () => { if (ab) return; const me = ++id, t0 = performance.now(), a0 = a; (function f(t) { if (me != id) return; const k = Math.min(1, Math.max(0, (t - t0) / 900)); a = a0 + 120 * k; go(); if (k < 1) requestAnimationFrame(f); else if (ap) { ab = 1; go(); msg('vm', 'Abriu! Foi preciso apertar <b>e</b> girar juntos. Uma criança pequena quase nunca descobre.', 'ok'); } else msg('vm', 'Clec, clec! A tampa gira, mas não abre. Falta fazer mais alguma coisa ao mesmo tempo.', 'info'); })(t0); };
+  $('vz').onclick = () => { id++; ap = ab = 0; msg('vm', 'Tente abrir o frasco.', 'info'); go(); }; msg('vm', 'Tente abrir o frasco.', 'info'); go();
+};
+// Fumaça sobe: arraste a quantidade de fumaça; o alarme do teto toca; a criança anda em pé ou agachada
+W.fumaca = function (el) {
+  let q = 0, ag = 0;
+  H(el, '<div class="fig" id="uf" style="display:block"></div><div class="nota" style="text-align:center">Quantidade de fumaça</div><input type="range" id="ur" min="0" max="10" value="0" style="width:100%" aria-label="fumaça"><div class="w-row"><button id="u0">🚶 em pé</button><button id="u1">🧎 abaixado</button></div><div id="um"></div>');
+  function go() { const b = 40 + q * 14, al = q >= 2, cab = ag ? 172 : 118; let g = `<rect width="480" height="260" rx="12" fill="#FEF6E7"/><rect y="222" width="480" height="38" fill="#D8B48A"/><path d="M392 92 H452 V222 H392Z" fill="#B98A55" stroke="${NV}" stroke-width="3"/><circle cx="402" cy="160" r="4" fill="${YE}"/>` + T(422, 84, 'SAÍDA', { fs: 15, c: GR });
+    g += EMJ(60, 200, q ? '🔥' : '🧺', 48); if (q) { g += `<rect x="0" y="0" width="480" height="${b}" rx="12" fill="#6B7280" opacity="${.35 + q * .05}"/>`; for (let i = 0; i < 9; i++) g += `<circle cx="${30 + i * 53}" cy="${b - 4}" r="${20 + i % 3 * 5}" fill="#6B7280" opacity="${.3 + q * .04}"/>`; }
+    g += `<rect x="212" y="4" width="56" height="16" rx="5" fill="#fff" stroke="${NV}" stroke-width="2"/><circle cx="240" cy="12" r="4" fill="${al ? RD : GR}"/>` + (al ? T(240, 42, 'BIP! BIP! BIP!', { fs: 18, c: '#fff' }) : '');
+    g += ag ? `<g stroke="${NV}" stroke-width="3"><path d="M206 194 L262 190 L286 222 M216 196 L210 222 L188 222" fill="none" stroke="${BL}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="284" cy="172" r="16" fill="#B97A4B"/>` : `<path d="M240 136 V182 M240 182 L228 222 M240 182 L254 222 M240 146 L220 170 M240 146 L262 168" stroke="${BL}" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="240" cy="118" r="17" fill="#B97A4B"/>`;
+    $('uf').innerHTML = `<svg viewBox="0 0 480 260" style="width:100%;max-width:480px;display:block;margin:auto">${g}</svg>`; $('u0').className = ag ? 'alt' : 'or'; $('u1').className = ag ? 'or' : 'alt';
+    const no = q && b + 12 > cab; msg('um', !q ? 'Sem fumaça, o alarme fica quieto. Arraste a bolinha.' : !al ? 'Um pouquinho de fumaça subiu. Continue.' : no ? (ag ? 'A fumaça já desceu demais. Era para ter saído logo no primeiro bip!' : 'O rosto está dentro da fumaça! Toque em “abaixado”.') : ag ? 'Perto do chão o ar está mais limpo. Vá abaixado até a saída e não volte!' : 'O alarme tocou! A fumaça quente sobe. Saia já.', no ? 'bad' : ag && al ? 'ok' : 'info'); }
+  $('ur').oninput = () => { q = +$('ur').value; go(); }; $('u0').onclick = () => { ag = 0; go(); }; $('u1').onclick = () => { ag = 1; go(); }; go();
+};
+// Dispositivo DR: com ele, o circuito desliga quando a eletricidade foge
+W.dr = function (el) {
+  let dr = 1, fug = 0, off = 0, tm = 0;
+  H(el, '<div class="w-row"><button id="r1">com DR</button><button id="r0">sem DR</button></div><div class="fig" id="rf" style="display:block"></div><div class="row"><button class="or" id="rok">Fio descascado encosta na máquina</button><button class="alt" id="rz">Consertar</button></div><div id="rm"></div>');
+  function go() { let g = '<rect width="480" height="240" rx="12" fill="#EEF3FF"/><rect y="206" width="480" height="34" fill="#B98A55"/>' + `<rect x="24" y="60" width="96" height="100" rx="8" fill="#fff" stroke="${NV}" stroke-width="3"/>` + T(72, 84, dr ? 'quadro + DR' : 'quadro', { fs: 14 }) + `<rect x="56" y="96" width="32" height="48" rx="5" fill="#C9D2E6"/><rect x="60" y="${off ? 122 : 100}" width="24" height="18" rx="4" fill="${off ? RD : GR}"/>`;
+    g += `<path d="M120 100 H296 M120 122 H296" stroke="${off ? '#9AA8C7' : OR}" stroke-width="5"/>`; if (!off) for (let i = 0; i < 4; i++) g += `<path d="M${146 + i * 40} 92 l10 8 l-10 8 M${156 + i * 40} 114 l-10 8 l10 8" stroke="${OR}" stroke-width="3" fill="none"/>`;
+    g += `<rect x="296" y="66" width="110" height="140" rx="8" fill="#fff" stroke="${NV}" stroke-width="3"/><circle cx="351" cy="142" r="38" fill="#93C5FD" stroke="${NV}" stroke-width="3"/>` + T(351, 90, off ? 'desligada' : 'ligada', { fs: 15 });
+    if (fug) g += off ? EMJ(442, 130, '✅', 40) : `<path d="M351 206 V228 m-10 -8 l10 10 l10 -10" stroke="${RD}" stroke-width="6" fill="none"/>` + EMJ(442, 130, '⚡', 48);
+    $('rf').innerHTML = `<svg viewBox="0 0 480 240" style="width:100%;max-width:480px;display:block;margin:auto">${g}</svg>`; $('r1').className = dr ? 'or' : 'alt'; $('r0').className = dr ? 'alt' : 'or'; }
+  const z = t => { clearTimeout(tm); fug = off = 0; msg('rm', t || 'Tudo certo: a eletricidade que vai é igual à que volta.', 'info'); go(); };
+  $('r1').onclick = () => { dr = 1; z(); }; $('r0').onclick = () => { dr = 0; z(); }; $('rz').onclick = () => z();
+  $('rok').onclick = () => { clearTimeout(tm); fug = 1; off = 0; go(); if (dr) { msg('rm', 'A eletricidade está fugindo...', 'info'); tm = setTimeout(() => { off = 1; go(); msg('rm', 'O DR percebeu a fuga e desligou tudo. De verdade, ele leva bem menos de um segundo!', 'ok'); }, 700); } else msg('rm', 'Sem DR, a máquina continua ligada e quem encostar nela pode levar um choque. Perigo!', 'bad'); }; z();
+};
+// Telefone de emergência: leia a situação e disque. p.casos: [[emoji, situação, número certo, explicação]]
+W.disca = function (el, p) {
+  let k = 0, n = '', fim = 0; const L = shuffle(p.casos.slice());
+  H(el, '<div class="fig" id="bf" style="display:block;text-align:center"></div><div class="big" id="bv" style="letter-spacing:6px;min-height:44px"></div><div id="bt" style="display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center"></div><div class="row"><button class="or" id="bok">Ligar</button><button class="alt" id="bn">Outra situação</button></div><div id="bm"></div>');
+  $('bt').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(x => x === '' ? '<span></span>' : `<button class="alt" data-n="${x}" style="font-size:22px;min-width:0">${x}</button>`).join('');
+  $('bt').querySelectorAll('button').forEach(b => b.onclick = () => { if (fim) return; n = b.dataset.n == '⌫' ? n.slice(0, -1) : (n + b.dataset.n).slice(0, 3); $('bv').textContent = n || '···'; });
+  function go() { n = ''; fim = 0; $('bv').textContent = '···'; msg('bm', ''); $('bf').innerHTML = `<div style="font-size:72px;line-height:1.2">${L[k][0]}</div><div style="font-size:18px">${L[k][1]}</div>`; }
+  $('bok').onclick = () => { if (n.length < 3) { msg('bm', 'Disque os três números primeiro. É de brincadeira: a página não liga de verdade.', 'info'); return; } const ok = n == L[k][2]; fim = ok; msg('bm', (ok ? 'Certo! ' : 'Ainda não. Pense em quem ajuda nesse caso. ') + (ok ? L[k][3] : '192 é o SAMU, 193 são os Bombeiros e 190 é a Polícia.'), ok ? 'ok' : 'bad'); };
+  $('bn').onclick = () => { k = (k + 1) % L.length; go(); }; go();
+};
