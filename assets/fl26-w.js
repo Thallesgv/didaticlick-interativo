@@ -6,7 +6,7 @@ const LOUC = [
   ['Ele só sai quando responder como os outros respondem.', 2, 'O alvo é tornar igual.'],
   ['No boletim, veio escrito: “aluno desinteressado”.', 1, 'Uma palavra que vai segui-lo.'],
   ['Mandaram os pobres da cidade para fora dos portões.', 0, 'Exclusão no mapa.'],
-  ['Amarraram a mão esquerda do menino para ele escrever com a direita.', 2, 'Fizeram isso com muitos canhotos.'],
+  ['Obrigaram o menino canhoto a escrever com a mão direita.', 2, 'Fizeram isso com muitos canhotos.'],
   ['A ficha dizia “incurável”, e ninguém mais perguntou nada.', 1, 'O rótulo encerra a conversa.'],
   ['Na festa, a mesa dos “diferentes” ficou atrás da coluna.', 0, 'Separar também se faz com mesas.'],
   ['O curso promete tirar o sotaque em trinta dias.', 2, 'O sotaque virou defeito a consertar.'],
