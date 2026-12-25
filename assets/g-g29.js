@@ -81,8 +81,8 @@ const setorC = (c, cx, cy, R, a, b, q) => { c.beginPath(); c.moveTo(cx, cy); c.a
 const pinguim = (c, x, b, k = 1) => { c.fillStyle = NV; c.beginPath(); c.ellipse(x, b - 20 * k, 11 * k, 20 * k, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, b - 16 * k, 6.5 * k, 14 * k, 0, 0, 7); c.fill(); poly(c, [[x + 4 * k, b - 34 * k], [x + 14 * k, b - 31 * k], [x + 4 * k, b - 29 * k]], CF, 1); };
 const MESX = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 // ---------- M1 ----------
-// médias mensais aproximadas (°C)
-const FRI = { v: ['Vostok', [-32, -44, -58, -65, -66, -65, -67, -68, -66, -57, -43, -32], 'interior, a 3 500 m de altitude'], p: ['polo Sul', [-28, -41, -54, -57, -58, -58, -60, -60, -59, -51, -38, -28], 'interior, a 2 800 m de altitude'], f: ['base Ferraz', [2, 2, 1, -2, -4, -6, -7, -6, -4, -2, 0, 1], 'ilha, perto do mar'], r: ['Rio de Janeiro', [27, 27, 26, 25, 23, 22, 21, 22, 22, 24, 25, 26], 'cidade tropical']};
+// médias mensais (°C): normais 1991–2020, agência do tempo do Japão
+const FRI = { v: ['Vostok', [-32, -44, -58, -64, -65, -66, -66, -67, -65, -56, -41, -31], 'interior, a 3 500 m de altitude'], p: ['polo Sul', [-27, -40, -53, -58, -57, -57, -60, -60, -59, -50, -36, -26], 'interior, a 2 800 m de altitude'], f: ['base Ferraz', [2, 2, 1, -1, -3, -5, -6, -6, -4, -3, -1, 0], 'na costa; medida na base russa da mesma ilha'], r: ['Rio de Janeiro', [27, 28, 27, 25, 23, 22, 21, 22, 23, 24, 25, 27], 'cidade tropical']};
 F.frio = el => cena(el, {
   h: 450, sel: [['l', 'Lugar', [['v', 'Vostok'], ['p', 'polo Sul'], ['f', 'base Ferraz'], ['r', 'Rio de Janeiro']]]], ctl: [['m', 'Mês', 1, 12, 1, 7, '', 0]], muda() { },
   ler: s => { const q = FRI[s.l], T = q[1][Math.round(s.m) - 1]; return [['Mês', MESX[Math.round(s.m) - 1]], ['Média', menos(T) + ' °C'], ['Onde', q[2]], ['Congelador de casa', '−18 °C']]; },
@@ -138,7 +138,7 @@ const FRG = [['Porto Alegre', -51.2, -30, 22, 18, 1], ['São Paulo', -46.6, -23.
 const tFr = (q, s) => q[3] - q[4] * s.f / 3 * clamp((s.d - q[5]) / .8, 0, 1) * (s.d > q[5] + 2 ? Math.max(.3, 1 - (s.d - q[5] - 2) * .3) : 1);
 F.friagem = el => cena(el, {
   h: 500, ctl: [['d', 'Dia', 0, 6, .1, 0, '', 1], ['f', 'Força da massa polar', 1, 3, 1, 2, '', 0]], bt: [['go', '▶ Soltar o frio']], ...LEVA('d', 0, 6, 1), on: { go: vai('d', 0, 6) },
-  ler: s => FRG.map(q => [q[0], nf(tFr(q, s), 0) + ' °C']),
+  ler: s => FRG.map(q => [q[0], nf(tFr(q, s), 0) + ' °C']).concat([['Modelo', 'temperaturas de exemplo']]),
   draw(c, s) { ret(c, 0, 0, 800, 500, FUN); MP.mundo(c, { x: 10, y: 10, w: 400, h: 480, lo0: -85, lo1: -31, la0: -57, la1: 8 }, { terra: '#F0EFE6', dentro(X, Y) { mundiC(c, X, Y, n => n === 'Brazil' ? '#DDEBD5' : '#F3EBD6'); linha(c, [[-72, -50], [-70, -35], [-69, -22], [-74, -13], [-79, -5], [-76, 2]].map(p => [X(p[0]), Y(p[1])]), '#8B6A47', 9); const P = CAMF.filter(q => q[0] <= s.d), k = CAMF.findIndex(q => q[0] > s.d), L = P.map(q => [q[1], q[2]]); if (k > 0) { const a = CAMF[k - 1], b = CAMF[k], u = (s.d - a[0]) / (b[0] - a[0]); L.push([a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]); } c.globalAlpha = .55; c.lineCap = 'round'; linha(c, L.concat([L[L.length - 1]]).map(p => [X(p[0]), Y(p[1])]), CP, 34 + s.f * 16); c.globalAlpha = 1; FRG.forEach(q => { G.bola(c, X(q[1]), Y(q[2]), 8, CF); }); } }); FRG.forEach((q, i) => { const T = tFr(q, s), y = 40 + i * 104; G.tx(c, 440, y + 6, q[0], { a: 'left', fs: 17 }); ret(c, 440, y + 18, 250, 36, '#fff', 3, 8); ret(c, 440, y + 18, 250 * clamp(T / 36, 0, 1), 36, T < 12 ? CP : T < 22 ? '#8DB4EE' : '#F6BE5B', 0, 8); G.tx(c, 702, y + 44, nf(T, 0) + ' °C', { a: 'left', fs: 17 }); }); G.tx(c, 600, 474, 'temperaturas de exemplo', { fs: 13, c: CZ }); }
 });
 F.base = el => cena(el, {
