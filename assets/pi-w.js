@@ -106,3 +106,12 @@ W.acento = (el, p) => { const o = { ac: 0, tt: 0 }, A = '\u0301', C = '\u0302'; 
   const novo = () => { x = L[i++ % L.length]; base = [...x[1].normalize('NFD').replace(/[\u0301\u0302]/g, '').normalize('NFC')]; m = base.map(() => 0); $('xf').innerHTML = x[0]; msg('xm', ''); $('xok').disabled = false; des(); };
   $('xok').onclick = () => { $('xok').disabled = true; o.tt++; const ok = val().join('') == x[1].normalize('NFC'); if (ok) o.ac++; $('xp').textContent = placarW(o); msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + x[1] + '. ' + x[2], ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. ') + x[2]); };
   $('xn').onclick = novo; novo(); };
+// pôr o sinal entre as palavras: {s:',', c:[['Comprei uva pera e maçã', [1], explicação],…]} (índice da palavra depois da qual o sinal entra)
+W.ponha = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0, x, w, on;
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div id="xo" style="font-size:20px;line-height:2.6;text-align:center;font-weight:600"></div>` + barraOK('Outra frase'));
+  const des = () => { $('xo').innerHTML = w.map((t, k) => t + (k < w.length - 1 ? `<button type="button" data-k="${k}" aria-label="Pôr ou tirar o sinal" style="min-width:30px;padding:3px 5px;margin:0 3px;font-size:22px;line-height:1;${on.has(k) ? 'background:#F5821F;color:#fff;border-color:#F5821F' : 'background:#F3F6FC;color:#9AA8C7;border:1.5px dashed #9AA8C7'}">${on.has(k) ? p.s : '·'}</button>` : '')).join('');
+    document.querySelectorAll('#xo button').forEach(b => b.onclick = () => { if ($('xok').disabled) return; const k = +b.dataset.k; on.has(k) ? on.delete(k) : on.add(k); des(); }); };
+  const novo = () => { x = L[i++ % L.length]; w = x[0].split(' '); on = new Set(); msg('xm', ''); $('xok').disabled = false; des(); };
+  $('xok').onclick = () => { if (!on.size) { msg('xm', 'Toque entre as palavras para pôr o sinal. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const ok = on.size == x[1].length && x[1].every(k => on.has(k)); if (ok) o.ac++; $('xp').textContent = placarW(o);
+    const f = w.map((t, k) => t + (x[1].includes(k) ? p.s : '')).join(' '); msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + f + ' ' + x[2], ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. ') + f); };
+  $('xn').onclick = novo; novo(); };
