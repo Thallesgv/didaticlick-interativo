@@ -88,3 +88,21 @@ W.espaco = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0,
   const novo = () => { x = L[i++ % L.length]; ls = [...x.replace(/ /g, '')]; sp = new Set(); msg('xm', ''); $('xok').disabled = false; des(); };
   $('xok').onclick = () => { if (!sp.size) { msg('xm', 'Toque na última letra de cada palavra para abrir um espaço. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const r = ls.map((l, k) => l + (sp.has(k) ? ' ' : '')).join(''), ok = r == x; if (ok) o.ac++; $('xp').textContent = placarW(o); msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + x + '.', ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. ') + x.toLowerCase()); };
   $('xn').onclick = novo; novo(); };
+// tocar na sílaba forte: {c:[[figura, 'ca-fé', índice da forte],…]}
+W.tonica = (el, p) => { const o = { ac: 0, tt: 0 }, N = ['oxítona', 'paroxítona', 'proparoxítona']; let L = shuffle(p.c), i = 0, x, s, sel;
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div class="pe" id="xf"></div><div class="chips" id="xo" style="justify-content:center"></div><p style="text-align:center"><button type="button" id="xa">🔊 Ouvir a palavra</button></p>` + barraOK('Outra palavra'));
+  $('xa').onclick = () => falar(s.join(''));
+  const novo = () => { x = L[i++ % L.length]; s = x[1].split('-'); sel = -1; $('xf').innerHTML = x[0]; $('xo').innerHTML = s.map((w, k) => `<button type="button" data-k="${k}" style="font-size:22px">${w.toUpperCase()}</button>`).join(''); msg('xm', ''); $('xok').disabled = false;
+    const B = document.querySelectorAll('#xo button'); B.forEach(b => b.onclick = () => { if ($('xok').disabled) return; sel = +b.dataset.k; B.forEach(z => z.classList.toggle('on', z == b)); }); };
+  $('xok').onclick = () => { if (sel < 0) { msg('xm', 'Toque na sílaba mais forte. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const ok = sel == x[2]; if (ok) o.ac++; $('xp').textContent = placarW(o);
+    const f = `A sílaba forte é ${s[x[2]].toUpperCase()}` + (p.nome && s.length > 1 ? `: ${N[s.length - 1 - x[2]]}.` : '.'); msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + f, ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. ') + s.join('')); };
+  $('xn').onclick = novo; novo(); };
+// pôr o acento: {c:[[figura, 'CAFÉ', explicação],…]}; cada toque numa letra troca: sem, agudo, circunflexo
+W.acento = (el, p) => { const o = { ac: 0, tt: 0 }, A = '\u0301', C = '\u0302'; let L = shuffle(p.c), i = 0, x, base, m;
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div class="pe" id="xf"></div><div class="chips" id="xo" style="justify-content:center"></div><p style="text-align:center"><button type="button" id="xa">🔊 Ouvir a palavra</button></p>` + barraOK('Outra palavra'));
+  $('xa').onclick = () => falar(x[1].toLowerCase());
+  const val = () => base.map((l, k) => (l + ['', A, C][m[k]]).normalize('NFC'));
+  const des = () => { const v = val(); $('xo').innerHTML = v.map((l, k) => `<button type="button" data-k="${k}" class="${m[k] ? 'on' : ''}" style="font-size:22px;min-width:42px;padding:8px 6px">${l}</button>`).join(''); document.querySelectorAll('#xo button').forEach(b => b.onclick = () => { if ($('xok').disabled) return; const k = +b.dataset.k; if (!'AEIOU'.includes(base[k])) { msg('xm', 'O acento só pousa em vogal.', 'info'); return; } const n = (m[k] + 1) % ('AEO'.includes(base[k]) ? 3 : 2); m = m.map(() => 0); m[k] = n; msg('xm', ''); des(); }); };
+  const novo = () => { x = L[i++ % L.length]; base = [...x[1].normalize('NFD').replace(/[\u0301\u0302]/g, '').normalize('NFC')]; m = base.map(() => 0); $('xf').innerHTML = x[0]; msg('xm', ''); $('xok').disabled = false; des(); };
+  $('xok').onclick = () => { $('xok').disabled = true; o.tt++; const ok = val().join('') == x[1].normalize('NFC'); if (ok) o.ac++; $('xp').textContent = placarW(o); msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + x[1] + '. ' + x[2], ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. ') + x[2]); };
+  $('xn').onclick = novo; novo(); };
