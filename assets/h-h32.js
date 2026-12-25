@@ -16,7 +16,7 @@ HW.voto32 = function (el) {
   const O = [['só quem tem terra', 12, 'A regra de Ireton. Os outros 88 obedecem a leis de 12.'], ['homens, menos criados e mendigos', 32, 'Muitos niveladores aceitavam esse limite: quem vive de favor votaria com o patrão.'], ['todos os homens', 50, 'O sentido mais largo das palavras de Rainsborough. No Reino Unido, só em 1918.'], ['todos os adultos', 100, 'Ninguém propôs isso em Putney. Chegou em 1928.']];
   cena(el, [{ id: 'k', r: 'Regra', op: O.map(x => x[0]), v: 0 }], s => {
     const n = O[s.k][1]; let g = R(0, 0, 360, 156, '#F4F1E8'); for (let i = 0; i < 100; i++) { const h = i < 50, x = (h ? 14 : 192) + (i % 10) * 16.4, y = 32 + Math.floor((i % 50) / 10) * 23, on = i < n; g += C(x + 4, y, 4.6, on ? '#E9C9A6' : '#DDD8CC', on ? NV : '#B9B2A2', 1) + R(x - 1, y + 5, 10, 11, on ? LR : '#DDD8CC', { r: 2, s: on ? NV : '#B9B2A2', w: 1 }); } g += T(92, 18, '50 homens', { fs: 13 }) + T(270, 18, '50 mulheres', { fs: 13 });
-    return { f: [360, 156, g], n: `<b>${n} de 100</b> votam. ${O[s.k][2]} <span class="muted">Proporções aproximadas, para dar uma ideia.</span>` };
+    return { f: [360, 156, g], n: `<b>${n} de 100</b> votam. ${O[s.k][2]} <span class="muted">Proporções inventadas, só para comparar as regras.</span>` };
   });
 };
 HW.juizes32 = function (el) {

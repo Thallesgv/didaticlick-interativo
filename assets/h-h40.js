@@ -45,7 +45,7 @@ HW.cerco40 = function (el) {
   });
 };
 HW.adesao40 = function (el) {
-  const N = ['set. 1822', 'out. 1822', 'nov. 1822', 'dez. 1822', 'jan. 1823', 'fev. 1823', 'mar. 1823', 'abr. 1823', 'mai. 1823', 'jun. 1823', 'jul. 1823', 'ago. 1823', 'set. 1823'], P = [['Rio, São Paulo e Minas', 0, 'dom Pedro governa daqui'], ['Pernambuco', 3, 'aderiu no fim de 1822'], ['Bahia', 10, 'tropa portuguesa sai em 2 de julho'], ['Maranhão', 10, 'aderiu em 28 de julho'], ['Pará', 11, 'aderiu em 15 de agosto']];
+  const N = ['set. 1822', 'out. 1822', 'nov. 1822', 'dez. 1822', 'jan. 1823', 'fev. 1823', 'mar. 1823', 'abr. 1823', 'mai. 1823', 'jun. 1823', 'jul. 1823', 'ago. 1823', 'set. 1823'], P = [['Rio, São Paulo e Minas', 0, 'dom Pedro governa daqui'], ['Pernambuco', 0, 'sem tropa portuguesa desde 1821'], ['Bahia', 10, 'tropa portuguesa sai em 2 de julho'], ['Maranhão', 10, 'aderiu em 28 de julho'], ['Pará', 11, 'aderiu em 15 de agosto']];
   cena(el, [{ id: 'm', r: 'Mês', a: 0, b: 12, v: 0, fmt: v => N[v] }], s => {
     let g = R(0, 0, 360, 162, '#F4F1E8'), k = 0; P.forEach((p, i) => { const ok = s.m >= p[1], y = 10 + i * 30; if (ok) k++; g += R(12, y, 336, 25, ok ? VD : '#fff', { s: NV, w: 1.4, rx: 5 }) + T(22, y + 17, p[0], { a: 'start', fs: 13, c: ok ? '#fff' : NV }) + T(338, y + 17, ok ? 'com o Rio' : 'em disputa', { a: 'end', fs: 12, c: ok ? '#fff' : VM }); });
     const at = P.filter(p => p[1] == s.m).map(p => p[0] + ': ' + p[2]).join('; ');

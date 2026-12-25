@@ -1,6 +1,6 @@
 // DidatiClick · História H34: simulações próprias (fiar34, vapor34, relogio34, quebra34, algodao34, multa34, rio34, escala34, dilema34)
 HW.fiar34 = function (el) {
-  const M = [['roda de casa', 1, 'Uma pessoa, um fio, a cozinha.'], ['jenny, 1764', 8, 'Uma roda move oito fusos. Ainda cabe em casa.'], ['movida a água, 1769', 96, 'Precisa de rio e de prédio. O trabalho sai de casa.'], ['mula a vapor, 1830', 400, 'Centenas de fusos. Crianças passam por baixo para limpar.']];
+  const M = [['roda de casa', 1, 'Uma pessoa, um fio, a cozinha.'], ['jenny, 1764', 8, 'Uma roda move oito fusos. Ainda cabe em casa.'], ['movida a água, 1769', 96, 'Precisa de rio e de prédio. O trabalho sai de casa.'], ['mula automática, século XIX', 300, 'Uma delas está num museu de Leeds. Crianças passavam por baixo para limpar.']];
   cena(el, [{ id: 'k', r: 'Máquina', op: M.map(x => x[0]), v: 0 }, { id: 'h', r: 'Horas por dia', a: 6, b: 16, v: 10 }], s => {
     const n = M[s.k][1], f = n * s.h; let g = R(0, 0, 360, 130, '#E6DCC6'); for (let i = 0; i < n; i++) { const c = 50, w = 6.8; g += R(10 + (i % c) * w, 12 + Math.floor(i / c) * 11, n > 90 ? 3.4 : 5, 8, '#fff', { s: NV, w: .7 }); }
     return { f: [360, 130, g + T(180, 121, `${fmt(n)} ${n == 1 ? 'fio' : 'fios'} ao mesmo tempo`, { fs: 15 })], n: `<b>${fmt(f)} medidas de fio</b> por dia. ${M[s.k][2]} ` + (s.h > 13 ? 'Depois da 13ª hora, o acidente é questão de tempo.' : '') + ' <span class="muted">Contas simplificadas: uma medida por fuso por hora.</span>' };

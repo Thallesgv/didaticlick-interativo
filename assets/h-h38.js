@@ -1,11 +1,12 @@
 // DidatiClick · História H38: simulações próprias (escada38, marcha38, sino38, mulas38, rede38, governo38, congresso38, bloco38, dilema38)
 HW.escada38 = function (el) {
-  const N = ['peninsulares', 'criollos', 'mestiços', 'indígenas', 'negros'], D = [[1, 18, 31, 45, 5], [70, 27, 3, 0, 0], [8, 60, 18, 3, 11]], K = ['#7A4BB5', '#2457D6', '#D9A441', '#1F7A5C', '#7A5230'];
-  cena(el, [{ id: 'k', r: 'Mostrar', op: ['população', 'altos cargos', 'oficiais em 1820'], v: 0 }], s => {
-    let g = R(0, 0, 360, 158, '#F4F1E8'); N.forEach((n, i) => { const v = D[s.k][i], w = v * 2.1; g += T(110, 25 + i * 29, n, { a: 'end', fs: 13 }) + R(120, 10 + i * 29, Math.max(2, w), 21, K[i], { s: NV, w: 1.2, r: 3 }) + T(128 + Math.max(2, w), 25 + i * 29, v ? (v == 1 && !s.k ? 'cerca de 1%' : v + '%') : 'nenhum', { a: 'start', fs: 12.5 }); });
-    return { f: [360, 158, g], n: ['Em cada cem pessoas, uma viera da Espanha.', '<b>Quem nasceu do outro lado do mar mandava deste.</b>', 'A guerra abriu a porta para quem sabia lutar. Os donos de terra passaram na frente.'][s.k] + ' <span class="muted">' + (s.k ? 'Proporções de exemplo, inventadas.' : 'Estimativa arredondada, por volta de 1800.') + '</span>' };
+  const N = ['brancos', 'mestiços', 'indígenas', 'negros'], D = [18, 34, 43, 5], K = ['#7A4BB5', '#D9A441', '#1F7A5C', '#7A5230'];
+  cena(el, [{ id: 'p', r: 'Pessoas na praça', a: 100, b: 1000, v: 100, st: 100 }], s => {
+    let g = R(0, 0, 360, 130, '#F4F1E8'); N.forEach((n, i) => { const w = D[i] * 4; g += T(92, 25 + i * 29, n, { a: 'end', fs: 13 }) + R(102, 10 + i * 29, w, 21, K[i], { s: NV, w: 1.2, r: 3 }) + T(110 + w, 25 + i * 29, fmt(D[i] * s.p / 100), { a: 'start', fs: 12.5 }); });
+    return { f: [360, 130, g], n: `De ${fmt(s.p)} pessoas, <b>${fmt(18 * s.p / 100)}</b> seriam brancas. Quase todas nascidas na América; só uma parte pequena veio da Espanha. <span class="muted">Estimativa para os primeiros anos do século XIX.</span>` };
   });
 };
+
 HW.marcha38 = function (el) {
   cena(el, [{ id: 'd', r: 'Semanas de espera', a: 0, b: 10, v: 6 }, { id: 'a', r: 'Aliados por semana', a: 1, b: 6, v: 3, u: ' mil' }, { id: 'r', r: 'Reforços do rei', op: ['lentos', 'rápidos'], v: 1 }], s => {
     const n = 6 + s.d * s.a, com = Math.min(1, 1.1 - s.d * .05), f = n * com, c = 5 + s.d * (s.r ? 4 : 1.6), ok = f > c; let g = R(0, 0, 360, 138, '#F4F1E8') + T(20, 26, 'rebeldes', { a: 'start', fs: 13 }) + R(20, 34, Math.min(320, f * 5.6), 26, LR, { s: NV, w: 1.4, r: 4 }) + T(20, 84, 'defesa de Cusco', { a: 'start', fs: 13 }) + R(20, 92, Math.min(320, c * 5.6), 26, AZ, { s: NV, w: 1.4, r: 4 });
