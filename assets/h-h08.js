@@ -56,7 +56,7 @@ HW.chasqui = function (el) {
   cena(el, [{ id: 'k', r: 'Trecho de cada corredor', a: 1, b: 40, v: 3, u: 'km' }, { id: 'd', r: 'Distância do recado', a: 100, b: 2000, v: 500, st: 100, u: 'km' }], s => {
     const v = s.k <= 3 ? 12 : Math.max(4.5, 12 - (s.k - 3) * .28), troca = .02, h = s.d / v + s.d / s.k * troca, kd = Math.round(24 * s.d / h), n = Math.ceil(s.d / s.k), m = Math.min(n, 24);
     const g = R(0, 0, 360, 130, '#DCEBF7') + `<path d="M0 100 Q60 50 120 84 T240 76 T360 90 V130 H0Z" fill="#A9BF8E"/>` + Array.from({ length: m }, (_, i) => { const x = 14 + i * 332 / Math.max(1, m - 1), y = 84 - 12 * Math.sin(i * .8); return C(x, y - 13, 3.6, '#8A4B1E') + Ln(x, y - 9, x, y, LR, 3) + Ln(x, y, x - 4, y + 8, NV, 2) + Ln(x, y, x + 4, y + 8, NV, 2); }).join('') + T(180, 24, `${fmt(kd)} km por dia`, { fs: 17 });
-    return { f: [360, 130, g], n: `São <b>${fmt(n)}</b> corredores, e o recado chega em <b>${(h / 24).toFixed(1).replace('.', ',')} dias</b>. ` + (s.k <= 8 ? 'Trecho curto, corrida forte, troca rápida.' : s.k < 20 ? 'Eles começam a cansar.' : 'Trecho longo: no fim, quase andam.') + (n > m ? ' (O desenho mostra só alguns.)' : '') + ' <span class="muted">Modelo nosso. Os cronistas falam em cerca de 240 km por dia.</span>' };
+    return { f: [360, 130, g], n: `São <b>${fmt(n)}</b> corredores, e o recado chega em <b>${(h / 24).toFixed(1).replace('.', ',')} dias</b>. ` + (s.k <= 8 ? 'Trecho curto, corrida forte, troca rápida.' : s.k < 20 ? 'Eles começam a cansar.' : 'Trecho longo: no fim, quase andam.') + (n > m ? ' (O desenho mostra só alguns.)' : '') + ' <span class="muted">Modelo nosso. Uma estimativa fala em até 300 km por dia.</span>' };
   });
 };
 HW.muro = function (el) {

@@ -54,7 +54,7 @@ HW.dia22 = function (el) {
   });
 };
 HW.desvio22 = function (el, p) {
-  const K = [['Suez', 19500, p.s, AZ], ['Cabo', 25900, p.c, LR]];
+  const K = [['Suez', 19600, p.s, AZ], ['Cabo', 25600, p.c, LR]];
   cena(el, [{ id: 'q', r: 'Rota', op: ['por Suez', 'pelo cabo da Boa Esperança'], v: 0 }, { id: 'v', r: 'Quilômetros por hora', a: 20, b: 45, v: 30 }], s => {
     const dd = K.map(k => Math.round(k[1] / (s.v * 24))), g = p.base + K.map((k, i) => `<polyline points="${k[2].map(q => q.join(',')).join(' ')}" fill="none" stroke="${k[3]}" stroke-width="${i == s.q ? 4 : 1.6}" stroke-linejoin="round" ${i == s.q ? '' : 'opacity=".45"'}/>`).join('') + [p.s[0], p.s[p.s.length - 1]].map((q, i) => C(q[0], q[1], 5, VM, '#fff', 1.5) + T(q[0] + (i ? 10 : -2), q[1] + (i ? 4 : -10), i ? 'Roterdã' : 'Xangai', { fs: 12, a: i ? 'start' : 'middle' })).join('') + C(p.s[10][0], p.s[10][1], 4, NV, '#fff', 1.3) + T(p.s[10][0] + 8, p.s[10][1] + 2, 'Suez', { fs: 12, a: 'start' });
     return { f: [360, p.h, g], n: `<b>${s.q ? 'Contornando a África' : 'Pelo canal de Suez'}:</b> uns ${fmt(K[s.q][1])} km, ${dd[s.q]} dias sem parar. Diferença entre as rotas: <b>${dd[1] - dd[0]} dias</b>. ` + (s.v > 38 ? 'Correr gasta muito mais combustível.' : 'Cada dia a mais custa combustível e salário.') };
