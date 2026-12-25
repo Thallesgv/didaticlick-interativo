@@ -195,3 +195,56 @@ W.ano = function (el, p) {
     msg('ym', `${t < 16 ? '🧥 Faz frio' : t < 22 ? '👕 Nem frio nem calor' : t < 25.5 ? '😎 Faz calor' : '🥵 Faz muito calor'}: cerca de ${Math.round(t)} °C em média. ${C.x}`, 'info'); }
   go();
 };
+// O mesmo objeto visto de lugares diferentes, e jogo de adivinhar. p: {vb, rot: [nomes das vistas], objs: [{n, v: [svg]}]}
+W.vistas = function (el, p) {
+  let o = 0, v = 0, jogo = 0, alvo = 0, ops = [], fim = 0, ac = 0, tt = 0; const U = p.rot.length - 1;
+  H(el, '<div class="w-row"><button id="ja">🔎 Olhar</button><button id="jb">🎯 Jogar</button></div><div id="jo" style="text-align:center"></div><div class="fig" id="jf"></div><div class="w-row" id="jv"></div><div id="jm"></div>');
+  const fig = s => `<svg viewBox="0 0 ${p.vb}" style="width:100%;max-width:330px">${s}</svg>`;
+  function novo() { alvo = rnd(0, p.objs.length - 1); ops = shuffle([alvo, ...shuffle(p.objs.map((_, k) => k).filter(k => k != alvo)).slice(0, 2)]); fim = 0; msg('jm', 'Que coisa é esta, vista bem do alto?', 'info'); }
+  function go() { $('ja').className = jogo ? 'alt' : 'or'; $('jb').className = jogo ? 'or' : 'alt'; if (p.objs.length < 3) $('jb').style.display = $('ja').style.display = 'none';
+    if (!jogo) { $('jo').innerHTML = p.objs.length < 2 ? '' : p.objs.map((x, k) => `<span class="w-item${k == o ? ' on' : ''}" data-k="${k}">${x.n}</span>`).join(''); $('jo').querySelectorAll('span').forEach(e => e.onclick = () => { o = +e.dataset.k; go(); });
+      $('jf').innerHTML = fig(p.objs[o].v[v]); $('jv').innerHTML = p.rot.map((r, k) => `<button class="${k == v ? 'or' : 'alt'}" data-k="${k}" style="font-size:16px">${r}</button>`).join(''); $('jv').querySelectorAll('button').forEach(b => b.onclick = () => { v = +b.dataset.k; go(); }); msg('jm', (p.leg || [])[v] || 'Troque a vista e compare.', 'info'); }
+    else { $('jo').innerHTML = `Acertos: ${ac} de ${tt}`; $('jf').innerHTML = fig(p.objs[alvo].v[fim ? 0 : U]); $('jv').innerHTML = ops.map(k => `<button class="alt" data-k="${k}" style="font-size:17px">${p.objs[k].n}</button>`).join('') + (fim ? '<button class="or" data-k="-1">Outra</button>' : '');
+      $('jv').querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (k < 0) { novo(); go(); return; } if (fim) return; fim = 1; tt++; const ok = k == alvo; if (ok) ac++; go(); msg('jm', (ok ? 'Certo! ' : 'Ainda não. ') + `É: ${p.objs[alvo].n}. Agora veja de frente.`, ok ? 'ok' : 'bad'); }); } }
+  $('ja').onclick = () => { jogo = 0; go(); }; $('jb').onclick = () => { jogo = 1; novo(); go(); }; go();
+};
+// Direita ou esquerda da criança, de costas ou de frente. p: {costas: svg, frente: svg}
+W.lados = function (el, p) {
+  const O = ['⚽', '🐶', '🎒', '🌳', '🚲', '🐱', '🪁', '🧸']; let c = 1, a, b, per, sel = -1, fim = 0, ac = 0, tt = 0;
+  H(el, '<div class="placar" id="lp"></div><div class="big" id="lq" style="font-size:21px"></div><div class="fig" id="lf"></div><div class="row"><button class="or" id="lok">OK</button><button class="alt" id="ln">Outra</button></div><div id="lm"></div>');
+  function novo() { c = rnd(0, 1); [a, b] = shuffle(O.slice()); per = rnd(0, 1); sel = -1; fim = 0; msg('lm', c ? 'A criança está de costas: os lados dela são iguais aos seus.' : 'A criança está de frente: os lados dela ficam trocados!', 'info'); draw(); }
+  const certo = () => c ? per : 1 - per; // 0 = lado esquerdo da tela
+  function draw() { $('lp').textContent = `Acertos: ${ac} de ${tt}`; $('lq').innerHTML = `O que está à <span class="r">${per ? 'direita' : 'esquerda'}</span> da criança?`;
+    const cx = [62, 298]; $('lf').innerHTML = SVG(360, 200, `<rect width="360" height="200" rx="12" fill="#EAF6E6"/>${c ? p.costas : p.frente}` + [a, b].map((e, k) => `<g data-k="${k}" style="cursor:pointer"><circle cx="${cx[k]}" cy="110" r="42" fill="#fff" stroke="${fim && k == certo() ? GR : k == sel ? (fim ? RD : OR) : '#C9D3E6'}" stroke-width="5"/>${EMJ(cx[k], 110, e, 50)}</g>`).join(''), 380);
+    $('lf').querySelectorAll('g[data-k]').forEach(g => g.onclick = () => { if (fim) return; sel = +g.dataset.k; draw(); }); }
+  $('lok').onclick = () => { if (fim) return; if (sel < 0) { msg('lm', 'Toque num dos dois círculos.', 'info'); return; } fim = 1; tt++; const ok = sel == certo(); if (ok) ac++; draw(); msg('lm', (ok ? 'Certo! ' : 'Ainda não. ') + (c ? 'De costas, os lados dela são iguais aos seus.' : 'De frente, a direita dela fica à sua esquerda.'), ok ? 'ok' : 'bad'); };
+  $('ln').onclick = novo; novo();
+};
+// Passeio pelo mapa do bairro: em frente e viradas. p: {svg, lug: [[emoji, nome, x, y, px, py]], ruas x e y, ini: [x, y, dir]}
+W.passeio = function (el, p) {
+  const D = [[0, -1], [1, 0], [0, 1], [-1, 0]], C = 44; let x, y, d, alvo = -1, tr, n;
+  H(el, '<div class="big" id="pq" style="font-size:20px"></div><div class="fig" id="pf"></div><div class="w-row"><button class="alt" id="pe">↰ virar à esquerda</button><button class="or" id="pa">⬆ em frente</button><button class="alt" id="pd">↱ virar à direita</button></div><div class="row"><button class="or" id="pok">Cheguei!</button><button class="alt" id="pz">Voltar para casa</button><button class="alt" id="pn">Outro lugar</button></div><div id="pm"></div>');
+  const rua = (a, b) => a >= 0 && b >= 0 && a < 7 && b < 7 && (p.rx.includes(a) || p.ry.includes(b));
+  function casa() { [x, y, d] = p.ini; tr = [[x, y]]; n = 0; msg('pm', 'Você saiu de casa. A seta mostra para onde está olhando.', 'info'); draw(); }
+  function novo() { let k; do k = rnd(1, p.lug.length - 1); while (k == alvo); alvo = k; casa(); }
+  function draw() { const L = p.lug[alvo]; $('pq').innerHTML = `Vá até: ${L[0]} <span class="r">${L[1]}</span>`;
+    $('pf').innerHTML = SVG(308, 308, p.svg + `<polyline points="${tr.map(([a, b]) => `${(a + .5) * C},${(b + .5) * C}`).join(' ')}" fill="none" stroke="${OR}" stroke-width="5" stroke-linejoin="round"/><g transform="translate(${(x + .5) * C} ${(y + .5) * C}) rotate(${d * 90})"><circle r="17" fill="${BL}" stroke="#fff" stroke-width="2"/><path d="M0 -14 L9 5 L0 0 L-9 5Z" fill="#fff"/></g>`, 340); }
+  $('pa').onclick = () => { const a = x + D[d][0], b = y + D[d][1]; if (!rua(a, b)) { msg('pm', 'Não há rua em frente. Vire para um lado.', 'info'); return; } x = a; y = b; n++; tr.push([x, y]); msg('pm', `${n} ${n == 1 ? 'quadrado andado' : 'quadrados andados'}.`, 'info'); draw(); };
+  $('pe').onclick = () => { d = (d + 3) % 4; msg('pm', 'Virou à esquerda.', 'info'); draw(); }; $('pd').onclick = () => { d = (d + 1) % 4; msg('pm', 'Virou à direita.', 'info'); draw(); };
+  $('pok').onclick = () => { const L = p.lug[alvo], ok = Math.abs(L[2] - x) + Math.abs(L[3] - y) == 1; const r = [L[2] - x, L[3] - y], k = D.findIndex(q => q[0] == r[0] && q[1] == r[1]), q = (k - d + 4) % 4; msg('pm', ok ? `Chegou! ${L[1][0].toUpperCase() + L[1].slice(1)}: ${['em frente', 'à sua direita', 'atrás de você', 'à sua esquerda'][q]}.` : 'Ainda não. Pare num quadrado de rua ao lado do lugar.', ok ? 'ok' : 'bad'); };
+  $('pz').onclick = casa; $('pn').onclick = novo; novo();
+};
+// Monte o mapa: escolha a figura e toque no quadro. p: {cols, rows, fundo, itens: [[emoji, nome]], fixo: [[emoji, nome, x, y]], pistas: [[a, rel, b, texto]]} rel: esq, dir, cima, baixo
+W.mapinha = function (el, p) {
+  const C = 48, cols = p.cols || 6, rows = p.rows || 5; let s = 0, pos = {};
+  H(el, '<div id="ni" style="text-align:center"></div><div class="fig" id="nf"></div><div class="nota" id="np"></div><div class="row"><button class="or" id="nok">OK</button><button class="alt" id="nz">Limpar</button></div><div id="nm"></div>');
+  const onde = n => { const f = (p.fixo || []).find(x => x[1] == n); if (f) return [f[2], f[3]]; const k = p.itens.findIndex(x => x[1] == n); return pos[k]; };
+  const vale = ([a, r, b]) => { const A = onde(a), B = onde(b); return A && B && { esq: A[1] == B[1] && A[0] < B[0], dir: A[1] == B[1] && A[0] > B[0], cima: A[0] == B[0] && A[1] < B[1], baixo: A[0] == B[0] && A[1] > B[1] }[r]; };
+  function go() { $('ni').innerHTML = p.itens.map((x, k) => `<span class="w-item${k == s ? ' on' : ''}" data-k="${k}">${x[0]} ${x[1]}${pos[k] ? ' ✓' : ''}</span>`).join(''); $('ni').querySelectorAll('span').forEach(e => e.onclick = () => { s = +e.dataset.k; go(); });
+    let g = ''; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) g += `<rect data-c="${i},${j}" x="${i * C + 2}" y="${j * C + 2}" width="${C}" height="${C}" fill="${p.fundo || '#EAF6E6'}" stroke="#B9C6DA" style="cursor:pointer"/>`;
+    const em = (e, x, y) => `<g pointer-events="none">${EMJ(x * C + 26, y * C + 27, e, 34)}</g>`; (p.fixo || []).forEach(f => g += em(f[0], f[2], f[3])); Object.keys(pos).forEach(k => g += em(p.itens[k][0], ...pos[k]));
+    $('nf').innerHTML = SVG(cols * C + 4, rows * C + 4, g, 340); $('nf').querySelectorAll('rect[data-c]').forEach(r => r.onclick = () => { const q = r.dataset.c.split(',').map(Number); if ((p.fixo || []).some(f => f[2] == q[0] && f[3] == q[1]) || Object.keys(pos).some(k => k != s && pos[k][0] == q[0] && pos[k][1] == q[1])) { msg('nm', 'Esse quadrado já está ocupado.', 'info'); return; } pos[s] = q; const f = p.itens.findIndex((_, k) => !pos[k]); if (f >= 0) s = f; msg('nm', ''); go(); });
+    $('np').innerHTML = '<b>Pistas</b><br>' + p.pistas.map(q => '• ' + q[3]).join('<br>'); }
+  $('nok').onclick = () => { if (p.itens.some((_, k) => !pos[k])) { msg('nm', 'Ponha todas as figuras no mapa.', 'info'); return; } const e = p.pistas.find(q => !vale(q)); msg('nm', e ? 'Confira esta pista: ' + e[3] : 'Certo! O seu mapa combina com todas as pistas.', e ? 'bad' : 'ok'); };
+  $('nz').onclick = () => { pos = {}; s = 0; msg('nm', ''); go(); }; go();
+};
