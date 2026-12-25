@@ -265,3 +265,17 @@ W.rumo = function (el, p) {
   $('uok').onclick = () => { const L = p.ilhas[alvo], dx = L[2] - x, dy = L[3] - y, f = []; if (dy) f.push(`${Math.abs(dy)} para o ${dy < 0 ? 'norte' : 'sul'}`); if (dx) f.push(`${Math.abs(dx)} para o ${dx > 0 ? 'leste' : 'oeste'}`); msg('um', f.length ? `Ainda não. Faltam ${f.join(' e ')}.` : `Certo! Você chegou em ${cmd.length} movimentos.`, f.length ? 'bad' : 'ok'); };
   $('uz').onclick = casa; $('uo').onclick = novo; novo();
 };
+// Giz de cera tons de pele: pinte os rostos da turma. p.tons: cores
+W.tons = function (el, p) {
+  let c = 5, q = -1; const F = [0, 1, 2, 3].map(() => ({ p: '#fff', k: 0 })), CAB = ['#1F1410', '#5B3A1C', '#8A4B1F', '#1F1410'];
+  H(el, '<div class="nota"><b>1.</b> Escolha um giz. <b>2.</b> Toque num rosto.</div><div class="row" id="tg" style="flex-wrap:wrap;gap:6px"></div><div class="fig" id="tf"></div><div class="row"><button class="alt" id="tz">Folha nova</button></div><div id="tm"></div>');
+  function go() {
+    $('tg').innerHTML = p.tons.map((x, k) => `<span data-k="${k}" style="width:36px;height:46px;border-radius:9px 9px 4px 4px;background:${x};border:${k == c ? '4px solid ' + OR : '2px solid ' + NV};display:inline-block;cursor:pointer"></span>`).join('');
+    $('tg').querySelectorAll('span').forEach(e => e.onclick = () => { c = +e.dataset.k; go(); });
+    let g = ''; F.forEach((f, i) => { const x = 85 + (i % 2) * 170, y = 80 + (i > 1 ? 160 : 0); g += `<g data-f="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y - 10}" r="58" fill="${CAB[i]}"/>${i % 2 ? `<circle cx="${x - 50}" cy="${y - 34}" r="24" fill="${CAB[i]}"/><circle cx="${x + 50}" cy="${y - 34}" r="24" fill="${CAB[i]}"/>` : ''}<circle cx="${x}" cy="${y + 6}" r="50" fill="${f.p}" stroke="${NV}" stroke-width="3"/><circle cx="${x - 17}" cy="${y}" r="5" fill="${NV}"/><circle cx="${x + 17}" cy="${y}" r="5" fill="${NV}"/><path d="M${x - 17} ${y + 22} Q${x} ${y + 38} ${x + 17} ${y + 22}" fill="none" stroke="${NV}" stroke-width="4" stroke-linecap="round"/></g>`; });
+    $('tf').innerHTML = SVG(340, 310, g, 340); $('tf').querySelectorAll('g[data-f]').forEach(e => e.onclick = () => { const f = F[+e.dataset.f]; f.p = p.tons[c]; f.k = 1; go(); });
+    const n = F.filter(f => f.k).length, d = new Set(F.filter(f => f.k).map(f => f.p)).size;
+    msg('tm', n < 4 ? `Rostos pintados: ${n} de 4.` : d == 1 ? 'Todos iguais? Olhe em volta: na sua turma é assim? Experimente outros tons.' : `Você usou ${d} tons. Qual deles é a “cor de pele”? <b>Todos!</b>`, n < 4 ? 'info' : d == 1 ? 'info' : 'ok');
+  }
+  $('tz').onclick = () => { F.forEach(f => { f.p = '#fff'; f.k = 0; }); go(); }; go();
+};
