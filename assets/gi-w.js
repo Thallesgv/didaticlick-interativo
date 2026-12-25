@@ -248,3 +248,20 @@ W.mapinha = function (el, p) {
   $('nok').onclick = () => { if (p.itens.some((_, k) => !pos[k])) { msg('nm', 'Ponha todas as figuras no mapa.', 'info'); return; } const e = p.pistas.find(q => !vale(q)); msg('nm', e ? 'Confira esta pista: ' + e[3] : 'Certo! O seu mapa combina com todas as pistas.', e ? 'bad' : 'ok'); };
   $('nz').onclick = () => { pos = {}; s = 0; msg('nm', ''); go(); }; go();
 };
+// Barco pelos pontos cardeais. p: {n, ini: [x, y], pedras: [[x, y]], ilhas: [[emoji, nome, x, y]]}
+W.rumo = function (el, p) {
+  const C = 44, n = p.n || 7, D = { N: [0, -1, 'norte'], S: [0, 1, 'sul'], L: [1, 0, 'leste'], O: [-1, 0, 'oeste'] }; let x, y, tr, alvo = -1, cmd;
+  H(el, '<div class="big" id="uq" style="font-size:20px"></div><div class="fig" id="uf"></div><div class="nota" id="un" style="text-align:center"></div><div class="w-row">' + ['N', 'S', 'L', 'O'].map(k => `<button class="alt" data-d="${k}">${D[k][2]}</button>`).join('') + '</div><div class="row"><button class="or" id="uok">Cheguei!</button><button class="alt" id="uz">Recomeçar</button><button class="alt" id="uo">Outra ilha</button></div><div id="um"></div>');
+  function casa() { [x, y] = p.ini; tr = [[x, y]]; cmd = []; msg('um', ''); draw(); }
+  function novo() { let k; do k = rnd(0, p.ilhas.length - 1); while (k == alvo); alvo = k; casa(); }
+  function draw() { const L = p.ilhas[alvo], q = v => (v + .5) * C + 4; $('uq').innerHTML = `Leve o barco até: ${L[0]} <span class="r">${L[1]}</span>`;
+    let g = `<rect x="4" y="4" width="${n * C}" height="${n * C}" rx="6" fill="#BFE0F7"/>`; for (let i = 1; i < n; i++) g += `<path d="M${i * C + 4} 4 V${n * C + 4} M4 ${i * C + 4} H${n * C + 4}" stroke="#fff" stroke-width="1.5"/>`;
+    p.pedras.forEach(r => g += EMJ(q(r[0]), q(r[1]), '🪨', 28)); p.ilhas.forEach((r, k) => g += (k == alvo ? `<circle cx="${q(r[2])}" cy="${q(r[3])}" r="21" fill="#FFF1E4" stroke="${OR}" stroke-width="3"/>` : '') + EMJ(q(r[2]), q(r[3]), r[0], 28));
+    g += `<polyline points="${tr.map(([a, b]) => q(a) + ',' + q(b)).join(' ')}" fill="none" stroke="${OR}" stroke-width="4" stroke-dasharray="7 5"/>` + EMJ(q(x), q(y), '⛵', 32);
+    const w = n * C + 8; g += `<g transform="translate(${w + 34} ${w / 2})"><path d="M0 -26 L8 0 L0 26 L-8 0Z" fill="${NV}"/><path d="M-26 0 L0 8 L26 0 L0 -8Z" fill="#9AA8C7"/>` + T(0, -32, 'N', { fs: 17 }) + T(0, 46, 'S', { fs: 17 }) + T(-31, 24, 'O', { fs: 17 }) + T(31, 24, 'L', { fs: 17 }) + '</g>';
+    $('uf').innerHTML = SVG(w + 74, w, g, 420); $('un').innerHTML = cmd.length ? 'Você foi para: ' + cmd.join(', ') : 'O norte está em cima, como na rosa dos ventos.'; }
+  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = D[b.dataset.d], a = x + d[0], e = y + d[1]; if (a < 0 || e < 0 || a >= n || e >= n) { msg('um', 'Aí o mapa acaba. Escolha outra direção.', 'info'); return; }
+    if (p.pedras.some(r => r[0] == a && r[1] == e)) { msg('um', `Cuidado! Há uma pedra a ${d[2]}. Desvie.`, 'info'); return; } x = a; y = e; tr.push([x, y]); cmd.push(d[2]); msg('um', ''); draw(); });
+  $('uok').onclick = () => { const L = p.ilhas[alvo], dx = L[2] - x, dy = L[3] - y, f = []; if (dy) f.push(`${Math.abs(dy)} para o ${dy < 0 ? 'norte' : 'sul'}`); if (dx) f.push(`${Math.abs(dx)} para o ${dx > 0 ? 'leste' : 'oeste'}`); msg('um', f.length ? `Ainda não. Faltam ${f.join(' e ')}.` : `Certo! Você chegou em ${cmd.length} movimentos.`, f.length ? 'bad' : 'ok'); };
+  $('uz').onclick = casa; $('uo').onclick = novo; novo();
+};
