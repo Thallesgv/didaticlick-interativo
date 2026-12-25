@@ -156,3 +156,42 @@ W.ritmo = function (el, p) {
     if (k == seq[i]) { i++; if (i == seq.length) { rec = Math.max(rec, seq.length); seq.push(rnd(0, p.sons.length - 1)); placar(); tocando = 1; msg('rm', 'Certo! Agora com mais uma batida.', 'ok'); setTimeout(mostra, 1100); } } else { i = 0; msg('rm', 'Quase! Toque em Ouvir de novo e tente outra vez.', 'bad'); } });
   $('ri').onclick = () => { if (tocando) return; seq = [rnd(0, p.sons.length - 1), rnd(0, p.sons.length - 1)]; placar(); mostra(); }; $('rr').onclick = () => { if (!tocando && seq.length) mostra(); }; placar(); msg('rm', 'Toque nos botões para conhecer os sons. Depois, em Começar.', 'info');
 };
+// Um dia inteiro: mude a hora e veja o céu. p: {lugares: [{n, t (0 = dia e noite, 1 = sempre dia, 2 = sempre noite), x, soma}]}
+W.dia24 = function (el, p) {
+  let h = 8, L = 0;
+  H(el, '<div class="w-row" id="dl"></div><div class="fig" id="df"></div><div class="big" id="dh"></div><div class="row"><button class="alt" id="dm1">− 1 hora</button><button class="or" id="dp1">+ 1 hora</button></div><div id="dt"></div>');
+  function go() { const l = p.lugares[L], a = (h + (l.soma || 0)) % 24, dia = l.t == 1 || (!l.t && a >= 6 && a < 18), k = l.t == 1 ? a / 24 : ((a - 6 + 24) % 24) / 12, kn = ((a - 18 + 24) % 24) / 12, cor = !dia ? '#1B2545' : (!l.t && (a < 7 || a >= 17) ? '#F9B37A' : '#AEDCFB');
+    $('dl').innerHTML = p.lugares.map((x, j) => `<button class="${j == L ? 'or' : 'alt'}" data-j="${j}" style="font-size:16px">${x.n}</button>`).join(''); $('dl').querySelectorAll('button').forEach(b => b.onclick = () => { L = +b.dataset.j; go(); });
+    let g = `<rect width="320" height="190" rx="12" fill="${cor}"/>`;
+    if (dia) { const x = l.t == 1 ? 30 + 260 * k : 290 - 260 * k, y = l.t == 1 ? 80 - 22 * Math.sin(Math.PI * k) : 130 - 100 * Math.sin(Math.PI * k); g += `<circle cx="${x}" cy="${y}" r="20" fill="#FACC15" stroke="${OR}" stroke-width="3"/>`; }
+    else { for (let i = 0; i < 26; i++) g += `<circle cx="${(i * 47) % 312 + 4}" cy="${(i * 29) % 118 + 6}" r="1.7" fill="#fff"/>`; if (!l.t) g += `<circle cx="${290 - 260 * kn}" cy="${130 - 100 * Math.sin(Math.PI * kn)}" r="16" fill="#F3F4F6"/>`; }
+    g += `<path d="M0 145 Q160 122 320 145 V178 Q320 190 308 190 H12 Q0 190 0 178Z" fill="${l.t ? '#EAF2FA' : dia ? '#22A34A' : '#14402A'}"/><path d="M130 158 V118 L160 94 L190 118 V158Z" fill="#fff" stroke="${NV}" stroke-width="2"/><path d="M122 122 L160 90 L198 122" fill="none" stroke="${RD}" stroke-width="7"/><rect x="149" y="126" width="22" height="20" fill="${dia ? '#93C5FD' : '#FDE047'}" stroke="${NV}"/>`;
+    $('df').innerHTML = SVG(320, 190, g, 320);
+    const parte = a < 6 ? 'madrugada' : a < 12 ? 'manhã' : a < 18 ? 'tarde' : 'noite', faz = a < 5 ? '😴 Quase todos dormem. Médicos, porteiros e padeiros trabalham.' : a < 7 ? '🥖 O padeiro já tem pão quente. Muita gente acorda.' : a < 12 ? '🏫 Escolas e lojas abertas.' : a < 14 ? '🍽️ Hora do almoço.' : a < 18 ? '⚽ Aulas, trabalho e brincadeira.' : a < 21 ? '🚌 Volta para casa e jantar.' : '🛏️ Hora de ir para a cama.';
+    $('dh').innerHTML = `${a} h <span class="r">${parte}</span>`; msg('dt', faz + (l.x ? '<br>' + l.x : ''), 'info'); }
+  $('dm1').onclick = () => { h = (h + 23) % 24; go(); }; $('dp1').onclick = () => { h = (h + 1) % 24; go(); }; go();
+};
+// Vista a criança para o tempo. p: {pecas: [[emoji, nome]], dias: [{n, t, quer: [k], nao: {k: frase}}]}
+W.veste = function (el, p) {
+  let d = 0, on = {};
+  H(el, '<div class="w-row" id="vd"></div><div class="nota" id="vt" style="font-size:17px"></div><div class="fig" id="vf" style="display:block;text-align:center"></div><div id="vp" style="text-align:center"></div><div class="row"><button class="or" id="vok">OK</button><button class="alt" id="vz">Recomeçar</button></div><div id="vm"></div>');
+  function go() { const D = p.dias[d];
+    $('vd').innerHTML = p.dias.map((x, k) => `<button class="${k == d ? 'or' : 'alt'}" data-k="${k}" style="font-size:16px">${x.n}</button>`).join(''); $('vd').querySelectorAll('button').forEach(b => b.onclick = () => { d = +b.dataset.k; on = {}; msg('vm', 'Escolha as peças e toque em OK.', 'info'); go(); });
+    $('vt').innerHTML = D.t; $('vf').innerHTML = `<div style="font-size:66px;line-height:1.3">🧒</div><div style="font-size:44px;min-height:60px">${p.pecas.map((x, k) => on[k] ? x[0] : '').join(' ')}</div>`;
+    $('vp').innerHTML = p.pecas.map((x, k) => `<span class="w-item${on[k] ? ' on' : ''}" data-k="${k}">${x[0]} ${x[1]}</span>`).join(''); $('vp').querySelectorAll('span').forEach(e => e.onclick = () => { const k = +e.dataset.k; on[k] = !on[k]; go(); }); }
+  $('vok').onclick = () => { const D = p.dias[d], r = Object.keys(D.nao).find(k => on[k]), f = D.quer.find(k => !on[k]);
+    if (r !== undefined) msg('vm', D.nao[r], 'bad'); else if (f !== undefined) msg('vm', `Ainda falta uma peça. Pense: ${D.dica}`, 'info'); else msg('vm', 'Pronto para sair! ' + D.fim, 'ok'); };
+  $('vz').onclick = () => { on = {}; msg('vm', 'Escolha as peças e toque em OK.', 'info'); go(); }; go(); msg('vm', 'Escolha as peças e toque em OK.', 'info');
+};
+// O ano de uma cidade: toque no mês. p: {cid: [{n, t: [12], p: [12], x}]}
+W.ano = function (el, p) {
+  let c = 0, m = 0; const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], N = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  H(el, '<div class="w-row" id="yc"></div><div class="fig" id="yf"></div><div class="big" id="yh" style="font-size:22px"></div><div id="ym"></div>');
+  function go() { const C = p.cid[c];
+    $('yc').innerHTML = p.cid.map((x, k) => `<button class="${k == c ? 'or' : 'alt'}" data-k="${k}" style="font-size:16px">${x.n}</button>`).join(''); $('yc').querySelectorAll('button').forEach(b => b.onclick = () => { c = +b.dataset.k; go(); });
+    $('yf').innerHTML = SVG(340, 200, T(4, 14, 'chuva de cada mês', { fs: 13, a: 'start' }) + M.map((n, k) => { const h = Math.max(2, C.p[k] / 335 * 145); return `<g data-m="${k}" style="cursor:pointer"><rect x="${4 + k * 28}" y="20" width="26" height="176" fill="${k == m ? '#FEEBDC' : '#fff'}"/><rect x="${8 + k * 28}" y="${172 - h}" width="18" height="${h}" rx="3" fill="${k == m ? OR : BL}"/>${T(17 + k * 28, 190, n, { fs: 11.5 })}</g>`; }).join(''), 340);
+    $('yf').querySelectorAll('g[data-m]').forEach(g => g.onclick = () => { m = +g.dataset.m; go(); });
+    const q = C.p[m], t = C.t[m]; $('yh').innerHTML = `${N[m]}: <span class="r">${q < 30 ? '☀️ quase sem chuva' : q < 100 ? '🌦️ pouca chuva' : q < 200 ? '🌧️ chuva' : '⛈️ muita chuva'}</span>`;
+    msg('ym', `${t < 16 ? '🧥 Faz frio' : t < 22 ? '👕 Nem frio nem calor' : t < 25.5 ? '😎 Faz calor' : '🥵 Faz muito calor'}: cerca de ${Math.round(t)} °C em média. ${C.x}`, 'info'); }
+  go();
+};
