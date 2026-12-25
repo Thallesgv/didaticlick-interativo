@@ -63,3 +63,28 @@ W.monta = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0, 
   $('xok').onclick = () => { if (!s.length) { msg('xm', 'Toque nas sílabas, na ordem. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const ok = s.map(k => cs[k]).join('-') == x[1]; if (ok) o.ac++; $('xp').textContent = placarW(o); const w = certo.join('');
     msg('xm', ok ? `Certo! ${w.toUpperCase()}.` : `Ainda não. É ${certo.join(' · ').toUpperCase()}.`, ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. A palavra é ') + w); };
   $('xn').onclick = novo; novo(); };
+// palavra relâmpago: {c:[[palavra, [opções], certa]]}: a palavra aparece por um instante e some
+W.flash = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0, x, sel, ops, viu, tm;
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div class="pe" id="xf" style="min-height:1.5em"></div><div class="row"><button type="button" id="ver">Mostrar a palavra</button></div><div class="chips" id="xo" style="justify-content:center;margin-top:10px"></div>` + barraOK('Outra palavra'));
+  const novo = () => { clearTimeout(tm); x = L[i++ % L.length]; sel = -1; viu = false; ops = shuffle(x[1].map((_, k) => k)); $('xf').textContent = '?'; $('xo').innerHTML = ops.map(k => `<button type="button" data-k="${k}">${x[1][k]}</button>`).join(''); msg('xm', ''); $('xok').disabled = false;
+    document.querySelectorAll('#xo button').forEach(b => b.onclick = () => { if ($('xok').disabled) return; sel = +b.dataset.k; document.querySelectorAll('#xo button').forEach(z => z.classList.toggle('on', z == b)); }); };
+  $('ver').onclick = () => { clearTimeout(tm); viu = true; $('xf').textContent = x[0]; tm = setTimeout(() => { $('xf').textContent = '?'; }, 1200); };
+  $('xok').onclick = () => { if (!viu || sel < 0) { msg('xm', 'Toque em Mostrar, leia bem rápido, escolha a palavra e toque em OK.', 'info'); return; } clearTimeout(tm); $('xf').textContent = x[0]; $('xok').disabled = true; o.tt++; const ok = sel == x[2]; if (ok) o.ac++; $('xp').textContent = placarW(o);
+    document.querySelectorAll('#xo button').forEach(b => { if (+b.dataset.k == x[2]) b.classList.add('okk'); else if (+b.dataset.k == sel) b.classList.add('bad'); }); msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + 'A palavra é ' + x[0] + '.', ok ? 'ok' : 'bad'); falar(x[0].toLowerCase()); };
+  $('xn').onclick = novo; novo(); };
+// ditado: {c:[[figura, palavra]], x:'ÃÇ' letras a mais}: ouvir e escrever tocando nas letras
+W.ditado = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0, x, s; const T = [...'ABCDEFGHIJLMNOPQRSTUVXZ' + (p.x || '')];
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div class="pe" id="xf"></div><div class="row"><button type="button" id="fal">🔊 Ouvir a palavra</button></div><p class="dq" id="xq" style="min-height:1.6em;letter-spacing:4px;font-size:26px"></p><div class="lets" id="ls">${T.map(l => `<button type="button" data-l="${l}">${l}</button>`).join('')}</div><div class="row" style="margin-top:8px"><button type="button" class="alt" id="ap">Apagar uma</button></div>` + barraOK('Outra palavra'));
+  const des = () => $('xq').textContent = s || '_'.repeat(3), novo = () => { x = L[i++ % L.length]; s = ''; $('xf').innerHTML = x[0]; msg('xm', ''); $('xok').disabled = false; des(); };
+  document.querySelectorAll('#ls button').forEach(b => b.onclick = () => { if ($('xok').disabled) return; if (s.length < 14) s += b.dataset.l; des(); });
+  $('fal').onclick = () => falar(x[1].toLowerCase()); $('ap').onclick = () => { if ($('xok').disabled) return; s = s.slice(0, -1); des(); };
+  $('xok').onclick = () => { if (!s) { msg('xm', 'Escreva a palavra tocando nas letras. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const ok = s == x[1]; if (ok) o.ac++; $('xp').textContent = placarW(o); msg('xm', ok ? `Certo! ${x[1]}.` : `Você escreveu ${s}. No livro está ${x[1]}. Compare!`, ok ? 'ok' : 'bad'); falar(ok ? 'Certo!' : 'Ainda não. Compare as letras.'); };
+  $('xn').onclick = novo; novo(); };
+// pôr espaços: {c:['O GATO DORME',…]}: tocar entre as letras para abrir um espaço
+W.espaco = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0, x, ls, sp;
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div id="xo" style="text-align:center;font-size:27px;font-weight:700;line-height:1.9;margin:10px 0"></div>` + barraOK('Outra frase'));
+  const des = () => { $('xo').innerHTML = ls.map((l, k) => `<button type="button" data-k="${k}" aria-label="${l}" style="all:unset;cursor:pointer;color:#0E2354;padding:4px 1px;${sp.has(k) ? `margin-right:20px;border-right:3px solid ${OR}` : ''}">${l}</button>`).join('');
+    document.querySelectorAll('#xo button').forEach(b => b.onclick = () => { const k = +b.dataset.k; if ($('xok').disabled || k == ls.length - 1) return; sp.has(k) ? sp.delete(k) : sp.add(k); des(); }); };
+  const novo = () => { x = L[i++ % L.length]; ls = [...x.replace(/ /g, '')]; sp = new Set(); msg('xm', ''); $('xok').disabled = false; des(); };
+  $('xok').onclick = () => { if (!sp.size) { msg('xm', 'Toque na última letra de cada palavra para abrir um espaço. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const r = ls.map((l, k) => l + (sp.has(k) ? ' ' : '')).join(''), ok = r == x; if (ok) o.ac++; $('xp').textContent = placarW(o); msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + x + '.', ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. ') + x.toLowerCase()); };
+  $('xn').onclick = novo; novo(); };
