@@ -45,3 +45,21 @@ const BRA = { a: '1', b: '12', c: '14', d: '145', e: '15', f: '124', g: '1245', 
 W.braille = (el, p) => { let s = p.ini || ''; H(el, `<div class="br" id="br"></div><div class="lets" id="ls">${ABC.map(l => `<button type="button" data-l="${l}">${l.toUpperCase()}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button type="button" class="alt" id="ap">Apagar uma</button><button type="button" class="alt" id="lp">Limpar</button></div>`);
   const des = () => $('br').innerHTML = [...s].map(l => `<span>${[1, 4, 2, 5, 3, 6].map(k => `<i class="${BRA[l].includes(k) ? 'p' : ''}"></i>`).join('')}<em>${l.toUpperCase()}</em></span>`).join('') || '<p class="muted">Toque nas letras.</p>';
   document.querySelectorAll('#ls button').forEach(b => b.onclick = () => { if (s.length < 10) s += b.dataset.l; des(); }); $('ap').onclick = () => { s = s.slice(0, -1); des(); }; $('lp').onclick = () => { s = ''; des(); }; des(); };
+// bater palmas: {c:[[figura, 'ga-to'],…]}: uma palma por sílaba, OK mostra a separação
+W.palmas = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0, n, x, s;
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div class="pe" id="xf"></div><div class="dq" id="xq"></div><div class="row"><button type="button" id="pa" style="font-size:44px;padding:10px 34px" aria-label="Bater uma palma">👏</button></div><p class="dq" id="np" style="min-height:1.6em"></p>` + barraOK('Outra palavra'));
+  const conta = () => $('np').textContent = n ? '👏'.repeat(n) + ' ' + n : 'Nenhuma palma ainda';
+  const novo = () => { x = L[i++ % L.length]; s = x[1].split('-'); n = 0; $('xf').innerHTML = x[0]; $('xq').textContent = s.join('').toUpperCase(); msg('xm', ''); $('xok').disabled = false; conta(); };
+  $('pa').onclick = () => { if ($('xok').disabled) return; n = n > 6 ? 0 : n + 1; conta(); };
+  $('xok').onclick = () => { if (!n) { msg('xm', 'Bata uma palma para cada pedaço da palavra. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const ok = n == s.length; if (ok) o.ac++; $('xp').textContent = placarW(o); $('xq').textContent = s.join(' · ').toUpperCase();
+    const f = s.length == 1 ? '1 sílaba.' : s.length + ' sílabas.'; msg('xm', (ok ? 'Certo! ' : 'Ainda não. ') + f, ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. ') + s.join('') + ': ' + f); };
+  $('xn').onclick = novo; novo(); };
+// montar a palavra com sílabas: {c:[[figura, 'ga-to', 'sílabas-que-sobram'],…]}
+W.monta = (el, p) => { const o = { ac: 0, tt: 0 }; let L = shuffle(p.c), i = 0, x, certo, cs, s;
+  H(el, `<div class="placar" id="xp">${placarW(o)}</div><div class="pe" id="xf"></div><div class="dq" id="xq" style="min-height:1.6em"></div><div class="chips" id="xo" style="justify-content:center"></div>` + barraOK('Outra palavra'));
+  const des = () => { $('xq').textContent = s.length ? s.map(k => cs[k]).join(' · ').toUpperCase() : 'Toque nas sílabas'; document.querySelectorAll('#xo button').forEach(b => b.classList.toggle('on', s.includes(+b.dataset.k))); };
+  const novo = () => { x = L[i++ % L.length]; certo = x[1].split('-'); cs = shuffle(certo.concat((x[2] || '').split('-').filter(Boolean))); s = []; $('xf').innerHTML = x[0]; $('xo').innerHTML = cs.map((w, k) => `<button type="button" data-k="${k}">${w.toUpperCase()}</button>`).join(''); msg('xm', ''); $('xok').disabled = false; des();
+    document.querySelectorAll('#xo button').forEach(b => b.onclick = () => { if ($('xok').disabled) return; const k = +b.dataset.k; s = s.includes(k) ? s.filter(z => z != k) : [...s, k]; des(); }); };
+  $('xok').onclick = () => { if (!s.length) { msg('xm', 'Toque nas sílabas, na ordem. Depois toque em OK.', 'info'); return; } $('xok').disabled = true; o.tt++; const ok = s.map(k => cs[k]).join('-') == x[1]; if (ok) o.ac++; $('xp').textContent = placarW(o); const w = certo.join('');
+    msg('xm', ok ? `Certo! ${w.toUpperCase()}.` : `Ainda não. É ${certo.join(' · ').toUpperCase()}.`, ok ? 'ok' : 'bad'); falar((ok ? 'Certo! ' : 'Ainda não. A palavra é ') + w); };
+  $('xn').onclick = novo; novo(); };
