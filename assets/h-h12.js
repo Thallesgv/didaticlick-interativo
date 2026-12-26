@@ -7,10 +7,10 @@ HW.mapat = function (el, p) {
   });
 };
 HW.frete = function (el) {
-  const M = [['mar', 1, 110, '#2F6E9B'], ['rio', 5, 45, '#5FA3CF'], ['terra', 28, 25, '#B98A2E']];
-  cena(el, [{ id: 'm', r: 'Caminho', op: M.map(m => m[0]), v: 2 }, { id: 'c', r: 'Carga', a: 1, b: 20, v: 5, u: ' t' }, { id: 'd', r: 'Distância', a: 100, b: 2000, v: 1000, st: 100, u: ' km' }], s => {
-    const cs = M.map(m => m[1] * s.c * s.d / 1000), mx = 28 * s.c * s.d / 1000, dias = Math.ceil(s.d / M[s.m][2]);
-    return { f: [360, 130, R(0, 0, 360, 130, '#F4F1E8') + M.map((m, i) => T(10, 34 + i * 38, m[0], { a: 'start', fs: 14 }) + R(58, 18 + i * 38, Math.max(4, cs[i] / mx * 220), 24, m[3], { r: 3, o: i == s.m ? 1 : .45 }) + T(64 + Math.max(4, cs[i] / mx * 220), 35 + i * 38, fmt(Math.round(cs[i] * 10) / 10), { a: 'start', fs: 13 })).join('')], n: `Por <b>${M[s.m][0]}</b>: ${fmt(Math.round(cs[s.m] * 10) / 10)} unidades de custo e uns <b>${dias}</b> dias. ` + (s.m == 2 ? 'Os bois comem parte do que carregam!' : s.m == 1 ? 'Rio abaixo é fácil; subir, nem tanto.' : 'Barato e rápido, se não houver tempestade nem pirata.') + ' <span class="muted">Proporção 1, 5 e 28 estimada por historiadores a partir de uma lista de preços do ano 301. Velocidades aproximadas.</span>' };
+  const M = [['mar', 1, 0, '#2F6E9B'], ['terra', 42, 0, '#B98A2E']];
+  cena(el, [{ id: 'm', r: 'Caminho', op: M.map(m => m[0]), v: 1 }, { id: 'c', r: 'Carga', a: 1, b: 20, v: 5, u: ' t' }, { id: 'd', r: 'Distância', a: 100, b: 2000, v: 1000, st: 100, u: ' km' }], s => {
+    const cs = M.map(m => m[1] * s.c * s.d / 1000), mx = 42 * s.c * s.d / 1000;
+    return { f: [360, 92, R(0, 0, 360, 92, '#F4F1E8') + M.map((m, i) => T(10, 34 + i * 38, m[0], { a: 'start', fs: 14 }) + R(58, 18 + i * 38, Math.max(4, cs[i] / mx * 220), 24, m[3], { r: 3, o: i == s.m ? 1 : .45 }) + T(64 + Math.max(4, cs[i] / mx * 220), 35 + i * 38, fmt(Math.round(cs[i] * 10) / 10), { a: 'start', fs: 13 })).join('')], n: `Por <b>${M[s.m][0]}</b>: ${fmt(Math.round(cs[s.m] * 10) / 10)} unidades de custo. ` + (s.m ? 'Os bois comem parte do que carregam!' : 'Barato, se não houver tempestade nem pirata.') + ' <span class="muted">Proporção estimada: levar trigo por 100 milhas custava 1,3% do valor dele por mar e 55% por terra.</span>' };
   });
 };
 HW.colono = function (el) {

@@ -57,7 +57,7 @@ HW.baia25 = function (el) {
   });
 };
 HW.censo25 = function (el) {
-  const D = [['1500', 3000000, 'Estimativa: uns 3 milhões, talvez bem mais. Ninguém contou.'], ['1991', 294131, 'Primeira vez que o Censo trouxe a opção “indígena” para todo o país.'], ['2000', 734127, 'Mais do que o dobro em nove anos. Muita gente das cidades se declarou.'], ['2010', 896917, 'O Censo pergunta também a etnia e a língua: 305 e 274.'], ['2022', 1694836, '391 etnias, 295 línguas. Mais da metade vive fora das terras indígenas.']];
+  const D = [['1500', 3000000, 'Ninguém contou. As estimativas vão de 1 a 11 milhões; a barra usa 3 milhões, só para comparar.'], ['1991', 294148, 'Primeira vez que o Censo trouxe a opção “indígena” para todo o país.'], ['2000', 734127, 'Mais do que o dobro em nove anos. Muita gente das cidades se declarou.'], ['2010', 896917, 'O Censo pergunta também a etnia e a língua: 305 e 274.'], ['2022', 1694836, '391 etnias, 295 línguas. Mais da metade vive fora das terras indígenas.']];
   cena(el, [{ id: 'k', r: 'Ano', op: D.map(x => x[0]), v: 0 }], s => {
     let g = R(0, 0, 360, 170, '#F4F1E8'); D.forEach((d, i) => { const h = d[1] / 3e6 * 118; g += R(22 + i * 66, 142 - h, 48, h, i == s.k ? '#F0781E' : i ? '#1F7A5C' : '#BFD8C8', { r: 3, s: NV, w: 1.2 }) + T(46 + i * 66, 160, d[0], { fs: 13 }); });
     const d = D[s.k]; return { f: [360, 170, g], n: `<b>${s.k ? '' : 'cerca de '}${fmt(d[1])} pessoas.</b> ${d[2]}` + (s.k == 0 ? ' Depois, epidemias, guerras e escravização derrubaram a conta por séculos.' : '') };

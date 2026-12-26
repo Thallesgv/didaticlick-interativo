@@ -7,7 +7,7 @@ HW.rede = function (el) {
   });
 };
 HW.cem15 = function (el) {
-  const Q = [['Camponeses com lote', 41, '#8E5A2A', 'Os “vilões”: tinham lote, deviam dias de trabalho e não podiam ir embora.'], ['Com pouca terra', 32, '#D9A441', 'Uma horta, uma cabana. Trabalhavam na terra dos outros para completar.'], ['Livres', 14, '#1F7A5C', 'Podiam mudar de senhor ou vender a terra. Eram mais comuns no leste.'], ['Escravizados', 10, '#B4232A', 'Pertenciam ao senhor. Em poucas gerações, sumiram dos registros ingleses.'], ['Outros', 3, '#2457D6', 'Padres, moradores de cidade, artesãos.']];
+  const Q = [['Presos ao senhor', 75, '#8E5A2A', 'Tinham um lote ou só uma horta, deviam dias de trabalho e não podiam ir embora.'], ['Livres e outros', 15, '#1F7A5C', 'Camponeses livres, padres, moradores de cidade, artesãos.'], ['Escravizados', 10, '#B4232A', 'Pertenciam ao senhor. O censo conta uns 28 mil.']];
   cena(el, [{ id: 'k', op: Q.map(q => q[0]), v: 0 }], s => {
     let g = R(0, 0, 360, 190, '#F4F1E8'), n = 0; Q.forEach((q, i) => { for (let j = 0; j < q[1]; j++, n++) { const x = 27 + n % 20 * 16.1, y = 26 + Math.floor(n / 20) * 34; g += `<g opacity="${i == s.k ? 1 : .22}">${C(x, y, 5, q[2])}<path d="M${x - 6} ${y + 18} q0 -12 6 -12 q6 0 6 12z" fill="${q[2]}"/></g>`; } });
     return { f: [360, 190, g], n: `<b>${Q[s.k][0]}: umas ${Q[s.k][1]} em cada 100 famílias.</b> ${Q[s.k][3]} <span class="muted">Valores aproximados.</span>` };

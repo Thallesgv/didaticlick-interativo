@@ -6,10 +6,10 @@ HW.cha35 = function (el) {
   });
 };
 HW.colonia35 = function (el) {
-  const D = [['Norte', 3, 'Barcos, vilas, oficinas. Poucos escravizados por casa, muitos navios negreiros no porto.'], ['Meio', 7, 'Trigo, línguas misturadas, portos grandes.'], ['Virgínia', 40, 'Tabaco. Terra de Washington e Jefferson.'], ['Carolina do Sul', 60, 'Arroz e anil. Mais escravizados que livres.']];
+  const D = [['Norte', 3, 'Barcos, vilas, oficinas. Poucos escravizados por casa, muitos navios negreiros no porto.'], ['Meio', 7, 'Trigo, línguas misturadas, portos grandes.'], ['Virgínia', 44, 'Tabaco. Terra de Washington e Jefferson.'], ['Carolina do Sul', 61, 'Arroz e anil. Mais escravizados que livres.']];
   cena(el, [{ id: 'k', r: 'Região', op: D.map(x => x[0]), v: 0 }], s => {
     const n = D[s.k][1]; let g = R(0, 0, 360, 162, '#F4F1E8'); for (let i = 0; i < 100; i++) { const x = 18 + (i % 20) * 17, y = 14 + Math.floor(i / 20) * 26, o = i < n; g += C(x, y, 4.6, o ? '#6B4028' : '#E9C9A6', NV, .9) + R(x - 5, y + 5, 10, 12, o ? VM : AZ, { r: 2 }); }
-    return { f: [360, 162, g + T(180, 156, `${n} escravizados em cada 100`, { fs: 13.5 })], n: `<b>${D[s.k][0]}.</b> ${D[s.k][2]} <span class="muted">Proporções aproximadas, por volta de 1770. Indígenas quase nunca eram contados.</span>` };
+    return { f: [360, 162, g + T(180, 156, `${n} escravizados em cada 100`, { fs: 13.5 })], n: `<b>${D[s.k][0]}.</b> ${D[s.k][2]} <span class="muted">Contas de 1750, que incluem os poucos negros livres. Indígenas quase nunca eram contados.</span>` };
   });
 };
 HW.bala35 = function (el) {
