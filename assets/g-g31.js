@@ -94,7 +94,7 @@ F.india = el => cena(el, {
 F.des.pico = { h: 420, ...PARA(2.8), draw(c, s) { const o = s.o, A = o.d * o.s, u = s.v ? suave(s.t / 2.6) : 0, x = 610; ret(c, 0, 0, 800, 420, CEU); ret(c, 0, 340, 800, 80, '#CFE3C8'); const h = 60 + A / 10000 * 190; poly(c, [[x - 120, 340], [x - 50, 340 - h * .6], [x, 340 - h], [x + 60, 340 - h * .55], [x + 140, 340]], '#B98A5E', 3); poly(c, [[x - 26, 340 - h * .8], [x, 340 - h], [x + 30, 340 - h * .78], [x, 340 - h * .7]], '#fff', 2); pes(c, 60, 342, 60, '#E2643F'); G.bola(c, 90, 306, 7, NV); if (s.v) { G.ln(c, 90, 306, 90 + (x - 90) * u, 306 + (340 - h - 306) * u, CR, 4); G.bola(c, 90 + (x - 90) * u, 306 + (340 - h - 306) * u, 8, CR); } G.tx(c, 330, 370, `${o.d} km · ${o.s} m a cada km`, { fs: 18 }); G.tx(c, 120, 370, `${o.b} m`, { fs: 16, c: CZ }); placa(c, 270, 60, s.v ? `${mil(A)} + ${o.b} = ${mil(A + o.b)} m` : '? metros', s.v ? CN : NV, 21); } };
 
 // ---------- M2 ----------
-const MOX = [1, 1, 0, 1, 13, 580, 840, 590, 340, 90, 10, 2], VEX = [-1, -1, -.6, 0, .4, 1, 1, 1, .7, 0, -.6, -1];
+const MOX = [1, 1, 1, 1, 6, 517, 791, 483, 353, 86, 9, 3], VEX = [-1, -1, -.6, 0, .4, 1, 1, 1, .7, 0, -.6, -1];
 F.moncao = el => cena(el, {
   h: 470, ctl: [['m', 'Mês', 1, 12, 1, 1, '', 0]], bt: [['go', '▶ Passar o ano']], ...LEVA('m', 1, 12, 1.4), on: { go: vai('m', 1, 12) },
   ler: s => { const v = VEX[s.m - 1]; return [['Mês', MESX[s.m - 1]], ['Vento', v > .2 ? 'do mar para a terra' : v < -.2 ? 'da terra para o mar' : 'fraco, mudando'], ['Mais quente', v > .2 ? 'o continente' : v < -.2 ? 'o mar' : 'quase iguais'], ['Chuva em Mumbai', `${MOX[s.m - 1]} mm`]]; },
