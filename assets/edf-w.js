@@ -139,6 +139,13 @@ F.prancheta = function (el, p) {
 // conta: controles e leituras calculadas. p.calc = nome em F.calc: {ctl, sel, h, ler(s), draw(c, s), nota(s)}
 F.conta = (el, p) => { const o = F.calc[p.calc]; return cena(el, Object.assign({ h: 330, step(s) { s.run = false; }, init(s, me) { }, muda(s, id, me) { if (o.nota) me.msg(...[].concat(o.nota(s))); } }, o, { init(s, me) { o.ini && o.ini(s, me); if (o.nota) me.msg(...[].concat(o.nota(s))); } })); };
 F.calc = {};
+// tabuleiro com toque: st = estado; o.toque(x, y) e o.des(c)
+const mesa = (el, h, o) => { el.innerHTML = `<div class="chips" id="mm">${o.modos.map(t => `<button>${t}</button>`).join('')}</div><div class="dq" id="mq" style="min-height:1.6em"></div><canvas id="mc" width="800" height="${h}" style="cursor:pointer"></canvas><div class="row" style="margin-top:8px"><button class="or" id="mn">Nova partida</button></div><div id="em"></div>`;
+  const cv = $('mc'), c = cv.getContext('2d'), M = { modo: 0, diz: t => $('mq').innerHTML = t, des() { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, 800, h); c.setLineDash([]); o.des(c, M); } }; let tm = null;
+  M.depois = f => { clearTimeout(tm); tm = setTimeout(f, 650); }; M.novo = () => { clearTimeout(tm); msg('em', ''); o.novo(M); M.des(); };
+  const bs = [...$('mm').children], t = m => { M.modo = m; bs.forEach((b, j) => b.classList.toggle('on', j === m)); M.novo(); }; bs.forEach((b, j) => b.onclick = () => t(j)); $('mn').onclick = M.novo;
+  cv.onclick = e => { const r = cv.getBoundingClientRect(); o.toque((e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * h / r.height, M); M.des(); }; t(0); if (document.fonts) document.fonts.ready.then(M.des); return M; };
+const discoP = (c, x, y, r, cor, t = '', sel = false) => { c.fillStyle = cor; c.strokeStyle = sel ? CR : NV; c.lineWidth = sel ? 7 : 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); if (t) G.tx(c, x, y + r * .36, t, { fs: r * .95, c: '#fff' }); };
 // reação de verdade: espera o sinal e mede o toque
 F.reagir = function (el, p) {
   let t0 = 0, tm = null, L = []; el.innerHTML = `<button id="rb" type="button" style="width:100%;height:190px;border-radius:14px;font-size:22px;font-weight:700;background:${NV};color:#fff;border:0">Toque para começar</button><div class="ler" id="rl"></div><div id="em"></div>`; const b = $('rb'), f = (t, c) => { b.textContent = t; b.style.background = c; }, ler = () => $('rl').innerHTML = `<div>Tentativas<b>${L.length}</b></div><div>Última<b>${L.length ? nf(L[L.length - 1], 3) + ' s' : '–'}</b></div><div>Média<b>${L.length ? nf(L.reduce((a, x) => a + x) / L.length, 3) + ' s' : '–'}</b></div>`; ler();

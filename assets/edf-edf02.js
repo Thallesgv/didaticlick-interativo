@@ -1,14 +1,6 @@
 // EDF02 · Jogos Indígenas e Africanos: simulações próprias e desafios
 const toraD = (c, x, y, L = 90, a = 0) => { c.save(); c.translate(x, y); c.rotate(a); cxa(c, -L / 2, -13, L, 26, '#B07B45'); c.fillStyle = '#E8C79A'; c.lineWidth = 3; c.beginPath(); c.ellipse(L / 2, 0, 6, 13, 0, 0, 7); c.fill(); c.stroke(); c.restore(); };
 const petD = (c, x, y, k = 1, a = 0) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.strokeStyle = NV; c.lineWidth = 2.5; c.setLineDash([]); [[-14, '#fff'], [13, '#fff'], [0, '#FFD9B3']].forEach(([d, k]) => { c.fillStyle = k; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(d - 9, -26, d, -46); c.quadraticCurveTo(d + 9, -26, 0, 0); c.fill(); c.stroke(); }); c.fillStyle = CF; c.beginPath(); c.moveTo(-12, 0); c.lineTo(12, 0); c.lineTo(9, 14); c.lineTo(-9, 14); c.closePath(); c.fill(); c.stroke(); c.restore(); };
-// tabuleiro com toque: st = estado; o.toque(x, y) e o.des(c)
-const mesa = (el, h, o) => { el.innerHTML = `<div class="chips" id="mm">${o.modos.map(t => `<button>${t}</button>`).join('')}</div><div class="dq" id="mq" style="min-height:1.6em"></div><canvas id="mc" width="800" height="${h}" style="cursor:pointer"></canvas><div class="row" style="margin-top:8px"><button class="or" id="mn">Nova partida</button></div><div id="em"></div>`;
-  const cv = $('mc'), c = cv.getContext('2d'), M = { modo: 0, diz: t => $('mq').innerHTML = t, des() { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, 800, h); c.setLineDash([]); o.des(c, M); } }; let tm = null;
-  M.depois = f => { clearTimeout(tm); tm = setTimeout(f, 650); }; M.novo = () => { clearTimeout(tm); msg('em', ''); o.novo(M); M.des(); };
-  const bs = [...$('mm').children], t = m => { M.modo = m; bs.forEach((b, j) => b.classList.toggle('on', j === m)); M.novo(); }; bs.forEach((b, j) => b.onclick = () => t(j)); $('mn').onclick = M.novo;
-  cv.onclick = e => { const r = cv.getBoundingClientRect(); o.toque((e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * h / r.height, M); M.des(); }; t(0); if (document.fonts) document.fonts.ready.then(M.des); return M; };
-const discoP = (c, x, y, r, cor, t = '', sel = false) => { c.fillStyle = cor; c.strokeStyle = sel ? CR : NV; c.lineWidth = sel ? 7 : 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); if (t) G.tx(c, x, y + r * .36, t, { fs: r * .95, c: '#fff' }); };
-
 // ---------- módulo 2: corrida de toras ----------
 const toraT = (kg, d) => { const v = 6 - .04 * kg, D = 300 - 3.5 * kg; return D / v * (Math.exp(d / D) - 1); };
 F.tora = el => cena(el, { on: REGO,
