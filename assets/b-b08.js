@@ -1,0 +1,108 @@
+// B08 · Fotossíntese: simulações
+const NV = '#0E2354', CZ = '#6B7A99', LJ = '#F7821F', VM = '#D7263D', VD = '#15803D', AZ = '#2457D6', AM = '#F5B700', MR = '#8A5A33';
+const El = (x, y, a, b, f, s = 'none', w = 1) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const Pa = (d, f = 'none', s = NV, w = 1.6) => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G = (x, y, k, b, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${b}</g>`;
+const acaso = n => { let h = Math.imul(Math.round(n * 1000) + 7, 0x9E3779B1); h = Math.imul(h ^ (h >>> 15), 0x85EBCA6B); h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+const barra = (x, y, w, h, v, f) => R(x, y, w, h, '#E6EBF5', { r: h / 2 }) + (v > 0 ? R(x, y, Math.max(h, w * Math.min(1, v)), h, f, { r: h / 2 }) : '');
+const prot = (x, y, r = 5.6) => C(x, y, r, '#F9C9BD', VM, 1) + (r > 5 ? T(x, y + 2.6, 'H⁺', { fs: 6.4, c: VM }) : '');
+const solz = (x, y, r = 12, on = 1) => (on ? Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return Ln(x + (r + 3) * Math.cos(a), y + (r + 3) * Math.sin(a), x + (r + 9) * Math.cos(a), y + (r + 9) * Math.sin(a), LJ, 2); }).join('') : '') + C(x, y, r, on ? AM : '#C9CED9', on ? LJ : CZ, 1.6);
+const ramo = (x, y, k = 1, f = '#8CCB9B') => Ln(x, y, x, y - 50 * k, VD, 2.4) + [12, 26, 40].map(d => [-9, 9].map(e => El(x + e * k, y - d * k, 8.4 * k, 4.6 * k, f, VD, 1)).join('')).join('');
+const CORES = [['violeta', '#7B3FBF'], ['azul', '#3E5BD9'], ['verde', '#3BB273'], ['amarelo', '#F2D13C'], ['laranja', '#F08A2C'], ['vermelho', '#D7263D']];
+
+BW.redoma = function (el) {
+  cena(el, [{ id: 'q', r: 'Na redoma', op: ['só o camundongo', 'com a hortelã'] }, { id: 'l', r: 'Luz', op: ['acesa', 'apagada'] }, { id: 'h', r: 'horas', a: 0, b: 24, v: 0 }], s => {
+    const o = Math.max(0, Math.min(100, 100 - s.h * (s.q ? (s.l ? 9.5 : 0) : 9))), t = o < 30, x = o <= 8; let g = R(4, 4, 352, 132, s.l ? '#DCE2EE' : '#FFFBEF', { r: 10 }) + solz(36, 34, 11, !s.l) + Pa('M88 118 V62 a62 46 0 0 1 124 0 V118', s.l ? '#EEF2FA' : '#F3F9FF', NV, 2.4) + Ln(76, 118, 224, 118, NV, 4) + G(172, 104, 1, El(0, 0, 22, 11, '#C9CED9', NV, 1.4) + C(20, -5, 8, '#C9CED9', NV, 1.4) + C(16, -13, 4, '#F6CBDB', NV, 1) + (x ? T(22, -3, 'x', { fs: 9 }) : C(23, -6, 1.6, NV)) + Pa('M-22 2 q-14 2 -12 -10', 'none', NV, 1.6), x ? 180 : 0) + (s.q ? ramo(114, 116) : ''); g += T(292, 40, 'oxigênio', { fs: 11.5, c: CZ }) + barra(240, 48, 104, 14, o / 100, t ? VM : VD) + T(292, 90, x ? 'morreu' : t ? 'passa mal' : 'bem', { fs: 15, c: x || t ? VM : VD });
+    return { f: [360, 140, g], n: s.h == 0 ? 'Feche a redoma: avance as horas.' : s.q && !s.l ? '<b>Os dois vivem:</b> a planta repõe o oxigênio e gasta o CO₂ do animal.' : s.q ? '<b>No escuro é pior:</b> a planta também gasta oxigênio. Foi o que Ingenhousz entendeu.' : 'O oxigênio acaba, e o gás carbônico se junta.' + ' (Tempos ilustrativos.)' };
+  });
+};
+BW.balanca = function (el) {
+  cena(el, [{ id: 'l', r: 'luz', a: 0, b: 100, v: 0, u: '%' }, { id: 'p', r: 'Planta', op: ['de sol', 'de sombra'] }], s => {
+    const P = s.p ? [9, 7, 1.2] : [26, 26, 4], f = l => P[0] * l / (l + P[1]), r = P[2], net = f(s.l) - r, X = l => 44 + l * 2.1, Y = v => 92 - v * 3.6; let p = ''; for (let l = 0; l <= 100; l += 2) p += (l ? 'L' : 'M') + X(l) + ' ' + Y(f(l) - r).toFixed(1); const g = Ln(44, 14, 44, 118, NV, 1.6) + Ln(44, 92, 256, 92, NV, 1.6) + T(150, 132, 'luz', { fs: 10.5, c: CZ }) + T(40, 96, '0', { fs: 10, a: 'end' }) + `<path d="${p}" fill="none" stroke="${VD}" stroke-width="3"/>` + C(X(s.l), Y(net), 6.5, LJ, NV, 1.5) + T(306, 44, 'faz', { fs: 11, c: CZ }) + T(306, 62, dec(f(s.l)), { fs: 16, c: VD }) + T(306, 82, 'gasta', { fs: 11, c: CZ }) + T(306, 100, dec(r), { fs: 16, c: VM });
+    return { f: [360, 138, g], n: s.l == 0 ? 'No escuro, só respira: saldo negativo.' : Math.abs(net) < .35 ? '<b>Empate!</b> É o ponto de compensação.' : net < 0 ? 'Já faz oxigênio, mas gasta mais do que faz.' : `Saldo de ${dec(net)}. ` + (s.p ? 'A planta de sombra empata com pouca luz, mas logo estaciona.' : 'A planta de sol precisa de mais luz para empatar e chega mais alto.') + ' (Curvas ilustrativas.)' };
+  });
+};
+BW.coluna = function (el) {
+  const F = [['espinafre', [.9, .7, .46, .26], [1, 1, 3, 1.4]], ['folha amarela', [.9, .7, .46, .26], [1, 1.6, .25, .1]], ['cenoura', [.9, .7, .46, .26], [2.4, .3, 0, 0]]], N = [['caroteno', '#F2A03A'], ['xantofila', '#EBCB3A'], ['clorofila a', '#3E8E7E'], ['clorofila b', '#9BC23C']];
+  cena(el, [{ id: 'q', r: 'Extrato', op: F.map(f => f[0]) }, { id: 'k', r: 'minutos', a: 0, b: 30, v: 0 }], s => {
+    const f = F[s.q], u = s.k / 30; let g = R(70, 8, 54, 140, '#FBFBF6', { s: NV, r: 8, w: 2 }); N.forEach((n, i) => { const h = f[2][i] * 5; if (h > .4) { const y = 14 + f[1][i] * 122 * u; g += `<rect x="73" y="${y.toFixed(1)}" width="48" height="${(h + 2).toFixed(1)}" fill="${n[1]}" opacity=".85"/>` + (u > .4 ? Ln(126, y + h / 2, 160, y + h / 2, CZ, 1) + T(164, y + h / 2 + 4, n[0], { fs: 11.5, a: 'start' }) : ''); } }); g += T(300, 30, 'giz', { fs: 11, c: CZ }) + seta(284, 27, 130, 27, '#C9CED9');
+    return { f: [360, 156, g], n: s.k == 0 ? 'Tudo junto no topo. Deixe escorrer.' : u < .4 ? 'O verde começa a se abrir em faixas.' : [ 'O caroteno gruda menos no giz e corre na frente. <b>O verde eram dois</b>.', 'Quase sem clorofila: aparece o <b>amarelo que já estava lá</b>.', 'A cenoura guarda quase só <b>caroteno</b>.'][s.q] + ' (Posições ilustrativas.)' };
+  });
+};
+BW.pigmento = function (el) {
+  const A = { a: [.75, .5, .08, .2, .4, .85], b: [.35, .8, .12, .25, .45, .4], c: [.6, .85, .12, .05, .02, .01] };
+  cena(el, [{ id: 'a', r: 'Clorofila a', op: ['sem', 'com'], v: 1 }, { id: 'e', r: 'Clorofila b', op: ['sem', 'com'] }, { id: 'c', r: 'Carotenoides', op: ['sem', 'com'] }], s => {
+    const S = CORES.map((_, i) => (s.a ? 1 - A.a[i] : 1) * (s.e ? 1 - A.b[i] : 1) * (s.c ? 1 - A.c[i] : 1)), ab = S.reduce((q, v) => q + 1 - v, 0) / 6; let g = ''; CORES.forEach((c, i) => { const x = 24 + i * 36; g += R(x, 18, 28, 84, '#EEF1F7', { r: 4 }) + R(x, 102 - 84 * S[i], 28, 84 * S[i], c[1], { r: 4 }) + T(x + 14, 116, c[0], { fs: 7.8 }); }); const col = !s.a && !s.e && !s.c ? '#FDFDF8' : s.a || s.e ? (s.c ? '#5FA84A' : s.a && s.e ? '#4FAE62' : s.a ? '#4FA98C' : '#9CC54A') : '#F2B63A'; g += T(130, 12, 'luz que sobra', { fs: 10.5, c: CZ }) + G(300, 56, 1, Pa('M-34 26 C-32 -14 0 -34 38 -34 C38 6 14 32 -34 26z M-34 26 L38 -34', col, NV, 2)) + T(300, 112, `absorve ${Math.round(ab * 100)}%`, { fs: 12.5 });
+    return { f: [360, 124, g], n: !s.a && !s.e && !s.c ? 'Sem pigmento, toda a luz sobra: folha branca, e sem comida.' : !s.a && !s.e ? 'Só carotenoides: sobra amarelo e laranja, como na folha velha.' : s.a && s.e && s.c ? '<b>Equipe completa:</b> pega muito mais luz. O verde continua sendo o que mais sobra.' : 'Azul e vermelho somem mais; o verde <b>sobra</b>. Junte outros pigmentos.' + ' (Valores ilustrativos.)' };
+  });
+};
+BW.prisma = function (el) {
+  const Q = [15, 13, 3, 4, 10, 17];
+  cena(el, [{ id: 'c', r: 'Luz', op: ['arco-íris'].concat(CORES.map(c => c[0])) }, { id: 'a', r: 'Fio', op: ['alga', 'cabelo'] }], s => {
+    let g = ''; if (s.c == 0) CORES.forEach((c, i) => { g += R(20 + i * 53.4, 54, 54, 30, c[1], { r: 0 }); }); else g += R(20, 54, 320, 30, CORES[s.c - 1][1], { r: 0 }); g += R(20, 64, 320, 10, s.a ? '#5B4636' : '#1F5C36', { r: 4 }); let n = 0; const pt = (x0, w, q, z) => { for (let k = 0; k < q; k++) { const x = x0 + acaso(k * 3 + z) * w, d = 5 + acaso(k * 7 + z) * (8 + q * .8); g += C(x, k % 2 ? 54 - d : 84 + d, 2.3, NV); n++; } }; if (s.a) for (let k = 0; k < 40; k++) g += C(20 + acaso(k) * 320, 10 + acaso(k + 99) * 120, 2.3, NV); else if (s.c == 0) Q.forEach((q, i) => pt(24 + i * 53.4, 46, q, i * 31)); else pt(24, 312, Q[s.c - 1] * 4, 7);
+    return { f: [360, 138, g], n: s.a ? 'Cabelo não faz fotossíntese: as bactérias se espalham ao acaso. <b>É a prova de controle.</b>' : s.c == 0 ? 'Elas se juntam no <b>violeta-azulado</b> e no <b>vermelho</b>. No verde, quase ninguém.' : `Só luz ${['violeta', 'azul', 'verde', 'amarela', 'laranja', 'vermelha'][s.c - 1]}: ` + (Q[s.c - 1] > 9 ? 'muito oxigênio, <b>muitas bactérias</b>.' : 'pouco oxigênio, <b>poucas bactérias</b>.') };
+  });
+};
+BW.limite = function (el) {
+  cena(el, [{ id: 'l', r: 'luz', a: 0, b: 100, v: 30, st: 5 }, { id: 'c', r: 'CO₂', a: 0, b: 100, v: 40, st: 5 }, { id: 'q', r: 'temperatura', a: 0, b: 50, v: 25, u: ' °C' }], s => {
+    const te = s.q <= 30 ? 100 * Math.pow(2, (s.q - 30) / 10) : Math.max(0, 100 - (s.q - 30) * 7), V = [['luz', s.l, AM], ['CO₂', s.c, '#8FA3B8'], ['enzimas', te, VM]], m = Math.min(...V.map(v => v[1])), w = V.findIndex(v => v[1] == m); const g = V.map((v, i) => { const x = 40 + i * 56, h = v[1] * .92; return R(x, 14, 40, 92, '#EEF1F7', { r: 5 }) + R(x, 106 - h, 40, h, v[2], { r: 5, s: i == w ? NV : 'none', w: 2.4 }) + T(x + 20, 122, v[0], { fs: 11, c: i == w ? VM : CZ }); }).join('') + Ln(30, 106 - m * .92, 206, 106 - m * .92, NV, 2, 5) + T(284, 44, 'fotossíntese', { fs: 12, c: CZ }) + T(284, 82, Math.round(m), { fs: 34, c: VD });
+    return { f: [360, 130, g], n: m == 0 ? 'Um deles zerou: <b>tudo para</b>.' : `Quem limita agora: <b>${w == 2 ? (s.q > 30 ? 'as enzimas, estragadas pelo calor' : 'as enzimas, lentas no frio') : w ? 'o CO₂' : 'a luz'}</b>. Aumentar os outros não adianta.` };
+  });
+};
+BW.marca = function (el) {
+  cena(el, [{ id: 'q', r: 'Oxigênio-18', op: ['na água', 'no CO₂', 'em nenhum'] }, { id: 'k', r: 'minutos', a: 0, b: 10, v: 0 }], s => {
+    const O = (x, y, h, r = 9) => C(x, y, r, h ? VM : '#9CC6F0', NV, 1.3) + T(x, y + 3.4, h ? '18' : '16', { fs: 8, c: h ? '#fff' : NV }); let g = R(120, 14, 120, 100, '#E3F4E7', { s: VD, r: 14, w: 2.4 }) + T(180, 128, 'algas na luz', { fs: 11, c: CZ }); for (let i = 0; i < 3; i++) { const y = 30 + i * 13; g += O(40, 28 + i * 34 > 96 ? 96 : 28 + i * 34, s.q == 0) + C(29, 36 + i * 34 > 104 ? 104 : 36 + i * 34, 4, '#fff', NV, 1) + C(51, 36 + i * 34 > 104 ? 104 : 36 + i * 34, 4, '#fff', NV, 1); } g += T(40, 126, 'água', { fs: 11 }); [30, 78].forEach(y => { g += O(73, y, s.q == 1, 8) + C(86, y, 6, '#5B6478', NV, 1) + O(99, y, s.q == 1, 8); }); g += T(86, 126, 'CO₂', { fs: 11 }); for (let i = 0; i < Math.min(5, Math.floor(s.k / 2)); i++) { const x = 268 + (i % 3) * 30, y = 38 + Math.floor(i / 3) * 34; g += O(x, y, s.q == 0, 8) + O(x + 13, y, s.q == 0, 8); } for (let i = 0; i < 6; i++) g += C(150 + (i % 3) * 24, 48 + Math.floor(i / 3) * 34, 9, '#8CCB9B', VD, 1.2); if (s.k > 2) g += O(180, 66, s.q == 1, 8) + T(180, 104, 'açúcar', { fs: 9.5 }); g += T(300, 126, 'gás que sai', { fs: 11 });
+    return { f: [360, 134, g], n: s.k < 2 ? 'Acenda e espere: avance os minutos.' : s.q == 0 ? 'O gás sai <b>pesado</b>. O O₂ vem da água!' : s.q == 1 ? 'O gás sai <b>comum</b>. O oxigênio do CO₂ foi para o açúcar.' : 'Sem marca, não dá para saber de onde veio.' };
+  });
+};
+BW.zigue = function (el) {
+  const E = ['O elétron está na água, lá embaixo.', 'Luz no fotossistema II: o elétron sobe, e a água o repõe.', 'Desce pela bomba, que joga <b>prótons</b> para dentro.', 'Luz no fotossistema I: segundo empurrão, mais alto ainda.', 'Chega ao <b>NADPH</b>. Repita quatro vezes e sai 1 O₂.'], P = [[34, 116], [92, 36], [178, 80], [238, 16], [306, 40]];
+  cena(el, [{ id: 'a2', bt: 'Luz no II', on: s => { const k = s.k || 0; if (k % 5 == 0) { s.k = k + 1; s.f = (s.f || 0) + 1; s.m = ''; } else s.m = k % 5 == 4 ? 'Comece outro elétron.' : 'O II já fez a parte dele. Deixe descer.'; } }, { id: 'a1', bt: 'Luz no I', on: s => { const k = s.k || 0; if (k % 5 == 2) { s.k = k + 1; s.f = (s.f || 0) + 1; s.m = ''; } else s.m = 'Sem elétron no I, a luz não adianta.'; } }, { id: 'nx', bt: 'Deixar andar', c: 'alt', on: s => { const k = s.k || 0, r = k % 5; if (r == 1 || r == 3) { s.k = k + 1; if (r == 3) s.el = (s.el || 0) + 1; s.m = ''; } else if (r == 4) { s.k = k + 1; s.m = ''; } else s.m = 'Ele só sobe com luz.'; } }], s => {
+    const r = (s.k || 0) % 5, p = P[r]; const g = Pa('M34 116 L70 104 L92 36 L178 80 L214 84 L238 16 L306 40', 'none', '#C9CED9', 3) + R(52, 98, 40, 22, '#8CCB9B', { s: NV, r: 6 }) + T(72, 113, 'II', { fs: 12 }) + R(196, 78, 40, 22, '#8CCB9B', { s: NV, r: 6 }) + T(216, 93, 'I', { fs: 12 }) + T(134, 50, 'bomba', { fs: 10.5, c: AZ }) + T(28, 136, 'água', { fs: 11, c: AZ }) + T(318, 60, 'NADPH', { fs: 11, c: AZ }) + C(p[0], p[1], 9, AM, NV, 1.6) + T(p[0], p[1] + 3.5, 'e⁻', { fs: 9 }) + T(290, 104, `fótons: ${s.f || 0}`, { fs: 12 }) + T(290, 122, `O₂: ${Math.floor((s.el || 0) / 4)}`, { fs: 12, c: VD });
+    return { f: [360, 142, g], n: s.m || E[r] };
+  });
+};
+BW.banho = function (el) {
+  cena(el, [{ id: 'd', r: 'pH do banho (dentro)', a: 3, b: 8, v: 4 }, { id: 'f', r: 'pH do líquido (fora)', a: 4, b: 9, v: 8 }, { id: 'l', r: 'Luz', op: ['apagada', 'acesa'] }], s => {
+    const df = s.f - s.d, atp = s.l ? 100 : Math.max(0, Math.min(100, (df - 1.5) * 40)); let g = R(6, 6, 210, 128, s.l ? '#FFFBEF' : '#26304A', { r: 12 }) + El(111, 70, 66, 40, '#CFEBD5', VD, 4); const nd = Math.round(Math.max(1, (9 - s.d) * 3)), nf = Math.round(Math.max(0, (9 - s.f) * 2.4)); for (let i = 0; i < nd; i++) { const a = i * 2.399, r = Math.sqrt((i + .5) / nd); g += C(111 + 52 * r * Math.cos(a), 70 + 28 * r * Math.sin(a), 3.4, VM); } for (let i = 0; i < nf; i++) { const a = i * 2 * Math.PI / nf; g += C(111 + 86 * Math.cos(a), 70 + 53 * Math.sin(a), 3.4, VM); } g += T(288, 40, 'ATP', { fs: 13, c: CZ }) + barra(234, 50, 108, 16, atp / 100, VD) + T(288, 100, df > 0 ? `${fmt(Math.pow(10, df))} vezes` : 'sem desnível', { fs: 13 }) + (df > 0 ? T(288, 116, 'mais prótons dentro', { fs: 10, c: CZ }) : '');
+    return { f: [360, 140, g], n: s.l ? 'Com luz, a bomba faz o desnível sozinha. <b>Apague</b> para ver a prova de Jagendorf.' : atp > 60 ? '<b>ATP no escuro!</b> Os prótons saem pela turbina.' : atp > 0 ? 'Desnível pequeno, pouco ATP.' : 'Quase sem desnível, a turbina não gira.' };
+  });
+};
+BW.tilacoide = function (el) {
+  cena(el, [{ id: 'l', r: 'luz', a: 0, b: 10, v: 0 }, { id: 'o', r: 'Turbina', op: ['aberta', 'travada'] }, { id: 'f', r: 'Membrana', op: ['inteira', 'furada'] }], s => {
+    const en = s.f ? s.l * .25 : s.o ? (s.l ? 10 : 0) : s.l * .7, atp = s.o ? 0 : Math.round(en * 14), n = Math.round(en * 2.4), ph = 8 - en * .3; let g = solz(32, 28, 5 + s.l * .8, s.l > 0) + R(66, 44, 200, 62, '#EAF7ED', { s: VD, r: 31, w: 5 }); for (let i = 0; i < n; i++) g += prot(90 + acaso(i) * 152, 58 + acaso(i + 50) * 34, 5.4); if (s.f) g += [120, 160].map(x => R(x, 100, 9, 11, '#fff', { r: 0 }) + (s.l ? seta(x + 4, 96, x + 4, 128, VM) : '')).join(''); g += R(206, 32, 24, 22, '#9CC6F0', { s: NV, r: 5 }) + El(218, 22, 19, 12, s.o ? '#C9CED9' : '#A7DDB5', NV, 1.4) + T(312, 50, 'ATP', { fs: 11.5, c: CZ }) + T(312, 74, atp, { fs: 22, c: VD }) + T(312, 104, 'pH ' + dec(ph), { fs: 13, c: VM });
+    return { f: [360, 134, g], n: s.l == 0 ? 'Sem luz, a bomba para e a bolsa fica vazia.' : s.f ? 'Os prótons escapam pelos furos: <b>luz desperdiçada</b>.' : s.o ? 'Bolsa cheia, turbina travada: <b>nada de ATP</b>, e a folha precisa se livrar da luz que sobra.' : 'A luz enche a bolsa, e a turbina faz ATP para o ciclo de Calvin.' };
+  });
+};
+BW.pirulito = function (el) {
+  const M = [['ácido de 3 C', 82, 62, 0], ['açúcares com fosfato', 146, 92, 4], ['peça de 5 C', 144, 38, 8], ['sacarose', 214, 58, 25], ['aminoácidos', 208, 122, 30], ['amido', 66, 118, 45]];
+  cena(el, [{ id: 'k', r: 'segundos', a: 0, b: 90, v: 2 }], s => {
+    let g = R(40, 8, 210, 126, '#FBF9F2', { s: '#D8CFB8', r: 4 }); M.forEach((m, i) => { const v = s.k <= m[3] ? 0 : Math.min(1, (s.k - m[3]) / (i ? 30 : 2)), q = i ? v * .75 : v * (s.k > 30 ? .6 : 1); if (v > 0) g += `<ellipse cx="${m[1]}" cy="${m[2]}" rx="${7 + 9 * q}" ry="${5 + 7 * q}" fill="#1B2233" opacity="${(.25 + .7 * q).toFixed(2)}"/>` + T(m[1], m[2] - 9 - 7 * q, m[0], { fs: 9 }); }); const n = M.filter(m => s.k > m[3]).length; g += G(306, 58, 1, El(0, 0, 30, 30, '#8CCB9B', NV, 2.4) + R(-3, 30, 6, 36, '#DDEBFA', { s: NV, r: 1 })) + T(306, 138, n + (n == 1 ? ' mancha' : ' manchas'), { fs: 13, c: LJ });
+    return { f: [360, 146, g], n: s.k == 0 ? 'Cedo demais: nada marcado ainda.' : n == 1 ? '<b>Uma mancha só:</b> é o primeiro produto, com 3 carbonos.' : n < 4 ? 'O carbono já passou adiante: aparecem as peças do ciclo.' : 'Tarde demais para achar o primeiro: <b>o carbono se espalhou</b>.' + ' (Tempos ilustrativos.)' };
+  });
+};
+BW.calvin = function (el) {
+  cena(el, [{ id: 'g', bt: 'Prender 1 CO₂', on: s => { const a = s.a == null ? 18 : s.a, d = s.d == null ? 12 : s.d; if (a >= 3 && d >= 2) { s.a = a - 3; s.d = d - 2; s.c = (s.c || 0) + 1; s.m = ''; } else s.m = 'Faltam <b>ATP e NADPH</b>. A fase clara precisa trabalhar.'; } }, { id: 'l', bt: 'Acender a luz', c: 'alt', on: s => { s.a = 18; s.d = 12; s.m = 'Baterias cheias: 18 ATP e 12 NADPH.'; } }], s => {
+    const a = s.a == null ? 18 : s.a, d = s.d == null ? 12 : s.d, c = s.c || 0; let g = T(84, 16, `ATP: ${a}`, { fs: 12, c: LJ }) + T(84, 78, `NADPH: ${d}`, { fs: 12, c: AZ }); for (let i = 0; i < 18; i++) g += C(18 + (i % 9) * 16.5, 30 + Math.floor(i / 9) * 17, 6, i < a ? AM : '#EEF1F7', NV, 1); for (let i = 0; i < 12; i++) g += R(12 + (i % 6) * 24, 86 + Math.floor(i / 6) * 17, 20, 12, i < d ? '#9CC6F0' : '#EEF1F7', { s: NV, r: 3 }); for (let i = 0; i < 6; i++) { const t = -Math.PI / 2 + i * Math.PI / 3; g += C(262 + 34 * Math.cos(t), 54 + 34 * Math.sin(t), 12, i < c % 6 || (c && c % 6 == 0) ? '#5B6478' : '#fff', NV, 1.6) + T(262 + 34 * Math.cos(t), 58 + 34 * Math.sin(t), 'C', { fs: 10.5, c: i < c % 6 || (c && c % 6 == 0) ? '#fff' : CZ }); } g += T(262, 122, `glicoses: ${Math.floor(c / 6)}`, { fs: 14, c: VD });
+    return { f: [360, 130, g], n: s.m || (c == 0 ? 'Cada CO₂ custa 3 ATP e 2 NADPH.' : c % 6 == 0 ? '<b>Seis carbonos: uma glicose.</b> Custou 18 ATP e 12 NADPH.' : `Faltam ${6 - c % 6} carbonos.`) };
+  });
+};
+BW.rubisco = function (el) {
+  cena(el, [{ id: 'q', r: 'temperatura', a: 10, b: 45, v: 20, u: ' °C' }, { id: 'p', r: 'Planta', op: ['C3', 'C4'] }], s => {
+    const e = s.p ? 2 : Math.min(45, 10 + Math.max(0, s.q - 12) * 1.1), n = Math.round(e / 5), sal = s.p ? 100 - 24 - Math.max(0, 25 - s.q) * 2.6 - 2 : 100 - e * 1.5; let g = ''; for (let i = 0; i < 20; i++) { const x = 30 + (i % 10) * 21, y = 34 + Math.floor(i / 10) * 30, er = [3, 14, 8, 19, 1, 11, 16, 6, 12].indexOf(i), bad = er >= 0 && er < n; g += C(x, y, 9, bad ? VM : '#5B6478', NV, 1.2) + T(x, y + 3.5, bad ? 'O₂' : 'C', { fs: 8.5, c: '#fff' }); } g += T(124, 16, '20 capturas da rubisco', { fs: 11, c: CZ }) + T(124, 100, `enganos: ${n} em 20`, { fs: 13, c: n > 3 ? VM : NV }) + T(300, 28, 'lucro', { fs: 12, c: CZ }) + T(300, 64, Math.round(sal), { fs: 32, c: VD }) + T(300, 84, 'de 100', { fs: 10.5, c: CZ });
+    return { f: [360, 110, g], n: s.p ? (s.q < 22 ? 'No frio, a C4 paga a bomba e pouco ganha: a <b>C3 vence</b>.' : 'A bomba cerca a rubisco de CO₂: <b>quase nenhum engano</b>, mesmo no calor.') : s.q > 30 ? 'No calor, ela <b>erra muito</b> e perde carbono. Compare com a C4.' : 'Fresco, a C3 erra pouco.' + ' (Números ilustrativos.)' };
+  });
+};
+BW.citometro = function (el) {
+  cena(el, [{ id: 'p', r: 'profundidade', a: 0, b: 200, v: 0, st: 10, u: ' m' }, { id: 'f', r: 'Aparelho', op: ['sujo', 'limpo'] }, { id: 'a', r: 'Amostra', op: ['mar', 'água pura'] }], s => {
+    const n = s.a ? 0 : s.p > 180 ? 4 : Math.round(20 + 60 * Math.exp(-(((s.p - 80) / 55) ** 2))), br = Math.min(34, s.p * .2), gs = i => (acaso(i) + acaso(i + 311) + acaso(i + 733) - 1.5); let g = R(30, 6, 316, 116, '#101826', { r: 4 }); if (!s.f) for (let i = 0; i < 70; i++) g += C(34 + Math.abs(gs(i)) * 46, 118 - Math.abs(gs(i + 60)) * 26, 1.5, '#7F8DA8'); for (let i = 0; i < n; i++) g += C(92 + gs(i + 7) * 22, 88 - br + gs(i + 99) * 18, 2, '#FF6B6B'); if (!s.a) for (let i = 0; i < 30; i++) g += C(250 + gs(i + 500) * 40, 40 + gs(i + 640) * 22, 2.4, AM); g += T(188, 138, 'tamanho', { fs: 10.5, c: CZ });
+    return { f: [360, 144, g], n: s.a ? 'Na água pura, o grupo vermelho <b>some</b>. Defeito não some.' : s.f ? `Grupo vermelho: ${n} pontos. Mude a profundidade: ele <b>cresce, brilha mais e some no escuro</b>. Está vivo!` : 'Com o aparelho sujo, o grupo se mistura ao ruído. <b>Limpe</b> e compare.' };
+  });
+};
+BW.floresta = function (el) {
+  cena(el, [{ id: 'a', r: 'anos', a: 0, b: 200, v: 0, st: 5 }], s => {
+    const fz = 100 * (1 - Math.exp(-s.a / 22)), gs = 100 * (1 - Math.exp(-s.a / 48)) * .99, sd = Math.round(fz - gs), cb = 100 * (1 - Math.exp(-s.a / 60)), h = 8 + 62 * (1 - Math.exp(-s.a / 40)); let g = R(4, 92, 188, 14, '#A9824C', { r: 3 }); for (let i = 0; i < 6; i++) { const x = 24 + i * 30, k = h * (.75 + acaso(i + 4) * .3); if (s.a) g += R(x - 2.5, 92 - k, 5, k, '#7A5220', { r: 1 }) + C(x, 92 - k, 6 + k * .16, '#5FB377', VD, 1.2); } g += [['faz O₂', fz, VD], ['gasta O₂', gs, VM], ['carbono guardado', cb, '#7A5220']].map((q, i) => T(206, 20 + i * 34, q[0], { fs: 11, a: 'start' }) + barra(206, 26 + i * 34, 136, 12, q[1] / 100, q[2])).join('') + T(98, 126, 'saldo de O₂: ' + (sd > 0 ? '+' : '') + sd, { fs: 14, c: sd > 8 ? VD : CZ });
+    return { f: [360, 134, g], n: s.a == 0 ? 'Terreno vazio. Avance os anos.' : s.a < 90 ? '<b>Mata que cresce:</b> faz mais do que gasta e guarda carbono na madeira.' : '<b>Mata madura:</b> saldo perto de zero, mas um enorme estoque de carbono. Queimá-la devolve tudo ao ar.' + ' (Modelo ilustrativo.)' };
+  });
+};
