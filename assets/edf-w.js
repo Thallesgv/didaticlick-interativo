@@ -145,6 +145,20 @@ const mesa = (el, h, o) => { el.innerHTML = `<div class="chips" id="mm">${o.modo
   M.depois = f => { clearTimeout(tm); tm = setTimeout(f, 650); }; M.novo = () => { clearTimeout(tm); msg('em', ''); o.novo(M); M.des(); };
   const bs = [...$('mm').children], t = m => { M.modo = m; bs.forEach((b, j) => b.classList.toggle('on', j === m)); M.novo(); }; bs.forEach((b, j) => b.onclick = () => t(j)); $('mn').onclick = M.novo;
   cv.onclick = e => { const r = cv.getBoundingClientRect(); o.toque((e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * h / r.height, M); M.des(); }; t(0); if (document.fonts) document.fonts.ready.then(M.des); return M; };
+// jogo em tempo real: o = {modos, teclas [[id, rótulo]], novo(M), passo(M, dt), des(c, M), dedo(x, y, M, tocou)}; M.k[id] = tecla apertada; M.fim(texto, tipo) encerra
+const arcade = (el, h, o) => {
+  el.innerHTML = `<div class="chips" id="mm">${o.modos.map(t => `<button>${t}</button>`).join('')}</div><div class="dq" id="mq" style="min-height:1.6em"></div><canvas id="mc" width="800" height="${h}" style="cursor:pointer;touch-action:${o.dedo ? 'none' : 'auto'}"></canvas>${o.teclas ? `<div class="row" id="mt" style="margin-top:8px;flex-wrap:nowrap">${o.teclas.map(t => `<button class="alt" style="flex:1;min-width:0;font-size:24px;padding:14px 0;touch-action:none;user-select:none" aria-label="${t[2] || t[1]}">${t[1]}</button>`).join('')}</div>` : ''}<div class="row" style="margin-top:8px"><button class="or" id="mn">▶ Jogar</button></div><div id="em"></div>`;
+  const cv = $('mc'), c = cv.getContext('2d'); let run = false, last = 0, pc = 0;
+  const M = { modo: 0, k: {}, diz: t => { if (t !== M.q) $('mq').innerHTML = M.q = t; }, des() { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, 800, h); c.setLineDash([]); o.des(c, M); }, fim(t, cl = 'info') { run = false; msg('em', t, cl); $('mn').textContent = '↺ Jogar de novo'; }, get run() { return run; },
+    zera() { run = false; msg('em', ''); $('mn').textContent = '▶ Jogar'; M.k = {}; o.novo(M); M.des(); }, joga() { M.zera(); run = true; last = 0; const e = ++pc; requestAnimationFrame(function q(t) { if (!run || e !== pc || !cv.isConnected) return; const d = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; o.passo(M, d); M.des(); if (run) requestAnimationFrame(q); }); } };
+  const bs = [...$('mm').children]; bs.forEach((b, j) => b.onclick = () => { M.modo = j; bs.forEach((x, k) => x.classList.toggle('on', k === j)); M.zera(); }); $('mn').onclick = M.joga;
+  const xy = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * h / r.height]; };
+  if (o.dedo) { cv.onpointerdown = e => { o.dedo(...xy(e), M, true); if (!run) M.des(); }; cv.onpointermove = e => { if (e.pointerType !== 'mouse' || e.buttons || o.solto) { o.dedo(...xy(e), M, false); if (!run) M.des(); } }; }
+  const tec = (id, v) => { if (v && !M.k[id] && o.tecla && run) o.tecla(id, M); M.k[id] = v; };
+  if (o.teclas) { [...$('mt').children].forEach((b, j) => { const id = o.teclas[j][0]; b.onpointerdown = e => { e.preventDefault(); tec(id, true); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => tec(id, false); });
+    const K = { ArrowLeft: 'e', ArrowRight: 'd', ArrowUp: 'c', ArrowDown: 'b' }; window.onkeydown = e => { const id = K[e.key]; if (id && run) { e.preventDefault(); if (!e.repeat) tec(id, true); } }; window.onkeyup = e => { if (K[e.key]) tec(K[e.key], false); }; }
+  bs[0].click(); if (document.fonts) document.fonts.ready.then(M.des); F.arc = { M, o, passa(n, dt = .03) { for (let i = 0; i < n && run; i++) o.passo(M, dt); M.des(); } }; return M;
+};
 const discoP = (c, x, y, r, cor, t = '', sel = false) => { c.fillStyle = cor; c.strokeStyle = sel ? CR : NV; c.lineWidth = sel ? 7 : 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); if (t) G.tx(c, x, y + r * .36, t, { fs: r * .95, c: '#fff' }); };
 // reação de verdade: espera o sinal e mede o toque
 F.reagir = function (el, p) {
