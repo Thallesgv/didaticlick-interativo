@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Complete a tabela-verdade · DidatiClick</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+svg{max-width:100%;height:auto;touch-action:manipulation}
+.fig{background:#fff;border:2px dashed #D7DEEA;border-radius:12px;padding:8px 4px;display:flex;align-items:center;justify-content:center;overflow-x:auto;margin:8px 0}
+.placar{font-weight:700;color:var(--navy);text-align:right;font-size:14px}
+.dq{font-size:17px;font-weight:600;color:var(--navy);line-height:1.6;margin:4px 0 6px}
+.dq .k,.k{color:var(--orange)}
+.lv{display:inline-block;background:var(--orange);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;margin-bottom:4px;letter-spacing:.3px}
+input.n{font-family:inherit;font-size:18px;padding:6px 8px;border:2px solid #D7DEEA;border-radius:10px;text-align:center}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0;font-size:16px;color:var(--navy);font-weight:500}
+.sl{display:grid;grid-template-columns:auto 1fr 64px;align-items:center;gap:8px;margin:8px 0}
+.sl b{color:var(--navy);font-size:14px}.sl span{font-weight:700;color:var(--orange);text-align:right}
+.sl input{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:#fff;color:var(--navy);border:2px solid #D7DEEA;min-width:46px;padding:8px 10px}
+.chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chips button.okk{background:#DCFCE7;border-color:var(--ok);color:var(--ok)}
+.chips button.bad{background:#FEE2E2;border-color:var(--bad);color:var(--bad)}
+.hide{display:none!important}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+table.t th{background:var(--navy);color:#fff;padding:6px;font-weight:600}
+table.t td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:center}
+.ops{display:grid;gap:8px;margin-top:8px}.ops button{background:#fff;color:var(--navy);border:2px solid #D7DEEA;text-align:left;font-weight:500;padding:10px 12px}.ops button.on{border-color:var(--navy);background:#E8EEFC}.ops button.okk{background:#DCFCE7;border-color:var(--ok)}.ops button.bad{background:#FEE2E2;border-color:var(--bad)}
+td button{min-width:44px;padding:6px 10px}
+</style>
+<script src="../assets/desafio.js"></script>
+<script src="/didaticlick-interativo/assets/bloqueio.js"></script></head>
+<body>
+<header><div class="brand">Didati<b>Click</b> · Matemática, teoria completa</div><h1 id="title">Complete a tabela-verdade</h1></header>
+<main>
+<div class="card"><div class="placar" id="placar">Acertos: 0 de 0</div>
+<p class="muted" style="margin-top:0">Toque em cada célula da última coluna para trocar entre V e F. Depois diga o que a proposição é.</p>
+<div id="lv" class="lv hide">EXEMPLO DO LIVRO</div>
+<div class="dq" id="dq"></div>
+<div id="area"></div>
+<div class="row" style="margin-top:10px"><button class="or" id="ok">OK</button><button class="alt" id="novo">Outra</button></div><div id="dm"></div>
+</div>
+<div class="card"><h2>Dica</h2><p style="margin:0">Resolva primeiro o que está entre parênteses. A condicional só é falsa em V → F.</p></div>
+</main>
+<footer>DidatiClick · Clique e Aprenda · <a href="https://www.instagram.com/didaticlick/" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600;text-decoration:none">@didaticlick</a></footer>
+<script>
+
+const e=(a,b)=>a&&b,ou=(a,b)=>a||b,se=(a,b)=>!a||b,sse=(a,b)=>a===b,V=x=>x?'V':'F';
+const P=[['p ∧ q → p',(p,q)=>se(p&&q,p)],['p → (p ∨ q)',(p,q)=>se(p,p||q)],['¬p ∨ (p ∧ q)',(p,q)=>!p||(p&&q)],['(p → q) ∧ (p ∧ ¬q)',(p,q)=>se(p,q)&&p&&!q],['¬(p ∧ q) ↔ (¬p ∨ ¬q)',(p,q)=>sse(!(p&&q),!p||!q)],['p ∧ ¬p',(p,q)=>p&&!p],['(p ∨ q) → q',(p,q)=>se(p||q,q)],['¬p → q',(p,q)=>se(!p,q)],['(p → q) ↔ (¬q → ¬p)',(p,q)=>sse(se(p,q),se(!q,!p))],['(p ∨ q) ∧ ¬p',(p,q)=>(p||q)&&!p],['p ↔ ¬q',(p,q)=>sse(p,!q)],['(p ∨ q) ∧ (¬p ∧ ¬q)',(p,q)=>(p||q)&&!p&&!q]];
+const L=[[true,true],[true,false],[false,true],[false,false]],TP=['Tautologia','Contradição','Contingência'];let R,tp,fila=[];
+D.ciclo({livros:[{t:'[p ∧ (p → q)] → q',f:(p,q)=>se(p&&se(p,q),q)}],
+ sortear(){if(!fila.length)fila=shuffle(P);const x=fila.pop();return{t:x[0],f:x[1]};},
+ montar(q){R=[null,null,null,null];tp=null;$('dq').innerHTML='Proposição: <span class="k">'+q.t+'</span>';
+  $('area').innerHTML='<table class="t"><tr><th>p</th><th>q</th><th>'+q.t+'</th></tr>'+L.map((l,i)=>`<tr><td>${V(l[0])}</td><td>${V(l[1])}</td><td class="chips" style="display:table-cell"><button type="button" data-i="${i}">?</button></td></tr>`).join('')+'</table><div class="chips" style="margin-top:10px" id="tp">'+TP.map((x,i)=>`<button type="button" data-k="${i}">${x}</button>`).join('')+'</div>';
+  $('area').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(D.feito)return;const i=+b.dataset.i;R[i]=R[i]===true?false:true;b.textContent=V(R[i]);});
+  $('tp').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(D.feito)return;tp=+b.dataset.k;$('tp').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===b));});},
+ conferir(q){if(R.includes(null)||tp===null){msg('dm','Preencha as quatro linhas, escolha o tipo e toque em OK.','info');return null;}
+  const S=L.map(l=>q.f(...l)),k=S.every(x=>x)?0:S.some(x=>x)?2:1;let ok=tp===k;
+  S.forEach((s,i)=>{const b=$('area').querySelector(`[data-i="${i}"]`),c=R[i]===s;b.classList.add(c?'okk':'bad');if(!c)ok=false;});
+  $('tp').children[k].classList.add('okk');if(tp!==k)$('tp').children[tp].classList.add('bad');
+  return{ok,exp:`De cima para baixo, a coluna é ${S.map(V).join(', ')}. Por isso é uma <b>${TP[k].toLowerCase()}</b>${k===2?': tem V e tem F':k?': é sempre F':': é sempre V'}.`};}});
+</script>
+</body>
+</html>
