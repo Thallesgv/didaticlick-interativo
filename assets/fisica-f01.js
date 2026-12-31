@@ -1,5 +1,4 @@
 // Simulações do volume F01 · Grandezas e Medidas. Usa fisica-w.js (cena, G, perg, F).
-const EXP = n => String(n).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 // número por extenso a partir de a · 10^n, sem erro de ponto flutuante
 F.ext = (a, n) => { const s = String(a), [i, d = ''] = s.split('.'); if (n >= 0) { const x = (d + '0'.repeat(60)).slice(0, n), r = d.slice(n); return (i + x).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (r ? ',' + r : ''); } return '0,' + ('0'.repeat(-n - 1) + i + d).replace(/(\d{3})(?=\d)/g, '$1 '); };
 F.MAT = { .6: 'madeira', .9: 'cera ou plástico', 2.7: 'alumínio', 7.9: 'ferro', 8.9: 'cobre', 11.3: 'chumbo', 19.3: 'ouro' };
