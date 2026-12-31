@@ -95,7 +95,6 @@ F.metro = el => cena(el, {
 });
 
 // ---------- Desafios
-const certo = (v, q) => Math.abs(v - q) <= .0105 * Math.max(Math.abs(q), 1e-6);
 F.des.velocimetro = {
   h: 300, init(s) { s.x = 0; }, step(s, dt) { s.t += dt * (s.o.t / 3.5 - 1); if (s.t >= s.o.t) { s.t = s.o.t; s.run = false; } const u = s.o.u / 3.6; s.x = u * s.t + s.v[0] * s.t * s.t / 2; },
   draw(c, s) { const o = s.o, v = o.u + (s.v ? s.v[0] * s.t * 3.6 : 0), w = Math.max(160, o.u, o.v); G.chao(c, 160, s.x * 8); G.carro(c, 190, 158, CP, 1, true); const cx = 580, cy = 150, A = k => Math.PI * (.8 + 1.4 * clamp(k / w, 0, 1.05)); c.strokeStyle = '#D7DEEA'; c.lineWidth = 16; c.beginPath(); c.arc(cx, cy, 104, Math.PI * .8, Math.PI * 2.2); c.stroke(); for (let k = 0; k <= w; k += 20) { G.tx(c, cx + 74 * Math.cos(A(k)), cy + 74 * Math.sin(A(k)) + 6, k % 40 ? '·' : k, { fs: 13, c: CZ, w: 500 }); } const p = (k, cor, l) => G.ln(c, cx + l * Math.cos(A(k)), cy + l * Math.sin(A(k)), cx + 116 * Math.cos(A(k)), cy + 116 * Math.sin(A(k)), cor, 6); p(o.v, CN, 92); G.ln(c, cx, cy, cx + 92 * Math.cos(A(v)), cy + 92 * Math.sin(A(v)), CF, 7); G.bola(c, cx, cy, 9, NV); G.tx(c, cx, 238, nf(v, 0) + ' km/h', { fs: 18 }); G.tx(c, 60, 40, `t = ${nf(s.t)} s`, { fs: 16, a: 'left' }); G.tx(c, 400, 290, s.v && !s.run ? (Math.abs(v - o.v) <= .012 * Math.max(o.v, Math.abs(o.v - o.u)) ? 'chegou à marca verde!' : v > o.v ? 'passou da marca verde' : 'não chegou à marca verde') : 'marca verde: velocidade pedida', { fs: 15, c: s.v && !s.run ? (Math.abs(v - o.v) <= .012 * Math.max(o.v, Math.abs(o.v - o.u)) ? CN : CR) : CZ }); }
